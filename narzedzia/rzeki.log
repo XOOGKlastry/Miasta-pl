@@ -1,7 +1,8 @@
-  ponawiam https://overpass-api.de/api/interpreter HTTP Error 504: Gateway Timeout
-  ponawiam https://overpass-api.de/api/interpreter HTTP Error 504: Gateway Timeout
+  ponawiam https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+  ponawiam https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
+  ponawiam https://overpass-api.de/api/interpreter HTTP Error 502: Bad Gateway
 Overpass https://overpass-api.de/api/interpreter nie udało się: https://overpass-api.de/api/interpreter
-  ponawiam https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+  ponawiam https://overpass.kumi.systems/api/interpreter HTTP Error 502: Bad Gateway
   ponawiam https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
 Overpass https://overpass.kumi.systems/api/interpreter nie udało się: https://overpass.kumi.systems/api/interpreter
 miast z OSM: 1027
