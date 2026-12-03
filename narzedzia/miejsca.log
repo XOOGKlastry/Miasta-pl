@@ -1,4 +1,19 @@
-miast: 574
-zdjęć w Commons: 8257
-kandydaci: miast 574 zdjęć 4320
-gra: miast ze zdjęciami 144 zdjęć 249
+  ponawiam https://overpass-api.de/api/interpreter <urlopen error [Errno 101] Network is unreachable>
+  ponawiam https://overpass-api.de/api/interpreter <urlopen error [Errno 101] Network is unreachable>
+  ponawiam https://overpass-api.de/api/interpreter <urlopen error [Errno 101] Network is unreachable>
+  ponawiam https://overpass-api.de/api/interpreter <urlopen error [Errno 101] Network is unreachable>
+Overpass https://overpass-api.de/api/interpreter nie udało się: https://overpass-api.de/api/interpreter
+  ponawiam https://overpass.kumi.systems/api/interpreter The read operation timed out
+  ponawiam https://overpass.kumi.systems/api/interpreter HTTP Error 504: Gateway Timeout
+  ponawiam https://overpass.kumi.systems/api/interpreter The read operation timed out
+  ponawiam https://overpass.kumi.systems/api/interpreter The read operation timed out
+Overpass https://overpass.kumi.systems/api/interpreter nie udało się: https://overpass.kumi.systems/api/interpreter
+Traceback (most recent call last):
+  File "/home/runner/work/Miasta-pl/Miasta-pl/narzedzia/pobierz_miejsca.py", line 281, in <module>
+    main()
+  File "/home/runner/work/Miasta-pl/Miasta-pl/narzedzia/pobierz_miejsca.py", line 170, in main
+    cs = miasta()
+         ^^^^^^^^
+  File "/home/runner/work/Miasta-pl/Miasta-pl/narzedzia/pobierz_miejsca.py", line 71, in miasta
+    raise RuntimeError("Overpass nie odpowiada")
+RuntimeError: Overpass nie odpowiada
