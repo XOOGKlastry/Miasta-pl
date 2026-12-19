@@ -118,11 +118,15 @@ details[open]>summary .strz{transform:rotate(90deg)}
 .kk-flip.odwrocona .przod{transform:rotateY(-180deg)}
 .kk-flip.odwrocona .tyl{transform:rotateY(0)}
 .kk-flip .kk{width:100%!important;animation:none!important}
+/* niski ekran: podgląd można przewinąć do przycisków */
+@media (max-height:740px){.kk-podglad{overflow-y:auto!important;justify-content:flex-start!important}}
 .kk-pod{width:min(92vw,380px);flex:none;min-height:0}
 .tyl-widac .kk-pod{opacity:.25}
 .kk-przyciski{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;flex:none;max-width:96vw}
 .kk-przyciski .kk-linki{display:contents}
 .kk-przyciski .kk-linki a{min-height:44px;padding:0 10px;font-size:13px;white-space:nowrap}
+/* telefon: cztery przyciski w dwóch rzędach, żeby żaden nie wychodził za ekran */
+@media (max-width:560px){.kk-podglad .kk-przyciski{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,340px)}.kk-przyciski .kk-linki a,.kk-przyciski .odwroc{min-height:42px;justify-content:center}}
 .kk-tyl p{color:#3A2A14!important;text-shadow:none!important;font-size:12px!important;font-style:normal!important}
 .kk-pod .kk-rekordy{gap:4px}
 .kk-przyciski .klocek{min-height:44px;font-size:14px;padding:0 14px}
@@ -149,7 +153,7 @@ details[open]>summary .strz{transform:rotate(90deg)}
 </div>
 <script src="wspolne.js?v=32"></script>
 <script src="polandball.js?v=6"></script>
-<script src="karty.js?v=32"></script>
+<script src="karty.js?v=33"></script>
 <script>
 const {$}=ZP;
 let D=null,filtr="",WOJ_SVG={},szukaj="",limitWsz=60;

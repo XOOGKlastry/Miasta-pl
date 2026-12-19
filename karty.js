@@ -492,7 +492,7 @@ window.Karty=(function(){
 @keyframes kkPbSkok{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-1.5cqw) rotate(4deg);filter:drop-shadow(0 0 2.5cqw rgba(255,235,140,1))}}
 @keyframes kkPbBlysk{to{transform:rotate(360deg)}}
 .kk.kk-mini .kk-pb{top:60cqw;width:16cqw;height:16cqw}
-.kk-linki{display:flex;gap:10px;justify-content:center}
+.kk-linki{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .kk-linki a.kk-domapy{background:#043FC0;color:#fff}
 .kk-linki a{min-height:44px;padding:0 16px;border-radius:12px;border:3px solid #3A2A14;box-shadow:0 4px 0 #3A2A14;background:#FFF6E0;color:#3A2A14;font:800 14px Rubik,RubikZ,sans-serif;display:flex;align-items:center;gap:6px;text-decoration:none}
 .kk-ciek{position:fixed;inset:0;z-index:7000;background:rgba(40,28,10,.7);display:grid;place-items:center;padding:16px;animation:pkWej .25s both}
