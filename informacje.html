@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<script src="telemetria.js?v=2"></script>
+<script src="przejscie.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>O grze, dane i prywatność · PolskoZnawca</title>
+<meta name="description" content="Skąd PolskoZnawca bierze dane, na jakich licencjach i co dzieje się z danymi graczy." />
+<link rel="icon" href="icon.svg?v=15" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="PolskoZnawca" />
+<meta property="og:title" content="O grze, dane i prywatność · PolskoZnawca" />
+<meta property="og:description" content="Skąd PolskoZnawca bierze dane, na jakich licencjach i co dzieje się z danymi graczy." />
+<meta property="og:url" content="https://xoogklastry.github.io/Miasta-pl/informacje.html" />
+<meta property="og:image" content="https://xoogklastry.github.io/Miasta-pl/icon-512.png" />
+<meta property="og:locale" content="pl_PL" />
+<meta name="theme-color" content="#FFF6E0" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plansza.css?v=4" />
+<link rel="stylesheet" href="plansza-formularze.css?v=1" />
+<style>
+.info-s{padding:16px}
+.info-s h2{font-family:Bungee,sans-serif;font-weight:400;font-size:20px;line-height:1.15;margin:0 0 8px}
+.info-s h3{font-size:15px;font-weight:900;margin:14px 0 4px}
+.info-s p,.info-s li{font-size:15px;font-weight:500;line-height:1.5;margin:0 0 8px;overflow-wrap:anywhere}
+.info-s ul{margin:0;padding-left:20px}
+.info-s a{text-decoration:underline;font-weight:700}
+.info-s dl{margin:0}
+.info-s dt{font-size:15px;font-weight:900;line-height:1.3;padding-top:8px;border-top:2px dashed rgba(58,42,20,.25)}
+.info-s dd{margin:2px 0 8px;font-size:14px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+@media(min-width:700px){.info-s dl{columns:2;column-gap:28px}.info-s dl div{break-inside:avoid}}
+.info-g{display:flex;align-items:center;gap:14px}
+.info-g img{width:72px;height:72px;flex:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="gora"><a href="profil.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć do profilu">‹</a><h1>O grze<small>dane, licencje i prywatność</small></h1></header>
+  <main class="tresc">
+    <section class="pole info-s">
+      <div class="info-g"><img src="kulka.svg" alt=""><div><h2>PolskoZnawca</h2><p style="margin:0">Gra o geografii Polski: miasta, gminy, herby, rzeki, zabytki i granice. Za darmo i bez reklam.</p></div></div>
+    </section>
+
+    <section class="pole info-s" id="dane">
+      <h2>Skąd są dane</h2>
+      <p>Wskaźniki gmin w encyklopedii i w grze „Więcej czy mniej?” są takie same jak na <a href="https://xoogklastry.github.io/plots/mapapolski/" data-przejscie="#043FC0">mapapolski.com</a>.</p>
+      <div id="zrodla"><p>Wczytywanie listy wskaźników…</p></div>
+      <h3>Pozostałe źródła</h3>
+      <ul>
+        <li>Granice i kody TERYT: GUGiK, Państwowy Rejestr Granic.</li>
+        <li>Ludność, powierzchnia i wskaźniki na kartach gmin: GUS, Bank Danych Lokalnych.</li>
+        <li>Miasta, rzeki i drogi: © <a href="https://www.openstreetmap.org/copyright">autorzy OpenStreetMap</a>, licencja ODbL.</li>
+        <li>Herby, postacie i zabytki: Wikidata (CC0) i Wikimedia Commons.</li>
+        <li>Zdjęcia miast: Wikimedia Commons. Autor i licencja są podane przy zdjęciu.</li>
+        <li>Zdjęcia lotnicze: Esri World Imagery i GUGiK (ortofotomapa).</li>
+      </ul>
+      <p>„OVR” i rzadkość kart to zasady gry, a nie urzędowa ocena gminy.</p>
+    </section>
+
+    <section class="pole info-s" id="prywatnosc">
+      <h2>Prywatność</h2>
+      <h3>Gdy grasz bez rankingu</h3>
+      <p>Postęp, karty i ustawienia są zapisane tylko w przeglądarce na Twoim urządzeniu. Gra nie używa ciasteczek reklamowych ani śledzących.</p>
+      <h3>Statystyka odwiedzin i błędy</h3>
+      <p>Gra liczy wizyty, otwarte ekrany i rozpoczęte gry razem z dniem pierwszej wizyty. Nie zapisuje przy tym żadnego identyfikatora gracza. Gdy coś się zepsuje, wysyła opis błędu oraz nazwę przeglądarki i systemu.</p>
+      <h3>Gdy dołączysz do rankingu</h3>
+      <ul>
+        <li>Na serwerze zapisują się pseudonim, wyniki, kolekcja w liczbach i losowy identyfikator urządzenia.</li>
+        <li>Pseudonim i wyniki widzą inni gracze.</li>
+        <li>Zapisują się też wiadomości do graczy, pojedynki i wyniki Podboju. Wiadomości starsze niż 60 dni nie są pokazywane.</li>
+        <li>Przy logowaniu przez Google lub e-mail zapisuje się adres e-mail. Inni gracze go nie widzą.</li>
+      </ul>
+      <p>Baza graczy działa w usłudze Supabase.</p>
+      <h3>Inne serwisy</h3>
+      <p>Czcionki wczytują się z Google Fonts, mapy z Esri, CARTO, GUGiK i OpenStreetMap, a herby z Wikimedia Commons. Te serwisy widzą Twój adres IP, tak jak każda odwiedzana strona.</p>
+      <h3>Usuwanie danych</h3>
+      <p>Dane z urządzenia usuniesz w <a href="profil.html">profilu</a>, na samym dole. Nie kasuje to wpisu w rankingu.</p>
+    </section>
+
+    <section class="pole info-s">
+      <h2>Błąd w grze?</h2>
+      <p>Pod odpowiedzią w grze jest przycisk „Zgłoś błąd w pytaniu”.</p>
+    </section>
+  </main>
+</div>
+<script>(function(){const vv=window.visualViewport;const fit=()=>document.documentElement.style.setProperty("--app-h",(vv?vv.height:innerHeight)+"px");(vv||window).addEventListener("resize",fit);fit();})();</script>
+<script src="mapa-dane.js?v=1"></script>
+<script>
+// lista źródeł powstaje z tych samych danych, których używa gra, więc zawsze jest aktualna
+MapaDane.zaladuj().then(d=>{
+  const l=document.createElement("dl");
+  d.wskazniki.forEach(w=>{const r=document.createElement("div"),n=document.createElement("dt"),z=document.createElement("dd");n.textContent=w.n;z.textContent=w.zrodlo+" · "+w.rok;r.append(n,z);l.appendChild(r);});
+  document.getElementById("zrodla").replaceChildren(l);
+}).catch(()=>{document.getElementById("zrodla").innerHTML="<p>Nie udało się wczytać listy wskaźników. Odśwież stronę.</p>";});
+</script>
+</body>
+</html>

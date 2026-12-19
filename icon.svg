@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="40" fill="#0A181B"/>
-  <ellipse cx="96" cy="166" rx="50" ry="8" fill="#000" opacity=".35"/>
-  <defs><clipPath id="kula"><circle cx="96" cy="98" r="64"/></clipPath></defs>
-  <g clip-path="url(#kula)" transform="rotate(-9 96 98)">
-    <rect x="0" y="0" width="192" height="98" fill="#F4F4F2"/>
-    <rect x="0" y="98" width="192" height="94" fill="#DC1E35"/>
-    <ellipse cx="72" cy="66" rx="30" ry="14" fill="#fff" opacity=".6"/>
-    <path d="M40 140 A64 64 0 0 0 152 140 L152 192 L40 192Z" fill="#000" opacity=".12"/>
-  </g>
-  <circle cx="96" cy="98" r="64" fill="none" stroke="#111" stroke-width="5"/>
-  <ellipse cx="78" cy="84" rx="11" ry="15" fill="#fff" stroke="#111" stroke-width="4.5"/>
-  <ellipse cx="114" cy="80" rx="11" ry="15" fill="#fff" stroke="#111" stroke-width="4.5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#7DB36B"/><ellipse cx="96" cy="173" rx="50" ry="6.4" fill="#5F8F50"/><defs><clipPath id="kula"><circle cx="96" cy="93" r="71"/></clipPath></defs><g clip-path="url(#kula)"><rect x="-46" y="-49" width="284" height="284" fill="#FFFDF6"/><rect x="-46" y="93" width="284" height="142" fill="#E23B3B" transform="rotate(-9 96 93)"/></g><circle cx="96" cy="93" r="71" fill="none" stroke="#2B1D0E" stroke-width="5.33"/><ellipse cx="72.57" cy="82" rx="14.2" ry="19.17" fill="#fff" stroke="#2B1D0E" stroke-width="4.53"/><ellipse cx="75.05" cy="85.55" rx="8.17" ry="11.01" fill="#1D140A"/><circle cx="72.57" cy="81.28" r="2.98" fill="#fff"/><ellipse cx="119.43" cy="75.61" rx="14.2" ry="19.17" fill="#fff" stroke="#2B1D0E" stroke-width="4.53"/><ellipse cx="121.92" cy="79.16" rx="8.17" ry="11.01" fill="#1D140A"/><circle cx="119.43" cy="74.89" r="2.98" fill="#fff"/></svg>

@@ -1,0 +1,38 @@
+name: Dane z mapapolski.com
+
+# Co miesiąc pobiera wybrane wskaźniki gmin opublikowane na mapie i zapisuje mapa-dane.json.
+# Gdy na mapie brakuje wskaźnika albo ma za małe pokrycie, skrypt kończy się błędem, a gra zostaje przy poprzednich danych.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 6 * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  dane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dane z mapy
+        run: python narzedzia/dane_mapapolski.py
+      - name: Testy danych
+        run: node --test tests/mapa-dane.test.cjs
+      - name: Zapisz zmiany
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add mapa-dane.json
+          if ! git diff --cached --quiet; then git commit -m "Dane z mapapolski.com: aktualizacja"; for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && break; sleep $((i*7)); done; fi

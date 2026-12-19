@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0C1A1D",
-  "theme_color": "#0C1A1D",
+  "background_color": "#7DB36B",
+  "theme_color": "#FFF6E0",
   "lang": "pl",
   "icons": [
     {
@@ -73,8 +73,8 @@
       ]
     },
     {
-      "name": "Ze znajomymi",
-      "url": "./wyzwanie.html?tryb=pojedynek",
+      "name": "Ranking i pojedynki",
+      "url": "./ranking.html",
       "icons": [
         {
           "src": "icon-192.png",

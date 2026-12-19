@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Więcej czy mniej? · Znasz Polskę?</title>
+<title>Więcej czy mniej? · PolskoZnawca</title>
+<meta name="description" content="Która gmina ma więcej? Porównuj ludność, budżety, pogodę i usługi w gminach." />
+<link rel="icon" href="icon.svg?v=15" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="PolskoZnawca" />
+<meta property="og:title" content="Więcej czy mniej? · PolskoZnawca" />
+<meta property="og:description" content="Która gmina ma więcej? Porównuj ludność, budżety, pogodę i usługi w gminach." />
+<meta property="og:url" content="https://xoogklastry.github.io/Miasta-pl/wiecej.html" />
+<meta property="og:image" content="https://xoogklastry.github.io/Miasta-pl/icon-512.png" />
+<meta property="og:locale" content="pl_PL" />
 <meta name="theme-color" content="#FFF6E0" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,7 +24,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=23" />
+<link rel="stylesheet" href="wspolne.css?v=24" />
 <style>
 .duel{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;position:relative}
 .card{flex:1;min-height:0;border-radius:var(--r);background:var(--ink-2);border:1px solid var(--line);
@@ -35,6 +46,10 @@
 .choice button{flex:1;min-height:56px;border-radius:12px;border:1px solid var(--line-2);background:var(--ink);font-weight:700;font-size:17px}
 .choice button:active{transform:scale(.98)}
 .choice button.more{background:var(--gold);border-color:var(--gold);color:#3A2A05}
+.pytanie{flex:none;margin:0;text-align:center;font-family:Rubik,system-ui,sans-serif;font-weight:800;font-size:17px;line-height:1.25}
+html.plansza .pytanie small{display:block;margin-top:3px;font-family:Rubik,sans-serif;font-weight:700;font-size:13px;text-transform:none;color:#3A2A14}
+html.plansza .card .pop{color:#8A4B00;font-weight:700}
+@media(max-width:480px){html.plansza header h1{font-size:15px;line-height:1.05;white-space:normal;overflow:visible}}
 @keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 .enter{animation:slideUp .3s ease-out}
 </style>
@@ -56,14 +71,16 @@
   <section class="setup" id="setup">
     <h2>Które miasto ma więcej mieszkańców?</h2>
     <p>Znasz liczbę mieszkańców pierwszego miasta. Zgadnij, czy drugie ma ich więcej czy mniej. Gra trwa do pierwszej pomyłki, a z każdą serią pary są coraz bardziej wyrównane.</p>
+    <select id="temat" hidden aria-hidden="true"><option>miasta</option><option>ludzie</option><option>pieniadze</option><option>przyroda</option><option>miejsce</option><option>miks</option></select>
     <div class="field"><span>Wielkość miast</span>
       <div id="scope" data-klucz="wiecej"></div>
     </div>
     <button class="big" id="startBtn" disabled>Zagraj</button>
     <div class="datastate" id="datastate">Wczytywanie listy miast…</div>
-    <footer>Liczba mieszkańców według OpenStreetMap, może się różnić od najnowszych danych GUS.</footer>
+    <footer>Miasta: liczba mieszkańców według OpenStreetMap, może się różnić od najnowszych danych GUS. Gminy: dane z mapapolski.com, źródło i rok są pod każdym pytaniem.</footer>
   </section>
 
+  <p class="pytanie hidden" id="pytanie" aria-live="polite"></p>
   <section class="duel hidden" id="duel">
     <div class="card" id="cardA"></div>
     <div class="vs">czy</div>
@@ -74,21 +91,37 @@
 </main>
 </div>
 
-<script src="wspolne.js?v=29"></script>
+<script src="wspolne.js?v=30"></script>
+<script src="mapa-dane.js?v=1"></script>
 <script>
 const {$,shuffle,pick,fmt}=ZP;
-let CITIES=[],game=null;
+let CITIES=[],GMINY=null,game=null;
 ZP.zakresy($("scope"));
-const bestKey=()=>"wiecej-best-"+ZP.zakresStan($("scope"));
+/* Dwa rodzaje gry: „miasta” (liczba mieszkańców miast) i działy wskaźników gmin z mapapolski.com.
+   W działach każda runda ma własne pytanie, a zwycięska gmina zostaje na górze z już znaną wartością. */
+const LUDNOSC={k:"ludnosc",p:"Które miasto ma więcej mieszkańców?",tekst:v=>fmt(v)+" mieszk."};
+const temat=()=>$("temat").value||"miasta";
+const bestKey=()=>"wiecej-best-"+(temat()==="miasta"?"":temat()+"-")+ZP.zakresStan($("scope"));
 function refreshBest(){$("best").textContent=localStorage.getItem(bestKey())||0;}
 $("scope").onchange=refreshBest;
 
 ZP.loadCities(t=>$("datastate").textContent=t).then(all=>{
   // tylko miasta ze znaną liczbą mieszkańców i bez zdublowanych nazw
   const cnt={};all.forEach(c=>{const k=ZP.norm(c.name);cnt[k]=(cnt[k]||0)+1;});
-  CITIES=all.filter(c=>c.pop>0&&cnt[ZP.norm(c.name)]===1);
-  $("startBtn").disabled=false;refreshBest();
+  CITIES=all.filter(c=>c.pop>0&&cnt[ZP.norm(c.name)]===1);gotowe();
 });
+// przycisk startu działa, gdy wczytały się dane wybranego działu
+function gotowe(){$("startBtn").disabled=temat()==="miasta"?!CITIES.length:!GMINY;refreshBest();}
+async function wczytajGminy(){
+  const [,baza]=await Promise.all([MapaDane.zaladuj(),fetch("baza.json").then(r=>r.json())]);
+  const pow={},woj={};baza.powiaty.forEach(p=>pow[p.k]=p.n);baza.wojewodztwa.forEach(w=>woj[w.k]=w.n);
+  GMINY=baza.gminy.filter(g=>/[123]$/.test(g.k)&&g.ludnosc).map(g=>({k:g.k,name:g.n,pop:g.ludnosc,woj:woj[g.k.slice(0,2)],
+    opis:+g.k.slice(2,4)>=61?"miasto na prawach powiatu, woj. "+woj[g.k.slice(0,2)]:g.typ+", powiat "+pow[g.k.slice(0,4)]}));
+}
+$("temat").onchange=()=>{
+  gotowe();
+  if(temat()!=="miasta"&&!GMINY)wczytajGminy().then(gotowe).catch(()=>{$("datastate").textContent="Nie udało się wczytać danych o gminach. Sprawdź internet i spróbuj ponownie.";});
+};
 
 function band(streak){ // im dłuższa seria, tym bliższe liczby
   if(streak<4)return [1.6,8];
@@ -103,73 +136,95 @@ function challenger(a){
   if(!cand.length)cand=game.pool.filter(ok);
   return cand.length?pick(cand):null;
 }
-// na obu kartach ten sam przycisk „Więcej”: stukasz w miasto, które ma więcej mieszkańców
-function cardHTML(c,known){
-  return '<div class="nm"></div><div class="woj"></div>'+(known?'<div class="pop"></div>':'<div class="q">ile mieszkańców?</div>')
-    +'<button class="wiecejBtn">Więcej</button>';
+// następna runda: pytanie i rywal dla a; false, gdy skończyły się pary
+function nastepna(a){
+  if(!game.wsk){game.w=LUDNOSC;game.b=challenger(a);if(game.b)game.used.add(game.b);return !!game.b;}
+  const kolej=shuffle(game.wsk.slice()).sort((x,y)=>(x===game.w)-(y===game.w)); // to samo pytanie nie wraca dwa razy z rzędu
+  for(const w of kolej){
+    if(!game.poz.has(w.k))game.poz.set(w.k,MapaDane.pozycje(w,game.pool));
+    const b=MapaDane.rywal(w,a,game.pool,game.used,game.streak,game.poz.get(w.k),Math.random);
+    if(b){game.w=w;game.b=b;game.used.add(b.k);return true;}
+  }
+  return false;
+}
+const wart=c=>game.wsk?MapaDane.wartosc(game.w,c.k):c.pop;
+const opisW=(w,v)=>w===LUDNOSC?w.tekst(v):MapaDane.tekst(w,v);
+// na obu kartach ten sam przycisk: stukasz w tę, która pasuje do pytania
+function cardHTML(known){
+  return '<div class="nm"></div><div class="woj"></div>'+(known?'<div class="pop"></div>':'<div class="q">ile?</div>')
+    +'<button class="wiecejBtn">'+(game.wsk?"Tutaj":"Więcej")+'</button>';
 }
 function fill(el,c,known){
-  el.className="card";el.innerHTML=cardHTML(c,known);
+  el.className="card";el.innerHTML=cardHTML(known);
   el.querySelector(".nm").textContent=c.name;
-  el.querySelector(".woj").textContent=c.woj?"woj. "+c.woj:"";
-  if(known)el.querySelector(".pop").innerHTML=fmt(c.pop)+"<small>mieszkańców</small>";
+  el.querySelector(".woj").textContent=c.opis||(c.woj?"woj. "+c.woj:"");
+  if(known)el.querySelector(".pop").textContent=opisW(game.w,wart(c));
   el.querySelector(".wiecejBtn").onclick=()=>answer(known?-1:1);
 }
-function startGame(){
-  const pool=CITIES.filter(c=>ZP.wZakresie(c,ZP.zakresStan($("scope")))&&ZP.wObszarze(c));
-  if(pool.length<10){$("datastate").textContent="Za mało miast na tym poziomie.";return;}
-  game={pool,used:new Set(),streak:0,log:[],busy:false};
-  game.a=pick(pool);game.used.add(game.a);
-  game.b=challenger(game.a);game.used.add(game.b);
-  $("setup").classList.add("hidden");$("summary").classList.add("hidden");
-  $("stats").classList.remove("hidden");$("duel").classList.remove("hidden");
-  $("streak").textContent=0;refreshBest();
+function runda(){
+  const p=$("pytanie");p.textContent=game.w.p;
+  if(game.wsk){const m=document.createElement("small");m.textContent=game.w.n+" · "+MapaDane.zrodlo(game.w);p.appendChild(m);}
   fill($("cardA"),game.a,true);fill($("cardB"),game.b,false);
 }
-function countUp(el,to){
+function startGame(){
+  const miasta=temat()==="miasta",lista=miasta?CITIES:GMINY||[];
+  const pool=lista.filter(c=>ZP.wZakresie(c,ZP.zakresStan($("scope")))&&ZP.wObszarze(c));
+  if(pool.length<(miasta?10:4)){$("datastate").textContent="Za mało "+(miasta?"miast":"gmin")+" na tym poziomie. Dodaj inną wielkość albo więcej województw.";ZP.komunikat?.($("datastate").textContent);return;}
+  game={pool,used:new Set(),streak:0,log:[],busy:false,poz:new Map(),w:null,wsk:null};
+  if(!miasta)game.wsk=wskazniki().filter(w=>w.gra&&(temat()==="miks"||w.d===temat()));
+  let ok=false;
+  for(let proba=0;proba<20&&!ok;proba++){game.used.clear();game.a=pick(pool);game.used.add(miasta?game.a:game.a.k);ok=nastepna(game.a);}
+  if(!ok){$("datastate").textContent="Za mało danych na tym poziomie.";return;}
+  $("setup").classList.add("hidden");$("summary").classList.add("hidden");
+  ["stats","duel","pytanie"].forEach(id=>$(id).classList.remove("hidden"));
+  $("streak").textContent=0;refreshBest();runda();
+}
+let WSK=[];MapaDane.zaladuj().then(d=>{WSK=d.wskazniki;}).catch(()=>{});
+const wskazniki=()=>WSK;
+function countUp(el,to,w){
   const t0=performance.now(),d=700;
-  const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.innerHTML=fmt(to*e)+"<small>mieszkańców</small>";if(p<1)requestAnimationFrame(step);};
+  // liczymy w dokładności wskaźnika, na końcu zawsze dokładna wartość
+  const krok=10**(w.m||0);
+  const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=opisW(w,p<1?Math.round(to*e*krok)/krok:to);if(p<1)requestAnimationFrame(step);};
   requestAnimationFrame(step);
 }
 function answer(dir){
   if(game.busy)return;game.busy=true;
-  const a=game.a,b=game.b,ok=(b.pop>a.pop?1:-1)===dir;
+  const a=game.a,b=game.b,w=game.w,va=wart(a),vb=wart(b),ok=(vb>va?1:-1)===dir;
   const card=$("cardB");
   card.querySelector(".q").remove();
   document.querySelectorAll(".wiecejBtn").forEach(x=>x.remove());
-  const pop=document.createElement("div");pop.className="pop";card.appendChild(pop);countUp(pop,b.pop);
+  const pop=document.createElement("div");pop.className="pop";card.appendChild(pop);countUp(pop,vb,w);
   card.classList.add(ok?"good":"bad");
-  game.log.push({a,b,ok});
+  game.log.push({a,b,ok,w,va,vb});
   if(ok){
     game.streak++;$("streak").textContent=game.streak;
     setTimeout(()=>{
-      game.a=b;game.b=challenger(b);
-      if(!game.b)return endGame(true);
-      game.used.add(game.b);
-      fill($("cardA"),game.a,true);fill($("cardB"),game.b,false);
+      game.a=b;
+      if(!nastepna(b))return endGame(true);
+      runda();
       $("cardB").classList.add("enter");
       game.busy=false;
-    },1100);
-  }else setTimeout(()=>endGame(false),1300);
+    },game.wsk?1500:1100);
+  }else setTimeout(()=>endGame(false),game.wsk?1900:1300);
 }
 function endGame(all){
   const k=bestKey(),best=+(localStorage.getItem(k)||0),rec=game.streak>best;
   if(rec)localStorage.setItem(k,game.streak);
   refreshBest();
-  $("duel").classList.add("hidden");
-  const last=game.log[game.log.length-1];
+  $("duel").classList.add("hidden");$("pytanie").classList.add("hidden");
   const s=$("summary");
   s.innerHTML='<div class="score">'+game.streak+' <span>'+(game.streak===1?"trafienie":"z rzędu")+'</span></div>'
     +'<p class="sub"></p>'
-    +'<div class="btnrow"><button class="ghost" id="setBtn">Zmień poziom</button><button class="big" id="againBtn">Jeszcze raz</button></div>'
+    +'<div class="btnrow"><button class="ghost" id="setBtn">Zmień temat</button><button class="big" id="againBtn">Jeszcze raz</button></div>'
     +'<div class="rows"></div>';
-  s.querySelector(".sub").textContent=(all?"Skończyły się miasta na tym poziomie. ":"")+(rec?"Nowy rekord.":"Rekord na tym poziomie: "+Math.max(best,game.streak)+".");
+  s.querySelector(".sub").textContent=(all?"Skończyły się pary na tym poziomie. ":"")+(rec?"Nowy rekord.":"Rekord na tym poziomie: "+Math.max(best,game.streak)+".");
   const rows=s.querySelector(".rows");
   game.log.slice().reverse().forEach(r=>{
     const d=document.createElement("div");d.className="r";
     d.innerHTML='<span class="nm"><b></b><small></small></span><span class="pt"></span>';
-    d.querySelector("b").textContent=r.b.name+(r.b.pop>r.a.pop?" > ":" < ")+r.a.name;
-    d.querySelector("small").textContent=fmt(r.b.pop)+" i "+fmt(r.a.pop)+" mieszkańców";
+    d.querySelector("b").textContent=r.b.name+(r.vb>r.va?" > ":" < ")+r.a.name;
+    d.querySelector("small").textContent=(r.w===LUDNOSC?"":r.w.n+": ")+opisW(r.w,r.vb)+" i "+opisW(r.w,r.va)+(r.w===LUDNOSC?"":" ("+MapaDane.zrodlo(r.w)+")");
     const pt=d.querySelector(".pt");pt.textContent=r.ok?"✓":"✗";pt.className="pt "+(r.ok?"ok":"no");
     rows.appendChild(d);
   });
@@ -182,7 +237,17 @@ document.addEventListener("keydown",e=>{
   if(!game||game.busy||$("duel").classList.contains("hidden"))return;
   if(e.key==="ArrowUp")answer(1);if(e.key==="ArrowDown")answer(-1);
 });
-ZP.kreatorGry({klucz:"wiecej",kroki:["pojedynek","obszar","wielkosc"]});
+const ik=(d,k)=>'<svg viewBox="0 0 48 48" width="46" height="46" fill="'+(k||"none")+'" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+ZP.kreatorGry({klucz:"wiecej",tytulWielkosci:w=>(w.wybor.temat||"miasta")==="miasta"?"Jakie miasta?":"Jak duże gminy?",kroki:[
+  {pole:"temat",tytul:"O co pytamy?",opis:"Miasta według liczby mieszkańców albo gminy według danych z mapapolski.com.",domyslny:"miasta",auto:true,opcje:[
+    {v:"miasta",t:"Miasta",opis:"mieszkańcy",ilu:ik('<path fill="#F5B82E" d="M6 42V20l9-7 9 7v22z"/><path fill="#fff" d="M24 42V8h18v34z"/><path d="M30 16h6M30 24h6M30 32h6M12 28h6"/>')},
+    {v:"ludzie",t:"Ludzie",opis:"wiek, szkoła, władza",ilu:ik('<circle cx="18" cy="15" r="7" fill="#F5B82E"/><path fill="#E84A3C" d="M5 41c0-9 5-14 13-14s13 5 13 14z"/><circle cx="35" cy="18" r="5" fill="#fff"/><path d="M34 28c6 0 9 5 9 13"/>')},
+    {v:"pieniadze",t:"Pieniądze",opis:"budżet i długi",ilu:ik('<ellipse cx="24" cy="34" rx="15" ry="7" fill="#F5B82E"/><path fill="#F5B82E" d="M9 25v9M39 25v9"/><ellipse cx="24" cy="25" rx="15" ry="7" fill="#F5B82E"/><ellipse cx="24" cy="15" rx="15" ry="7" fill="#FFE39A"/>')},
+    {v:"przyroda",t:"Przyroda",opis:"pogoda i powietrze",ilu:ik('<circle cx="33" cy="15" r="8" fill="#F5B82E"/><path fill="#fff" d="M13 38a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1 0 13z"/>')},
+    {v:"miejsce",t:"Na miejscu",opis:"sklepy, kolej, noclegi",ilu:ik('<path fill="#E84A3C" d="M24 44S9 30 9 19a15 15 0 0 1 30 0c0 11-15 25-15 25z"/><circle cx="24" cy="19" r="6" fill="#fff"/>')},
+    {v:"miks",t:"Miks",opis:"wszystko naraz",ilu:ik('<rect x="8" y="8" width="32" height="32" rx="8" fill="#fff"/><g fill="#3A2A14"><circle cx="17" cy="17" r="2"/><circle cx="31" cy="17" r="2"/><circle cx="24" cy="24" r="2"/><circle cx="17" cy="31" r="2"/><circle cx="31" cy="31" r="2"/></g>')}]},
+  "pojedynek","obszar","wielkosc"]});
+$("temat").onchange();
 ZP.fitViewport();ZP.registerSW();
 </script>
 </body>

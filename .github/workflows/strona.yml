@@ -7,7 +7,7 @@ on:
   push:
     branches: [main, test]
   workflow_run:
-    workflows: ["Baza encyklopedii", "Środki miast (urzędy)", "Granice gmin (PRG)", "Dane gier (herby, rzeki)", "Dane kart gmin", "Herby klubów piłkarskich", "Zdjęcia miast: wybór z panelu", "Zdjęcia miast (Co to za miasto?)", "Odkrycia (przeliczenie po poprawkach)", "Odkrycia (ludzie, zabytki, wydarzenia, drogi)"]
+    workflows: ["Baza encyklopedii", "Środki miast (urzędy)", "Granice gmin (PRG)", "Dane gier (herby, rzeki)", "Dane kart gmin", "Dane z mapapolski.com", "Herby klubów piłkarskich", "Zdjęcia miast: wybór z panelu", "Zdjęcia miast (Co to za miasto?)", "Odkrycia (przeliczenie po poprawkach)", "Odkrycia (ludzie, zabytki, wydarzenia, drogi)"]
     types: [completed]
   workflow_dispatch:
 permissions:

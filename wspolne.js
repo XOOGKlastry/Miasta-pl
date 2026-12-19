@@ -270,6 +270,7 @@ function fanfary(){
 function obserwujKoniec(){
   const sprawdz=()=>{
     const s=sesja;sesja={ok:0,wszystkie:0};
+    if(POJ){setTimeout(koniecRundyPoj,500);return;} // pojedynek: kolej drugiego gracza albo wspólny wynik; karty dopiero po „Koniec”
     if(s.wszystkie>=3&&s.ok/s.wszystkie>=0.8)setTimeout(fanfary,250);
     // PolandBall podsumowuje rundę (nie komentuje pojedynczych odpowiedzi)
     if(window.PB&&s.wszystkie>=1){const q=s.ok/s.wszystkie;
@@ -310,7 +311,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=29";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=30";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
@@ -465,7 +466,7 @@ function koniecRundyPoj(){
     POJ.wyniki[1]=w;Math.random=LOS;
     const [a,b]=POJ.wyniki,remis=a===b,wyg=a>b?1:2;
     planszaPoj('<b>'+(remis?"Remis!":"Wygrywa gracz "+wyg+"!")+'</b><div class="tabela"><div class="'+(wyg===1&&!remis?"lider":"")+'"><span>Gracz 1</span><strong>'+fmt(a)+'</strong></div><div class="'+(wyg===2&&!remis?"lider":"")+'"><span>Gracz 2</span><strong>'+fmt(b)+'</strong></div></div>',
-      [{t:"Koniec",f:()=>{POJ=null;znaczek();}},{t:"Rewanż",glowny:true,f:()=>{POJ={gracz:1,seed:(LOS()*1e9)|0,wyniki:[]};znaczek();ziarno(POJ.seed);odliczPoj("Gracz 1",()=>{const b=document.getElementById("againBtn");if(b)b.click();});}}]);
+      [{t:"Koniec",f:()=>{POJ=null;znaczek();kartyPoGrze();}},{t:"Rewanż",glowny:true,f:()=>{POJ={gracz:1,seed:(LOS()*1e9)|0,wyniki:[]};znaczek();ziarno(POJ.seed);odliczPoj("Gracz 1",()=>{const b=document.getElementById("againBtn");if(b)b.click();});}}]);
     if(!remis)setTimeout(fanfary,300);
   }
 }
@@ -520,7 +521,7 @@ function kreatorGry(cfg){
       }).join(""):'<div class="datastate">Wczytywanie mapy…</div>')+'</div>';
       dalej=w.woj.length>0;
     }else if(krok==="wielkosc"){
-      tyt="Jakie miasta?";pod="Można zaznaczyć kilka naraz.";
+      tyt=cfg.tytulWielkosci?cfg.tytulWielkosci(w):"Jakie miasta?";pod="Można zaznaczyć kilka naraz.";
       tresc='<div class="kr-karty trzy">'+[["m","Małe","do 20 tys."],["s","Średnie","20 do 100 tys."],["d","Duże","ponad 100 tys."]].map(([v,t,o])=>
         '<button class="kr-karta maly'+(w.wielkosc.indexOf(v)>=0?" wybrana":"")+'" data-v="'+v+'">'+ILU[v]+'<b>'+t+'</b><small>'+o+'</small></button>').join("")+'</div>';
       dalej=w.wielkosc.length>0;
@@ -944,7 +945,7 @@ function obserwujJoker(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",obserwujJoker);else setTimeout(obserwujJoker,0);
 // maskotka PolandBall: ładowana na każdej stronie z grą, reaguje na odpowiedzi
-(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=4";document.head.appendChild(s);})();
+(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=5";document.head.appendChild(s);})();
 function zapisz(kind,id,ok,cicho){
   if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;seriaOdp(ok);}
   if(ok&&kind!=="wymienianie"&&GMINNE.indexOf(kind)<0)punktyMonet(kind);

@@ -1,25 +1,40 @@
 # PolskoZnawca — Cudze chwalicie, a Polskę znacie?
 
-Trzynaście gier, wyzwanie dnia i ekran statystyk w jednej aplikacji (PWA), same statyczne pliki, bez backendu i bez build stepu.
+Gra o geografii Polski na telefon i komputer (PWA). Statyczne HTML, JS i CSS bez kroku budowania; ranking, pojedynki i Podbój Polski działają na Supabase.
 
-| plik | gra |
+- Gra: https://xoogklastry.github.io/Miasta-pl/
+- Wersja testowa (gałąź `test`): https://xoogklastry.github.io/Miasta-pl/test/
+- Mapa, z której pochodzą wskaźniki gmin: https://xoogklastry.github.io/plots/mapapolski/
+
+## Jak uruchomić
+
+```
+python -m http.server 8765        # strona: http://localhost:8765
+node --test tests/*.test.cjs      # testy, Node 22
+```
+
+## Jak jest zbudowana
+
+| obszar | pliki |
 | --- | --- |
-| `index.html` | menu z kafelkami gier i rekordami |
-| `miasta.html` | **Miasta na czas**: wpisujesz lub mówisz nazwy miast, każde zapala się na mapie |
-| `zdjecie.html` | **Skąd to zdjęcie?**: kadr Esri World Imagery, zgadujesz miasto |
-| `tablice.html` (+ `tablice-*.js`) | **Tablice rejestracyjne**: quiz wyróżników powiatów |
-| `herb.html` | **Jaki to herb?**: herb miasta i cztery odpowiedzi |
-| `gdzie.html` | **Gdzie to jest?**: wskazujesz miasto na pustej mapie |
-| `ksztalt.html` | **Kształt powiatu**: sam kontur powiatu |
-| `dzis.html` | **Wyzwanie dnia**: 5 pytań, ten sam zestaw dla wszystkich |
-| `sasiedzi.html` | **Graniczą czy nie?** |
-| `zoom.html` | **Zoom out** |
-| `powiaty.html` | **Wymień powiaty** |
-| `rzeki.html` | **Nad jaką rzeką?** |
-| `slepa.html` | **Ślepa mapa** |
-| `turniej.html` | **Turniej** |
-| `statystyki.html` | **Statystyki** |
-| `wiecej.html` | **Więcej czy mniej?** |
+| Plansza przygód i poziomy | `index.html`, `saga.js`, `poziom.js` |
+| Silnik pytań (wyzwanie dnia, własna gra, walka na żywo) | `wyzwanie.html`, `walka.js` |
+| Wspólne narzędzia gier | `wspolne.js` (obiekt `ZP`), `wspolne.css`, `plansza.css` |
+| Karty gmin | `karty.js`, `karty.html`, `karta-w-ciemno.*` |
+| Podbój Polski | `podboj*.js`, `podboj.html`, `supabase/migrations/` |
+| Encyklopedia | `encyklopedia.html`, `baza.json` |
+| Dane z mapapolski.com | `mapa-dane.js`, `mapa-dane.json`, `narzedzia/dane_mapapolski.py` |
+| Przejście mapa ↔ gra | `przejscie.js` (ten sam plik jest w projekcie mapy) |
+| Maskotka i ikony | `polandball.js`, `narzedzia/ikony.py` |
+| Źródła danych, licencje, prywatność | `informacje.html` |
+
+## Wdrożenie u kogoś innego
+
+1. Adres mapy jest w jednym miejscu kodu (`MAPA` w `mapa-dane.js`) i w trzech odnośnikach (`gry.html`, `profil.html`, `informacje.html`). Adres gry jest w znacznikach `og:` na stronach.
+2. Serwer graczy: własny projekt Supabase, migracje z `supabase/migrations/` i nowe wartości w `online-config.js` oraz `telemetria.js`. Bez tego gra działa, ale bez rankingu i pojedynków.
+3. Przed udostępnieniem: opublikować aplikację OAuth Google, podać administratora danych i kontakt w `informacje.html`, dodać usuwanie konta z serwera, ustalić licencję kodu.
+
+## Historia zmian i szczegóły gier
 
 W **Miastach na czas** nie ma wyboru małe/średnie/duże — gra idzie przez wszystkie miasta. Zdjęcia lotnicze startują od Esri.
 

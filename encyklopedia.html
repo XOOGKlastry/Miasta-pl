@@ -3,14 +3,25 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Encyklopedia · PolskoZnawca</title>
+<meta name="description" content="Encyklopedia 2479 gmin, 380 powiatów i 16 województw: ludność, powierzchnia, wskaźniki i karty." />
+<link rel="icon" href="icon.svg?v=15" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="PolskoZnawca" />
+<meta property="og:title" content="Encyklopedia · PolskoZnawca" />
+<meta property="og:description" content="Encyklopedia 2479 gmin, 380 powiatów i 16 województw: ludność, powierzchnia, wskaźniki i karty." />
+<meta property="og:url" content="https://xoogklastry.github.io/Miasta-pl/encyklopedia.html" />
+<meta property="og:image" content="https://xoogklastry.github.io/Miasta-pl/icon-512.png" />
+<meta property="og:locale" content="pl_PL" />
 <meta name="theme-color" content="#FFF6E0" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=23" />
+<link rel="stylesheet" href="wspolne.css?v=24" />
 <style>
 .zakladki{display:flex;gap:6px;flex:none}
 .zakladki button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--ink-2);font-weight:700;font-size:14px}
@@ -58,6 +69,7 @@
 .osadzona #zamknij{visibility:hidden}
 .app>header{min-width:0}.app>header h1{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.app>header .round{flex:none;white-space:nowrap}@media (max-width:440px){.app>header .round{display:none}}
 #wsk b{font-size:18px}
+.zm-dzial{margin:14px 0 6px;font-size:14px}.zm-zr{display:block;margin-top:2px;font-size:11px}.zm-mapa{display:grid;place-items:center;margin-top:14px;text-decoration:none}
 .enc-karta{display:flex;flex-direction:column;align-items:center;gap:10px}
 .enc-karta .kk-pelna{width:min(84vw,320px)}
 .enc-karta .obrot{animation:encObrot .45s cubic-bezier(.3,1.3,.5,1) both}
@@ -95,8 +107,9 @@
 <section class="karta" id="karta"><div class="wnetrze" id="kartaW"></div></section>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=29"></script>
-<script src="karty.js?v=29"></script>
+<script src="wspolne.js?v=30"></script>
+<script src="karty.js?v=30"></script>
+<script src="mapa-dane.js?v=1"></script>
 <script>
 const {$,fmt}=ZP;
 let B={w:[],p:[],g:[]},IDX={},RZEKI={},MIEJSCA={},HERBY={},zakladka="g";
@@ -203,7 +216,7 @@ async function otworz(id,bezHistorii){
     +(x.rodzaj==="g"?'<div class="sekcja"><h3>Karta gminy</h3><div class="enc-karta" id="encKarta"><p class="enc-stan">Wczytywanie karty…</p></div></div>':'')
     +(x.rodzaj==="p"?'<div class="sekcja"><h3>Karty gmin w powiecie</h3><div class="enc-siatka" id="encKarty"><p class="enc-stan">Wczytywanie kart…</p></div></div>':'')
     +'<div class="mapki"><svg class="ks" id="mKs" preserveAspectRatio="xMidYMid meet"></svg><svg class="pl" id="mPl" preserveAspectRatio="xMidYMid meet"></svg></div>'
-    +'<div id="wGrach"></div><div class="sekcja" id="dzieci"></div>'
+    +(x.rodzaj==="g"?'<div class="sekcja" id="zMapy"></div>':'')+'<div id="wGrach"></div><div class="sekcja" id="dzieci"></div>'
     +'<div class="akcje">'+(x.wiki?'<a class="big" target="_blank" rel="noopener" href="'+x.wiki+'">Wikipedia</a>':'<a class="ghost" target="_blank" rel="noopener" href="https://pl.wikipedia.org/w/index.php?search='+encodeURIComponent(x.pelna)+'">Szukaj w Wikipedii</a>')+'</div>';
   W.querySelector("h2").textContent=x.n;
   // okruchy: województwo › powiat
@@ -226,6 +239,7 @@ async function otworz(id,bezHistorii){
   $("zamknij").onclick=()=>{if(OSADZONA&&history.length<2){$("karta").classList.remove("otwarta");history.replaceState(null,"",location.pathname+location.search);}else history.back();};
   $("karta").classList.add("otwarta");$("karta").scrollTop=0;
   kartyJednostki(x,id);
+  if(x.rodzaj==="g")daneZMapy(x);
   // mapki
   const [f,woje]=await Promise.all([geometria(x),ZP.loadWoj()]);
   if(!f)return;
@@ -239,6 +253,17 @@ async function otworz(id,bezHistorii){
   }
   $("mPl").setAttribute("viewBox","0 0 300 "+PL.H.toFixed(0));$("mPl").innerHTML=s;
   if(!pow){const a=pole(f);$("kPow").textContent=fmt(a)+" km²";if(x.ludnosc)$("kGest").textContent=fmt(x.ludnosc/a)+" os./km²";}
+}
+/* ---------- wskaźniki z mapapolski.com, pogrupowane w działy ---------- */
+async function daneZMapy(x){
+  const el=$("zMapy");if(!el)return;
+  let D;try{D=await MapaDane.zaladuj();}catch(e){el.remove();return;}
+  if(!el.isConnected)return;
+  const l=MapaDane.gmina(x.k);if(!l.length){el.remove();return;}
+  el.innerHTML='<h3>Więcej o gminie</h3>'+Object.entries(D.dzialy).map(([d,n])=>{
+    const t=l.filter(q=>q.w.d===d);
+    return t.length?'<h4 class="zm-dzial">'+n+'</h4><div class="kafle">'+t.map(q=>'<div>'+q.w.n+'<b>'+MapaDane.tekst(q.w,q.v)+'</b><small class="zm-zr">'+MapaDane.zrodlo(q.w)+'</small></div>').join("")+'</div>':"";
+  }).join("")+'<a class="big zm-mapa" data-przejscie="#043FC0"'+(window.top!==window?' target="_blank" rel="noopener"':'')+' href="'+MapaDane.adres(x.k)+'">Zobacz gminę na mapie Polski</a>';
 }
 /* ---------- karty gmin: wszystkie widoczne w encyklopedii, także te jeszcze niezdobyte ---------- */
 let KD=null;

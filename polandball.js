@@ -2,14 +2,16 @@
    PB.svg(mina)              – sama kulka: "zwykla", "radosc", "smutek", "zdziwienie", "mrugniecie"
    PB.dymek(el, tekst, opcje) – kulka z dymkiem w podanym miejscu (opcje.mina, opcje.strona "lewa"/"prawa")
    PB.reakcja(ok)            – krótka reakcja po odpowiedzi w grze (wyskakuje z lewego dolnego rogu)
-   Kulka ma kanoniczny wygląd: biała góra, czerwony dół, sympatyczne oczy ze źrenicami. */
+   Kulka ma kanoniczny wygląd: biała góra, czerwony dół, sympatyczne oczy ze źrenicami. Oczy widać zawsze, w każdej minie i w każdym rozmiarze
+   (ikony z tym samym rysunkiem robi narzedzia/ikony.py). */
 window.PB=(function(){
   let nr=0;
   // oczy: białka z czarnymi źrenicami i błyskiem; miny zmieniają kształt
   function oczy(mina){
     const o='stroke="#2B1D0E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
     const oko=(x,y,rx,ry,dx)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="#fff" '+o+'/><g class="pb-zr"><ellipse cx="'+(x+(dx||1.2))+'" cy="'+(y+1.6)+'" rx="'+(rx*.48)+'" ry="'+(ry*.5)+'" fill="#1D140A"/><circle cx="'+(x+(dx||1.2)-1.2)+'" cy="'+(y-.4)+'" r="'+(rx*.2)+'" fill="#fff"/></g>';
-    if(mina==="radosc")return '<path d="M27 40q5-7 10 0M45 40q5-7 10 0" fill="none" '+o+'/>';
+    // radość: szeroko otwarte oczy i uniesione brwi (wcześniej same łuki, czyli kulka bez oczu)
+    if(mina==="radosc")return '<g class="pb-oczy">'+oko(32,41,6.4,8)+oko(50,41,6.4,8)+'</g><path d="M27 29q5-4 10-1M45 28q5-3 10 1" fill="none" '+o+'/>';
     if(mina==="smutek")return '<g class="pb-oczy">'+oko(32,41,5.4,6.2,0)+oko(50,41,5.4,6.2,0)+'</g><path d="M26 32l10 3M56 32l-10 3" fill="none" '+o+'/>';
     if(mina==="zdziwienie")return '<g class="pb-oczy">'+oko(32,39,7,8)+oko(50,39,7,8)+'</g>';
     if(mina==="mrugniecie")return oko(32,40,5.6,7.2)+'<path d="M45 41q5-5 10 0" fill="none" '+o+'/>';
@@ -44,7 +46,7 @@ window.PB=(function(){
 @keyframes pbOdbicie{0%,100%{transform:translateY(0) rotate(0)}12%{transform:translateY(-5px) rotate(-3deg)}25%{transform:translateY(0) rotate(0)}37%{transform:translateY(-5px) rotate(3deg)}50%{transform:translateY(0) rotate(0)}
  62%{transform:translateY(1px) scale(1.04,.96)}70%{transform:translateY(-16px) rotate(-6deg)}78%{transform:translateY(-16px) rotate(6deg)}86%{transform:translateY(0) scale(1.05,.95)}92%{transform:translateY(-3px)}}
 @keyframes pbCien{0%,25%,50%,100%{transform:scale(1);opacity:.18}12%,37%{transform:scale(.85);opacity:.13}70%,78%{transform:scale(.55);opacity:.08}}
-@keyframes pbMrug{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes pbMrug{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.35)}}
 @keyframes pbRozglad{0%,20%,100%{transform:translateX(0)}28%,40%{transform:translateX(-2.2px)}50%,62%{transform:translateX(2.2px)}70%{transform:translate(0,-1px)}}
 /* dymek: miękkie zaokrąglenia, delikatny gradient i cień, ogonek z czystym obrysem, tekst pisany na oczach */
 .pb-dymek{position:relative;max-width:260px;background:linear-gradient(180deg,#FFFDF6,#FFF1D3);color:#3A2A14;border:2.5px solid #3A2A14;border-radius:18px;box-shadow:0 3px 0 #3A2A14,0 10px 18px rgba(58,42,20,.16);padding:9px 14px;font:800 14px/1.35 Rubik,system-ui,sans-serif;margin-bottom:24px;animation:pbDymek .45s cubic-bezier(.3,1.6,.5,1) both}

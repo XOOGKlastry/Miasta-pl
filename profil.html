@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Profil · PolskoZnawca</title>
+<meta name="description" content="Twój profil gracza, wyniki i ustawienia." />
+<link rel="icon" href="icon.svg?v=15" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="PolskoZnawca" />
+<meta property="og:title" content="Profil · PolskoZnawca" />
+<meta property="og:description" content="Twój profil gracza, wyniki i ustawienia." />
+<meta property="og:url" content="https://xoogklastry.github.io/Miasta-pl/profil.html" />
+<meta property="og:image" content="https://xoogklastry.github.io/Miasta-pl/icon-512.png" />
+<meta property="og:locale" content="pl_PL" />
 <meta name="theme-color" content="#FFF6E0" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-192.png" />
@@ -53,7 +64,7 @@
 .wiersz.akt .zn{background:var(--ziel);color:#fff}
 .wiersz.wybierz .zn{background:var(--zolt)}
 .wiersz.grozne,.wiersz.grozne div b{color:var(--czer)}
-.wiersz[disabled]{opacity:.7}
+.wiersz[disabled]{opacity:.7}.wiersz[hidden]{display:none}
 /* podbój */
 .imperium[hidden]{display:none}
 .imperium{display:flex;align-items:center;gap:12px;padding:12px}
@@ -79,7 +90,7 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="gora"><img id="ikonaProfil" src="icon.svg?v=14" alt="" width="36" height="36" style="border-radius:10px;border:3px solid var(--braz)"><h1>Profil<small>Twój gracz i ustawienia</small></h1></header>
+  <header class="gora"><img id="ikonaProfil" src="icon.svg?v=15" alt="" width="36" height="36" style="border-radius:10px;border:3px solid var(--braz)"><h1>Profil<small>Twój gracz i ustawienia</small></h1></header>
   <main class="tresc">
     <section class="pole gracz" aria-label="Twój gracz">
       <button class="awatar" id="awatar" type="button" aria-label="Zmień awatar" aria-expanded="false" aria-controls="awatary"></button>
@@ -144,7 +155,9 @@
       <button class="wiersz" id="motyw" type="button"><span class="ik">🎨</span><div><b>Wygląd gier</b><small id="motywNazwa"></small></div><span class="str">›</span></button>
       <a class="wiersz" href="statystyki.html"><span class="ik">📊</span><div><b>Szczegółowe statystyki</b><small>co już umiesz, a co warto powtórzyć</small></div><span class="str">›</span></a>
       <a class="wiersz" href="encyklopedia.html"><span class="ik">📖</span><div><b>Encyklopedia</b><small>województwa, powiaty, gminy i ich karty</small></div><span class="str">›</span></a>
-      <a class="wiersz" href="admin.html"><span class="ik">🛠️</span><div><b>Panel admina</b><small>zdjęcia, herby, rzeki, ciekawostki</small></div><span class="str">›</span></a>
+      <a class="wiersz" data-przejscie="#043FC0" href="https://xoogklastry.github.io/plots/mapapolski/"><span class="ik">🗺️</span><div><b>mapapolski.com</b><small>wszystkie gminy na mapie, wykresy i rekordy</small></div><span class="str">›</span></a>
+      <a class="wiersz" href="informacje.html"><span class="ik">ℹ️</span><div><b>O grze</b><small>źródła danych, licencje i prywatność</small></div><span class="str">›</span></a>
+      <a class="wiersz" id="adminLink" hidden href="admin.html"><span class="ik">🛠️</span><div><b>Panel admina</b><small>zdjęcia, herby, rzeki, ciekawostki</small></div><span class="str">›</span></a>
       <button class="wiersz grozne" id="usun" type="button"><span class="ik">🗑️</span><div><b>Usuń moje dane z tego urządzenia</b><small>profil, postęp, kolekcja i rekordy</small></div></button>
     </section>
     <p class="stopka" id="wersja"></p>
@@ -160,7 +173,7 @@
 <script>(function(){const vv=window.visualViewport;const fit=()=>document.documentElement.style.setProperty("--app-h",(vv?vv.height:innerHeight)+"px");(vv||window).addEventListener("resize",fit);fit();})();</script>
 <script src="instaluj.js"></script>
 <script src="online-config.js"></script><script src="online.js?v=9"></script><script src="konto.js"></script>
-<script src="wspolne.js?v=29"></script>
+<script src="wspolne.js?v=30"></script>
 <script src="naglowek.js?v=4"></script>
 <script>
 const {$,fmt}=ZP;
@@ -232,7 +245,9 @@ const mot=()=>{try{return localStorage.getItem("motyw")||"plansza";}catch(e){ret
 $("motywNazwa").textContent=mot()==="plansza"?"jasny, jak plansza (stuknij, żeby zmienić na ciemny)":"ciemny (stuknij, żeby zmienić na jasny)";
 $("motyw").onclick=()=>{localStorage.setItem("motyw",mot()==="plansza"?"ciemny":"plansza");location.reload();};
 $("usun").onclick=()=>{if(confirm("Usunąć profil, postęp, kolekcję i rekordy z tego urządzenia? Tego nie da się cofnąć.")){Konto.usunDane();location.href="./";}};
-$("wersja").textContent="PolskoZnawca · wersja testowa";
+// panel admina widzi tylko ten, kto zapisał w nim swój klucz na tym urządzeniu
+$("adminLink").hidden=!(localStorage.getItem("admin-klucz")||localStorage.getItem("admin-token"));
+$("wersja").textContent="PolskoZnawca"+(/\/test\//.test(location.pathname)?" · wersja testowa":"");
 gracz();kafle();konto();imperium();ZP.registerSW();
 </script>
 <script>(function(){const i=document.getElementById("ikonaProfil");if(!i)return;let n=0,t=0;

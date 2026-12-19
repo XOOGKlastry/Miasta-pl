@@ -34,6 +34,10 @@ Właściciel: Dawid (specjalista GIS). Rozmawiamy po polsku. W odpowiedziach nie
 - `online.js`, `online-config.js`, `ranking.html`, `logowanie.html`: konta i ranking w Supabase.
 
 ## Dane
+- Wskaźniki z mapapolski.com (od 19.12.2026): `narzedzia/dane_mapapolski.py` bierze z opublikowanych plików mapy wybrane wskaźniki (lista `WSKAZNIKI` w skrypcie) i zapisuje `mapa-dane.json`; automat `dane-mapapolski.yml` raz w miesiącu. Używają ich encyklopedia („Więcej o gminie”), „Więcej czy mniej?” (działy: Ludzie, Pieniądze, Przyroda, Na miejscu, Miks) i tabela źródeł w `informacje.html`. Nie wpływają na OVR ani rzadkość kart. Zadłużenie gmin (MF, 2024) jest już w tych danych, ale w kartach nadal jest wstrzymane: włączenie zmieni OVR miast, więc decyduje Dawid.
+- Maskotka zawsze ma oczy ze źrenicami: ikony i `kulka.svg` robi `narzedzia/ikony.py`, miny są w `polandball.js`, pilnuje tego test.
+- `przejscie.js`: animowane przejście gra ↔ mapa (odnośnik z atrybutem `data-przejscie="#kolor"`). Ten sam plik leży w projekcie mapy (`docs/mapapolski/przejscie.js`), zmiany trzeba robić w obu.
+- Panel admina w profilu widać tylko na urządzeniu, na którym zapisano klucz admina albo token (`admin-klucz`, `admin-token`).
 - Gra wczytuje lekkie granice: `powiaty-lekkie.json` (25% punktów, kwantyzacja 1e5, sąsiedztwo jak w pełnym pliku) i `woj-lekkie.json`; pełne `powiaty.topojson` i `woj.geojson` zostają dla narzędzi i testów (przeliczenie: `narzedzia/powiaty_lekkie.sh`, mapshaper). Tła planszy (`grafiki/plansza/*.webp`) wczytują się dopiero blisko ekranu (`wczytujTla` w `index.html`). Pomiar 1,6 Mb/s: wyzwanie 3,1 MB/16 s → 0,7 MB/3,5 s, plansza 4,4 MB → 0,8 MB, Podbój 2,6 MB/15 s → 0,26 MB/2,3 s.
 - `baza.json` (encyklopedia: województwa, powiaty, gminy z GUS), `karty-dane.json` (wskaźniki kart z GUS BDL), `karty-geo.json` (odległość do najbliższej stolicy województwa), `centra.json` (urzędy miast), `drogi.json` (OSM), `ciekawostki.json` (easter eggi na kartach, klucz TERYT).
 - Automaty GitHub Actions w `.github/workflows/` odświeżają dane (np. `karty-dane.yml` uruchamia `narzedzia/uzupelnij_karty.py`). Limit anonimowy GUS BDL: 100 zapytań na 15 minut.
