@@ -81,7 +81,7 @@
 <p class="drobne">Inni gracze widzą tylko Twój pseudonim, nigdy e-mail. Grać możesz też bez konta. <a href="informacje.html#prywatnosc">Prywatność</a></p>
 </main></div>
 <script src="online-config.js"></script><script src="online.js?v=10"></script><script src="postep.js?v=1"></script>
-<script src="przejscie.js?v=1"></script>
+<script src="przejscie.js?v=1"></script><script src="instaluj.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 let nowe=false,adres="";
@@ -113,7 +113,8 @@ async function poZalogowaniu(){
   $("zapis").textContent=problem?"Postęp jest na razie tylko na tym urządzeniu.":"Postęp zapisany"+(k?" o "+new Date(k).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"}):"")+". Zapisuje się sam podczas gry.";
   stan(problem,!!problem);return true;
 }
-$("google").onclick=()=>zrob(()=>Online.oauth("google"),"Otwieram Google…");
+// Google nie wpuszcza z przeglądarki wbudowanej w Facebooka czy Messengera: wtedy prosimy o zwykłą przeglądarkę
+$("google").onclick=()=>Instaluj.wbudowana?stan(Instaluj.android?"Google nie działa wewnątrz innej aplikacji. Otwórz tę stronę w Chrome.":"Google nie działa wewnątrz innej aplikacji. Otwórz tę stronę w Safari.",true):zrob(()=>Online.oauth("google"),"Otwieram Google…");
 $("facebook").onclick=()=>zrob(()=>Online.oauth("facebook"),"Otwieram Facebook…");
 $("formularz").onsubmit=e=>{e.preventDefault();const m=$("email").value.trim(),h=$("haslo").value;
   zrob(async()=>{

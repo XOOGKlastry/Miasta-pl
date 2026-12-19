@@ -47,3 +47,14 @@ test('Nic nie skacze: nagłówek i motyw są w HTML, a plik ma jedną wersję w 
       if(wersje.has(p))assert.equal(v,wersje.get(p),p+' w '+f);else wersje.set(p,v);
     }
 });
+
+test('Instalacja: gra ma własny identyfikator i tylko ikony PNG',()=>{
+  // id liczy się od domeny, nie od folderu: "./" dawało ten sam identyfikator grze, wersji testowej i mapie,
+  // więc po instalacji jednej pozostałych nie dało się już zainstalować. Bez id liczy się start_url.
+  const m=json('manifest.webmanifest');
+  assert.equal(m.id,undefined);assert.equal(m.start_url,'./index.html');
+  assert.ok(m.icons.every(i=>i.type==='image/png'));assert.ok(m.icons.some(i=>i.purpose==='maskable'));
+  const sw=fs.readFileSync('sw.js','utf8');
+  for(const f of ['index.html','profil.html','logowanie.html'])assert.match(fs.readFileSync(f,'utf8'),/instaluj\.js\?v=2"/,f);
+  assert.ok(sw.includes('./instaluj.js?v=2'));
+});
