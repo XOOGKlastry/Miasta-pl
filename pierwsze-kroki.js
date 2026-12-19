@@ -16,9 +16,9 @@ window.PK=(function(){
  function styl(){
   if(document.getElementById("pk-styl"))return;const s=document.createElement("style");s.id="pk-styl";
   s.textContent="nav.dol a.pk-zamk{opacity:.45;position:relative}nav.dol a.pk-zamk::after{content:'🔒';position:absolute;top:0;right:calc(50% - 22px);font-size:11px}"
-   +"nav.dol a.pk-nowe{position:relative}nav.dol a.pk-nowe::after{content:'NOWE';position:absolute;top:-6px;right:calc(50% - 30px);background:#E84A3C;color:#fff;border:2px solid #3A2A14;border-radius:999px;font:900 8px/1 Rubik,sans-serif;padding:3px 5px}"
-   +".pk-dymek{position:fixed;left:50%;transform:translateX(-50%);z-index:7000;width:min(92vw,420px);box-sizing:border-box;background:#FFF6E0;color:#3A2A14;border:4px solid #3A2A14;border-radius:18px;box-shadow:0 5px 0 #3A2A14;padding:12px 14px;font:700 15px/1.35 Rubik,system-ui,sans-serif;display:flex;gap:10px;align-items:center;animation:pkW .35s cubic-bezier(.3,1.3,.4,1)}"
-   +".pk-dymek b{font-family:Bungee,Rubik,sans-serif;font-weight:400}.pk-dymek .pk-x{margin-left:auto;flex:none;border:3px solid #3A2A14;border-radius:12px;background:#F5B82E;font:900 14px Rubik,sans-serif;min-height:40px;padding:0 12px;color:#3A2A14;cursor:pointer}"
+   +"nav.dol a.pk-nowe{position:relative}nav.dol a.pk-nowe::after{content:'NOWE';position:absolute;top:-6px;right:calc(50% - 30px);background:#E84A3C;color:#fff;border:2px solid #3A2A14;border-radius:999px;font:900 8px/1 Rubik,RubikZ,sans-serif;padding:3px 5px}"
+   +".pk-dymek{position:fixed;left:50%;transform:translateX(-50%);z-index:7000;width:min(92vw,420px);box-sizing:border-box;background:#FFF6E0;color:#3A2A14;border:4px solid #3A2A14;border-radius:18px;box-shadow:0 5px 0 #3A2A14;padding:12px 14px;font:700 15px/1.35 Rubik,RubikZ,system-ui,sans-serif;display:flex;gap:10px;align-items:center;animation:pkW .35s cubic-bezier(.3,1.3,.4,1)}"
+   +".pk-dymek b{font-family:Bungee,BungeeZ,Rubik,RubikZ,sans-serif;font-weight:400}.pk-dymek .pk-x{margin-left:auto;flex:none;border:3px solid #3A2A14;border-radius:12px;background:#F5B82E;font:900 14px Rubik,RubikZ,sans-serif;min-height:40px;padding:0 12px;color:#3A2A14;cursor:pointer}"
    +"@keyframes pkW{from{opacity:0;transform:translate(-50%,12px)}}@media (prefers-reduced-motion:reduce){.pk-dymek{animation:none}}";
   document.head.appendChild(s);
  }

@@ -1,5 +1,6 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8">
-<script src="telemetria.js?v=2"></script>
+<script src="telemetria.js?v=3"></script>
+<script src="start.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Konto · PolskoZnawca</title>
 <meta name="description" content="Konto gracza PolskoZnawcy: te same karty, gwiazdki i rekordy na telefonie i komputerze." />
 <link rel="icon" href="icon.svg?v=15" type="image/svg+xml" />
@@ -13,16 +14,16 @@
 <meta property="og:locale" content="pl_PL" /><meta name="theme-color" content="#FFF6E0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=4"><link rel="stylesheet" href="plansza-formularze.css?v=1">
+<link rel="stylesheet" href="plansza.css?v=5"><link rel="stylesheet" href="plansza-formularze.css?v=2">
 <style>
 .konto{padding:14px 12px 28px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 .konto .pole{padding:18px 16px;width:100%;max-width:460px;margin:0 auto}
-.konto h2{font-family:Bungee,sans-serif;font-weight:400;font-size:22px;line-height:1.15;margin:0 0 6px;color:var(--braz)}
+.konto h2{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:22px;line-height:1.15;margin:0 0 6px;color:var(--braz)}
 .konto p{margin:0 0 14px;font-weight:700;color:var(--braz-2);font-size:15px;line-height:1.4}
 .witaj{display:flex;align-items:center;gap:12px}.witaj img{width:64px;height:64px;flex:none}.witaj p{margin:0}
 .konto .klocek{width:100%}
 .znak{width:22px;height:22px;flex:none}
-.znak.fb{display:inline-grid;place-items:center;border-radius:50%;background:#1877F2;color:#fff;font:900 15px Rubik,sans-serif}
+.znak.fb{display:inline-grid;place-items:center;border-radius:50%;background:#1877F2;color:#fff;font:900 15px Rubik,RubikZ,sans-serif}
 .lub{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;color:var(--braz-2);margin:14px 0}
 .lub::before,.lub::after{content:"";flex:1;border-top:2px dashed rgba(58,42,20,.3)}
 .przel{display:flex;gap:0;border:3px solid var(--braz);border-radius:14px;overflow:hidden;margin-bottom:14px;background:#fff}
@@ -31,7 +32,7 @@
 .konto form{display:flex;flex-direction:column;gap:12px}
 .konto label{display:flex;flex-direction:column;gap:5px;font-weight:900;font-size:14px;color:var(--braz)}
 .konto label small{font-weight:500;color:var(--braz-2)}
-.konto input{width:100%;min-height:48px;padding:0 12px;border:3px solid var(--braz);border-radius:12px;background:#fff;font:700 16px Rubik,sans-serif;color:var(--braz)}
+.konto input{width:100%;min-height:48px;padding:0 12px;border:3px solid var(--braz);border-radius:12px;background:#fff;font:700 16px Rubik,RubikZ,sans-serif;color:var(--braz)}
 .konto input:focus-visible{outline:3px solid var(--nieb);outline-offset:1px}
 .haslo{position:relative}.haslo input{padding-right:84px}
 .haslo button{position:absolute;right:6px;top:6px;min-height:36px;padding:0 10px;border:0;border-radius:8px;background:var(--krem-2);font-weight:700;font-size:13px}
@@ -44,9 +45,10 @@
 .drobne{font-size:13px!important;font-weight:500!important;max-width:460px;margin:0 auto!important}
 .drobne a{text-decoration:underline;font-weight:700}
 .konto [hidden]{display:none!important}
-</style><link rel="stylesheet" href="komputer.css?v=1">
+</style><link rel="stylesheet" href="naglowek.css?v=1">
+<link rel="stylesheet" href="komputer.css?v=2">
 </head><body class="ekran-logowanie">
-<div class="wrap"><header class="gora"><a href="profil.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć do profilu">‹</a><h1>Konto<small>ten sam postęp na każdym urządzeniu</small></h1></header>
+<div class="wrap"><header class="gora"><a href="profil.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć do profilu">‹</a><h1>Konto<small>ten sam postęp na każdym urządzeniu</small></h1><!--ng--><a class="zp-mapa" data-przejscie="#043FC0" href="https://xoogklastry.github.io/plots/mapapolski/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg>mapapolski.com</a><!--/ng--></header><script>ZPStart.naglowek()</script>
 <main class="tresc konto">
 <section class="pole witaj"><img src="kulka.svg" alt=""><p>Karty, gwiazdki i rekordy zapiszą się na koncie. Zagrasz dalej na telefonie i na komputerze.</p></section>
 
@@ -78,8 +80,8 @@
 <p id="stan" role="status" aria-live="polite" style="text-align:center">Łączę z serwerem kont…</p>
 <p class="drobne">Inni gracze widzą tylko Twój pseudonim, nigdy e-mail. Grać możesz też bez konta. <a href="informacje.html#prywatnosc">Prywatność</a></p>
 </main></div>
-<script>(function(){const vv=window.visualViewport;const fit=()=>document.documentElement.style.setProperty("--app-h",(vv?vv.height:innerHeight)+"px");(vv||window).addEventListener("resize",fit);fit();})();</script>
 <script src="online-config.js"></script><script src="online.js?v=10"></script><script src="postep.js?v=1"></script>
+<script src="przejscie.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 let nowe=false,adres="";

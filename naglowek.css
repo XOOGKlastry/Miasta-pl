@@ -1,0 +1,59 @@
+/* Nagłówek wspólny dla wszystkich ekranów. Przyciski są od razu w HTML (między znacznikami <!--ng--> i <!--/ng-->),
+   skrypty tylko wpisują liczby, więc po wczytaniu nic się nie przesuwa. */
+/* krój zastępczy o tych samych wymiarach co Bungee i Rubik: gdy docelowy krój dojdzie później, tekst nie zmienia miejsca */
+@font-face{font-family:BungeeZ;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Helvetica-Bold");size-adjust:118%;ascent-override:86.4%;descent-override:25.4%;line-gap-override:0%}
+@font-face{font-family:RubikZ;font-weight:100 600;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Helvetica");size-adjust:106.4%;ascent-override:88.4%;descent-override:23.5%;line-gap-override:0%}
+@font-face{font-family:RubikZ;font-weight:601 800;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Helvetica-Bold");size-adjust:102.9%;ascent-override:91.4%;descent-override:24.3%;line-gap-override:0%}
+@font-face{font-family:RubikZ;font-weight:801 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Helvetica-Bold");size-adjust:108.5%;ascent-override:86.6%;descent-override:23%;line-gap-override:0%}
+/* płynne przejście między ekranami: menu i nagłówek zostają na miejscu, zmienia się tylko treść */
+@media (prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+nav.dol{view-transition-name:menu}
+body header:first-of-type{view-transition-name:naglowek}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.16s}
+}
+/* środek ekranu pojawia się dopiero gotowy (start.js), więc nic nie przeskakuje w trakcie wczytywania */
+html.zp-start :is(main,.mapa,.plansza-pasek,.instaluj,.komp,.kostka-btn,.dzis-btn){visibility:hidden}
+@media (prefers-reduced-motion:no-preference){:is(main,.mapa,.komp){animation:zpWejscie .14s ease-out}html.zp-start :is(main,.mapa,.komp){animation:none}}
+@keyframes zpWejscie{from{opacity:0}}
+.zp-ng,.zp-kol{position:relative;flex:none;margin-left:6px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#F5B82E;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14;text-decoration:none;box-sizing:border-box}
+.zp-ng.puchar{background:#FFF6E0}
+.zp-ng:active,.zp-kol:active{transform:translateY(3px);box-shadow:0 0 0 #3A2A14}
+.zp-ng[aria-current=page]{outline:3px solid #fff;outline-offset:1px}
+.zp-ng .zp-wiad,.zp-kol i{position:absolute;right:-8px;top:-8px;min-width:20px;height:20px;padding:0 4px;border-radius:999px;background:#E84A3C;color:#fff;border:2px solid #3A2A14;font:900 11px/16px Rubik,RubikZ,sans-serif;font-style:normal;text-align:center;box-sizing:border-box}
+.zp-jk{flex:none;display:flex;align-items:center;gap:3px;margin-left:6px;height:34px;padding:0 8px 0 3px;border-radius:999px;background:#FFF6E0;border:3px solid #3A2A14;font:900 14px Rubik,RubikZ,sans-serif;color:#3A2A14;box-sizing:border-box}
+.zp-jk .ik5050{width:24px;height:24px}
+.zp-jk b{min-width:1ch;text-align:center}
+.zp-mon[hidden]{display:none!important}
+.zp-mon{flex:none;margin-left:6px;height:36px;padding:0 9px 0 5px;display:flex;align-items:center;gap:4px;border-radius:999px;background:#F5B82E;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14;font:900 14px/1 Rubik,RubikZ,sans-serif;color:#3A2A14;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+.zp-mon:active{transform:translateY(3px);box-shadow:0 0 0 #3A2A14}
+.zp-mon .ik{font-size:17px;line-height:1}
+.zp-mon.wzrost{animation:zpMon .6s ease}@keyframes zpMon{40%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.zp-mon.wzrost{animation:none}}
+/* przejście do mapapolski.com: w nagłówku na komputerze, w menu na dole na telefonie, pod wynikiem każdej gry */
+.zp-mapa{display:none}
+.zp-domapy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:14px;border:3px solid #3A2A14;box-shadow:0 4px 0 #3A2A14;background:#043FC0;color:#fff;font:800 15px/1.2 Rubik,RubikZ,sans-serif;text-decoration:none;box-sizing:border-box;text-align:center}
+.zp-domapy:active{transform:translateY(4px);box-shadow:0 0 0 #3A2A14}
+.zp-domapy svg,.zp-mapa svg{width:22px;height:22px;flex:none}
+/* telefon: w nagłówku zostaje tylko to, co się mieści obok pełnego tytułu */
+@media (max-width:999px){
+.zp-mon .mon-pel{display:none}
+body:not(.z-menu) header>:is(.zp-mon,.puchar){display:none}
+/* tytuł gry w dwóch wierszach zamiast uciętego; nagłówek ma stałą wysokość */
+.app>header{min-height:62px}
+.gora h1{white-space:normal;text-wrap:balance;line-height:1.05;font-size:17px;overflow:visible}
+.gora h1 small{white-space:normal;margin-top:2px;line-height:1.2}
+.ekran-zdjecie .round{display:none}
+body:not(.ekran-plansza) .gora{min-height:calc(env(safe-area-inset-top,0px) + 68px);box-sizing:border-box}
+.ekran-podboj .gora h1 small{display:none}
+html .app>header h1{font-size:17px;line-height:1.08;white-space:normal;text-wrap:balance;overflow-wrap:normal}
+.ekran-codzienne header>.zp-mon,.ekran-podboj header>.zp-jk,.ekran-profil header>.zp-jk{display:none}
+}
+@media (min-width:1000px){
+html.zp-m .zp-mon[hidden]{display:flex!important;visibility:hidden}
+html.zp-m .zp-mon[hidden] .mon-pel::before{content:var(--zp-mon)}
+.zp-mon .mon-kr{display:none}
+.zp-mapa{display:flex;align-items:center;gap:8px;flex:none;height:42px;padding:0 16px 0 12px;border-radius:12px;background:#043FC0;color:#fff;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14;font:800 15px/1 Rubik,RubikZ,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.zp-mapa:hover,.zp-domapy:hover{filter:brightness(1.15)}
+.zp-mapa:active{transform:translateY(3px);box-shadow:0 0 0 #3A2A14}
+}

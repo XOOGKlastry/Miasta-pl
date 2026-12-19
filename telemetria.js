@@ -77,17 +77,17 @@ window.Telemetria=(function(){
  let styl=false;
  function dodajStyl(){if(styl)return;styl=true;const s=document.createElement("style");s.textContent=
   ".tm-tlo{position:fixed;inset:0;z-index:9999;background:rgba(20,12,4,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}"
-  +".tm-okno{width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow:auto;background:#FFF6E0;color:#5C3A1E;border:3px solid #5C3A1E;border-radius:18px;box-shadow:0 6px 0 #5C3A1E;padding:16px;box-sizing:border-box;font-family:Rubik,system-ui,sans-serif}"
-  +".tm-okno h3{margin:0 0 4px;font-family:Bungee,Rubik,sans-serif;font-weight:400;font-size:18px}"
+  +".tm-okno{width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow:auto;background:#FFF6E0;color:#5C3A1E;border:3px solid #5C3A1E;border-radius:18px;box-shadow:0 6px 0 #5C3A1E;padding:16px;box-sizing:border-box;font-family:Rubik,RubikZ,system-ui,sans-serif}"
+  +".tm-okno h3{margin:0 0 4px;font-family:Bungee,BungeeZ,Rubik,RubikZ,sans-serif;font-weight:400;font-size:18px}"
   +".tm-okno p{margin:0 0 10px;font-size:13px;font-weight:700;opacity:.8;overflow-wrap:anywhere}"
   +".tm-powody{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}"
-  +".tm-powody button{border:2px solid #5C3A1E;border-radius:999px;background:#fff;color:#5C3A1E;font:700 13px Rubik,system-ui,sans-serif;padding:7px 11px;min-height:36px;cursor:pointer}"
+  +".tm-powody button{border:2px solid #5C3A1E;border-radius:999px;background:#fff;color:#5C3A1E;font:700 13px Rubik,RubikZ,system-ui,sans-serif;padding:7px 11px;min-height:36px;cursor:pointer}"
   +".tm-powody button.akt{background:#F2C14E}"
-  +".tm-okno textarea{width:100%;box-sizing:border-box;min-height:70px;border:2px solid #5C3A1E;border-radius:12px;padding:8px;font:500 14px Rubik,system-ui,sans-serif;color:#5C3A1E;background:#fff;resize:vertical}"
-  +".tm-dol{display:flex;gap:8px;margin-top:10px}.tm-dol button{flex:1;min-height:44px;border:3px solid #5C3A1E;border-radius:14px;font:900 15px Rubik,system-ui,sans-serif;color:#5C3A1E;cursor:pointer;box-shadow:0 3px 0 #5C3A1E}"
+  +".tm-okno textarea{width:100%;box-sizing:border-box;min-height:70px;border:2px solid #5C3A1E;border-radius:12px;padding:8px;font:500 14px Rubik,RubikZ,system-ui,sans-serif;color:#5C3A1E;background:#fff;resize:vertical}"
+  +".tm-dol{display:flex;gap:8px;margin-top:10px}.tm-dol button{flex:1;min-height:44px;border:3px solid #5C3A1E;border-radius:14px;font:900 15px Rubik,RubikZ,system-ui,sans-serif;color:#5C3A1E;cursor:pointer;box-shadow:0 3px 0 #5C3A1E}"
   +".tm-dol .tm-wyslij{background:#F2C14E}.tm-dol .tm-anuluj{background:#fff}.tm-dol button:disabled{opacity:.5}"
   +".tm-info{font-size:13px;font-weight:700;margin-top:8px;min-height:1em}"
-  +".tm-zglos{display:inline-flex;align-items:center;gap:4px;margin-top:6px;border:0;background:none;color:inherit;opacity:.75;font:700 12px Rubik,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px 0}";
+  +".tm-zglos{display:inline-flex;align-items:center;gap:4px;margin-top:6px;border:0;background:none;color:inherit;opacity:.75;font:700 12px Rubik,RubikZ,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px 0}";
   document.head.appendChild(s);}
  // dane: {gra, typ, pytanie, poprawna, kontekst}
  function zglos(dane){

@@ -4,17 +4,17 @@
 .kwc #start-form{display:flex;flex-direction:column;gap:12px;background:var(--krem);border:4px solid var(--braz);border-radius:18px;box-shadow:0 5px 0 var(--braz);padding:14px}
 .kwc #status{text-align:center;color:var(--krem);text-shadow:0 1px 0 var(--braz)}
 .kwc #status:empty{display:none}
-.kwc button{min-height:48px;border:3px solid var(--braz);border-radius:14px;background:var(--zolt);box-shadow:0 4px 0 var(--braz);font:900 15px Rubik,sans-serif;color:var(--braz);cursor:pointer;padding:0 16px}
+.kwc button{min-height:48px;border:3px solid var(--braz);border-radius:14px;background:var(--zolt);box-shadow:0 4px 0 var(--braz);font:900 15px Rubik,RubikZ,sans-serif;color:var(--braz);cursor:pointer;padding:0 16px}
 .kwc button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--braz)}
 .kwc button:disabled{opacity:.55;cursor:default}
-.kwc #start{font-family:Bungee,sans-serif;font-weight:400;font-size:17px}
+.kwc #start{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:17px}
 .kwc #room{background:var(--krem);border:4px solid var(--braz);border-radius:18px;box-shadow:0 5px 0 var(--braz);padding:14px}
 .kwc #room button+label,.kwc #room label{margin-top:4px}
 .kwc #cancel-room{background:var(--krem)}
 .match-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--krem);border:4px solid var(--braz);border-radius:16px;box-shadow:0 4px 0 var(--braz);font-weight:900;color:var(--braz)}
-.match-head b{font-family:Bungee,sans-serif;font-weight:400;font-size:18px}
+.match-head b{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:18px}
 #kierunek{margin:-2px auto 4px;max-width:340px;text-align:center;font-size:12.5px;font-weight:900;color:var(--braz);background:#FFE9A8;border:2px solid var(--braz);border-radius:999px;padding:3px 12px}
-#metric{font-family:Bungee,sans-serif;font-weight:400;font-size:22px;text-align:center;color:var(--krem);text-shadow:0 3px 0 var(--braz);margin:2px 0}
+#metric{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:22px;text-align:center;color:var(--krem);text-shadow:0 3px 0 var(--braz);margin:2px 0}
 #turn{text-align:center;color:var(--krem)!important;text-shadow:0 1px 0 var(--braz)}
 .blind-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center}
 .blind-choice{width:min(100%,360px)}
@@ -37,7 +37,7 @@
 #handoff button{max-width:350px;margin:0 auto}
 .round-result{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .round-result>div{background:var(--krem);border:3px solid var(--braz);box-shadow:0 4px 0 var(--braz);padding:12px;border-radius:16px;animation:flip .6s ease both;color:var(--braz)}
-.round-result b{font-family:Bungee,sans-serif;font-weight:400;font-size:24px;display:block}
+.round-result b{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:24px;display:block}
 .round-result small{display:block;font-weight:700}
 .round-result strong{display:block;margin:5px 0;overflow-wrap:anywhere}
 #room-info{overflow-wrap:anywhere}
@@ -51,10 +51,10 @@
 .kwc #reveal .klocek{margin-top:10px;width:100%;justify-content:center}
 
 .wyzwanie-info{background:var(--krem);border:4px solid var(--braz);border-radius:18px;box-shadow:0 5px 0 var(--braz);padding:14px;display:flex;flex-direction:column;gap:8px;color:var(--braz)}
-.wyzwanie-info h2{font-family:Bungee,sans-serif;font-weight:400;font-size:18px;margin:0}
+.wyzwanie-info h2{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:18px;margin:0}
 .wyzwanie-info p{margin:0;font-weight:700}
-.wyzwanie-info .licznik-czasu{font-family:Bungee,sans-serif;font-size:20px;color:#B5121F}
-.wyzwanie-info .wynik-duzy{font-family:Bungee,sans-serif;font-size:24px}
+.wyzwanie-info .licznik-czasu{font-family:Bungee,BungeeZ,sans-serif;font-size:20px;color:#B5121F}
+.wyzwanie-info .wynik-duzy{font-family:Bungee,BungeeZ,sans-serif;font-size:24px}
 .wyzwanie-info .ostrzezenie{color:#8A1F17;font-size:13px}
 .wyzwanie-info table{width:100%;border-collapse:collapse;font-size:13px}
 .wyzwanie-info td,.wyzwanie-info th{text-align:left;padding:6px 4px;border-bottom:2px dashed rgba(58,42,20,.25)}
@@ -69,7 +69,7 @@
 .kwc button.kafel.r-zloto{background:linear-gradient(160deg,#FFF3C2,#F2C744)}
 .kwc button.kafel.r-diament,.kwc button.kafel.r-legenda{background:linear-gradient(160deg,#F2FBFF,#C9E6FF 50%,#E6D6FF)}
 .kwc button.kafel.borrowed{filter:grayscale(1)}
-.kafel-ovr{flex:none;font-family:"Barlow Condensed",Bungee,sans-serif;font-weight:800;font-size:26px;line-height:1;min-width:30px}
+.kafel-ovr{flex:none;font-family:"Barlow Condensed",Bungee,BungeeZ,sans-serif;font-weight:800;font-size:26px;line-height:1;min-width:30px}
 .kafel-txt{flex:1;min-width:0;display:flex;flex-direction:column}
 .kafel-txt b{font-size:14px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kafel-txt small{font-size:10.5px;font-weight:700;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -89,7 +89,7 @@
 .kwc-karta .kk{width:100%}
 .kwc-odsl{margin:0;background:#FFE27A;border:3px solid #3A2A14;border-radius:12px;padding:6px 12px;font-weight:900;color:#3A2A14}
 .kwc-przyciski{display:flex;gap:10px}
-.kwc-przyciski button{min-height:50px;padding:0 18px;border:3px solid #3A2A14;border-radius:14px;box-shadow:0 4px 0 #3A2A14;font:900 15px Rubik,sans-serif;color:#3A2A14;background:#FFF6E0;cursor:pointer}
+.kwc-przyciski button{min-height:50px;padding:0 18px;border:3px solid #3A2A14;border-radius:14px;box-shadow:0 4px 0 #3A2A14;font:900 15px Rubik,RubikZ,sans-serif;color:#3A2A14;background:#FFF6E0;cursor:pointer}
 .kwc-przyciski .kwc-wybierz,.kwc-przyciski .kwc-odslon{background:#F5B82E}
 
 /* stół z kartami */
@@ -105,9 +105,9 @@
 .kwc button.stol-karta.r-legenda{background:linear-gradient(155deg,#FFF0A8,#E0A417 40%,#B57A08 72%,#F2C94C);box-shadow:0 0 12px rgba(255,200,50,.9),0 3px 0 rgba(0,0,0,.35)}
 .kwc button.stol-karta.borrowed{filter:grayscale(.85)}
 .sk-gora{display:flex;justify-content:space-between;align-items:baseline}
-.sk-ovr{font-family:"Barlow Condensed",Bungee,sans-serif;font-weight:800;font-size:24px;line-height:1}
+.sk-ovr{font-family:"Barlow Condensed",Bungee,BungeeZ,sans-serif;font-weight:800;font-size:24px;line-height:1}
 .sk-typ{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px}
-.sk-nazwa{flex:1;display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",Rubik,sans-serif;font-weight:800;font-size:15px;line-height:1.05;text-transform:uppercase;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+.sk-nazwa{flex:1;display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",Rubik,RubikZ,sans-serif;font-weight:800;font-size:15px;line-height:1.05;text-transform:uppercase;overflow-wrap:normal;word-break:keep-all;hyphens:none}
 .sk-woj{font-size:10px;font-weight:800;opacity:.75}
 .sk-wart{position:absolute;right:-6px;top:-8px;background:#FFE27A;border:2px solid #3A2A14;border-radius:999px;padding:1px 7px;font-weight:900;font-size:12px}
 .kwc button.stol-karta.revealed{outline:3px solid #FFE27A;outline-offset:2px}

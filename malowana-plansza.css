@@ -25,7 +25,7 @@
 .gora>img{grid-column:1;grid-row:1 / span 2}
 .gora h1{grid-column:2 / span 2;grid-row:1;font-size:18px;overflow:visible;white-space:normal}
 .gora h1 small{margin-top:3px;line-height:1.2;font-size:10px;white-space:nowrap}
-.gora>.zeton{grid-row:2;width:max-content;border-width:1.5px;box-shadow:none;font:700 12px Rubik,system-ui,sans-serif;padding:2px 6px;gap:3px}
+.gora>.zeton{grid-row:2;width:max-content;border-width:1.5px;box-shadow:none;font:700 12px Rubik,RubikZ,system-ui,sans-serif;padding:2px 6px;gap:3px}
 .gora>.zeton:nth-of-type(1){grid-column:2}
 .gora>.zeton:nth-of-type(2){grid-column:3}
 .gora>.zeton:nth-of-type(3){grid-column:4}
@@ -38,5 +38,5 @@ nav.dol{border-top-width:2px}
 .gora>.zp-ng.puchar{grid-column:3;grid-row:1;justify-self:end;width:36px;height:36px;margin-left:0;border-width:2px;box-shadow:0 2px 0 #71613e}
 
 /* monety z Podboju w drugim rzędzie, obok gwiazdek */
-.gora>.zp-mon{grid-column:2;grid-row:2;justify-self:end;height:auto;margin:0;padding:2px 7px 2px 4px;border-width:1.5px;box-shadow:none;font:900 12px Rubik,system-ui,sans-serif;gap:3px}
+.gora>.zp-mon{grid-column:2;grid-row:2;justify-self:end;height:auto;margin:0;padding:2px 7px 2px 4px;border-width:1.5px;box-shadow:none;font:900 12px Rubik,RubikZ,system-ui,sans-serif;gap:3px}
 .gora>.zp-mon .ik{font-size:13px}

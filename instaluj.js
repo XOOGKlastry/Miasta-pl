@@ -10,8 +10,8 @@ window.Instaluj=(function(){
   function okno(html){
     const o=document.createElement("div");
     o.style.cssText="position:fixed;inset:0;z-index:5000;background:rgba(40,28,10,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px";
-    o.innerHTML='<div style="width:100%;max-width:520px;background:#FFF6E0;color:#3A2A14;border:4px solid #3A2A14;border-radius:18px;box-shadow:0 6px 0 #3A2A14;padding:18px;font-family:Rubik,system-ui,sans-serif">'+html
-      +'<button style="margin-top:12px;width:100%;min-height:50px;border:4px solid #3A2A14;border-radius:14px;background:#F5B82E;font:700 16px Rubik,sans-serif;box-shadow:0 5px 0 #3A2A14">Rozumiem</button></div>';
+    o.innerHTML='<div style="width:100%;max-width:520px;background:#FFF6E0;color:#3A2A14;border:4px solid #3A2A14;border-radius:18px;box-shadow:0 6px 0 #3A2A14;padding:18px;font-family:Rubik,RubikZ,system-ui,sans-serif">'+html
+      +'<button style="margin-top:12px;width:100%;min-height:50px;border:4px solid #3A2A14;border-radius:14px;background:#F5B82E;font:700 16px Rubik,RubikZ,sans-serif;box-shadow:0 5px 0 #3A2A14">Rozumiem</button></div>';
     o.onclick=e=>{if(e.target===o||e.target.tagName==="BUTTON")o.remove();};
     document.body.appendChild(o);
   }

@@ -267,6 +267,14 @@ function fanfary(){
   src.connect(bp).connect(v).connect(a.destination);src.start(t+.4);
 }
 // po pokazaniu podsumowania: fanfary, gdy wynik był bardzo dobry (co najmniej 80% trafień)
+const MAPA_POLSKI="https://xoogklastry.github.io/plots/mapapolski/";
+function linkMapy(el,kod,nazwa){
+  if(!el)return;let a=el.querySelector(".zp-domapy");
+  if(!a){a=document.createElement("a");a.className="zp-domapy";a.dataset.przejscie="#043FC0";el.appendChild(a);}
+  a.href=MAPA_POLSKI+(kod?"?q="+encodeURIComponent(kod)+"&tab=przeglad":"");
+  a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg><span></span>';
+  a.querySelector("span").textContent=nazwa?nazwa+" na mapapolski.com":"Poznaj Polskę na mapapolski.com";
+}
 function obserwujKoniec(){
   const sprawdz=()=>{
     const s=sesja;sesja={ok:0,wszystkie:0};
@@ -280,24 +288,16 @@ function obserwujKoniec(){
   ["summary","done","wynik","koniec"].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     let byl=el.classList.contains("hidden");
-    new MutationObserver(()=>{const teraz=el.classList.contains("hidden");if(byl&&!teraz)sprawdz();byl=teraz;}).observe(el,{attributes:true,attributeFilter:["class"]});
+    new MutationObserver(()=>{const teraz=el.classList.contains("hidden");if(byl&&!teraz){if(!el.querySelector(".zp-domapy"))linkMapy(el);sprawdz();}byl=teraz;}).observe(el,{attributes:true,attributeFilter:["class"]});
   });
 }
 // przycisk kolekcji kart w prawym górnym rogu każdej gry (z liczbą nowych kart)
 function przyciskKolekcji(){
   if(/karty\.html/.test(location.pathname))return;
-  const h=document.querySelector("body header");if(!h||h.querySelector(".zp-kol"))return;
-  if(!document.getElementById("zp-kol-styl")){const s=document.createElement("style");s.id="zp-kol-styl";
-    s.textContent=".zp-jk{flex:none;display:flex;align-items:center;gap:3px;margin-left:6px;height:34px;padding:0 8px 0 3px;border-radius:999px;background:#FFF6E0;border:3px solid #3A2A14;font:900 14px Rubik,sans-serif;color:#3A2A14}.zp-jk .ik5050{width:24px;height:24px}"
-      +".zp-kol{position:relative;flex:none;margin-left:6px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#F5B82E;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14;text-decoration:none}"
-      +".zp-kol:active{transform:translateY(3px);box-shadow:0 0 0 #3A2A14}.zp-kol i{position:absolute;right:-8px;top:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#E84A3C;color:#fff;border:2px solid #3A2A14;font:900 11px/16px Rubik,sans-serif;font-style:normal;text-align:center}";
-    document.head.appendChild(s);}
-  const a=document.createElement("a");a.className="zp-kol";a.href="karty.html";a.setAttribute("aria-label","Kolekcja kart");a.title="Kolekcja kart";
-  a.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg>';
-  const jk=document.createElement("span");jk.className="zp-jk";jk.title="Podpowiedzi 50/50";
-  const odsJk=()=>{jk.innerHTML=IKONA_5050+'<b>'+jokery()+'</b>';};odsJk();ZP_JK_ODS=odsJk;
-  h.appendChild(jk);h.appendChild(a);
-  if(!document.querySelector('script[src*="naglowek.js"]')){const sc=document.createElement("script");sc.src="naglowek.js?v=4";document.head.appendChild(sc);}
+  const h=document.querySelector("body header"),a=h&&h.querySelector(".zp-kol"),jk=h&&h.querySelector(".zp-jk");
+  if(jk){const odsJk=()=>{jk.querySelector("b").textContent=jokery();};odsJk();ZP_JK_ODS=odsJk;}
+  if(!document.querySelector('script[src*="naglowek.js"]')){const sc=document.createElement("script");sc.src="naglowek.js?v=5";document.head.appendChild(sc);}
+  if(!a)return;
   // liczba nowych kart dopiero, gdy przeglądarka ma wolną chwilę
   const licz=()=>{const go=()=>Karty.liczbaNowych().then(n=>{if(n>0){const i=document.createElement("i");i.textContent=n>99?"99+":n;a.appendChild(i);}}).catch(()=>{});
     modulKart().then(go).catch(()=>{});};
@@ -311,7 +311,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=31";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=32";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
@@ -356,7 +356,7 @@ function etykietyStyl(){
     +".zp-etyk{position:absolute;left:0;top:0;pointer-events:none;animation:zpEtyk .45s ease-out both}"
     +".zp-etyk i{position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:#3A2A14;border:1.5px solid #FFF6E0;box-sizing:border-box}"
     +".zp-etyk.r3 i{left:-5px;top:-5px;width:10px;height:10px;background:#E84A3C}"
-    +".zp-etyk b{position:absolute;white-space:nowrap;font:800 11px/1 Rubik,system-ui,sans-serif;color:#3A2A14;letter-spacing:.1px;"
+    +".zp-etyk b{position:absolute;white-space:nowrap;font:800 11px/1 Rubik,RubikZ,system-ui,sans-serif;color:#3A2A14;letter-spacing:.1px;"
     +"text-shadow:0 0 2px #FFF6E0,0 0 2px #FFF6E0,1px 1px 0 #FFF6E0,-1px -1px 0 #FFF6E0,1px -1px 0 #FFF6E0,-1px 1px 0 #FFF6E0}"
     +".zp-etyk.r2 b{font-size:12px}.zp-etyk.r3 b{font-size:13.5px;font-weight:900;text-transform:uppercase;letter-spacing:.6px}"
     +".zp-etyk.p b{left:7px;top:0;transform:translateY(-50%)}.zp-etyk.l b{right:7px;top:0;transform:translateY(-50%)}"
@@ -793,22 +793,11 @@ function komunikat(tekst,ms){
   clearTimeout(el._t);el._t=setTimeout(()=>{el.className="";},ms||3800);
 }
 
-/* ---- motyw: „plansza” (jasny, jak plansza przygód) albo „ciemny” (dotychczasowy) ---- */
-(function(){
-  let m="plansza";try{m=localStorage.getItem("motyw")||"plansza";}catch(e){}
-  if(m==="plansza"){
-    document.documentElement.classList.add("plansza");
-    if(!document.querySelector('link[href*="family=Bungee"]')){
-      const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap";document.head.appendChild(l);
-    }
-  }
-})();
-
 /* ---- telefon: wysokość widocznego ekranu (klawiatura) ---- */
 function fitViewport(){
-  const vv=window.visualViewport;
-  const fit=()=>{document.documentElement.style.setProperty("--app-h",(vv?vv.height:innerHeight)+"px");if(vv&&vv.offsetTop)scrollTo(0,0);};
-  (vv||window).addEventListener("resize",fit);fit();
+  // wysokość ustawia start.js; tu tylko powrót strony na górę, gdy klawiatura iPhone'a ją przesunie
+  const vv=window.visualViewport;if(!vv)return;
+  const gora=()=>{if(vv.offsetTop&&vv.scale<=1.01)scrollTo(0,0);};vv.addEventListener("resize",gora);gora();
 }
 function registerSW(){if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});}
 
@@ -895,7 +884,7 @@ function zeton(n){lotNagrody("🎟️",n||1);try{localStorage.setItem("karty-zet
 /* ---- podpowiedzi 50/50: +1 za każde 5 dobrych odpowiedzi z rzędu (5, 10, 15…), zbierają się na zapas.
    Użycie podpowiedzi zeruje serię. Gra podaje poprawną odpowiedź przez jokerCel albo opcję „poprawne” pola wpisu. ---- */
 let JOKER_CEL=null,JOKER_RECZNY=false;
-const IKONA_5050='<svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,Arial,sans-serif;fill:#3A2A14">50</text></svg>';
+const IKONA_5050='<svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg>';
 function jokery(){return +localStorage.getItem("jokery")||0;}
 function seria(){return +localStorage.getItem("seria-globalna")||0;}
 let ZP_JK_ODS=null;
@@ -917,8 +906,8 @@ function odswiezJoker(){
   if(!widac){if(j)j.remove();return;}
   if(!j){
     if(!document.getElementById("zp-joker-styl")){const s=document.createElement("style");s.id="zp-joker-styl";
-      s.textContent="#zp-joker .ik5050{width:28px;height:28px;flex:none}#zp-joker .ile{background:#fff;border:2px solid #3A2A14;border-radius:999px;padding:0 8px}#zp-joker{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 8px;min-height:40px;border-radius:12px;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14;background:#F5B82E;color:#3A2A14;font:900 14px Rubik,sans-serif;cursor:pointer;animation:zpJok .4s cubic-bezier(.3,1.6,.5,1)}"
-        +"#zp-joker b{font-family:Bungee,sans-serif;font-weight:400}#zp-joker:active{transform:translateY(3px);box-shadow:none}@keyframes zpJok{from{transform:scale(.6);opacity:0}}";
+      s.textContent="#zp-joker .ik5050{width:28px;height:28px;flex:none}#zp-joker .ile{background:#fff;border:2px solid #3A2A14;border-radius:999px;padding:0 8px}#zp-joker{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 8px;min-height:40px;border-radius:12px;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14;background:#F5B82E;color:#3A2A14;font:900 14px Rubik,RubikZ,sans-serif;cursor:pointer;animation:zpJok .4s cubic-bezier(.3,1.6,.5,1)}"
+        +"#zp-joker b{font-family:Bungee,BungeeZ,sans-serif;font-weight:400}#zp-joker:active{transform:translateY(3px);box-shadow:none}@keyframes zpJok{from{transform:scale(.6);opacity:0}}";
       document.head.appendChild(s);}
     j=document.createElement("button");j.id="zp-joker";j.type="button";
     j.onclick=()=>{
@@ -945,7 +934,7 @@ function obserwujJoker(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",obserwujJoker);else setTimeout(obserwujJoker,0);
 // maskotka PolandBall: ładowana na każdej stronie z grą, reaguje na odpowiedzi
-(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=5";document.head.appendChild(s);})();
+(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=6";document.head.appendChild(s);})();
 function zapisz(kind,id,ok,cicho){
   if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;seriaOdp(ok);}
   if(ok&&kind!=="wymienianie"&&GMINNE.indexOf(kind)<0)punktyMonet(kind);
@@ -1024,8 +1013,8 @@ async function loadGminy(){
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
   let a=h>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-window.ZP={$,modulKart,ocenaGdzie,etykietyMiast,nagrodaDnia,IKONA_5050,jokery,dodajJoker,jokerCel,seria,zeton,kartyPoGrze,podkladWektorowy,centra,doCentrum,ustawObszar,encyklopedia,dopiszEncykl,poprawki,popRzeki,popHerby,zoomSvg,komunikat,mapaGdzie,fokus,kreatorGry,wObszarze,obszarNazwa,get OBSZAR(){return OBSZAR;},ksztaltZPodkladem,poswiata,fanfary,WOJ_KOD,loadPowiaty,loadGminy,pasek,odliczanie,poleWpisu,pasuje,lapacz,ZAKRESY,zakresy,zakresStan,wZakresie,zapisz,waga,opanowane,statystyki,losujNauka,wojSasiedzi,nauka,seeded,dayKey,FALLBACK,norm,shuffle,pick,fetchT,fmt,km,loadWoj,wojOf,loadCities,projection,fitViewport,registerSW,inRing};
+window.ZP={$,linkMapy,modulKart,ocenaGdzie,etykietyMiast,nagrodaDnia,IKONA_5050,jokery,dodajJoker,jokerCel,seria,zeton,kartyPoGrze,podkladWektorowy,centra,doCentrum,ustawObszar,encyklopedia,dopiszEncykl,poprawki,popRzeki,popHerby,zoomSvg,komunikat,mapaGdzie,fokus,kreatorGry,wObszarze,obszarNazwa,get OBSZAR(){return OBSZAR;},ksztaltZPodkladem,poswiata,fanfary,WOJ_KOD,loadPowiaty,loadGminy,pasek,odliczanie,poleWpisu,pasuje,lapacz,ZAKRESY,zakresy,zakresStan,wZakresie,zapisz,waga,opanowane,statystyki,losujNauka,wojSasiedzi,nauka,seeded,dayKey,FALLBACK,norm,shuffle,pick,fetchT,fmt,km,loadWoj,wojOf,loadCities,projection,fitViewport,registerSW,inRing};
 })();
 
 // Konfiguracja i kontrola kont po załadowaniu strony.
-(async()=>{try{for(const src of ["online-config.js","online.js?v=5"]){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);});}await Online.gate();}catch(e){console.warn("Nie wczytano kont online",e);}})();
+(async()=>{try{for(const src of ["online-config.js","online.js?v=10"]){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);});}await Online.gate();}catch(e){console.warn("Nie wczytano kont online",e);}})();

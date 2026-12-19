@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" class="plansza">
 <head>
 <meta charset="utf-8" />
-<script src="telemetria.js?v=2"></script>
+<script src="telemetria.js?v=3"></script>
+<script src="start.js?v=1"></script>
 <script src="postep.js?v=1"></script>
 <script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -22,7 +23,8 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=25" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="wspolne.css?v=26" />
 <style>
 .zakladki{display:flex;gap:6px;flex:none}
 .zakladki button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--ink-2);font-weight:700;font-size:14px}
@@ -31,7 +33,7 @@
 .zakladki button.akt small{color:#6B5317}
 #szukaj{flex:none;min-height:48px;font-size:17px}
 .lista{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
-.litera{position:sticky;top:0;z-index:2;background:var(--ink);font-family:Rubik,system-ui,sans-serif;font-weight:900;font-size:20px;color:var(--gold);padding:8px 2px 4px;border-bottom:1px solid var(--line)}
+.litera{position:sticky;top:0;z-index:2;background:var(--ink);font-family:Rubik,RubikZ,system-ui,sans-serif;font-weight:900;font-size:20px;color:var(--gold);padding:8px 2px 4px;border-bottom:1px solid var(--line)}
 .poz{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer;content-visibility:auto;contain-intrinsic-size:52px}
 .poz:active{background:var(--ink-2)}
 .poz .nm{flex:1;min-width:0}
@@ -46,11 +48,11 @@
 .okruchy a{color:var(--teal);text-decoration:none;cursor:pointer}
 .tytul{display:flex;align-items:center;gap:14px}
 .tytul img{width:74px;height:86px;object-fit:contain;background:#E9EEEC;border-radius:12px;padding:6px;flex:none}
-.tytul h2{font-family:Rubik,system-ui,sans-serif;font-weight:900;font-size:clamp(30px,9vw,42px);line-height:1.02;margin:0;letter-spacing:-.01em}
+.tytul h2{font-family:Rubik,RubikZ,system-ui,sans-serif;font-weight:900;font-size:clamp(30px,9vw,42px);line-height:1.02;margin:0;letter-spacing:-.01em}
 .tytul small{display:block;color:var(--teal);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
 .kafle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .kafle div{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--dim)}
-.kafle b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:22px;color:var(--paper);font-variant-numeric:tabular-nums}
+.kafle b{display:block;font-family:Rubik,RubikZ,system-ui,sans-serif;font-size:22px;color:var(--paper);font-variant-numeric:tabular-nums}
 .mapki{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
 .mapki svg{width:100%;height:170px;background:var(--ink-2);border:1px solid var(--line);border-radius:14px}
 .mapki .ks path{fill:rgba(242,193,78,.2);stroke:var(--gold);stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;fill-rule:evenodd}
@@ -86,7 +88,8 @@
 @media (prefers-reduced-motion:reduce){.enc-karta .obrot{animation:none}}
 .zamknij{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;background:var(--ink);padding:4px 0}
 </style>
-<link rel="stylesheet" href="komputer.css?v=1">
+<link rel="stylesheet" href="naglowek.css?v=1">
+<link rel="stylesheet" href="komputer.css?v=2">
 </head>
 <body class="ekran-encyklopedia">
 <div class="app">
@@ -94,7 +97,7 @@
   <a class="back" href="./" aria-label="Wróć">‹</a>
   <h1>Encyklopedia</h1>
   <span class="round" id="stan">…</span>
-</header>
+<!--ng--><a class="zp-mapa" data-przejscie="#043FC0" href="https://xoogklastry.github.io/plots/mapapolski/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg>mapapolski.com</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
 <main>
   <div class="zakladki" id="zakladki">
     <button data-t="g" class="akt">Gminy<small id="nG"></small></button>
@@ -109,8 +112,8 @@
 <section class="karta" id="karta"><div class="wnetrze" id="kartaW"></div></section>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=31"></script>
-<script src="karty.js?v=31"></script>
+<script src="wspolne.js?v=32"></script>
+<script src="karty.js?v=32"></script>
 <script src="mapa-dane.js?v=1"></script>
 <script>
 const {$,fmt}=ZP;

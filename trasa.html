@@ -2,8 +2,10 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8" />
-<script src="telemetria.js?v=2"></script>
+<script src="telemetria.js?v=3"></script>
+<script src="start.js?v=1"></script>
 <script src="postep.js?v=1"></script>
+<script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Trasa dnia · PolskoZnawca</title>
 <meta name="description" content="Przejdź z powiatu do powiatu przez sąsiadów." />
@@ -22,14 +24,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=4" />
-<link rel="stylesheet" href="plansza-formularze.css?v=1" />
+<link rel="stylesheet" href="plansza.css?v=5" />
+<link rel="stylesheet" href="plansza-formularze.css?v=2" />
 <style>
 .tresc>*{flex:none}
 #gra{display:flex;flex-direction:column;gap:8px}#gra[hidden]{display:none}
 .tr-cel{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .tr-trasa{display:flex;align-items:center;gap:8px;min-width:0}
-.tr-trasa span{flex:1;min-width:0;text-align:center;font:400 14px/1.15 Bungee,sans-serif;padding:7px 6px;border:3px solid var(--braz);border-radius:12px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);overflow-wrap:anywhere}
+.tr-trasa span{flex:1;min-width:0;text-align:center;font:400 14px/1.15 Bungee,BungeeZ,sans-serif;padding:7px 6px;border:3px solid var(--braz);border-radius:12px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);overflow-wrap:anywhere}
 .tr-trasa .a{background:#2E86DE}.tr-trasa .b{background:#E84A3C}
 .tr-trasa em{flex:none;font-style:normal;font-weight:900;font-size:20px;color:var(--braz)}
 .tr-info{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:900;color:var(--braz-2)}
@@ -46,17 +48,17 @@
 .tr-mapa #gD .dr-z{stroke:#D9332B;stroke-width:1.8}
 .tr-mapa .mi circle{fill:#3A2A14;stroke:#FFF6E0}
 .tr-mapa .mi.r3 circle{fill:#E84A3C}
-.tr-mapa .mi text{font-family:Rubik,sans-serif;font-weight:800;fill:#3A2A14;dominant-baseline:central;paint-order:stroke;stroke:#FFF6E0}
+.tr-mapa .mi text{font-family:Rubik,RubikZ,sans-serif;font-weight:800;fill:#3A2A14;dominant-baseline:central;paint-order:stroke;stroke:#FFF6E0}
 .tr-mapa .mi.r3 text{font-weight:900;text-transform:uppercase}
 .tr-mapa .mi{animation:miWej .4s ease-out both}@keyframes miWej{from{opacity:0}}
-.tr-mapa text{font:900 11px Rubik,sans-serif;fill:#3A2A14;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#FFF6E0;stroke-width:3px;pointer-events:none}
+.tr-mapa text{font:900 11px Rubik,RubikZ,sans-serif;fill:#3A2A14;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#FFF6E0;stroke-width:3px;pointer-events:none}
 .tr-mapa text.duzy{font-size:12.5px}
 .tr-wpis{display:flex;gap:8px;min-width:0}
-.tr-wpis input{flex:1;min-width:0;min-height:50px;border:3px solid var(--braz);border-radius:14px;padding:0 12px;font:700 16px Rubik,sans-serif;color:var(--braz);background:#fff}
+.tr-wpis input{flex:1;min-width:0;min-height:50px;border:3px solid var(--braz);border-radius:14px;padding:0 12px;font:700 16px Rubik,RubikZ,sans-serif;color:var(--braz);background:#fff}
 .tr-wpis .klocek{flex:none;width:auto!important;padding:0 16px}
 .tr-podp{display:flex;flex-wrap:wrap;gap:6px;min-height:0}
 .tr-podp:empty{display:none}
-.tr-podp button{border:2px solid var(--braz);border-radius:999px;background:#fff;font:800 13px Rubik,sans-serif;color:var(--braz);padding:7px 11px;cursor:pointer;box-shadow:0 2px 0 var(--braz)}
+.tr-podp button{border:2px solid var(--braz);border-radius:999px;background:#fff;font:800 13px Rubik,RubikZ,sans-serif;color:var(--braz);padding:7px 11px;cursor:pointer;box-shadow:0 2px 0 var(--braz)}
 .tr-kom{min-height:20px;text-align:center;font-weight:900;color:var(--krem);text-shadow:0 1px 0 var(--braz);font-size:14px}
 .tr-proby{display:flex;flex-wrap:wrap;gap:6px}
 .tr-proby span{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--braz);border-radius:10px;padding:4px 9px;font-weight:800;font-size:13px;background:#fff;color:var(--braz)}
@@ -70,11 +72,12 @@
 .tr-legenda{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;font-weight:900;color:var(--braz-2);padding:4px 2px 0}
 .tr-legenda i{display:inline-block;width:11px;height:11px;border-radius:3px;border:2px solid var(--braz);vertical-align:-1px;margin-right:3px}
 </style>
-<link rel="stylesheet" href="komputer.css?v=1">
+<link rel="stylesheet" href="naglowek.css?v=1">
+<link rel="stylesheet" href="komputer.css?v=2">
 </head>
 <body class="ekran-trasa">
 <div class="wrap">
-  <header class="gora"><a href="codzienne.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć" id="wroc">‹</a><h1 id="tytul">Trasa dnia<small>przez sąsiednie powiaty</small></h1></header>
+  <header class="gora"><a href="codzienne.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć" id="wroc">‹</a><h1 id="tytul">Trasa dnia<small>przez sąsiednie powiaty</small></h1><!--ng--><a class="zp-mapa" data-przejscie="#043FC0" href="https://xoogklastry.github.io/plots/mapapolski/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg>mapapolski.com</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
   <main class="tresc">
     <section class="pole tr-cel">
       <div class="tr-trasa"><span class="a" id="nA">…</span><em>→</em><span class="b" id="nB">…</span></div>
@@ -91,15 +94,15 @@
       <button class="klocek jasny" id="poddaj" type="button" style="width:100%">Poddaję się, pokaż trasę</button>
     </section>
     <section id="koniec" hidden></section>
-    <details class="pole" style="padding:10px 14px"><summary style="font:400 15px Bungee,sans-serif;cursor:pointer">Zasady</summary>
+    <details class="pole" style="padding:10px 14px"><summary style="font:400 15px Bungee,BungeeZ,sans-serif;cursor:pointer">Zasady</summary>
       <p style="margin-top:8px">Połącz dwa powiaty, wpisując powiaty, przez które prowadzi trasa (każdy kolejny musi graniczyć z poprzednim). Zielony leży na najkrótszej trasie, żółty jest blisko niej, szary daleko. Wygrywasz, gdy wpisane powiaty połączą start z metą. Liczba prób jest ograniczona. Na mapie widać drogi krajowe i ekspresowe; po każdej odpowiedzi pojawiają się nazwy miast w wpisanym powiecie, a na końcu w całej okolicy.</p>
     </details>
   </main>
 </div>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=31"></script>
+<script src="wspolne.js?v=32"></script>
 <script src="trasa-logika.js?v=1"></script>
-<script src="polandball.js?v=5"></script>
+<script src="polandball.js?v=6"></script>
 <script>
 const {$,norm}=ZP,T=TrasaLogika;
 const URLP=new URLSearchParams(location.search),TRENING=URLP.has("trening");
@@ -220,6 +223,7 @@ function koniec(swiezy){
     +(!TRENING?'<button class="klocek" id="udostepnij">Udostępnij wynik</button>':'')
     +'<a class="klocek jasny" href="trasa.html?trening='+Math.floor(Math.random()*1e9)+'">'+(TRENING?"Kolejna trasa":"Trening: losowa trasa")+'</a>'
     +'<a class="klocek jasny" href="'+(TRENING?"gry.html":"codzienne.html")+'">'+(TRENING?"Inne gry":"Codzienne zagadki")+'</a></div>';
+  ZP.linkMapy($("koniec").firstElementChild);
   $("koniec").hidden=false;
   if($("udostepnij"))$("udostepnij").onclick=async()=>{try{if(navigator.share)await navigator.share({text:tekst});else{await navigator.clipboard.writeText(tekst);ZP.komunikat("Wynik skopiowany");}}catch(e){}};
   if(swiezy&&!TRENING){
@@ -230,10 +234,9 @@ function koniec(swiezy){
   if(swiezy&&w)setTimeout(ZP.fanfary,300);
 }
 addEventListener("resize",()=>{if(Z&&S)koloruj();});
-init().catch(e=>{$("infoMin").textContent="Nie udało się wczytać mapy powiatów.";console.error(e);});
-(function(){const vv=window.visualViewport;const fit=()=>document.documentElement.style.setProperty("--app-h",(vv?vv.height:innerHeight)+"px");(vv||window).addEventListener("resize",fit);fit();})();
+{const gotowe=ZPStart.czekaj();init().catch(e=>{$("infoMin").textContent="Nie udało się wczytać mapy powiatów.";console.error(e);}).finally(gotowe);}
 ZP.registerSW&&ZP.registerSW();
 </script>
-<script src="naglowek.js?v=4"></script>
+<script src="naglowek.js?v=5"></script>
 </body>
 </html>

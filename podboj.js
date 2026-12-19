@@ -284,10 +284,11 @@
 
  /* ---------- start ---------- */
  (async function(){
-  try{await rysujMape();}catch(e){$('laduje').textContent='Nie udało się wczytać mapy.';return;}
+  const gotowe=window.ZPStart?ZPStart.czekaj():()=>{};
+  try{await rysujMape();}catch(e){$('laduje').textContent='Nie udało się wczytać mapy.';gotowe();return;}
   // gracz bez wpisu w rankingu: zapisujemy profil, żeby serwer go rozpoznał
   if(Online.enabled()&&Online.dolaczony())await Online.odswiezProfil().catch(()=>{});
-  await odswiez();ranking();
+  await Promise.all([odswiez(),ranking()]).finally(gotowe);
   const k=URLP.get('k');
   przybliz(k&&PO.has(k)?[PO.get(k)]:moje());
   if(k&&PO.has(k))pokazPowiat(k);

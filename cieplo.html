@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" class="plansza">
 <head>
 <meta charset="utf-8" />
-<script src="telemetria.js?v=2"></script>
+<script src="telemetria.js?v=3"></script>
+<script src="start.js?v=1"></script>
 <script src="postep.js?v=1"></script>
+<script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Ciepło-zimno · PolskoZnawca</title>
 <meta name="description" content="Odgadnij gminę dnia: ciepło czy zimno?" />
@@ -24,7 +26,8 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=25" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="wspolne.css?v=26" />
 <style>
 .tryby{display:flex;gap:6px;flex:none}
 .tryby button{flex:1;min-height:38px;border-radius:12px;border:1px solid var(--line-2);background:var(--ink-2);font-size:13.5px;font-weight:700}
@@ -46,7 +49,7 @@
 .skala i{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#8E1328,#E4485A,#F29B4E,#F2E6A0,#9DC4DA)}
 /* komunikat cieplej / zimniej */
 .efekt{position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center;overflow:hidden}
-.efekt .napis{font-family:Rubik,system-ui,sans-serif;font-weight:900;font-size:clamp(44px,15vw,72px);letter-spacing:-.02em;animation:napis 1.6s cubic-bezier(.2,.7,.3,1) both;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.efekt .napis{font-family:Rubik,RubikZ,system-ui,sans-serif;font-weight:900;font-size:clamp(44px,15vw,72px);letter-spacing:-.02em;animation:napis 1.6s cubic-bezier(.2,.7,.3,1) both;text-shadow:0 4px 24px rgba(0,0,0,.5)}
 .efekt.cieplo .napis{color:#FFB25B}.efekt.goraco .napis{color:#FF5A4F}.efekt.zimno .napis{color:#9DD6FF}.efekt.lod .napis{color:#E8F6FF}.efekt.bez .napis{color:var(--paper)}
 @keyframes napis{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.12);opacity:1}30%{transform:scale(1)}78%{opacity:1}100%{transform:scale(1.05) translateY(-10px);opacity:0}}
 .efekt.cieplo::before,.efekt.goraco::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 110%,rgba(255,120,40,.55),transparent 65%);animation:zar 1.6s ease-out both}
@@ -63,7 +66,7 @@
 .ostatnia{flex:none;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border-radius:14px;background:var(--ink-2);border:1px solid var(--line);animation:wejscie .3s both}
 .ostatnia .kolko{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.25)}
 .ostatnia .nm{flex:1;min-width:0}
-.ostatnia .nm b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ostatnia .nm b{display:block;font-family:Rubik,RubikZ,system-ui,sans-serif;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ostatnia .nm small{color:var(--dim);font-size:12px}
 .ostatnia .km{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .najblizsze{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
@@ -74,13 +77,14 @@
 .pasek-dol .wpis{flex:1}
 .pasek-dol .pas{flex:none;min-height:56px;padding:0 12px;font-size:12.5px}
 .koniec{flex:none;display:flex;flex-direction:column;gap:10px;animation:wejscie .35s both}
-.koniec h2{font-family:Rubik,system-ui,sans-serif;font-weight:900;font-size:26px;margin:0;line-height:1.05}
+.koniec h2{font-family:Rubik,RubikZ,system-ui,sans-serif;font-weight:900;font-size:26px;margin:0;line-height:1.05}
 .koniec p{margin:0;color:var(--dim);font-size:14px}
 .staty{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .staty div{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:11px;color:var(--dim)}
-.staty b{display:block;font-family:Rubik,system-ui,sans-serif;font-size:21px;color:var(--paper)}
+.staty b{display:block;font-family:Rubik,RubikZ,system-ui,sans-serif;font-size:21px;color:var(--paper)}
 </style>
-<link rel="stylesheet" href="komputer.css?v=1">
+<link rel="stylesheet" href="naglowek.css?v=1">
+<link rel="stylesheet" href="komputer.css?v=2">
 </head>
 <body class="ekran-cieplo">
 <div class="app">
@@ -88,7 +92,7 @@
   <a class="back" href="./" aria-label="Wróć do listy gier">‹</a>
   <h1>Ciepło-zimno</h1>
   <span class="round" id="nr"></span>
-</header>
+<!--ng--><a class="zp-mapa" data-przejscie="#043FC0" href="https://xoogklastry.github.io/plots/mapapolski/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg>mapapolski.com</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
 <div class="tryby"><button class="akt" data-t="dzien">Gmina dnia</button><button data-t="trening">Trening</button></div>
 <main>
   <section class="stage" id="stage">
@@ -105,7 +109,7 @@
 
 <script src="topojson-client.min.js?v=17"></script>
 <script src="efekty.js?v=17"></script>
-<script src="wspolne.js?v=31"></script>
+<script src="wspolne.js?v=32"></script>
 <script>
 const {$,fmt}=ZP;
 const START=new Date(2026,9,1),DZIEN=ZP.dayKey();
@@ -263,6 +267,7 @@ function zakoncz(wygrana,zPamieci){
     +'<div class="btnrow"><button class="ghost" id="ency">O gminie</button><button class="big" id="dalej">'+(tryb==="dzien"?"Udostępnij":"Następna gmina")+'</button></div>';
   k.querySelector("h2").textContent=wygrana?"Znaleziona w "+proby.length+" "+(proby.length===1?"próbie":"próbach"):"Szukana gmina";
   k.querySelector("p").textContent=cel.etyk+", "+cel.typ+", "+cel.pow+", woj. "+cel.woj+"."+(tryb==="dzien"?" Nowa gmina o północy.":"");
+  ZP.linkMapy(k,cel.k,cel.n);
   k.classList.remove("hidden");
   $("ency").onclick=()=>ZP.encyklopedia({g:cel.k,nazwa:cel.n});
   $("dalej").onclick=tryb==="dzien"?()=>udostepnij(wygrana):start;

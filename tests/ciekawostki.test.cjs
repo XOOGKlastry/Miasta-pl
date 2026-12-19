@@ -21,7 +21,29 @@ test('Każdy ekran gry ma układ na komputer, zapis postępu i wpis w pamięci o
     const s=fs.readFileSync(f+'.html','utf8');
     assert.match(s,/komputer\.css\?v=/,f);assert.match(s,/postep\.js\?v=/,f);assert.match(s,/<body[^>]*class="ekran-/,f);
   }
-  for(const p of ['postep.js?v=1','komputer.css?v=1','fakty-karty.json','online.js?v=10'])assert.ok(sw.includes('./'+p),p);
+  for(const p of ['postep.js?v=1','komputer.css?v=2','naglowek.css?v=1','start.js?v=1','fakty-karty.json','online.js?v=10'])assert.ok(sw.includes('./'+p),p);
   const css=fs.readFileSync('komputer.css','utf8');
   assert.equal(css.slice(0,css.indexOf('@media')).includes('.wrap{'),false,'telefon bez zmian');
+});
+
+test('Nic nie skacze: nagłówek i motyw są w HTML, a plik ma jedną wersję w całej grze',()=>{
+  const ekrany=fs.readdirSync('.').filter(f=>f.endsWith('.html')&&/class="ekran-/.test(fs.readFileSync(f,'utf8')));
+  assert.ok(ekrany.length>=28);
+  for(const f of ekrany){
+    const s=fs.readFileSync(f,'utf8');
+    assert.match(s,/start\.js\?v=/,f);assert.match(s,/naglowek\.css\?v=/,f);assert.match(s,/przejscie\.js\?v=/,f);
+    if(s.includes('wspolne.css?v='))assert.match(s,/<html lang="pl" class="plansza">/,f);
+    if(f!=='tablice.html')assert.match(s,/class="zp-mapa"[^>]*mapapolski/,f);
+    if(s.includes('nav class="dol"'))assert.match(s,/data-n="mapa"/,f);
+  }
+  // środek ekranu odsłania start.js; na telefonie wynik wchodzi w miejsce pola do wpisywania
+  assert.match(fs.readFileSync('naglowek.css','utf8'),/html\.zp-start [^{]*main[^{]*\{visibility:hidden\}/);
+  assert.match(fs.readFileSync('start.js','utf8'),/classList\.remove\("zp-start"\)/);
+  assert.match(fs.readFileSync('wspolne.css','utf8'),/\.app main>\.feedback\{height:var\(--dol\)/);
+  // pliki z ?v= są brane z pamięci telefonu bez pytania serwera, więc dwie różne wersje oznaczałyby starą kopię
+  const wersje=new Map();
+  for(const f of fs.readdirSync('.').filter(f=>/\.(html|js|css)$/.test(f)))
+    for(const [,p,v] of fs.readFileSync(f,'utf8').matchAll(/(?<![\w-])([a-z][\w-]*\.(?:js|css))\?v=(\d+)/g)){
+      if(wersje.has(p))assert.equal(v,wersje.get(p),p+' w '+f);else wersje.set(p,v);
+    }
 });

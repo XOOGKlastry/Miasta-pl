@@ -49,7 +49,7 @@ window.PB=(function(){
 @keyframes pbMrug{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.35)}}
 @keyframes pbRozglad{0%,20%,100%{transform:translateX(0)}28%,40%{transform:translateX(-2.2px)}50%,62%{transform:translateX(2.2px)}70%{transform:translate(0,-1px)}}
 /* dymek: miękkie zaokrąglenia, delikatny gradient i cień, ogonek z czystym obrysem, tekst pisany na oczach */
-.pb-dymek{position:relative;max-width:260px;background:linear-gradient(180deg,#FFFDF6,#FFF1D3);color:#3A2A14;border:2.5px solid #3A2A14;border-radius:18px;box-shadow:0 3px 0 #3A2A14,0 10px 18px rgba(58,42,20,.16);padding:9px 14px;font:800 14px/1.35 Rubik,system-ui,sans-serif;margin-bottom:24px;animation:pbDymek .45s cubic-bezier(.3,1.6,.5,1) both}
+.pb-dymek{position:relative;max-width:260px;background:linear-gradient(180deg,#FFFDF6,#FFF1D3);color:#3A2A14;border:2.5px solid #3A2A14;border-radius:18px;box-shadow:0 3px 0 #3A2A14,0 10px 18px rgba(58,42,20,.16);padding:9px 14px;font:800 14px/1.35 Rubik,RubikZ,system-ui,sans-serif;margin-bottom:24px;animation:pbDymek .45s cubic-bezier(.3,1.6,.5,1) both}
 .pb-dymek::before,.pb-dymek::after{content:"";position:absolute;bottom:12px;width:0;height:0;border-style:solid}
 .pb-dymek::before{left:-14px;border-width:8px 14px 8px 0;border-color:transparent #3A2A14 transparent transparent}
 .pb-dymek::after{left:-9.5px;border-width:5.5px 10px 5.5px 0;border-color:transparent #FFF6E3 transparent transparent}
@@ -70,8 +70,8 @@ window.PB=(function(){
     el.innerHTML='<div class="pb'+(o.strona==="prawa"?" prawa":"")+'">'+svg(o.mina)+(tekst?'<div class="pb-dymek">'+tekst+'</div>':'')+'</div>';
     const d=el.querySelector(".pb-dymek");
     if(d&&!/</.test(tekst)&&tekst.length<140&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
-      const pelny=tekst;d.style.minWidth=Math.min(260,pelny.length*7.2)+"px";d.textContent="";let i=0;
-      const t=setInterval(()=>{i+=2;d.textContent=pelny.slice(0,i);if(i>=pelny.length)clearInterval(t);},28);
+      const pelny=tekst,reszta=document.createElement("span");reszta.style.opacity="0";d.textContent="";const ile=document.createTextNode("");d.append(ile,reszta);let i=0;reszta.textContent=pelny;
+      const t=setInterval(()=>{i+=2;ile.data=pelny.slice(0,i);reszta.textContent=pelny.slice(i);if(i>=pelny.length)clearInterval(t);},28);
     }
     return el;
   }

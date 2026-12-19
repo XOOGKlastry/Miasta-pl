@@ -2,8 +2,10 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8" />
-<script src="telemetria.js?v=2"></script>
+<script src="telemetria.js?v=3"></script>
+<script src="start.js?v=1"></script>
 <script src="postep.js?v=1"></script>
+<script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Łańcuch gmin · PolskoZnawca</title>
 <meta name="description" content="Ułóż łańcuch z nazw gmin." />
@@ -22,25 +24,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=4" />
-<link rel="stylesheet" href="plansza-formularze.css?v=1" />
+<link rel="stylesheet" href="plansza.css?v=5" />
+<link rel="stylesheet" href="plansza-formularze.css?v=2" />
 <style>
 #gra:not([hidden]){display:flex;flex-direction:column;gap:10px}
 .lc-tryby{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.lc-tryby button{min-height:44px;border:3px solid var(--braz);border-radius:14px;background:var(--krem);box-shadow:0 4px 0 var(--braz);font:900 14px Rubik,sans-serif;color:var(--braz)}
+.lc-tryby button{min-height:44px;border:3px solid var(--braz);border-radius:14px;background:var(--krem);box-shadow:0 4px 0 var(--braz);font:900 14px Rubik,RubikZ,sans-serif;color:var(--braz)}
 .lc-tryby button[aria-pressed=true]{background:var(--zolt);transform:translateY(2px);box-shadow:0 2px 0 var(--braz)}
 .lc-gora{display:flex;gap:8px}
 .lc-gora .pole{flex:1;text-align:center;padding:6px 8px}
-.lc-gora b{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:22px}
+.lc-gora b{display:block;font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:22px}
 .lc-gora span{font-size:11px;font-weight:900;color:var(--braz-2)}
 .lc-czas{height:12px;border:3px solid var(--braz);border-radius:8px;background:#fff;overflow:hidden}
 .lc-czas i{display:block;height:100%;background:var(--ziel);transition:width .25s linear}
 .lc-czas.malo i{background:var(--czer)}
 .lc-litera{text-align:center;color:var(--krem);text-shadow:0 2px 0 var(--braz);font-weight:900}
-.lc-litera b{display:inline-grid;place-items:center;width:52px;height:52px;margin:0 6px;border-radius:14px;background:var(--zolt);border:3px solid var(--braz);box-shadow:0 4px 0 var(--braz);font-family:Bungee,sans-serif;font-weight:400;font-size:28px;color:var(--braz);text-shadow:none;vertical-align:middle}
+.lc-litera b{display:inline-grid;place-items:center;width:52px;height:52px;margin:0 6px;border-radius:14px;background:var(--zolt);border:3px solid var(--braz);box-shadow:0 4px 0 var(--braz);font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:28px;color:var(--braz);text-shadow:none;vertical-align:middle}
 .lc-wpis{display:flex;gap:8px}
 .lc-wpis input{flex:1;min-width:0}
-.lc-wpis button{flex:none;min-height:46px;padding:0 16px;border:3px solid var(--braz);border-radius:12px;background:var(--zolt);box-shadow:0 4px 0 var(--braz);font:900 15px Rubik,sans-serif;color:var(--braz)}
+.lc-wpis button{flex:none;min-height:46px;padding:0 16px;border:3px solid var(--braz);border-radius:12px;background:var(--zolt);box-shadow:0 4px 0 var(--braz);font:900 15px Rubik,RubikZ,sans-serif;color:var(--braz)}
 .lc-wpis .mik{padding:0 12px;background:var(--krem)}
 .lc-wpis .mik.slucha{background:#E84A3C;color:#fff;animation:lcMik 1.2s ease-in-out infinite}
 @keyframes lcMik{50%{box-shadow:0 4px 0 var(--braz),0 0 0 8px rgba(232,74,60,.25)}}
@@ -54,16 +56,17 @@
 .lc-lista em{font-style:normal;color:var(--krem);font-weight:900;align-self:center}
 @keyframes lcWej{from{transform:scale(.5);opacity:0}}
 .lc-koniec{padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center}
-.lc-koniec h2{font-family:Bungee,sans-serif;font-weight:400;font-size:24px;margin:0}
-.lc-koniec .wynik{font-family:Bungee,sans-serif;font-size:40px;color:var(--braz)}
+.lc-koniec h2{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:24px;margin:0}
+.lc-koniec .wynik{font-family:Bungee,BungeeZ,sans-serif;font-size:40px;color:var(--braz)}
 .lc-koniec .klocek{justify-content:center}
 .lc-zasady p{margin:4px 0!important}
 </style>
-<link rel="stylesheet" href="komputer.css?v=1">
+<link rel="stylesheet" href="naglowek.css?v=1">
+<link rel="stylesheet" href="komputer.css?v=2">
 </head>
 <body class="ekran-lancuch">
 <div class="wrap">
-  <header class="gora"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Łańcuch gmin<small>gmina na ostatnią literę</small></h1></header>
+  <header class="gora"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Łańcuch gmin<small>gmina na ostatnią literę</small></h1><!--ng--><a class="zp-mapa" data-przejscie="#043FC0" href="https://xoogklastry.github.io/plots/mapapolski/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg>mapapolski.com</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
   <main class="tresc" id="tresc">
     <section id="start">
       <div data-pb="Ułóż najdłuższy łańcuch gmin! Każda zaczyna się na ostatnią literę poprzedniej."></div>
@@ -90,8 +93,9 @@
     <section id="koniec" hidden></section>
   </main>
 </div>
-<script src="wspolne.js?v=31"></script>
-<script src="saga.js?v=9"></script><script src="poziom.js?v=1"></script>
+<script src="polandball.js?v=6"></script>
+<script src="wspolne.js?v=32"></script>
+<script src="saga.js?v=9"></script><script src="poziom.js?v=2"></script>
 <script>
 const {$,norm}=ZP;
 // poziom planszy (lancuch.html?poziom=N): krótszy czas, start w gminie tej krainy, gwiazdki za ogniwa
@@ -230,6 +234,7 @@ function pokazKoniec(w,swiezy){
     +'<b>'+w.pkt+' pkt · rekord '+rek+' pkt'+(w.ogniwa>=2?' · 🎟️ +'+Math.floor(w.ogniwa/2):'')+'</b>'
     +'<div class="lc-lista" style="justify-content:center">'+w.lancuch.map((n,i)=>(i?'<em>→</em>':'')+'<span'+(i?'':' class="start"')+'>'+n+'</span>').join("")+'</div>'
     +'<button class="klocek" id="trening">Jeszcze raz</button><button class="klocek jasny" id="udostepnij">Udostępnij wynik</button><a class="klocek jasny" href="gry.html">Inne gry</a></div>';
+  ZP.linkMapy($("koniec").firstElementChild);
   $("koniec").hidden=false;
   if($("udostepnij"))$("udostepnij").onclick=async()=>{try{if(navigator.share)await navigator.share({text:tekst});else{await navigator.clipboard.writeText(tekst);ZP.komunikat("Wynik skopiowany");}}catch(e){}};
   $("trening").onclick=()=>start();
