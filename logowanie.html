@@ -59,6 +59,7 @@
     <form id="formularz">
       <label>E-mail<input id="email" type="email" autocomplete="email" maxlength="200" required></label>
       <label><span>Hasło <small id="podpHaslo" hidden>co najmniej 8 znaków</small></span><span class="haslo"><input id="haslo" type="password" autocomplete="current-password" minlength="8" maxlength="72" required><button type="button" id="oko" aria-pressed="false">Pokaż</button></span></label>
+      <p id="bezOdzysku" hidden style="margin:0 0 12px;font-size:14px;line-height:1.4">Sprawdź adres i zapisz hasło. Na razie nie da się go odzyskać.</p>
       <button class="klocek" id="wyslij">Zaloguj się</button>
     </form>
     <button type="button" class="lacze" id="kodem" hidden>Nie pamiętam hasła, wyślij kod na e-mail</button>
@@ -92,7 +93,7 @@ async function zrob(f,tekst){
 }
 function tryb(n){
   nowe=n;$("tMam").setAttribute("aria-selected",String(!n));$("tNowe").setAttribute("aria-selected",String(n));
-  $("wyslij").textContent=n?"Załóż konto":"Zaloguj się";$("podpHaslo").hidden=!n;$("haslo").autocomplete=n?"new-password":"current-password";stan("");
+  $("wyslij").textContent=n?"Załóż konto":"Zaloguj się";$("podpHaslo").hidden=!n;$("bezOdzysku").hidden=!n||!$("kodem").hidden;$("haslo").autocomplete=n?"new-password":"current-password";stan("");
 }
 $("tMam").onclick=()=>tryb(false);$("tNowe").onclick=()=>tryb(true);
 $("oko").onclick=()=>{const p=$("haslo"),w=p.type==="password";p.type=w?"text":"password";$("oko").textContent=w?"Ukryj":"Pokaż";$("oko").setAttribute("aria-pressed",String(w));};
