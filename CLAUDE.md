@@ -69,6 +69,8 @@ Właściciel: Dawid (specjalista GIS). Rozmawiamy po polsku. W odpowiedziach nie
 - Logowanie (stan serwera 19.12.2026): działa e-mail z hasłem, „Confirm email” wyłączone za zgodą Dawida (adresy są niepotwierdzone, hasła nie da się odzyskać bez SMTP), Google i Facebook są wyłączone. `logowanie.html` pyta serwer o metody (`ZPOnline.metody()`): hasło pokazuje się, gdy `mailer_autoconfirm` albo `emailReady`, Google i Facebook po włączeniu dostawcy w panelu. Własny SMTP = `emailReady:true` w `online-config.js`.
 - Postęp na koncie: `postep.js` (lista kluczy, scalanie bez utraty postępu, wysyłka co 20 s i przy wyjściu) i funkcje `postep_pobierz`, `postep_zapisz`, `konto_polacz` (gość dostaje konto z tym samym `public_id`), `konto_usun` z migracji `20261219_konto_postep.sql` (wgrana na serwer 19.12.2026). Nowy klucz z postępem w localStorage trzeba dopisać do listy w `postep.js`.
 
+- Instalacja (PWA): w `manifest.webmanifest` **nie ma `id`**. Liczy się ono od domeny, więc `"./"` dawało grze, wersji testowej i mapie ten sam identyfikator i po instalacji jednej pozostałych nie dało się zainstalować. Ikony tylko PNG. `instaluj.js` w przeglądarce wbudowanej (Facebook, Messenger, Instagram) prowadzi do Chrome albo Safari.
+
 ## Otwarte sprawy
 - O zestawie wskaźników decyduje Dawid (19.12.2026 usunięte: smog, Żabki, kolej). Może przygotować w QGIS/OSM dane do nowych jako CSV `teryt;...` (wartości bezwzględne, przeliczenie robimy w grze).
 - Pomysły do zrobienia: Odkrywca (mapa Polski we mgle, kroki dziennie, znaleziska, paszport z pieczątkami), gra „zaznacz drogę” (potrzebne numery dróg `ref` z OSM), wyzwania w Karcie w ciemno przez bazę są (z rankingu), link zostaje jako zapas.
