@@ -35,6 +35,19 @@ window.Online=(()=>{
   const challenge=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
   const u=new URL(config().url+'/auth/v1/authorize');u.search=new URLSearchParams({provider,redirect_to:new URL('logowanie.html',location.href).href,code_challenge:challenge,code_challenge_method:'s256',scopes:provider==='facebook'?'email':'openid email profile'}).toString();location.assign(u.href);
  }
+ // przycisk Google na stronie: token tożsamości idzie prosto do Supabase, bez przekierowań i bez sekretu dostawcy
+ const googleId=()=>/^[\w-]+\.apps\.googleusercontent\.com$/.test(config().googleClientId||'')?config().googleClientId:'';
+ async function googlePrzycisk(miejsce,poWejsciu){
+  if(!googleId())return false;
+  if(!window.google?.accounts?.id)await new Promise((ok,zle)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>zle(Error('Nie udało się połączyć z Google.'));document.head.append(s);});
+  // Google dostaje skrót, Supabase wartość jawną: token z innej sesji nie przejdzie
+  const nonce=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const skrot=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  google.accounts.id.initialize({client_id:googleId(),nonce:skrot,auto_select:false,callback:o=>poWejsciu(()=>googleWejdz(o.credential,nonce))});
+  google.accounts.id.renderButton(miejsce,{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'pl',width:Math.max(200,Math.min(400,Math.round(miejsce.clientWidth)||300))});
+  return true;
+ }
+ async function googleWejdz(token,nonce){return save(await request('/auth/v1/token?grant_type=id_token',{provider:'google',id_token:token,nonce}));}
  async function callback(){
   // link potwierdzający z e-maila wraca z sesją po znaku #
   const h=new URLSearchParams(location.hash.slice(1));
@@ -161,5 +174,5 @@ window.Online=(()=>{
   if(await session())return;
   sessionStorage.setItem('login-return',location.pathname+location.search+location.hash);location.replace('logowanie.html');
  }
- return {metody,zaloguj,zarejestruj,polacz,usunKonto,postep,enabled,session,oauth,email,verify,callback,logout,points,publish,publishGuest,ranking,gate,statystyki,odswiezProfil,dolaczony,profilLokalny,ja,profil,wyslij,skrzynka,nieprzeczytane,przeczytane,zablokuj,urzadzenie,walka,wydarzenie,podboj};
+ return {metody,zaloguj,zarejestruj,polacz,usunKonto,postep,enabled,session,oauth,googlePrzycisk,googleWejdz,email,verify,callback,logout,points,publish,publishGuest,ranking,gate,statystyki,odswiezProfil,dolaczony,profilLokalny,ja,profil,wyslij,skrzynka,nieprzeczytane,przeczytane,zablokuj,urzadzenie,walka,wydarzenie,podboj};
 })();
