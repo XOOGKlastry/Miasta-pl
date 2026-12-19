@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Trasa dnia · PolskoZnawca</title>
 <meta name="description" content="Przejdź z powiatu do powiatu przez sąsiadów." />
@@ -69,8 +70,9 @@
 .tr-legenda{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;font-weight:900;color:var(--braz-2);padding:4px 2px 0}
 .tr-legenda i{display:inline-block;width:11px;height:11px;border-radius:3px;border:2px solid var(--braz);vertical-align:-1px;margin-right:3px}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-trasa">
 <div class="wrap">
   <header class="gora"><a href="codzienne.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć" id="wroc">‹</a><h1 id="tytul">Trasa dnia<small>przez sąsiednie powiaty</small></h1></header>
   <main class="tresc">
@@ -95,7 +97,7 @@
   </main>
 </div>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script src="trasa-logika.js?v=1"></script>
 <script src="polandball.js?v=5"></script>
 <script>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Graniczą czy nie? · PolskoZnawca</title>
 <meta name="description" content="Czy te powiaty graniczą ze sobą?" />
@@ -23,7 +24,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=24" />
+<link rel="stylesheet" href="wspolne.css?v=25" />
 <style>
 svg path{fill-rule:evenodd}
 .duel{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -51,8 +52,9 @@ svg path{fill-rule:evenodd}
 .choice button.nie{border-color:var(--red)}
 .choice button:disabled{opacity:.45}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-sasiedzi">
 <div class="app">
 
 <header>
@@ -108,7 +110,7 @@ svg path{fill-rule:evenodd}
 </div>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script>
 const {$,shuffle,pick}=ZP;
 let POW=[],BY={},WOJ=[],BYW={},SET=[],BYK={},game=null;

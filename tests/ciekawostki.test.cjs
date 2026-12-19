@@ -1,0 +1,27 @@
+/* Ciekawostki na kartach: pliki z mapapolski.com i miejsce na karcie. */
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const json=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+const NAG=json('fakty-karty.json'),GMINY=json('baza.json').gminy.filter(g=>/[123]$/.test(g.k));
+test('Prawie każda gmina ma nagłówek, a pełne teksty mają źródło',()=>{
+  assert.ok(Object.keys(NAG).length>=GMINY.length*.95);
+  const pelne=Object.assign({},...fs.readdirSync('fakty').map(f=>json('fakty/'+f)));
+  assert.equal(Object.keys(pelne).length,Object.keys(NAG).length);
+  for(const [k,n] of Object.entries(NAG)){
+    const l=pelne[k];assert.ok(l&&l.length>=1&&l.length<=3,k);assert.equal(l[0].n,n,k);
+    for(const f of l){assert.match(f.link,/^https?:\/\//,k);assert.ok(f.t.length>10&&f.t.length<=310,k);assert.ok(f.etykieta,k);}
+  }
+});
+test('Pasek z ciekawostką nie zdradza gminy na karcie w ciemno i jest tylko na dużej karcie',()=>{
+  const s=fs.readFileSync('karty.js','utf8');
+  assert.match(s,/ot&&pelna&&!o\.ukryj&&!o\.rowna&&naglowekFaktu/);
+});
+test('Każdy ekran gry ma układ na komputer, zapis postępu i wpis w pamięci offline',()=>{
+  const sw=fs.readFileSync('sw.js','utf8');
+  for(const f of ['index','gry','karty','profil','ranking','codzienne','herb','gdzie','wyzwanie','tablice','podboj','trasa','encyklopedia']){
+    const s=fs.readFileSync(f+'.html','utf8');
+    assert.match(s,/komputer\.css\?v=/,f);assert.match(s,/postep\.js\?v=/,f);assert.match(s,/<body[^>]*class="ekran-/,f);
+  }
+  for(const p of ['postep.js?v=1','komputer.css?v=1','fakty-karty.json','online.js?v=10'])assert.ok(sw.includes('./'+p),p);
+  const css=fs.readFileSync('komputer.css','utf8');
+  assert.equal(css.slice(0,css.indexOf('@media')).includes('.wrap{'),false,'telefon bez zmian');
+});

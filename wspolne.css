@@ -316,3 +316,5 @@ html.plansza #zp-komunikat{background:#FFF6E0;color:#3A2A14;border:3px solid #3A
 /* pojedynek: wynik zwycięzcy czytelny na jasnym tle planszy */
 html.plansza .tabela .lider{background:#F5B82E!important;border-color:#3A2A14!important}
 html.plansza .tabela .lider span,html.plansza .tabela .lider strong{color:#3A2A14!important}
+/* napisy i przyciski na mapach: jasne tło, żeby brązowy tekst był czytelny */
+html.plansza :is(.licznik,.skala,.podp,.tag,#hintBtn,.zoom-przyciski button){background:rgba(255,246,224,.95);color:#3A2A14;border:2px solid #3A2A14}

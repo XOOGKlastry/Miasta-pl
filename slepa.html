@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Gdzie ten powiat? · PolskoZnawca</title>
 <meta name="description" content="Znajdź powiat lub gminę na mapie bez podpisów." />
@@ -23,7 +24,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=24" />
+<link rel="stylesheet" href="wspolne.css?v=25" />
 <style>
 svg path{fill-rule:evenodd}
 .target{flex:none;text-align:center}
@@ -57,8 +58,9 @@ svg path{fill-rule:evenodd}
 #map .ramka-lupy{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none}
 .tip{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--dim);pointer-events:none}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-slepa">
 <div class="app">
 
 <header>
@@ -100,7 +102,7 @@ svg path{fill-rule:evenodd}
 </div>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script>
 const {$,shuffle}=ZP;
 let POW=[],WOJ=[],PL=null,game=null,GM=null;

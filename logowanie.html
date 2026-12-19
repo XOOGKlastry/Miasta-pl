@@ -1,13 +1,13 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8">
 <script src="telemetria.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Konto · PolskoZnawca</title>
-<meta name="description" content="Konto gracza PolskoZnawcy." />
+<meta name="description" content="Konto gracza PolskoZnawcy: te same karty, gwiazdki i rekordy na telefonie i komputerze." />
 <link rel="icon" href="icon.svg?v=15" type="image/svg+xml" />
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="PolskoZnawca" />
 <meta property="og:title" content="Konto · PolskoZnawca" />
-<meta property="og:description" content="Konto gracza PolskoZnawcy." />
+<meta property="og:description" content="Konto gracza PolskoZnawcy: te same karty, gwiazdki i rekordy na telefonie i komputerze." />
 <meta property="og:url" content="https://xoogklastry.github.io/Miasta-pl/logowanie.html" />
 <meta property="og:image" content="https://xoogklastry.github.io/Miasta-pl/icon-512.png" />
 <meta property="og:locale" content="pl_PL" /><meta name="theme-color" content="#FFF6E0">
@@ -16,43 +16,128 @@
 <link rel="stylesheet" href="plansza.css?v=4"><link rel="stylesheet" href="plansza-formularze.css?v=1">
 <style>
 .konto{padding:14px 12px 28px;display:flex;flex-direction:column;gap:14px;overflow:auto}
-.konto .pole{padding:16px}
-.konto h2{font-family:Bungee,sans-serif;font-weight:400;font-size:22px;margin:0 0 6px;color:var(--braz)}
-.konto p{margin:0 0 12px;font-weight:700;color:var(--braz-2);font-size:14px;line-height:1.4}
-#auth-options{display:flex;flex-direction:column;gap:10px}
-#auth-options>button,#auth-options form button,#logout{width:100%}
-.provider-icon{width:22px;height:22px;flex:none}
-.provider-icon.facebook{display:inline-grid;place-items:center;border-radius:50%;background:#1877F2;color:#fff;font:900 15px Rubik,sans-serif}
-.divider{text-align:center;font-weight:700;font-size:13px;color:var(--braz-2);margin:4px 0}
-#auth-options form{display:flex;flex-direction:column;gap:8px}
-#auth-options label{display:flex;flex-direction:column;gap:6px;font-weight:900;color:var(--braz)}
-#status{min-height:1.2em;font-weight:700;color:var(--braz);margin:0}
-.privacy{font-size:12px!important}
+.konto .pole{padding:18px 16px;width:100%;max-width:460px;margin:0 auto}
+.konto h2{font-family:Bungee,sans-serif;font-weight:400;font-size:22px;line-height:1.15;margin:0 0 6px;color:var(--braz)}
+.konto p{margin:0 0 14px;font-weight:700;color:var(--braz-2);font-size:15px;line-height:1.4}
+.witaj{display:flex;align-items:center;gap:12px}.witaj img{width:64px;height:64px;flex:none}.witaj p{margin:0}
+.konto .klocek{width:100%}
+.znak{width:22px;height:22px;flex:none}
+.znak.fb{display:inline-grid;place-items:center;border-radius:50%;background:#1877F2;color:#fff;font:900 15px Rubik,sans-serif}
+.lub{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;color:var(--braz-2);margin:14px 0}
+.lub::before,.lub::after{content:"";flex:1;border-top:2px dashed rgba(58,42,20,.3)}
+.przel{display:flex;gap:0;border:3px solid var(--braz);border-radius:14px;overflow:hidden;margin-bottom:14px;background:#fff}
+.przel button{flex:1;min-height:44px;border:0;background:none;font-weight:900;font-size:15px;color:var(--braz-2)}
+.przel button[aria-selected=true]{background:var(--zolt);color:var(--braz)}
+.konto form{display:flex;flex-direction:column;gap:12px}
+.konto label{display:flex;flex-direction:column;gap:5px;font-weight:900;font-size:14px;color:var(--braz)}
+.konto label small{font-weight:500;color:var(--braz-2)}
+.konto input{width:100%;min-height:48px;padding:0 12px;border:3px solid var(--braz);border-radius:12px;background:#fff;font:700 16px Rubik,sans-serif;color:var(--braz)}
+.konto input:focus-visible{outline:3px solid var(--nieb);outline-offset:1px}
+.haslo{position:relative}.haslo input{padding-right:84px}
+.haslo button{position:absolute;right:6px;top:6px;min-height:36px;padding:0 10px;border:0;border-radius:8px;background:var(--krem-2);font-weight:700;font-size:13px}
+.lacze{background:none;border:0;padding:8px 0;font-weight:700;font-size:14px;text-decoration:underline;color:var(--braz)}
+#stan{min-height:1.3em;font-weight:700;color:var(--braz);margin:12px 0 0;font-size:15px}
+#stan.zle{color:#A32417}
+.dane{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:var(--krem-2);margin-bottom:14px;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.dane b{font-size:16px}
+.usun{color:#A32417}
+.drobne{font-size:13px!important;font-weight:500!important;max-width:460px;margin:0 auto!important}
+.drobne a{text-decoration:underline;font-weight:700}
 .konto [hidden]{display:none!important}
-</style></head><body>
-<div class="wrap"><header class="gora"><a href="profil.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Konto<small>logowanie i zapis postępu</small></h1></header>
+</style><link rel="stylesheet" href="komputer.css?v=1">
+</head><body class="ekran-logowanie">
+<div class="wrap"><header class="gora"><a href="profil.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć do profilu">‹</a><h1>Konto<small>ten sam postęp na każdym urządzeniu</small></h1></header>
 <main class="tresc konto">
-<section class="pole"><h2>Twoje konto</h2><p>Zaloguj się, żeby zachować postęp na innych urządzeniach. Grać możesz też bez konta.</p>
-<div id="auth-options">
-<button id="google" class="klocek jasny"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2.2H12v4.2h5.4a4.6 4.6 0 0 1-2 3v2.6h3.4c2-1.8 2.8-4.5 2.8-7.6Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.8-2.5l-3.4-2.6c-.9.6-2 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2H2.8v2.7A10.2 10.2 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.3 13.7a6.1 6.1 0 0 1 0-3.4V7.6H2.8a10 10 0 0 0 0 8.8l3.5-2.7Z"/><path fill="#EA4335" d="M12 6.1c1.5 0 2.7.5 3.8 1.5L19 4.4A9.7 9.7 0 0 0 12 2a10.2 10.2 0 0 0-9.2 5.6l3.5 2.7C7.1 7.9 9.4 6.1 12 6.1Z"/></svg>Kontynuuj z Google</button>
-<button id="facebook" class="klocek jasny"><span class="provider-icon facebook" aria-hidden="true">f</span>Kontynuuj z Facebook</button>
-<div class="divider">lub użyj e-maila</div>
-<form id="mail"><label>E-mail<input id="email" type="email" autocomplete="email" required></label><button class="klocek">Wyślij kod na e-mail</button></form>
-<form id="otp" hidden><label>Kod z wiadomości<input id="code" inputmode="numeric" autocomplete="one-time-code" required></label><button class="klocek">Potwierdź kod</button></form>
-</div>
-<p id="status" role="status" aria-live="polite"></p>
-<button id="logout" class="klocek jasny" hidden>Wyloguj</button>
+<section class="pole witaj"><img src="kulka.svg" alt=""><p>Karty, gwiazdki i rekordy zapiszą się na koncie. Zagrasz dalej na telefonie i na komputerze.</p></section>
+
+<section class="pole" id="wejscie" hidden>
+  <button id="google" type="button" class="klocek jasny" hidden><svg class="znak" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2.2H12v4.2h5.4a4.6 4.6 0 0 1-2 3v2.6h3.4c2-1.8 2.8-4.5 2.8-7.6Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.8-2.5l-3.4-2.6c-.9.6-2 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2H2.8v2.7A10.2 10.2 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.3 13.7a6.1 6.1 0 0 1 0-3.4V7.6H2.8a10 10 0 0 0 0 8.8l3.5-2.7Z"/><path fill="#EA4335" d="M12 6.1c1.5 0 2.7.5 3.8 1.5L19 4.4A9.7 9.7 0 0 0 12 2a10.2 10.2 0 0 0-9.2 5.6l3.5 2.7C7.1 7.9 9.4 6.1 12 6.1Z"/></svg>Wejdź przez Google</button>
+  <button id="facebook" type="button" class="klocek jasny" style="margin-top:10px" hidden><span class="znak fb" aria-hidden="true">f</span>Wejdź przez Facebook</button>
+  <div class="lub" id="lub" hidden>albo</div>
+  <div id="zHaslem" hidden>
+    <div class="przel" role="tablist"><button type="button" role="tab" id="tMam" aria-selected="true">Mam konto</button><button type="button" role="tab" id="tNowe" aria-selected="false">Nowe konto</button></div>
+    <form id="formularz">
+      <label>E-mail<input id="email" type="email" autocomplete="email" maxlength="200" required></label>
+      <label><span>Hasło <small id="podpHaslo" hidden>co najmniej 8 znaków</small></span><span class="haslo"><input id="haslo" type="password" autocomplete="current-password" minlength="8" maxlength="72" required><button type="button" id="oko" aria-pressed="false">Pokaż</button></span></label>
+      <button class="klocek" id="wyslij">Zaloguj się</button>
+    </form>
+    <button type="button" class="lacze" id="kodem" hidden>Nie pamiętam hasła, wyślij kod na e-mail</button>
+    <form id="otp" hidden><label>Kod z wiadomości<input id="kod" inputmode="numeric" autocomplete="one-time-code" required></label><button class="klocek">Wejdź</button></form>
+  </div>
 </section>
-<p class="privacy">Tylko podstawowe dane konta. W rankingu pokazujesz wybrany pseudonim, Twój e-mail pozostaje prywatny.</p>
-<a class="klocek jasny" href="./">‹ Wróć do gry</a>
+
+<section class="pole" id="zalogowany" hidden>
+  <h2>Jesteś na koncie</h2>
+  <div class="dane"><b id="kto"></b><span id="zapis"></span></div>
+  <a class="klocek" id="graj" href="./">Graj dalej</a>
+  <button type="button" class="klocek jasny" id="wyloguj" style="margin-top:12px">Wyloguj</button>
+  <button type="button" class="lacze usun" id="usun">Usuń konto i wszystkie dane</button>
+</section>
+
+<p id="stan" role="status" aria-live="polite" style="text-align:center">Łączę z serwerem kont…</p>
+<p class="drobne">Inni gracze widzą tylko Twój pseudonim, nigdy e-mail. Grać możesz też bez konta. <a href="informacje.html#prywatnosc">Prywatność</a></p>
 </main></div>
-<script src="online-config.js"></script><script src="online.js?v=9"></script><script>
-const status=document.getElementById('status');let email;
-async function run(fn){const active=[...document.querySelectorAll('button:not(:disabled)')];active.forEach(b=>b.disabled=true);try{await fn();}catch(e){status.textContent=e.message;}finally{active.forEach(b=>{if(!b.dataset.unavailable)b.disabled=false;});}}
-async function back(){const s=await Online.session();if(!s)return;const ret=sessionStorage.getItem('login-return');sessionStorage.removeItem('login-return');if(ret&&ret.startsWith('/')&&!ret.startsWith('//'))location.replace(ret);else{status.textContent='Jesteś zalogowany. Możesz wrócić do gry.';document.getElementById('logout').hidden=false;document.getElementById('auth-options').hidden=true;}}
-if(!Online.enabled()){status.textContent='Logowanie jest w przygotowaniu. Możesz teraz grać na tym urządzeniu.';document.querySelectorAll('button').forEach(b=>b.disabled=true);}else run(async()=>{await Online.callback();await back();const providers=await Online.providers();if(!window.ONLINE_CONFIG.emailReady){document.querySelectorAll('#mail button,#otp button').forEach(b=>{b.disabled=true;b.dataset.unavailable='1';});}for(const p of ['google','facebook']){document.getElementById(p).disabled=!providers[p];if(!providers[p])document.getElementById(p).dataset.unavailable='1';if(!providers[p])document.getElementById(p).title='Dostawca wymaga aktywacji w Supabase';}if(!(await Online.session())&&(!providers.google||!providers.facebook))status.textContent=window.ONLINE_CONFIG.emailReady?'E-mail jest dostępny. Google i Facebook oczekują na aktywację dostawców.':'Serwer kont jest podłączony. Metody logowania czekają na dokończenie konfiguracji.';});
-for(const p of ['google','facebook'])document.getElementById(p).onclick=()=>run(()=>Online.oauth(p));
-document.getElementById('mail').onsubmit=e=>{e.preventDefault();run(async()=>{email=document.getElementById('email').value;await Online.email(email);document.getElementById('otp').hidden=false;status.textContent='Sprawdź e-mail i wpisz otrzymany kod.';});};
-document.getElementById('otp').onsubmit=e=>{e.preventDefault();run(async()=>{await Online.verify(email,document.getElementById('code').value);await back();});};
-document.getElementById('logout').onclick=()=>run(async()=>{await Online.logout();location.reload();});
+<script>(function(){const vv=window.visualViewport;const fit=()=>document.documentElement.style.setProperty("--app-h",(vv?vv.height:innerHeight)+"px");(vv||window).addEventListener("resize",fit);fit();})();</script>
+<script src="online-config.js"></script><script src="online.js?v=10"></script><script src="postep.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+let nowe=false,adres="";
+function stan(t,zle){$("stan").textContent=t||"";$("stan").className=zle?"zle":"";}
+// jedna czynność naraz: przyciski są wtedy zablokowane
+async function zrob(f,tekst){
+  const b=[...document.querySelectorAll("main button")].filter(x=>!x.disabled);b.forEach(x=>x.disabled=true);
+  if(tekst)stan(tekst);
+  try{await f();}catch(e){stan(navigator.onLine===false?"Brak internetu. Spróbuj, gdy wróci połączenie.":e.message,true);}
+  finally{b.forEach(x=>x.disabled=false);}
+}
+function tryb(n){
+  nowe=n;$("tMam").setAttribute("aria-selected",String(!n));$("tNowe").setAttribute("aria-selected",String(n));
+  $("wyslij").textContent=n?"Załóż konto":"Zaloguj się";$("podpHaslo").hidden=!n;$("haslo").autocomplete=n?"new-password":"current-password";stan("");
+}
+$("tMam").onclick=()=>tryb(false);$("tNowe").onclick=()=>tryb(true);
+$("oko").onclick=()=>{const p=$("haslo"),w=p.type==="password";p.type=w?"text":"password";$("oko").textContent=w?"Ukryj":"Pokaż";$("oko").setAttribute("aria-pressed",String(w));};
+
+async function poZalogowaniu(){
+  const s=await Online.session();if(!s)return false;
+  stan("Zapisuję postęp na koncie…");
+  let problem="";
+  try{await Online.polacz();await Postep.synchronizuj();}catch(e){problem=e.message;}
+  const ret=sessionStorage.getItem("login-return");sessionStorage.removeItem("login-return");
+  if(!problem&&ret&&ret.startsWith("/")&&!ret.startsWith("//")){location.replace(ret);return true;}
+  $("wejscie").hidden=true;$("zalogowany").hidden=false;
+  $("kto").textContent=(s.user&&s.user.email)||"Konto gracza";
+  const k=Postep.stan().kiedy;
+  $("zapis").textContent=problem?"Postęp jest na razie tylko na tym urządzeniu.":"Postęp zapisany"+(k?" o "+new Date(k).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"}):"")+". Zapisuje się sam podczas gry.";
+  stan(problem,!!problem);return true;
+}
+$("google").onclick=()=>zrob(()=>Online.oauth("google"),"Otwieram Google…");
+$("facebook").onclick=()=>zrob(()=>Online.oauth("facebook"),"Otwieram Facebook…");
+$("formularz").onsubmit=e=>{e.preventDefault();const m=$("email").value.trim(),h=$("haslo").value;
+  zrob(async()=>{
+    if(nowe){if(!await Online.zarejestruj(m,h)){tryb(false);stan("Wysłaliśmy link na "+m+". Otwórz go, żeby potwierdzić adres.");return;}}
+    else await Online.zaloguj(m,h);
+    $("haslo").value="";await poZalogowaniu();
+  },nowe?"Zakładam konto…":"Loguję…");};
+$("kodem").onclick=()=>{const m=$("email");if(!m.reportValidity())return;adres=m.value.trim();
+  zrob(async()=>{await Online.email(adres);$("otp").hidden=false;stan("Sprawdź e-mail i wpisz kod.");$("kod").focus();},"Wysyłam kod…");};
+$("otp").onsubmit=e=>{e.preventDefault();zrob(async()=>{await Online.verify(adres,$("kod").value.trim());await poZalogowaniu();},"Sprawdzam kod…");};
+$("wyloguj").onclick=()=>zrob(async()=>{
+  let zapisane=true;try{await Postep.synchronizuj();}catch(e){zapisane=false;}
+  if(!zapisane&&!confirm("Nie udało się zapisać ostatnich zmian na koncie. Wylogować mimo to? Niezapisany postęp zniknie z tego urządzenia."))return stan("");
+  await Online.logout();Postep.wyczysc();location.href="logowanie.html";
+},"Zapisuję i wylogowuję…");
+$("usun").onclick=()=>{
+  if(!confirm("Usunąć konto? Znikną karty, gwiazdki, rekordy, wiadomości i powiaty w Podboju. Tego nie da się cofnąć."))return;
+  zrob(async()=>{await Online.usunKonto();Postep.wyczysc();$("zalogowany").hidden=true;stan("Konto i dane zostały usunięte.");},"Usuwam konto…");
+};
+zrob(async()=>{
+  if(!Online.enabled()){stan("Konta nie są jeszcze włączone. Możesz grać bez konta.");return;}
+  await Online.callback();
+  if(await poZalogowaniu())return;
+  const m=await Online.metody();
+  $("google").hidden=!m.google;$("facebook").hidden=!m.facebook;$("zHaslem").hidden=!m.haslo;$("kodem").hidden=!m.kod;$("tNowe").hidden=!m.rejestracja;
+  $("lub").hidden=!(m.haslo&&(m.google||m.facebook));
+  const cos=m.google||m.facebook||m.haslo;$("wejscie").hidden=!cos;
+  stan(cos?"":"Logowanie jest jeszcze wyłączone na serwerze. Możesz grać bez konta.");
+});
 </script></body></html>

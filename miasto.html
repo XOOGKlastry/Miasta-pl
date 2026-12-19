@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Co to za miasto? · PolskoZnawca</title>
 <meta name="description" content="Rozpoznaj polskie miasto na zdjęciu." />
@@ -23,7 +24,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=24" />
+<link rel="stylesheet" href="wspolne.css?v=25" />
 <style>
 .foto{flex:1;min-height:150px;position:relative;border-radius:var(--r);overflow:hidden;background:#0d1a1d;box-shadow:var(--cien)}
 .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity var(--wolno),transform 6s ease-out}
@@ -35,8 +36,9 @@
 .foto .tag{position:absolute;left:10px;top:10px;font-size:12.5px;color:var(--paper);background:rgba(10,24,27,.8);
   border:1px solid var(--line-2);border-radius:999px;padding:4px 12px}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-miasto">
 <div class="app">
 
 <header>
@@ -84,7 +86,7 @@
 </div>
 
 <script src="efekty.js?v=17"></script>
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script>
 const {$,shuffle,fmt}=ZP;
 let DANE=[],game=null,POLE=null;

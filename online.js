@@ -1,4 +1,4 @@
-/* Supabase REST: OAuth PKCE oraz e-mail OTP, bez dostępu do kontaktów. */
+/* Supabase REST: konto (Google przez OAuth PKCE, e-mail z hasłem, kod e-mail), zapis postępu, ranking i gry online. */
 window.Online=(()=>{
  const config=()=>window.ONLINE_CONFIG||{},read=()=>{try{return JSON.parse(localStorage.getItem('online-session')||'null');}catch{return null;}};
  const enabled=()=>/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config().url)&&!!config().key;
@@ -6,13 +6,25 @@ window.Online=(()=>{
  async function request(path,body,token,method){
   if(!enabled())throw Error('Konta online wymagają konfiguracji Supabase.');
   const r=await fetch(config().url+path,{method:method||(body?'POST':'GET'),headers:{apikey:config().key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
-  const data=await r.json().catch(()=>null);if(!r.ok)throw Error(data?.msg||data?.message||data?.error_description||'Nie udało się połączyć.');return data;
+  const data=await r.json().catch(()=>null);
+  if(!r.ok){const t=String(data?.msg||data?.message||data?.error_description||'');const e=Error(poPolsku(t,data?.error_code||data?.code)||'Nie udało się połączyć.');e.status=r.status;throw e;}
+  return data;
+ }
+ // komunikaty serwera kont po polsku; teksty z naszych funkcji bazy są już po polsku
+ function poPolsku(t,kod){
+  const m=[[/invalid login credentials/i,'Zły e-mail albo hasło.'],[/already (been )?registered|user_already_exists/i,'Konto z tym adresem już istnieje. Wybierz „Mam konto”.'],[/email not confirmed/i,'Najpierw potwierdź adres linkiem z wiadomości e-mail.'],
+   [/password should|weak_password/i,'Hasło jest za słabe. Użyj co najmniej 8 znaków, najlepiej kilku słów.'],[/rate limit|too many|only request this after/i,'Za dużo prób. Odczekaj kilka minut.'],[/email.*(invalid|not authorized)|validate email/i,'Sprawdź adres e-mail.'],
+   [/signups? (is |are )?(not allowed|disabled)/i,'Zakładanie kont jest chwilowo wyłączone.'],[/token has expired|otp_expired/i,'Kod jest nieprawidłowy albo wygasł. Poproś o nowy.'],[/provider is not enabled/i,'Ten sposób logowania nie jest jeszcze włączony.'],[/jwt expired|invalid jwt/i,'Sesja wygasła. Zaloguj się ponownie.']];
+  for(const [w,o] of m)if(w.test(t)||w.test(String(kod||'')))return o;
+  return t;
  }
  let refreshing;
  async function session(){
   let s=read();if(!s||!enabled())return null;
   if(s.expires_at>Date.now()+60000)return s;
-  if(!refreshing)refreshing=request('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token}).then(save).catch(()=>{localStorage.removeItem('online-session');return null;}).finally(()=>refreshing=null);
+  if(!refreshing)refreshing=request('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token}).then(save).catch(e=>{
+   // tylko odmowa serwera kończy sesję; brak internetu nie wylogowuje gracza
+   if(e.status>=400&&e.status<500&&e.status!==429)localStorage.removeItem('online-session');return null;}).finally(()=>refreshing=null);
   return refreshing;
  }
  async function oauth(provider){
@@ -24,14 +36,38 @@ window.Online=(()=>{
   const u=new URL(config().url+'/auth/v1/authorize');u.search=new URLSearchParams({provider,redirect_to:new URL('logowanie.html',location.href).href,code_challenge:challenge,code_challenge_method:'s256',scopes:provider==='facebook'?'email':'openid email profile'}).toString();location.assign(u.href);
  }
  async function callback(){
+  // link potwierdzający z e-maila wraca z sesją po znaku #
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('error_description')){const t=h.get('error_description');history.replaceState(null,'',location.pathname);throw Error(poPolsku(t,h.get('error_code')));}
+  if(h.get('access_token')&&h.get('refresh_token')){
+   const s={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600};history.replaceState(null,'',location.pathname);
+   s.user=await request('/auth/v1/user',null,s.access_token);save(s);return;
+  }
   const u=new URL(location.href),failure=u.searchParams.get('error_description'),code=u.searchParams.get('code');if(failure)throw Error(failure);if(!code)return;
   const verifier=sessionStorage.getItem('pkce-verifier');if(!verifier)throw Error('Sesja logowania wygasła. Zaloguj się ponownie.');
   save(await request('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:verifier}));sessionStorage.removeItem('pkce-verifier');u.searchParams.delete('code');history.replaceState(null,'',u);
  }
- async function providers(){const data=await request("/auth/v1/settings");return data.external||{};}
+ // co naprawdę działa na serwerze: ekran logowania pokazuje tylko to
+ async function metody(){const d=await request('/auth/v1/settings'),e=d.external||{},poczta=!!config().emailReady;
+  return {google:!!e.google,facebook:!!e.facebook,haslo:!!e.email&&(!!d.mailer_autoconfirm||poczta),rejestracja:!d.disable_signup,kod:!!e.email&&poczta};}
+ async function zaloguj(email,haslo){return save(await request('/auth/v1/token?grant_type=password',{email,password:haslo}));}
+ // zwraca true, gdy konto działa od razu; false, gdy trzeba potwierdzić adres linkiem
+ async function zarejestruj(email,haslo){
+  const d=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(new URL('logowanie.html',location.href).href),{email,password:haslo});
+  if(d&&d.access_token){save(d);return true;}
+  if(d&&d.identities&&!d.identities.length)throw Error('Konto z tym adresem już istnieje. Wybierz „Mam konto”.');
+  return false;
+ }
+ // po zalogowaniu: profil z rankingu na tym telefonie przechodzi na konto (powiaty, monety, wiadomości)
+ async function polacz(){const s=await session();if(!s)return null;const u=urzadzenie();return zapiszJa(await request('/rest/v1/rpc/konto_polacz',{p_device:u.id,p_token:u.sekret},s.access_token));}
+ async function usunKonto(){const s=await session();if(!s)throw Error('Zaloguj się ponownie.');await request('/rest/v1/rpc/konto_usun',{},s.access_token);localStorage.removeItem('online-session');}
+ const postep={
+  async pobierz(){const s=await session();if(!s)throw Error('Zaloguj się ponownie.');const r=await request('/rest/v1/rpc/postep_pobierz',{},s.access_token);return r&&r[0]||null;},
+  async zapisz(dane,wersja){const s=await session();if(!s)throw Error('Zaloguj się ponownie.');return +(await request('/rest/v1/rpc/postep_zapisz',{p_dane:dane,p_wersja:wersja||0},s.access_token));}
+ };
  async function email(email){return request('/auth/v1/otp',{email,create_user:true});}
  async function verify(email,token){return save(await request('/auth/v1/verify',{email,token,type:'email'}));}
- async function logout(){const s=await session();if(s)await request('/auth/v1/logout',{},s.access_token);localStorage.removeItem('online-session');}
+ async function logout(){const s=await session();if(s)await request('/auth/v1/logout',{},s.access_token).catch(()=>{});localStorage.removeItem('online-session');}
  function points(){try{return Object.values(JSON.parse(localStorage.getItem('nauka-v1')||'{}')).reduce((a,r)=>a+Math.max(0,Number(r.ok)||0)*10,0);}catch{return 0;}}
  // statystyki do profilu w rankingu: same liczby i kody kart (wygląd kart odtwarza telefon oglądającego)
  async function statystyki(){
@@ -125,5 +161,5 @@ window.Online=(()=>{
   if(await session())return;
   sessionStorage.setItem('login-return',location.pathname+location.search+location.hash);location.replace('logowanie.html');
  }
- return {providers,enabled,session,oauth,email,verify,callback,logout,points,publish,publishGuest,ranking,gate,statystyki,odswiezProfil,dolaczony,profilLokalny,ja,profil,wyslij,skrzynka,nieprzeczytane,przeczytane,zablokuj,urzadzenie,walka,wydarzenie,podboj};
+ return {metody,zaloguj,zarejestruj,polacz,usunKonto,postep,enabled,session,oauth,email,verify,callback,logout,points,publish,publishGuest,ranking,gate,statystyki,odswiezProfil,dolaczony,profilLokalny,ja,profil,wyslij,skrzynka,nieprzeczytane,przeczytane,zablokuj,urzadzenie,walka,wydarzenie,podboj};
 })();

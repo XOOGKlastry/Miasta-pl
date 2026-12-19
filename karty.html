@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Album kart · PolskoZnawca</title>
 <meta name="description" content="Album kart wszystkich polskich gmin." />
@@ -127,8 +128,9 @@ details[open]>summary .strz{transform:rotate(90deg)}
 .kk-podglad>p:empty{display:none}
 @media (prefers-reduced-motion:reduce){.kk-strona{transition:none}}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-karty">
 <div class="wrap">
   <header class="gora"><a href="./" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Album kart<small id="stan">wczytywanie…</small></h1></header>
   <main class="tresc" id="main">
@@ -142,9 +144,9 @@ details[open]>summary .strz{transform:rotate(90deg)}
     <div id="sekcje" style="display:flex;flex-direction:column;gap:12px"></div>
   </main>
 </div>
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script src="polandball.js?v=5"></script>
-<script src="karty.js?v=30"></script>
+<script src="karty.js?v=31"></script>
 <script>
 const {$}=ZP;
 let D=null,filtr="",WOJ_SVG={},szukaj="",limitWsz=60;
@@ -249,7 +251,7 @@ function podglad(g,otwarta,st){
     :"Zdobędziesz ją od razu w grze Kształt gminy albo trafiając ją "+Karty.prog(g)+" razy w grach gminnych (herby, Gdzie ta gmina?, Ciepło-zimno). Masz: "+pp+"/"+Karty.prog(g)+". Może też wypaść z paczki.")+'</p>';
   d.onclick=e=>{if(e.target===d||e.target.closest(".close-preview"))d.remove();
     // odwracanie: przyciskiem albo stuknięciem w kartę; rekordy pod kartą tylko przy awersie
-    else if(e.target.closest(".odwroc")||e.target.closest(".kk-flip")&&!e.target.closest(".kk-pb,a")){const f=d.querySelector(".kk-flip");if(f){f.classList.toggle("odwrocona");d.classList.toggle("tyl-widac");}}};
+    else if(e.target.closest(".odwroc")||e.target.closest(".kk-flip")&&!e.target.closest(".kk-pb,.kk-wst,.kk-fakt,a")){const f=d.querySelector(".kk-flip");if(f){f.classList.toggle("odwrocona");d.classList.toggle("tyl-widac");}}};
   document.body.appendChild(d);
   // karta zmniejsza się tak, żeby pod nią zmieściły się wszystkie rekordy, bez przewijania
   const f=d.querySelector(".kk-flip");

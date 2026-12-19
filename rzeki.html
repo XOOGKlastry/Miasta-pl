@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Nad jaką rzeką? · PolskoZnawca</title>
 <meta name="description" content="Nad jaką rzeką leży to miasto?" />
@@ -23,7 +24,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=24" />
+<link rel="stylesheet" href="wspolne.css?v=25" />
 <style>
 .target{flex:none;text-align:center}
 .target .kind{font-size:13px;color:var(--dim)}
@@ -39,8 +40,9 @@
 @keyframes etykieta{from{opacity:0}to{opacity:1}}
 #map .dot{fill:var(--gold);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-rzeki">
 <div class="app">
 
 <header>
@@ -90,7 +92,7 @@
 </main>
 </div>
 
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script>
 const {$,shuffle,pick,fmt}=ZP;
 let DANE=[],P=null,base="",game=null,POLE=null;

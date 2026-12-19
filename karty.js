@@ -97,10 +97,13 @@ window.Karty=(function(){
   const norm=s=>String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
   const WOJ_KOD={"02":"dolnośląskie","04":"kujawsko-pomorskie","06":"lubelskie","08":"lubuskie","10":"łódzkie","12":"małopolskie","14":"mazowieckie","16":"opolskie","18":"podkarpackie","20":"podlaskie","22":"pomorskie","24":"śląskie","26":"świętokrzyskie","28":"warmińsko-mazurskie","30":"wielkopolskie","32":"zachodniopomorskie"};
 
-  let CIEK={};
+  // CIEK: ręczne ciekawostki z panelu admina; FAKTY: nagłówek ciekawostki każdej gminy z mapapolski.com (pełne teksty w fakty/<woj>.json)
+  let CIEK={},FAKTY={};const FAKTY_WOJ={};
+  const naglowekFaktu=k=>FAKTY[k]||(CIEK[k]&&CIEK[k][0]?CIEK[k][0].t:'');
   async function zaladuj(){
     if(DANE)return DANE;
     fetch("ciekawostki.json").then(r=>r.ok?r.json():{}).then(c=>{CIEK=c||{};}).catch(()=>{});
+    const fakty=fetch("fakty-karty.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
     const b=await fetch("baza.json").then(r=>r.json());
     const extra=await fetch("karty-dane.json").then(r=>{if(!r.ok)throw Error("Nie udało się wczytać danych kart");return r.json();});
     // odległość od najbliższej stolicy województwa (narzedzia/odleglosci_stolic.py); brak pliku nie psuje kart
@@ -116,7 +119,7 @@ window.Karty=(function(){
     const pow={};(b.powiaty||[]).forEach(p=>pow[p.k]=p.n);
     g.forEach(x=>{const kp=x.k.slice(0,4);x.powiat=+kp.slice(2)>=61?"miasto na prawach powiatu":"powiat "+(pow[kp]||"");});
     const PO_K={},PO_N={};g.forEach(x=>{PO_K[x.k]=x;(PO_N[norm(x.n)]=PO_N[norm(x.n)]||[]).push(x);});
-    DANE={g,PO_K,PO_N,edycja:extra.rok||"edycja 2026",meta:extra};przelicz();return DANE;
+    DANE={g,PO_K,PO_N,edycja:extra.rok||"edycja 2026",meta:extra};FAKTY=await fakty;przelicz();return DANE;
   }
   const STATY=Model.STATY;
   // nazwa wskaźnika w grach (taka jak na karcie) i podpowiedź kierunku: przy gęstości wygrywa niska
@@ -326,7 +329,7 @@ window.Karty=(function(){
     return '<div class="kk kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+'" data-k="'+g.k+'">'+(o.nowa?'<span class="kk-nowa">NOWA</span>':'')+'<span class="kk-ramka"></span>'
       +'<div class="kk-lewa"><button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="Dlaczego takie OVR?">'+(ot&&g.ovr!=null?Math.min(99,g.ovr+u.bonus):"?")+'</button>'+(ot&&u.bonus?'<small class="kk-premia">+'+u.bonus+'</small>':'')+'<span class="kk-typ">'+(mnp(g)?"MNP":TYP[g.typ]||"GM")+'</span>'+(h?'<img class="kk-herb" alt="" loading="lazy" src="'+h+'">':'')+'<span class="kk-kres"></span><span class="kk-wojs">'+(WS[g.woj]||"")+'</span></div>'
       +'<div class="kk-mapka" data-m="'+g.k+'"></div>'
-      +(ot&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':'')
+      +(ot&&pelna&&!o.ukryj&&!o.rowna&&naglowekFaktu(g.k)?'<button type="button" class="kk-wst" data-c="'+g.k+'" aria-label="Ciekawostka: '+esc(naglowekFaktu(g.k))+'">'+KULA+'<span>'+esc(naglowekFaktu(g.k))+'</span></button>':ot&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':'')
       +'<div class="kk-nazwa">'+(ot?esc(g.n):"???")+'</div>'
       +'<div class="kk-jedn">'+(ot?(mnp(g)?"miasto na prawach powiatu<br>woj. "+g.woj:g.typ+(pelna?"<br>"+esc(g.powiat)+" · woj. "+g.woj:"<br>"+esc(String(g.powiat).replace(/^powiat /,"pow. ")))):(o.postep?"postęp "+o.postep+"/"+prog(g)+" fragmentów":"woj. "+g.woj))+'</div>'
       +st+(pelna&&ot&&!o.ukryj&&!o.bezSzczegolow?szczegoly(g,u,o):'')+'<div class="kk-rz">'+RZ[g.rz].toUpperCase()+' · #'+g.nr+'</div></div>';
@@ -371,6 +374,7 @@ window.Karty=(function(){
       +(g.pozycjaWoj?'<p class="kk-poz">#'+g.pozycjaWoj+' w woj. '+esc(g.woj.replace(/ie$/,'im'))+' · '+(g.grupa==='wies'?'wśród wsi':'wśród miast i M-W')+'</p>':'')
       +(g.odleglosc_stolica!=null?'<p class="kk-poz">'+(g.odleglosc_stolica<1?'Stolica województwa':'Do stolicy województwa: '+liczba(g.odleglosc_stolica,0)+' km ('+esc(g.najblizsza_stolica)+(g.inne_woj?', sąsiednie województwo':'')+')')+'</p>':'')
       +(r?'<b class="kk-pn">Rekordy</b>'+r:'<p class="kk-brak">Bez rekordów w pierwszej piątce.</p>')
+      +(naglowekFaktu(g.k)?'<b class="kk-pn">Ciekawostka</b><button type="button" class="kk-fakt" data-c="'+g.k+'"><span>'+esc(naglowekFaktu(g.k))+'</span><i>czytaj ›</i></button>':'')
       +'<b class="kk-pn">Pozostałe dane</b><div class="kk-reszta">'+STATY.filter(s=>!Model.TWARZ[g.grupa||'miasto'].includes(s.k)&&!s.info).map(s=>'<span>'+(IK[s.k]||'')+'<em>'+s.n+'</em><i>'+wartosc(g,s.k)+'</i><b>'+(g.oc[s.k]??'–')+'</b></span>').join('')+'</div>'
       +'<div class="kk-postep">'+(m?'':'<label><span>Powiat</span><progress value="'+u.count+'" max="'+Math.max(1,u.total)+'"></progress><em>'+u.count+'/'+u.total+'</em></label>')
       +'<label><span>Kontury</span><progress value="'+Math.min(40,u.hits)+'" max="40"></progress><em>'+Math.min(40,u.hits)+'/40</em></label></div>'
@@ -402,16 +406,22 @@ window.Karty=(function(){
     return '<div class="kk-linki"><a href="encyklopedia.html#g'+g.k+'">🗺️ Na mapie</a>'+(g.wiki?'<a href="'+g.wiki+'" target="_blank" rel="noopener">📖 Wikipedia</a>':'')+'</div>';
   }
   function ciekawostki(k){
-    const g=DANE.PO_K[k],l=CIEK[k];if(!g||!l)return;
-    const d=document.createElement("div");d.className="kk-ciek";
-    d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><span class="kk-ciek-kula">'+KULA+'</span><div><b>CIEKAWOSTKI</b><small>'+esc(g.n)+'</small></div><button type="button" aria-label="Zamknij">✕</button></div><ol>'
-      +l.map(x=>'<li><p>'+esc(x.t)+'</p>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.etykieta||"Zobacz")+' ›</a>':'')+'</li>').join("")+'</ol></div>';
-    d.onclick=e=>{if(e.target===d||e.target.closest(".kk-ciek-gora button"))d.remove();};
-    document.body.appendChild(d);
+    const g=DANE.PO_K[k];if(!g)return;
+    const w=k.slice(0,2),przed=document.activeElement;
+    const d=document.createElement("div");d.className="kk-ciek";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Ciekawostki: "+g.n);
+    d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><span class="kk-ciek-kula">'+KULA+'</span><div><b>CIEKAWOSTKI</b><small>'+esc(g.n)+'</small></div><button type="button" aria-label="Zamknij">✕</button></div><ol></ol><a class="kk-ciek-mapa" data-przejscie="#043FC0" href="https://xoogklastry.github.io/plots/mapapolski/?q='+k+'&tab=przeglad">Więcej o gminie na mapapolski.com ›</a></div>';
+    const lista=l=>{d.querySelector("ol").innerHTML=l.map(x=>'<li>'+(x.n?'<b>'+esc(x.n)+'</b>':'')+'<p>'+esc(x.t)+'</p>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.etykieta||"Zobacz")+' ›</a>':'')+'</li>').join("");};
+    const moje=CIEK[k]||[];lista(moje.length?moje:[{t:FAKTY[k]?"Wczytuję…":"Nie ma jeszcze ciekawostki o tej gminie."}]);
+    if(FAKTY[k])(FAKTY_WOJ[w]=FAKTY_WOJ[w]||fetch("fakty/"+w+".json").then(r=>{if(!r.ok)throw Error();return r.json();})).then(f=>lista(moje.concat(f[k]||[])))
+      .catch(()=>{delete FAKTY_WOJ[w];lista(moje.length?moje:[{n:FAKTY[k],t:"Pełny opis wczyta się, gdy wróci internet."}]);});
+    const zamknij=()=>{d.remove();if(przed&&przed.focus)przed.focus({preventScroll:true});};
+    d.onclick=e=>{if(e.target===d||e.target.closest(".kk-ciek-gora button"))zamknij();};
+    d.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();zamknij();}};
+    document.body.appendChild(d);d.querySelector(".kk-ciek-gora button").focus({preventScroll:true});
   }
   (function(){let n=0,t=0;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".kk-odwrot [data-nb]");if(!b)return;
    const d=Date.now();n=d-t<1500?n+1:1;t=d;if(n>=3){n=0;try{if(!localStorage.getItem("kk-o-nb")){localStorage.setItem("kk-o-nb","1");if(navigator.vibrate)navigator.vibrate(25);}}catch(er){}}},true);})();
-  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".kk-pb");if(b){e.stopPropagation();e.preventDefault();ciekawostki(b.dataset.c);}},true);
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".kk-pb,.kk-wst,.kk-fakt");if(b){e.stopPropagation();e.preventDefault();ciekawostki(b.dataset.c);}},true);
   function styl(){
     if(document.getElementById("kk-styl"))return;
     if(!document.querySelector('link[href*="Barlow+Condensed"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Bungee&display=swap";document.head.appendChild(l);}
@@ -472,6 +482,12 @@ window.Karty=(function(){
 .kk.zablokowana{--tlo:#2A2F3A!important;color:#8B93A6}.kk.zablokowana::after{display:none}.kk.zablokowana .kk-mapka{filter:grayscale(1) brightness(.35);border-color:#454C5C}.kk.zablokowana .kk-ramka{border-color:#454C5C}
 .kk .kk-pb{position:absolute;right:4cqw;top:56cqw;z-index:6;width:14cqw;height:14cqw;padding:0;border:none;background:none;cursor:pointer;animation:kkPbSkok 2.4s ease-in-out infinite;filter:drop-shadow(0 0 1.5cqw rgba(255,215,90,.9))}
 .kk .kk-pb svg{width:100%;height:100%;display:block}
+.kk .kk-wst{position:absolute;right:6cqw;top:49cqw;z-index:6;width:60cqw;min-height:11cqw;display:flex;align-items:center;gap:1.8cqw;padding:1.2cqw 2.2cqw;border:.8cqw solid #14233A;border-radius:0 0 4cqw 4cqw;background:#FFF6E0;color:#14233A;font:700 max(10px,3.5cqw)/1.12 Rubik,sans-serif;text-align:left;cursor:pointer}
+.kk .kk-wst svg{width:7cqw;height:7cqw;flex:none}
+.kk .kk-wst span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kk .kk-wst:focus-visible{outline:3px solid #2F7BE0;outline-offset:1px}
+.kk-fakt{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;margin:0 0 10px;border:2px solid rgba(20,35,58,.25);border-radius:12px;background:#FFF6E0;color:#14233A;font:700 14px/1.25 Rubik,sans-serif;text-align:left;cursor:pointer}
+.kk-fakt span{flex:1}.kk-fakt i{font-style:normal;font-size:12px;white-space:nowrap;opacity:.75}
 .kk .kk-pb::after{content:"";position:absolute;inset:-10%;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.85),transparent 30%);animation:kkPbBlysk 2s linear infinite;mix-blend-mode:overlay;pointer-events:none}
 @keyframes kkPbSkok{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-1.5cqw) rotate(4deg);filter:drop-shadow(0 0 2.5cqw rgba(255,235,140,1))}}
 @keyframes kkPbBlysk{to{transform:rotate(360deg)}}
@@ -489,7 +505,8 @@ window.Karty=(function(){
 .kk-ciek-kula{width:52px;height:52px;flex:none;animation:kkPbSkok 2.4s ease-in-out infinite}.kk-ciek-kula svg{width:100%;height:100%}
 .kk-ciek ol{margin:12px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
 .kk-ciek li{font-weight:700;line-height:1.4}.kk-ciek li::marker{font-family:Bungee,sans-serif;color:#E84A3C}
-.kk-ciek li p{margin:0}
+.kk-ciek li p{margin:0}.kk-ciek li b{display:block;font-weight:900}.kk-ciek li p{font-weight:500}
+.kk-ciek-mapa{display:block;margin-top:16px;padding:12px 0 2px;border-top:3px dashed rgba(58,42,20,.35);color:inherit;font-weight:900;text-decoration:underline}
 .kk-ciek li a{display:inline-flex;margin-top:6px;min-height:38px;align-items:center;padding:0 14px;border-radius:10px;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14;background:#F5B82E;color:#3A2A14;text-decoration:none;font-weight:900}
 .kk-rekordy{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 .kk-rekordy li{display:flex;align-items:flex-start;gap:7px;padding:5px 9px;border-radius:10px;border:2px solid;font:800 12.5px/1.3 Rubik,sans-serif}

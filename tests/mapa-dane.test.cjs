@@ -28,7 +28,7 @@ test('Wartości z jednostką: odmiana lat i dni, znak zmiany, spacje w tysiącac
   const w=k=>D.wskazniki.find(x=>x.k===k),t=(k,v)=>M.tekst(w(k),v).replace(/\s/g,' ');
   assert.equal(t('wojt_lata',1),'1 rok');assert.equal(t('wojt_lata',2),'2 lata');assert.equal(t('wojt_lata',12),'12 lat');assert.equal(t('wojt_lata',22),'22 lata');
   assert.equal(t('imgw_upal',1),'1 dzień');assert.equal(t('imgw_upal',9),'9 dni');
-  assert.equal(t('ludnosc_zmiana_1995',12.5),'+12,5%');assert.equal(t('mf_dlug_os',7312),'7 312 zł');assert.equal(t('usl_zabka',67),'67');
+  assert.equal(t('ludnosc_zmiana_1995',12.5),'+12,5%');assert.equal(t('mf_dlug_os',7312),'7 312 zł');assert.equal(t('usl_inpost',67),'67');
 });
 test('Źródło jest krótkie i ma rok, adres mapy prowadzi do gminy',()=>{
   for(const w of D.wskazniki){const z=M.zrodlo(w);assert.ok(z.length<=45,z);assert.match(z,/, \d{4}$/);}

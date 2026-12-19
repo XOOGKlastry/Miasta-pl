@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>O grze, dane i prywatność · PolskoZnawca</title>
@@ -38,8 +39,9 @@
 .info-g{display:flex;align-items:center;gap:14px}
 .info-g img{width:72px;height:72px;flex:none}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-informacje">
 <div class="wrap">
   <header class="gora"><a href="profil.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć do profilu">‹</a><h1>O grze<small>dane, licencje i prywatność</small></h1></header>
   <main class="tresc">
@@ -49,7 +51,7 @@
 
     <section class="pole info-s" id="dane">
       <h2>Skąd są dane</h2>
-      <p>Wskaźniki gmin w encyklopedii i w grze „Więcej czy mniej?” są takie same jak na <a href="https://xoogklastry.github.io/plots/mapapolski/" data-przejscie="#043FC0">mapapolski.com</a>.</p>
+      <p>Wskaźniki gmin w encyklopedii i w grze „Więcej czy mniej?” są takie same jak na <a href="https://xoogklastry.github.io/plots/mapapolski/" data-przejscie="#043FC0">mapapolski.com</a>. Stamtąd są też ciekawostki na kartach, każda z odnośnikiem do źródła.</p>
       <div id="zrodla"><p>Wczytywanie listy wskaźników…</p></div>
       <h3>Pozostałe źródła</h3>
       <ul>
@@ -74,13 +76,17 @@
         <li>Na serwerze zapisują się pseudonim, wyniki, kolekcja w liczbach i losowy identyfikator urządzenia.</li>
         <li>Pseudonim i wyniki widzą inni gracze.</li>
         <li>Zapisują się też wiadomości do graczy, pojedynki i wyniki Podboju. Wiadomości starsze niż 60 dni nie są pokazywane.</li>
-        <li>Przy logowaniu przez Google lub e-mail zapisuje się adres e-mail. Inni gracze go nie widzą.</li>
+        </ul>
+      <h3>Gdy założysz konto</h3>
+      <ul>
+        <li>Zapisuje się adres e-mail i hasło w postaci skrótu, a przy Google adres i identyfikator konta Google. Inni gracze ich nie widzą.</li>
+        <li>Na koncie zapisują się karty, gwiazdki, rekordy i statystyki, żeby były takie same na każdym urządzeniu.</li>
       </ul>
       <p>Baza graczy działa w usłudze Supabase.</p>
       <h3>Inne serwisy</h3>
       <p>Czcionki wczytują się z Google Fonts, mapy z Esri, CARTO, GUGiK i OpenStreetMap, a herby z Wikimedia Commons. Te serwisy widzą Twój adres IP, tak jak każda odwiedzana strona.</p>
       <h3>Usuwanie danych</h3>
-      <p>Dane z urządzenia usuniesz w <a href="profil.html">profilu</a>, na samym dole. Nie kasuje to wpisu w rankingu.</p>
+      <p>Konto razem ze wszystkimi danymi usuniesz na ekranie <a href="logowanie.html">Konto</a>. Dane z urządzenia usuniesz w <a href="profil.html">profilu</a>, na samym dole. Bez konta wpis w rankingu zostaje na serwerze.</p>
     </section>
 
     <section class="pole info-s">

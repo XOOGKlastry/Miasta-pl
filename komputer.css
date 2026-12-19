@@ -1,0 +1,94 @@
+/* Układ na komputer i duży tablet. Telefon (poniżej 1000 px) nie korzysta z niczego w tym pliku.
+   .wrap – ekrany menu (menu z dołu przechodzi na lewą stronę), .app – gry (plansza po lewej, odpowiedzi po prawej). */
+.komp{display:none}
+.kolumny{display:contents}
+@media (min-width:1000px){
+/* ── ekrany menu ── */
+.wrap{max-width:none;margin:0}
+.wrap:has(> nav.dol){padding-left:112px}
+nav.dol{position:absolute;left:0;top:0;bottom:0;width:112px;flex-direction:column;justify-content:flex-start;gap:8px;padding:84px 10px 16px;border-top:0;border-right:4px solid var(--braz);z-index:6}
+nav.dol a{flex:none;padding:12px 0;gap:5px;font-size:13px;transition:background .15s}
+nav.dol a svg{width:28px;height:28px}
+nav.dol a:not(.akt):hover{background:var(--krem-2)}
+.gora{padding:12px 28px}
+.gora h1{font-size:24px}.gora h1 small{font-size:13px}
+.gora>a[href="./"]:first-child{order:0}
+.tresc{padding:24px max(28px,calc((100% - 1120px)/2)) 40px!important;gap:18px!important;scrollbar-gutter:stable}
+a.klocek:hover,button.klocek:hover{filter:brightness(1.05)}
+/* gry */
+.ekran-gry .siatka{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+/* album */
+.ekran-karty .siatka{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:22px 18px;padding:18px}
+/* codzienne, ranking, profil: dwie kolumny */
+.ekran-codzienne .tresc{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+.ekran-codzienne .tresc>.naglowek,.ekran-codzienne .tresc>.tydzien,.ekran-codzienne .tresc>[data-pb],.ekran-codzienne .tresc>p{grid-column:1/-1}
+.kolumny{display:block;columns:2;column-gap:28px}
+.kolumny>*{break-inside:avoid;margin-bottom:16px}
+.kolumny>.naglowek{break-after:avoid;margin-bottom:10px}
+.ekran-informacje .tresc{padding-inline:max(28px,calc((100% - 780px)/2))!important}
+.ekran-lancuch .tresc,.ekran-karta-w-ciemno .tresc{padding-inline:max(28px,calc((100% - 860px)/2))!important}
+.ekran-strzal .tresc,.ekran-memory .tresc{padding-inline:max(28px,calc((100% - 900px)/2))!important}
+/* Podbój: mapa po lewej, skarby, zadania i tabela po prawej */
+.ekran-podboj .tresc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);grid-template-rows:repeat(9,auto) minmax(0,1fr);column-gap:24px!important;row-gap:0!important;align-items:start;padding-inline:max(28px,calc((100% - 1280px)/2))!important}
+.ekran-podboj .tresc>*{grid-column:2;margin-bottom:16px;min-width:0}
+.ekran-podboj .tresc>.pd-mapa-pole{grid-column:1;grid-row:1/-1;position:sticky;top:0}
+/* okna i arkusze nie rozciągają się na całą szerokość */
+.ekran-plansza .arkusz{left:50%;right:auto;width:min(560px,calc(100% - 40px));margin-left:calc(min(560px,100% - 40px)/-2);bottom:40px}
+
+/* plansza: mapa przygód pośrodku, skróty po prawej */
+.ekran-plansza .wrap{display:grid;grid-template-columns:minmax(0,1fr) 392px;grid-template-rows:auto auto auto minmax(0,1fr)}
+.ekran-plansza .wrap>:not(nav,.mgla,.dzis-btn,.kostka-btn){grid-column:1;min-width:0}
+.ekran-plansza .wrap>.gora{grid-column:1/-1;grid-row:1}
+.ekran-plansza .instaluj{grid-row:2}.ekran-plansza .plansza-pasek{grid-row:3}.ekran-plansza .mapa,.ekran-plansza #warstwa{grid-row:4}
+.ekran-plansza #warstwa{height:0}
+.ekran-plansza .mapa,.ekran-plansza .plansza-pasek,.ekran-plansza .instaluj{width:100%;max-width:640px;justify-self:center}
+.ekran-plansza .mapa{height:100%;overflow-y:auto}
+.ekran-plansza .mapa,.ekran-plansza .plansza-pasek{border-inline:4px solid var(--braz)}
+.ekran-plansza .mgla{left:112px;right:392px;max-width:632px;margin-inline:auto}
+.ekran-plansza .dzis-btn{display:none!important}
+.ekran-plansza .kostka-btn{right:calc(392px + max(20px,(100% - 504px - 640px)/2 - 96px));bottom:44px}
+.ekran-plansza .wrap>.komp{grid-column:2;grid-row:2/-1}
+.komp{display:flex;flex-direction:column;gap:16px;min-height:0;padding:24px 28px;overflow:auto;background:var(--filc-2);border-left:4px solid var(--braz);z-index:4}
+.komp .pole{display:block;padding:16px}
+.komp h2{margin:0 0 4px;font:400 18px/1.15 Bungee,sans-serif}
+.komp p{margin:0;font-size:15px;font-weight:500;line-height:1.45;color:var(--braz)}
+.komp p b{display:block;font-weight:900;font-size:16px;margin-bottom:2px}
+.komp .klocek{width:100%;margin-top:14px}
+.komp .zrodlo{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;text-decoration:underline}
+.komp .dwa{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.komp .dwa a{display:flex;flex-direction:column;gap:2px;padding:14px;font-weight:900;font-size:16px}
+.komp .dwa small{font-weight:500;font-size:13px;color:var(--braz-2)}
+.komp a.pole{transition:transform .12s}.komp a.pole:hover{transform:translateY(-2px)}
+
+/* ── gry ── */
+.app{max-width:1240px;gap:14px;padding:18px 28px 24px}
+.app>header h1{font-size:26px}
+.app .stats{font-size:14px;gap:20px}.app .stats b{font-size:20px}
+.app .setup,.app .summary,.app #start,.app #lobby,.app #konfig,.app #wynik{width:100%;max-width:640px;margin-inline:auto}
+.app main:has(> :is(.stage,.foto,.shield,#stage,#foto,#shield,#frame):not(.hidden)){display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);grid-template-rows:repeat(9,auto) minmax(0,1fr);column-gap:22px;row-gap:10px;align-items:start}
+.app main:has(> :is(.stage,.foto,.shield,#stage,#foto,#shield,#frame):not(.hidden))>*{grid-column:2;min-width:0}
+.app main>:is(.stage,.foto,.shield,#stage,#foto,#shield,#frame):not(.hidden){grid-column:1!important;grid-row:1/-1;align-self:stretch;height:auto;min-height:0;max-height:none;width:100%}
+.app .answers{grid-template-columns:1fr;gap:12px}
+.app .answers button{min-height:64px;font-size:18px}
+/* „Więcej czy mniej?”: dwie karty obok siebie */
+.ekran-wiecej #duel{flex-direction:row;align-items:stretch;gap:22px;max-height:520px;margin-block:auto}
+.ekran-wiecej #duel .card{flex:1 1 0;min-width:0;height:auto}
+.ekran-wiecej #duel .vs{align-self:center;margin:0 -44px}
+/* encyklopedia: lista w dwóch kolumnach */
+.ekran-encyklopedia #lista{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start}
+.ekran-encyklopedia #lista>:not(.poz){grid-column:1/-1}
+.ekran-encyklopedia .poz:hover{background:rgba(255,246,224,.35)}
+.ekran-encyklopedia .karta .wnetrze{max-width:1080px;padding:20px 28px 40px;gap:18px}
+.ekran-encyklopedia .wnetrze .kafle:not([style]){grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ekran-encyklopedia .enc-siatka{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* tablice: pytanie po lewej, mapa po prawej */
+.ekran-tablice .phone{max-width:1180px}
+.ekran-tablice .scroll-area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr);gap:20px;padding:24px;align-items:start}
+.ekran-tablice .scroll-area>*{grid-column:1}
+.ekran-tablice .scroll-area>.map-card{grid-column:2;grid-row:1/-1;align-self:stretch}
+.ekran-tablice .scroll-area.mode-time>*{grid-column:1/-1;width:100%;max-width:620px;justify-self:center}
+.ekran-tablice .q-card{padding:28px 26px;gap:20px}
+.ekran-tablice .q-option{min-height:64px;font-size:17px}
+/* menu nad rozgrywką zajmuje całą szerokość */
+.app main:has(> :is(.stage,.foto,.shield,#stage,#foto,#shield,#frame):not(.hidden))>:is(.summary,#wynik,#koniec):not(.hidden){justify-self:stretch}
+}

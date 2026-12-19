@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Wymień powiaty · PolskoZnawca</title>
 <meta name="description" content="Wymień wszystkie powiaty." />
@@ -23,7 +24,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=24" />
+<link rel="stylesheet" href="wspolne.css?v=25" />
 <style>
 svg path{fill-rule:evenodd}
 .stage{flex:1;min-height:150px;position:relative;border-radius:var(--r);background:var(--ink-2);border:1px solid var(--line);overflow:hidden}
@@ -41,8 +42,9 @@ svg path{fill-rule:evenodd}
 .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;flex:none}
 .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-powiaty">
 <div class="app">
 
 <header>
@@ -85,7 +87,7 @@ svg path{fill-rule:evenodd}
 </div>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script>
 const {$,norm}=ZP;
 let POW=[],game=null,tick=null;

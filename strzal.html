@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Szybki strzał · PolskoZnawca</title>
 <meta name="description" content="Szybkie pytania o Polskę na czas." />
@@ -59,8 +60,9 @@
 .start h2,.koniec h2{font-family:Bungee,sans-serif;font-weight:400;font-size:28px;margin:0}
 .start p,.koniec p{margin:0;font-weight:700;color:var(--braz-2)}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-strzal">
 <div class="wrap">
   <header class="gora"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Szybki strzał<small>prawda czy fałsz, 60 sekund</small></h1></header>
   <main class="tresc">
@@ -74,7 +76,7 @@
 <script src="tablice-powiaty.js"></script>
 <script src="efekty.js?v=17"></script>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script>
 const {$,shuffle,pick,fmt}=ZP;
 const CZAS=60;

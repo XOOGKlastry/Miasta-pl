@@ -23,7 +23,9 @@ node --test tests/*.test.cjs      # testy, Node 22
 | Karty gmin | `karty.js`, `karty.html`, `karta-w-ciemno.*` |
 | Podbój Polski | `podboj*.js`, `podboj.html`, `supabase/migrations/` |
 | Encyklopedia | `encyklopedia.html`, `baza.json` |
-| Dane z mapapolski.com | `mapa-dane.js`, `mapa-dane.json`, `narzedzia/dane_mapapolski.py` |
+| Dane z mapapolski.com | `mapa-dane.js`, `mapa-dane.json`, `fakty-karty.json`, `fakty/`, `narzedzia/*_mapapolski.py` |
+| Konto i zapis postępu | `online.js`, `postep.js`, `logowanie.html` |
+| Układ na komputer | `komputer.css` |
 | Przejście mapa ↔ gra | `przejscie.js` (ten sam plik jest w projekcie mapy) |
 | Maskotka i ikony | `polandball.js`, `narzedzia/ikony.py` |
 | Źródła danych, licencje, prywatność | `informacje.html` |

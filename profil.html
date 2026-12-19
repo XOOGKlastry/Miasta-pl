@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Profil · PolskoZnawca</title>
@@ -87,11 +88,12 @@
 .tresc .info{font-size:12.5px;padding:0 12px 12px}
 .stopka{text-align:center;font-size:12px;font-weight:700;color:var(--krem);text-shadow:0 1px 0 var(--braz)}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-profil">
 <div class="wrap">
   <header class="gora"><img id="ikonaProfil" src="icon.svg?v=15" alt="" width="36" height="36" style="border-radius:10px;border:3px solid var(--braz)"><h1>Profil<small>Twój gracz i ustawienia</small></h1></header>
-  <main class="tresc">
+  <main class="tresc"><div class="kolumny">
     <section class="pole gracz" aria-label="Twój gracz">
       <button class="awatar" id="awatar" type="button" aria-label="Zmień awatar" aria-expanded="false" aria-controls="awatary"></button>
       <div style="min-width:0">
@@ -140,7 +142,7 @@
       <p>Za <b>każde 5 dobrych odpowiedzi z rzędu</b> dostajesz 1 podpowiedź 50/50 (masz teraz <b id="kiJok">0</b>). Usuwa 2 błędne odpowiedzi, a w Karcie w ciemno odsłania wskaźnik jednej karty. <b>Użycie podpowiedzi zeruje serię.</b></p>
     </details>
     <details><summary>Ciekawostki</summary>
-      <p>Niektóre karty mają mieniącego się PolandBalla. Stuknij go, a zobaczysz ciekawostki o tej gminie.</p>
+      <p>Każda karta ma pasek z ciekawostką o gminie. Stuknij go, a przeczytasz całość razem ze źródłem. Teksty pochodzą z mapapolski.com.</p>
     </details>
 
     <div class="naglowek">Konto</div>
@@ -161,7 +163,7 @@
       <button class="wiersz grozne" id="usun" type="button"><span class="ik">🗑️</span><div><b>Usuń moje dane z tego urządzenia</b><small>profil, postęp, kolekcja i rekordy</small></div></button>
     </section>
     <p class="stopka" id="wersja"></p>
-  </main>
+  </div></main>
   <nav class="dol">
   <a href="./" data-n="plansza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-4 3-4 3-8s-3-4-3-8"/><circle cx="16" cy="6" r="2.5"/><circle cx="16" cy="18" r="2.5"/><path d="M16 8.5v7"/></svg>Plansza</a>
   <a href="codzienne.html" data-n="codzienne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Codzienne</a>
@@ -172,8 +174,8 @@
 </div>
 <script>(function(){const vv=window.visualViewport;const fit=()=>document.documentElement.style.setProperty("--app-h",(vv?vv.height:innerHeight)+"px");(vv||window).addEventListener("resize",fit);fit();})();</script>
 <script src="instaluj.js"></script>
-<script src="online-config.js"></script><script src="online.js?v=9"></script><script src="konto.js"></script>
-<script src="wspolne.js?v=30"></script>
+<script src="online-config.js"></script><script src="online.js?v=10"></script><script src="konto.js"></script>
+<script src="wspolne.js?v=31"></script>
 <script src="naglowek.js?v=4"></script>
 <script>
 const {$,fmt}=ZP;
@@ -227,14 +229,13 @@ async function imperium(){
   }catch(e){}
 }
 
-function konto(){
-  const pr=Konto.profil();
-  const IK={gosc:"👤",google:"G",email:"✉️",facebook:"f"};
-  $("metody").innerHTML=Konto.METODY.map(m=>{const akt=m.id===pr.metoda;return '<button type="button" class="wiersz'+(akt?" akt":m.dostepna?" wybierz":"")+'" data-m="'+m.id+'"'+(!akt&&!m.dostepna?" disabled":"")+'><span class="ik">'+(IK[m.id]||"?")+'</span><div><b>'+esc(m.nazwa)+'</b><small>'+esc(m.opis)+'</small></div><span class="zn">'+(akt?"aktywne":m.dostepna?"wybierz":"wkrótce")+'</span></button>';}).join("");
-  $("metody").querySelectorAll(".wiersz").forEach(d=>d.onclick=()=>{const m=d.dataset.m;if(m===pr.metoda)return;Konto.zaloguj(m).catch(e=>ZP.komunikat(e.message,4200));});
-  $("kontoInfo").innerHTML=wRankingu()
-    ?"Jesteś w rankingu jako <b>"+esc(Online.profilLokalny().nick)+"</b>. Kolekcja kart i postęp nauki są zapisane na tym telefonie."
-    :'Grasz jako gość: postęp jest zapisany na tym telefonie. <a href="ranking.html" style="text-decoration:underline">Dołącz do rankingu</a>, żeby grać z innymi i w Podbój Polski.';
+async function konto(){
+  const s=window.Online&&Online.enabled()?await Online.session():null,st=s&&window.Postep?Postep.stan():{};
+  const kiedy=st.kiedy?"zapisano "+new Date(st.kiedy).toLocaleString("pl-PL",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"postęp jeszcze nie jest zapisany na koncie";
+  $("metody").innerHTML='<a class="wiersz '+(s?"akt":"wybierz")+'" href="logowanie.html"><span class="ik">'+(s?"✓":"👤")+'</span><div><b>'+(s?esc(s.user&&s.user.email||"Twoje konto"):"Zaloguj się albo załóż konto")+'</b><small>'+(s?esc(kiedy):"te same karty i gwiazdki na telefonie i komputerze")+'</small></div><span class="zn">'+(s?"zapis włączony":"wejdź")+'</span></a>';
+  $("kontoInfo").innerHTML=s?(wRankingu()?"W rankingu grasz jako <b>"+esc(Online.profilLokalny().nick)+"</b>.":'<a href="ranking.html" style="text-decoration:underline">Dołącz do rankingu</a>, żeby grać z innymi i w Podbój Polski.')
+    :wRankingu()?"Jesteś w rankingu jako <b>"+esc(Online.profilLokalny().nick)+"</b>. Kolekcja kart i postęp są tylko na tym urządzeniu."
+    :'Grasz jako gość: postęp jest tylko na tym urządzeniu. <a href="ranking.html" style="text-decoration:underline">Dołącz do rankingu</a>, żeby grać z innymi i w Podbój Polski.';
 }
 
 {const z=+localStorage.getItem("karty-zetony")||0;$("kiZet").textContent=(z%25)+" / 25";$("kiPasek").style.width=(100*(z%25)/25)+"%";}
@@ -244,7 +245,7 @@ $("instaluj").onclick=()=>Instaluj.zainstaluj();
 const mot=()=>{try{return localStorage.getItem("motyw")||"plansza";}catch(e){return "plansza";}};
 $("motywNazwa").textContent=mot()==="plansza"?"jasny, jak plansza (stuknij, żeby zmienić na ciemny)":"ciemny (stuknij, żeby zmienić na jasny)";
 $("motyw").onclick=()=>{localStorage.setItem("motyw",mot()==="plansza"?"ciemny":"plansza");location.reload();};
-$("usun").onclick=()=>{if(confirm("Usunąć profil, postęp, kolekcję i rekordy z tego urządzenia? Tego nie da się cofnąć.")){Konto.usunDane();location.href="./";}};
+$("usun").onclick=()=>{if(confirm(localStorage.getItem("online-session")?"Usunąć dane z tego urządzenia i wylogować? Postęp zapisany na koncie zostanie.":"Usunąć profil, postęp, kolekcję i rekordy z tego urządzenia? Tego nie da się cofnąć.")){Konto.usunDane();location.href="./";}};
 // panel admina widzi tylko ten, kto zapisał w nim swój klucz na tym urządzeniu
 $("adminLink").hidden=!(localStorage.getItem("admin-klucz")||localStorage.getItem("admin-token"));
 $("wersja").textContent="PolskoZnawca"+(/\/test\//.test(location.pathname)?" · wersja testowa":"");

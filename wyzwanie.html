@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Wyzwanie · PolskoZnawca</title>
 <meta name="description" content="Wyzwanie o geografii Polski: ten sam zestaw pytań dla wszystkich." />
@@ -24,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
-<link rel="stylesheet" href="wspolne.css?v=24" />
+<link rel="stylesheet" href="wspolne.css?v=25" />
 <style>
 svg path{fill-rule:evenodd}
 /* segmenty postępu */
@@ -187,8 +188,9 @@ svg path{fill-rule:evenodd}
 .pojedynek-wynik.wygr{border-color:var(--ok)}.pojedynek-wynik.przegr{border-color:var(--red)}
 .pojedynek-opis{margin:0;font-size:13.5px;color:var(--dim)}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-wyzwanie">
 <div class="app">
 
 <header>
@@ -250,12 +252,12 @@ svg path{fill-rule:evenodd}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="konto.js"></script>
-<script src="saga.js?v=8"></script>
+<script src="saga.js?v=9"></script>
 <script src="tablice-powiaty.js"></script>
 <script src="topojson-client.min.js?v=17"></script>
 <script src="efekty.js?v=17"></script>
-<script src="wspolne.js?v=30"></script>
-<script src="pierwsze-kroki.js?v=1"></script><script src="online-config.js"></script><script src="online.js?v=9"></script><script src="walka.js?v=4"></script><script src="odkrycia-pytania.js?v=2"></script><script src="podboj-pytania.js?v=3"></script><script src="podboj-gra.js?v=5"></script>
+<script src="wspolne.js?v=31"></script>
+<script src="pierwsze-kroki.js?v=1"></script><script src="online-config.js"></script><script src="online.js?v=10"></script><script src="walka.js?v=4"></script><script src="odkrycia-pytania.js?v=2"></script><script src="podboj-pytania.js?v=3"></script><script src="podboj-gra.js?v=5"></script>
 <script>
 const {$,fmt}=ZP;
 const URLP=new URLSearchParams(location.search);

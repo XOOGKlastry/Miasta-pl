@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=2"></script>
+<script src="postep.js?v=1"></script>
 <script src="przejscie.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Więcej czy mniej? · PolskoZnawca</title>
@@ -24,7 +25,7 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="wspolne.css?v=24" />
+<link rel="stylesheet" href="wspolne.css?v=25" />
 <style>
 .duel{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;position:relative}
 .card{flex:1;min-height:0;border-radius:var(--r);background:var(--ink-2);border:1px solid var(--line);
@@ -53,8 +54,9 @@ html.plansza .card .pop{color:#8A4B00;font-weight:700}
 @keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 .enter{animation:slideUp .3s ease-out}
 </style>
+<link rel="stylesheet" href="komputer.css?v=1">
 </head>
-<body>
+<body class="ekran-wiecej">
 <div class="app">
 
 <header>
@@ -91,7 +93,7 @@ html.plansza .card .pop{color:#8A4B00;font-weight:700}
 </main>
 </div>
 
-<script src="wspolne.js?v=30"></script>
+<script src="wspolne.js?v=31"></script>
 <script src="mapa-dane.js?v=1"></script>
 <script>
 const {$,shuffle,pick,fmt}=ZP;
@@ -243,8 +245,8 @@ ZP.kreatorGry({klucz:"wiecej",tytulWielkosci:w=>(w.wybor.temat||"miasta")==="mia
     {v:"miasta",t:"Miasta",opis:"mieszkańcy",ilu:ik('<path fill="#F5B82E" d="M6 42V20l9-7 9 7v22z"/><path fill="#fff" d="M24 42V8h18v34z"/><path d="M30 16h6M30 24h6M30 32h6M12 28h6"/>')},
     {v:"ludzie",t:"Ludzie",opis:"wiek, szkoła, władza",ilu:ik('<circle cx="18" cy="15" r="7" fill="#F5B82E"/><path fill="#E84A3C" d="M5 41c0-9 5-14 13-14s13 5 13 14z"/><circle cx="35" cy="18" r="5" fill="#fff"/><path d="M34 28c6 0 9 5 9 13"/>')},
     {v:"pieniadze",t:"Pieniądze",opis:"budżet i długi",ilu:ik('<ellipse cx="24" cy="34" rx="15" ry="7" fill="#F5B82E"/><path fill="#F5B82E" d="M9 25v9M39 25v9"/><ellipse cx="24" cy="25" rx="15" ry="7" fill="#F5B82E"/><ellipse cx="24" cy="15" rx="15" ry="7" fill="#FFE39A"/>')},
-    {v:"przyroda",t:"Przyroda",opis:"pogoda i powietrze",ilu:ik('<circle cx="33" cy="15" r="8" fill="#F5B82E"/><path fill="#fff" d="M13 38a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1 0 13z"/>')},
-    {v:"miejsce",t:"Na miejscu",opis:"sklepy, kolej, noclegi",ilu:ik('<path fill="#E84A3C" d="M24 44S9 30 9 19a15 15 0 0 1 30 0c0 11-15 25-15 25z"/><circle cx="24" cy="19" r="6" fill="#fff"/>')},
+    {v:"przyroda",t:"Przyroda",opis:"pogoda, lasy, wody",ilu:ik('<circle cx="33" cy="15" r="8" fill="#F5B82E"/><path fill="#fff" d="M13 38a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1 0 13z"/>')},
+    {v:"miejsce",t:"Na miejscu",opis:"paczkomaty, kościoły, noclegi",ilu:ik('<path fill="#E84A3C" d="M24 44S9 30 9 19a15 15 0 0 1 30 0c0 11-15 25-15 25z"/><circle cx="24" cy="19" r="6" fill="#fff"/>')},
     {v:"miks",t:"Miks",opis:"wszystko naraz",ilu:ik('<rect x="8" y="8" width="32" height="32" rx="8" fill="#fff"/><g fill="#3A2A14"><circle cx="17" cy="17" r="2"/><circle cx="31" cy="17" r="2"/><circle cx="24" cy="24" r="2"/><circle cx="17" cy="31" r="2"/><circle cx="31" cy="31" r="2"/></g>')}]},
   "pojedynek","obszar","wielkosc"]});
 $("temat").onchange();
