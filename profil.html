@@ -160,6 +160,7 @@
       <a class="wiersz" href="statystyki.html"><span class="ik">📊</span><div><b>Szczegółowe statystyki</b><small>co już umiesz, a co warto powtórzyć</small></div><span class="str">›</span></a>
       <a class="wiersz" href="encyklopedia.html"><span class="ik">📖</span><div><b>Encyklopedia</b><small>województwa, powiaty, gminy i ich karty</small></div><span class="str">›</span></a>
       <a class="wiersz" data-przejscie="#043FC0" href="https://xoogklastry.github.io/plots/mapapolski/"><span class="ik">🗺️</span><div><b>mapapolski.com</b><small>wszystkie gminy na mapie, wykresy i rekordy</small></div><span class="str">›</span></a>
+      <a class="wiersz" href="index.html?wstep=1"><span class="ik">👋</span><div><b>Jak grać</b><small>krótki wstęp do gry</small></div><span class="str">›</span></a>
       <a class="wiersz" href="informacje.html"><span class="ik">ℹ️</span><div><b>O grze</b><small>źródła danych, licencje i prywatność</small></div><span class="str">›</span></a>
       <a class="wiersz" id="adminLink" hidden href="admin.html"><span class="ik">🛠️</span><div><b>Panel admina</b><small>zdjęcia, herby, rzeki, ciekawostki</small></div><span class="str">›</span></a>
       <button class="wiersz grozne" id="usun" type="button"><span class="ik">🗑️</span><div><b>Usuń moje dane z tego urządzenia</b><small>profil, postęp, kolekcja i rekordy</small></div></button>
@@ -261,6 +262,6 @@ gracz();kafle();konto().finally(ZPStart.czekaj());imperium();ZP.registerSW();
    const c=window.ONLINE_CONFIG||{},u=window.Online&&Online.urzadzenie?Online.urzadzenie():null;if(!c.url||!u)return;
    const r=await fetch(c.url+"/rest/v1/rpc/app_odbierz",{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify({p_device:u.id,p_token:u.sekret,p_kod:"nb100"})});
    const ok=await r.json().catch(()=>false);localStorage.setItem("kk-o-nb-ok","1");if(ok===true&&window.ZP)ZP.dodajJoker(100);}catch(e){}});})();</script>
-<script src="pierwsze-kroki.js?v=2"></script>
+<script src="pierwsze-kroki.js?v=3"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Pierwsze kroki nowego gracza: od razu pytanie, krótki samouczek w grze i menu odkrywane stopniowo.
+/* Pierwsze kroki nowego gracza: wstęp (wstep.js), od razu pytanie, krótki samouczek w grze i menu odkrywane stopniowo.
    Nowy gracz = telefon bez śladów gry sprzed liczników (tm-od z telemetria.js nie jest „?”) i bez gwiazdek na planszy.
    Starzy gracze widzą wszystko jak dotąd. */
 window.PK=(function(){
@@ -50,12 +50,19 @@ window.PK=(function(){
    }
   });
  }
- // plansza: nowy gracz bez gwiazdek trafia od razu do pierwszego pytania (raz; potem plansza jak zwykle)
+ // plansza: nowy gracz bez gwiazdek widzi krótki wstęp i trafia do pierwszego pytania (raz; potem plansza jak zwykle)
+ // ?wstep=1 (Profil → „Jak grać”) pokazuje wstęp każdemu; kto już gra, wraca po nim na planszę
  function plansza(adresPierwszego){
-  if(stary()||poziomy()>0||czyt("pk-start"))return false;
-  pisz("pk-start","1");
-  if(window.Telemetria)Telemetria.zdarzenie("samouczek:start",{raz:true});
-  location.replace(adresPierwszego+(adresPierwszego.includes("?")?"&":"?")+"pierwszy=1");
+  const znow=/[?&]wstep=1/.test(location.search),swiezy=!stary()&&poziomy()===0,nowy=swiezy&&!czyt("pk-start");
+  if(!nowy&&!znow)return false;
+  if(znow)history.replaceState(null,"",location.pathname);
+  const graj=()=>{
+   pisz("pk-start","1");
+   if(window.Telemetria)Telemetria.zdarzenie("samouczek:start",{raz:true});
+   location.replace(adresPierwszego+(adresPierwszego.includes("?")?"&":"?")+"pierwszy=1");
+  };
+  if(window.Wstep)Wstep.pokaz(swiezy?{po:graj,koniec:"Gramy!"}:{koniec:"Wracam do gry"});
+  else if(nowy)graj();
   return true;
  }
  // silnik: pierwsza gra bez ekranu startowego i trzy krótkie wskazówki
