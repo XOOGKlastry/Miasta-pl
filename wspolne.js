@@ -90,19 +90,47 @@ function projection(features,W,pad){
   return P;
 }
 
-/* ---- pasek czasu i odliczanie (wspólne dla gier) ---- */
-function pasek(box,fill,sekundy,koniec,czyStop){
-  const t0=Date.now();
-  box.classList.remove("malo","stop");
-  const id=setInterval(()=>{
-    if(czyStop&&czyStop()){clearInterval(id);return;}
-    const left=Math.max(0,sekundy-(Date.now()-t0)/1000);
-    fill.style.width=(100*left/sekundy).toFixed(1)+"%";
-    box.classList.toggle("malo",left<=sekundy*0.25);
-    if(left<=0){clearInterval(id);koniec&&koniec();}
-  },100);
-  return id;
+/* ---- pasek czasu i odliczanie (wspólne dla gier) ----
+   Pasek skraca jedna animacja transform, więc płynie równo także wtedy, gdy przeglądarka rysuje mapę albo zdjęcie.
+   Na jednym pasku działa zawsze jeden zegar: nowy zatrzymuje poprzedni. Gdy gracz wyjdzie z gry (telefon, inna karta), czas czeka;
+   opcja wTle:true zostawia go w biegu (walka na żywo i Podbój, gdzie czas liczy się też drugiej stronie).
+   pasek(box, fill, sekundy, koniec, czyStop, {malo: s, tyk(ms), wTle}) → {stop(), dodaj(ms), zostalo()} ---- */
+function pasekPelny(box,fill){
+  if(box._czas)box._czas.stop();if(fill._ruch){fill._ruch.cancel();fill._ruch=null;}
+  box.classList.remove("malo","stop");fill.style.transition="background .2s";fill.style.width="100%";fill.style.transformOrigin="0 50%";
 }
+function pasek(box,fill,sekundy,koniec,czyStop,o){
+  o=o||{};pasekPelny(box,fill);
+  const calosc=sekundy*1000,malo=1000*(o.malo||sekundy*.25),czeka=()=>!o.wTle&&document.hidden;
+  let zuzyte=0,od=Date.now(),stoi=czeka(),id=0,koniecZegara=false;
+  const zostalo=()=>Math.max(0,calosc-zuzyte-(stoi?0:Date.now()-od));
+  const rysuj=()=>{
+    const z=zostalo(),w=Math.min(z,calosc);
+    if(!fill.animate){fill.style.width=100*w/calosc+"%";return;}
+    if(fill._ruch)fill._ruch.cancel();
+    fill._ruch=fill.animate([{transform:"scaleX("+w/calosc+")"},{transform:"scaleX(0)"}],{duration:Math.max(1,w),delay:z-w,fill:"both"});
+    if(stoi)fill._ruch.pause();
+  };
+  const widac=()=>{
+    if(czeka()){if(!stoi){zuzyte+=Date.now()-od;stoi=true;if(fill._ruch)fill._ruch.pause();}}
+    else if(stoi){od=Date.now();stoi=false;rysuj();}
+  };
+  const stop=()=>{if(koniecZegara)return;koniecZegara=true;clearInterval(id);document.removeEventListener("visibilitychange",widac);if(fill._ruch)fill._ruch.pause();if(box._czas===z)box._czas=null;};
+  const tik=()=>{
+    if(koniecZegara)return;
+    if(czyStop&&czyStop()){stop();return;}
+    if(stoi)return;
+    const ms=zostalo();box.classList.toggle("malo",ms<=malo);
+    if(!fill.animate)rysuj();
+    if(o.tyk)o.tyk(ms);
+    if(ms<=0){stop();koniec&&koniec();}
+  };
+  const z={stop,zostalo,dodaj(ms){if(koniecZegara)return;zuzyte-=ms;rysuj();tik();}};
+  box._czas=z;document.addEventListener("visibilitychange",widac);rysuj();id=setInterval(tik,100);
+  return z;
+}
+/* gry z własnym zegarem: fn(ms) dostaje czas spędzony poza grą, żeby go oddać */
+function poPrzerwie(fn){let t=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)t=Date.now();else if(t){const ms=Date.now()-t;t=0;fn(ms);}});}
 function odliczanie(el,tytul,podpis,n,gotowe,kolor){
   el.classList.remove("hidden");
   el.innerHTML='<div><b></b><div class="licz"></div><small></small></div>';
@@ -272,7 +300,7 @@ function linkMapy(el,kod,nazwa){
   if(!el)return;let a=el.querySelector(".zp-domapy");
   if(!a){a=document.createElement("a");a.className="zp-domapy";a.dataset.przejscie="#306078";el.appendChild(a);}
   a.href=MAPA_POLSKI+(kod?"?q="+encodeURIComponent(kod)+"&tab=przeglad":"");
-  a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg><span></span>';
+  a.innerHTML='<img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26"><span></span>';
   a.querySelector("span").textContent=nazwa?nazwa+" na mapapolski.com":"Poznaj Polskę na mapapolski.com";
 }
 function obserwujKoniec(){
@@ -296,7 +324,7 @@ function przyciskKolekcji(){
   if(/karty\.html/.test(location.pathname))return;
   const h=document.querySelector("body header"),a=h&&h.querySelector(".zp-kol"),jk=h&&h.querySelector(".zp-jk");
   if(jk){const odsJk=()=>{jk.querySelector("b").textContent=jokery();};odsJk();ZP_JK_ODS=odsJk;}
-  if(!document.querySelector('script[src*="naglowek.js"]')){const sc=document.createElement("script");sc.src="naglowek.js?v=5";document.head.appendChild(sc);}
+  if(!document.querySelector('script[src*="naglowek.js"]')){const sc=document.createElement("script");sc.src="naglowek.js?v=6";document.head.appendChild(sc);}
   if(!a)return;
   // liczba nowych kart dopiero, gdy przeglądarka ma wolną chwilę
   const licz=()=>{const go=()=>Karty.liczbaNowych().then(n=>{if(n>0){const i=document.createElement("i");i.textContent=n>99?"99+":n;a.appendChild(i);}}).catch(()=>{});
@@ -311,7 +339,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=34";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=35";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
@@ -918,7 +946,7 @@ function odswiezJoker(){
       shuffle(zle).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add("fade");b.style.opacity=".25";});
       box.dataset.joker="1";
       try{localStorage.setItem("jokery",String(Math.max(0,jokery()-1)));localStorage.setItem("seria-globalna","0");}catch(e){}
-      komunikat("Podpowiedź 50/50 użyta, seria wyzerowana");odswiezJoker();if(ZP_JK_ODS)ZP_JK_ODS();
+      komunikat("Podpowiedź 50/50 użyta. Punkty bez zmian, seria liczy się od nowa");odswiezJoker();if(ZP_JK_ODS)ZP_JK_ODS();
     };
     box.parentNode.insertBefore(j,box);
   }
@@ -1013,7 +1041,7 @@ async function loadGminy(){
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
   let a=h>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-window.ZP={$,linkMapy,modulKart,ocenaGdzie,etykietyMiast,nagrodaDnia,IKONA_5050,jokery,dodajJoker,jokerCel,seria,zeton,kartyPoGrze,podkladWektorowy,centra,doCentrum,ustawObszar,encyklopedia,dopiszEncykl,poprawki,popRzeki,popHerby,zoomSvg,komunikat,mapaGdzie,fokus,kreatorGry,wObszarze,obszarNazwa,get OBSZAR(){return OBSZAR;},ksztaltZPodkladem,poswiata,fanfary,WOJ_KOD,loadPowiaty,loadGminy,pasek,odliczanie,poleWpisu,pasuje,lapacz,ZAKRESY,zakresy,zakresStan,wZakresie,zapisz,waga,opanowane,statystyki,losujNauka,wojSasiedzi,nauka,seeded,dayKey,FALLBACK,norm,shuffle,pick,fetchT,fmt,km,loadWoj,wojOf,loadCities,projection,fitViewport,registerSW,inRing};
+window.ZP={$,pasekPelny,poPrzerwie,linkMapy,modulKart,ocenaGdzie,etykietyMiast,nagrodaDnia,IKONA_5050,jokery,dodajJoker,jokerCel,seria,zeton,kartyPoGrze,podkladWektorowy,centra,doCentrum,ustawObszar,encyklopedia,dopiszEncykl,poprawki,popRzeki,popHerby,zoomSvg,komunikat,mapaGdzie,fokus,kreatorGry,wObszarze,obszarNazwa,get OBSZAR(){return OBSZAR;},ksztaltZPodkladem,poswiata,fanfary,WOJ_KOD,loadPowiaty,loadGminy,pasek,odliczanie,poleWpisu,pasuje,lapacz,ZAKRESY,zakresy,zakresStan,wZakresie,zapisz,waga,opanowane,statystyki,losujNauka,wojSasiedzi,nauka,seeded,dayKey,FALLBACK,norm,shuffle,pick,fetchT,fmt,km,loadWoj,wojOf,loadCities,projection,fitViewport,registerSW,inRing};
 })();
 
 // Konfiguracja i kontrola kont po załadowaniu strony.

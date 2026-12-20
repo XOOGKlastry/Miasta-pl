@@ -403,7 +403,7 @@ window.Karty=(function(){
   },true);
   const KULA='<svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="kkKl"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#kkKl)"><rect width="40" height="20" fill="#F4F4F2"/><rect y="20" width="40" height="20" fill="#DC1E35"/></g><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="2.4"/><ellipse cx="14" cy="17" rx="3.4" ry="4.2" fill="#fff" stroke="#3A2A14" stroke-width="1.6"/><ellipse cx="26" cy="17" rx="3.4" ry="4.2" fill="#fff" stroke="#3A2A14" stroke-width="1.6"/><ellipse cx="14.6" cy="17.8" rx="1.9" ry="2.4" fill="#1D140A"/><ellipse cx="26.6" cy="17.8" rx="1.9" ry="2.4" fill="#1D140A"/></svg>';
   function linki(g){
-    return '<div class="kk-linki"><a class="kk-domapy" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/?q='+g.k+'&tab=przeglad">🗺️ mapapolski.com</a><a href="encyklopedia.html#g'+g.k+'">📊 Dane</a>'+(g.wiki?'<a href="'+g.wiki+'" target="_blank" rel="noopener">📖 Wikipedia</a>':'')+'</div>';
+    return '<div class="kk-linki"><a class="kk-domapy" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/?q='+g.k+'&tab=przeglad"><img src="mapapolski.svg?v=1" alt="" width="22" height="22" style="vertical-align:-6px"> mapapolski.com</a><a href="encyklopedia.html#g'+g.k+'">📊 Dane</a>'+(g.wiki?'<a href="'+g.wiki+'" target="_blank" rel="noopener">📖 Wikipedia</a>':'')+'</div>';
   }
   function ciekawostki(k){
     const g=DANE.PO_K[k];if(!g)return;

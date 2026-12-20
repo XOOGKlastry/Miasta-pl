@@ -70,7 +70,7 @@
     okno.innerHTML='<b class="t">'+escN(z.nick)+' wyzywa Cię!</b><p>'+tryb+' · walka na żywo, liczy się do rankingu.</p><div class="czas"><i style="width:'+(100*z.left/60)+'%"></i></div><div class="r"><button type="button" class="nie">Nie teraz</button><button type="button" class="tak">Walczę!</button></div>';
     document.body.appendChild(okno);
     if(navigator.vibrate)try{navigator.vibrate([60,40,60]);}catch(e){}
-    let zost=z.left;const pasek=okno.querySelector(".czas i"),t=setInterval(()=>{zost--;pasek.style.width=Math.max(0,100*zost/60)+"%";if(zost<=0){clearInterval(t);if(okno&&okno.dataset.id===z.id){okno.remove();okno=null;}}},1000);
+    const doKiedy=Date.now()+z.left*1000,pasek=okno.querySelector(".czas i"),t=setInterval(()=>{const zost=(doKiedy-Date.now())/1000;pasek.style.width=Math.max(0,100*zost/60)+"%";if(zost<=0){clearInterval(t);if(okno&&okno.dataset.id===z.id){okno.remove();okno=null;}}},1000);
     okno.querySelector(".nie").onclick=async()=>{clearInterval(t);odrzucone.add(z.id);okno.remove();okno=null;try{await rpc("live_respond",{p_id:z.id,p_accept:false});}catch(e){}};
     okno.querySelector(".tak").onclick=async e=>{
       e.target.disabled=true;e.target.textContent="Łączę…";

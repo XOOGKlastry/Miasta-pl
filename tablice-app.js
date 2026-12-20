@@ -18,7 +18,7 @@ const GUESS_LABELS = { powiat:'Powiat', kod:'Tablica', mix:'Mix' };
 const USER_MODE_DESCS = {
   quiz:'4 odpowiedzi do wyboru. Najszybszy tryb.',
   wpisz:'Wpisujesz odpowiedź z głowy. Podpowiedzi w grze.',
-  czas:'60 sek od pierwszej odpowiedzi. Ile zdążysz?',
+  czas:'60 sek od pierwszej litery. Ile zdążysz?',
 };
 const GUESS_DESCS = {
   powiat:'Widzisz kod tablicy → podajesz nazwę powiatu.',
@@ -490,6 +490,7 @@ function pickQuizOption(idx){
 function nextQuestion(){
   // Guard against rapid double-clicks on Dalej
   if (state.advancing) return;
+  if (state.mode === 'time' && state.timeOver) return; // czas minął, nie zaczynaj kolejnego pytania
   state.advancing = true;
   state.answering = false;
 
@@ -506,6 +507,7 @@ function nextQuestion(){
 
   state.current = pickRandom();
   state.hintsUsed = { l1:false, l2:false, l3:false };
+  state.hintCost = 0;
 
   // Ensure scroll-area classes reflect current mode (works on first call too)
   const saEl = $('scrollArea');
@@ -587,7 +589,7 @@ function updateModeStats(deltaPytania, deltaTrafione){
 }
 
 function submitAnswer(){
-  if (!state.current || state.answering) return;
+  if (!state.current || state.answering || (state.mode === 'time' && state.timeOver)) return;
   const inp = $('guessInput');
   const val = inp.value.trim();
   if (!val) return;
@@ -622,7 +624,7 @@ function submitAnswer(){
                       : state.seria >= 3  ? 10
                       : 0;
     const base = kind === 'fuzzy' ? 20 : 25;
-    const gain = base + streakBonus;
+    const gain = Math.max(5, base + streakBonus - (state.hintCost || 0));
     state.punkty += gain;
 
     if (state.seria === 3)       flash('⚡ ×3', 'streak');
@@ -685,7 +687,7 @@ function useHint(type){
 
   const costs = { l1:5, l2:10, l3:15 };
   state.hintsUsed[type] = true;
-  state.punkty = Math.max(0, state.punkty - costs[type]);
+  state.hintCost += costs[type]; // mniej za tę odpowiedź, zdobyte punkty zostają
 
   const name = state.current.nazwa.toUpperCase();
   const revealed = type === 'l1' ? 1 : type === 'l2' ? 2 : 3;
@@ -697,7 +699,7 @@ function useHint(type){
   r.style.display = 'block';
   r.innerHTML = display;
 
-  $(`[data-hint="${type}"]`).disabled = true;
+  document.querySelector(`[data-hint="${type}"]`).disabled = true;
   updateHud();
   saveState();
 }
@@ -742,6 +744,7 @@ function setTimeBadge(){
 function startTimeMode(){
   if (state.timer){ clearInterval(state.timer); state.timer = null; }
   state.timeLeft = TIME_TOTAL;
+  state.timeOver = false;
   state.punkty = 0;
   state.seria = 0;
   state.pytania = 0;
@@ -752,12 +755,16 @@ function startTimeMode(){
   updateHud();
   nextQuestion();
 }
+// Czas liczony od zegara systemowego, nie od liczby tyknięć: nie zwalnia, gdy telefon jest zajęty,
+// a po wyjściu z gry czeka na powrót. Rusza z pierwszą literą albo odpowiedzią.
 function startTimeTick(){
-  state.timeLeft = TIME_TOTAL;
-  updateTimeBar();
+  if (state.timer || state.timeOver) return;
+  state.timeEnd = Date.now() + TIME_TOTAL * 1000;
   state.timer = setInterval(() => {
-    state.timeLeft--;
-    // NO point deduction per second (per user spec)
+    if (document.hidden) return;
+    const left = Math.ceil((state.timeEnd - Date.now()) / 1000);
+    if (left === state.timeLeft) return;
+    state.timeLeft = Math.max(0, left);
     updateHud();
     updateTimeBar();
     if (state.timeLeft <= 0){
@@ -765,12 +772,20 @@ function startTimeTick(){
       state.timer = null;
       endTimeMode();
     }
-  }, 1000);
+  }, 100);
+  updateTimeBar();
 }
+{ let wyszedl = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) wyszedl = Date.now();
+    else if (wyszedl){ if (state.timeEnd) state.timeEnd += Date.now() - wyszedl; wyszedl = 0; }
+  }); }
 function updateTimeBar(){
   const num = $('timeNum');
   if (!num) return;
   num.textContent = Math.max(0, state.timeLeft);
+  const opis = $('timeUnit');
+  if (opis) opis.textContent = state.timer || state.timeOver ? 'sekund' : 'pisz, czas ruszy';
   num.classList.toggle('urgent', state.timeLeft <= 10 && state.timeLeft > 0);
   const pct = Math.max(0, state.timeLeft / TIME_TOTAL);
   const C = 528; // 2π * 84
@@ -783,6 +798,7 @@ function updateTimeBar(){
   const ts = $('timeStreak'); if (ts) ts.textContent = state.seria;
 }
 function endTimeMode(){
+  state.timeOver = true;
   $('guessInput').disabled = true;
   $('actionsGame').style.display = 'none';
   $('btnNext').classList.remove('show');
@@ -942,7 +958,7 @@ function buildModeGrid(){
   const CARDS = [
     { mode:'quiz',  ico:icons.quiz,  tit:'Quiz',     desc:'4 odpowiedzi do wyboru. Najszybszy tryb.' },
     { mode:'wpisz', ico:icons.wpisz, tit:'Wpisz',    desc:'Wpisujesz odpowiedź z głowy. Podpowiedzi w grze.' },
-    { mode:'czas',  ico:icons.czas,  tit:'Na czas',  desc:'60 sek od pierwszej odpowiedzi.' },
+    { mode:'czas',  ico:icons.czas,  tit:'Na czas',  desc:'60 sek od pierwszej litery.' },
   ];
 
   const check = '<svg class="mode-quick-check" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -1199,7 +1215,7 @@ function init(){
 
   // Input
   const inp = $('guessInput');
-  inp.addEventListener('input', e => { suggHl = -1; renderSuggestions(e.target.value); });
+  inp.addEventListener('input', e => { if (state.mode === 'time' && e.target.value.trim()) startTimeTick(); suggHl = -1; renderSuggestions(e.target.value); });
   inp.addEventListener('keydown', e => {
     const open = $('suggestions').classList.contains('open');
     if (e.key === 'Enter'){
