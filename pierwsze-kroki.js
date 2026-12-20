@@ -54,7 +54,13 @@ window.PK=(function(){
  // ?wstep=1 (Profil → „Jak grać”) pokazuje wstęp każdemu; kto już gra, wraca po nim na planszę
  function plansza(adresPierwszego){
   const znow=/[?&]wstep=1/.test(location.search),swiezy=!stary()&&poziomy()===0,nowy=swiezy&&!czyt("pk-start");
-  if(!nowy&&!znow)return false;
+  if(!nowy&&!znow){
+   // gracz, który już grał: ekran startowy raz na wejście do aplikacji (nie przy powrocie na planszę z gry)
+   let sesja=null;try{sesja=sessionStorage;}catch(e){}
+   const zGry=(()=>{try{const r=new URL(document.referrer);return r.origin===location.origin&&r.pathname.replace(/[^/]*$/,"")===location.pathname.replace(/[^/]*$/,"")&&!/\/mapapolski\//.test(r.pathname);}catch(e){return false;}})();
+   if(window.Wstep&&Wstep.start&&sesja&&!sesja.getItem("pk-ekran")&&!zGry&&!/[?&]poziom=/.test(location.search)){sesja.setItem("pk-ekran","1");Wstep.start();}
+   return false;
+  }
   if(znow)history.replaceState(null,"",location.pathname);
   const graj=()=>{
    pisz("pk-start","1");

@@ -178,7 +178,7 @@
 </div>
 <script src="instaluj.js?v=2"></script>
 <script src="online-config.js"></script><script src="online.js?v=11"></script><script src="konto.js"></script>
-<script src="wspolne.js?v=34"></script>
+<script src="wspolne.js?v=35"></script>
 <script src="naglowek.js?v=6"></script>
 <script>
 const {$,fmt}=ZP;
@@ -262,6 +262,6 @@ gracz();kafle();konto().finally(ZPStart.czekaj());imperium();ZP.registerSW();
    const c=window.ONLINE_CONFIG||{},u=window.Online&&Online.urzadzenie?Online.urzadzenie():null;if(!c.url||!u)return;
    const r=await fetch(c.url+"/rest/v1/rpc/app_odbierz",{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify({p_device:u.id,p_token:u.sekret,p_kod:"nb100"})});
    const ok=await r.json().catch(()=>false);localStorage.setItem("kk-o-nb-ok","1");if(ok===true&&window.ZP)ZP.dodajJoker(100);}catch(e){}});})();</script>
-<script src="pierwsze-kroki.js?v=3"></script>
+<script src="pierwsze-kroki.js?v=4"></script>
 </body>
 </html>

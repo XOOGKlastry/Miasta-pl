@@ -295,6 +295,14 @@ function fanfary(){
   src.connect(bp).connect(v).connect(a.destination);src.start(t+.4);
 }
 // po pokazaniu podsumowania: fanfary, gdy wynik był bardzo dobry (co najmniej 80% trafień)
+// przycisk mapapolski.com przy otwartej karcie gminy (album, encyklopedia #g…) prowadzi do tej gminy, a nie do ostatnio oglądanej na mapie
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest('a[data-przejscie][href$="/mapapolski/"]');if(!a)return;
+  const widac=el=>{const r=el.getBoundingClientRect();return r.width>40&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility!=="hidden";};
+  const karty=[...document.querySelectorAll(".kk.kk-pelna[data-k]:not(.zablokowana)")].filter(widac),h=location.hash.match(/^#g(\d{7})$/);
+  const k=karty.length===1?karty[0].dataset.k:h?h[1]:null;
+  if(k)a.href=a.href.replace(/\/mapapolski\/.*$/,"/mapapolski/?q="+k+"&tab=przeglad");
+},true);
 const MAPA_POLSKI="https://xoogklastry.github.io/plots/mapapolski/";
 function linkMapy(el,kod,nazwa){
   if(!el)return;let a=el.querySelector(".zp-domapy");
