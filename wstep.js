@@ -21,7 +21,7 @@ window.Wstep=(function(){
 #wstep ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px;text-align:left}
 #wstep li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#F3E6C4;font-size:14.5px;line-height:1.35}#wstep li>span{font-size:28px;flex:none;width:34px;text-align:center}#wstep li b{display:block;font-size:16px;font-weight:900}
 #wstep .ws-kropki{display:flex;gap:8px;flex:none}#wstep .ws-kropki i{width:10px;height:10px;border-radius:6px;background:rgba(58,42,20,.28);transition:width .25s}#wstep .ws-kropki i.akt{width:26px;background:#3A2A14}
-#wstep :focus-visible{outline:3px solid #043FC0;outline-offset:3px}#wstep h1:focus{outline:none}
+#wstep :focus-visible{outline:3px solid #306078;outline-offset:3px}#wstep h1:focus{outline:none}
 #wstep .ws-karta{animation:wsW .3s cubic-bezier(.3,1.2,.4,1)}@keyframes wsW{from{transform:translateY(10px);opacity:.4}}
 @media (max-height:640px){#wstep .ws-kula{height:92px}#wstep .ws-kula .pb-kula{width:86px;height:92px}#wstep .ws-srodek{gap:10px}#wstep .ws-karta{padding:14px 16px;min-height:416px}#wstep h1{font-size:21px}}
 @media (prefers-reduced-motion:reduce){#wstep *{animation:none!important;transition:none!important}}`;

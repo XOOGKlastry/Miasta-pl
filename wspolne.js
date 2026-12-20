@@ -270,7 +270,7 @@ function fanfary(){
 const MAPA_POLSKI="https://xoogklastry.github.io/plots/mapapolski/";
 function linkMapy(el,kod,nazwa){
   if(!el)return;let a=el.querySelector(".zp-domapy");
-  if(!a){a=document.createElement("a");a.className="zp-domapy";a.dataset.przejscie="#043FC0";el.appendChild(a);}
+  if(!a){a=document.createElement("a");a.className="zp-domapy";a.dataset.przejscie="#306078";el.appendChild(a);}
   a.href=MAPA_POLSKI+(kod?"?q="+encodeURIComponent(kod)+"&tab=przeglad":"");
   a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg><span></span>';
   a.querySelector("span").textContent=nazwa?nazwa+" na mapapolski.com":"Poznaj Polskę na mapapolski.com";
@@ -311,7 +311,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=33";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=34";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
