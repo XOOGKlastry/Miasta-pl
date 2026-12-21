@@ -326,7 +326,7 @@ window.Karty=(function(){
   function karta(g,o){
     o=o||{};const ot=o.otwarta!==false,pelna=o.tryb==="pelna",u=o.rowna?{bonus:0,count:0,total:0,hits:0}:ulepszenie(g),oc=Object.fromEntries(Object.entries(g.oc||{}).map(([k,v])=>[k,Math.min(99,v+u.bonus)])),h=ot?herbSrc(g):"";
     const st=pelna?'<span class="kk-linia"></span><div class="kk-st">'+Model.TWARZ[g.grupa||'miasto'].filter(k=>!(DANE&&DANE.meta&&(DANE.meta.wstrzymane||[]).includes(k))).map(k=>STATY.find(x=>x.k===k)).filter(Boolean).map(s=>{const kr=typeof s.t==='object'?Model.kier(s,g.grupa||'miasto'):null;return '<span data-k="'+s.k+'"'+(kr?' class="kier-'+(kr==='o'?'dol':'gora')+'" title="'+(kr==='o'?'Na wsi mniej = lepiej':'W mieście więcej = lepiej')+'"':'')+'>'+(IK[s.k]||IK.ludnosc)+'<em>'+(kr?'<u>'+(kr==='o'?'▼':'▲')+'</u>':'')+s.n+'</em><b>'+(ot&&o.ukryj!==s.k&&oc[s.k]!=null?oc[s.k]:"?")+'</b><i>'+(ot&&o.ukryj!==s.k?wartosc(g,s.k):"")+'</i></span>';}).join("")+'</div>':'';
-    return '<div class="kk kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+'" data-k="'+g.k+'">'+(o.nowa?'<span class="kk-nowa">NOWA</span>':'')+'<span class="kk-ramka"></span>'
+    return '<div class="kk kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+'" data-k="'+g.k+'">'+(o.nowa?'<span class="kk-nowa">NOWA</span>':'')+'<span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
       +'<div class="kk-lewa"><button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="Dlaczego takie OVR?">'+(ot&&g.ovr!=null?Math.min(99,g.ovr+u.bonus):"?")+'</button>'+(ot&&u.bonus?'<small class="kk-premia">+'+u.bonus+'</small>':'')+'<span class="kk-typ">'+(mnp(g)?"MNP":TYP[g.typ]||"GM")+'</span>'+(h?'<img class="kk-herb" alt="" loading="lazy" src="'+h+'">':'')+'<span class="kk-kres"></span><span class="kk-wojs">'+(WS[g.woj]||"")+'</span></div>'
       +'<div class="kk-mapka" data-m="'+g.k+'"></div>'
       +(ot&&pelna&&!o.ukryj&&!o.rowna&&naglowekFaktu(g.k)?'<button type="button" class="kk-wst" data-c="'+g.k+'" aria-label="Ciekawostka: '+esc(naglowekFaktu(g.k))+'">'+KULA+'<span>'+esc(naglowekFaktu(g.k))+'</span></button>':ot&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':'')
@@ -358,7 +358,7 @@ window.Karty=(function(){
     const pasek=(n,v,mx)=>'<label><span>'+n+'</span><i><b style="width:'+Math.round(100*Math.min(v,mx)/Math.max(1,mx))+'%"></b></i><em>'+Math.min(v,mx)+'/'+mx+'</em></label>';
     const pol=(g.pozycjaWoj?'#'+g.pozycjaWoj+' w woj. '+esc(g.woj.replace(/ie$/,'im')):'')
       +(g.stolicaWoj?(g.pozycjaWoj?' · ':'')+'stolica województwa':g.odleglosc_stolica!=null?(g.pozycjaWoj?' · ':'')+(g.odleglosc_stolica<1?'stolica województwa':liczba(g.odleglosc_stolica,0)+' km do: '+esc(g.najblizsza_stolica)):'');
-    return '<div class="kk kk-pelna kk-odwrot r-'+g.rz+'"><span class="kk-ramka"></span>'
+    return '<div class="kk kk-pelna kk-odwrot r-'+g.rz+'"><span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
       +'<div class="kk-o-gora"><span class="kk-o-ovr">'+(ocenaOVR(g)??'?')+'</span><span class="kk-o-nazwa">'+esc(g.n)+'</span></div>'
       +'<div class="kk-o-blok"><b>Ulepszenia</b>'+(m?'':pasek('Powiat',u.count,u.total))+pasek('Kontury',u.hits,40)
       +'<p>Premia <strong>+'+u.bonus+'</strong>'+(u.bonus===5?' · hologram':' · przy +5 hologram')+'</p></div>'
@@ -430,7 +430,7 @@ window.Karty=(function(){
     s.textContent=`
 @media(prefers-reduced-motion:reduce){.pk *,.pk,.kk{animation:none!important;transition:none!important}}
 
-.kk{--x:50%;--y:50%;position:relative;aspect-ratio:5/8;container-type:inline-size;border-radius:6cqw;overflow:hidden;background:var(--tlo);color:#14233A;filter:drop-shadow(0 6px 10px rgba(30,60,40,.16));cursor:pointer;transition:transform .15s;font-family:Rubik,RubikZ,system-ui,sans-serif}
+.kk{--x:50%;--y:50%;position:relative;aspect-ratio:5/8;container-type:inline-size;border-radius:6% / 3.75%;overflow:hidden;background:var(--tlo);color:#14233A;filter:drop-shadow(0 6px 10px rgba(30,60,40,.16));cursor:pointer;transition:transform .15s;font-family:Rubik,RubikZ,system-ui,sans-serif}
 .kk.kk-mini{aspect-ratio:5/7}
 .kk .kk-ramka{position:absolute;inset:3cqw;border-radius:4cqw;border:.8cqw solid var(--ramka);pointer-events:none;z-index:3}
 .kk .kk-lewa{position:absolute;left:7cqw;top:9cqw;width:22cqw;display:flex;flex-direction:column;align-items:center;gap:.6cqw;z-index:2}
@@ -463,6 +463,20 @@ window.Karty=(function(){
 .kk .kk-rz{position:absolute;left:0;right:0;top:143cqw;text-align:center;font-size:3.6cqw;font-weight:900;letter-spacing:.6cqw;color:var(--ramka)}
 .kk.kk-mini .kk-rz{top:113cqw;font-size:4.6cqw}
 .kk::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:var(--mieszanie,soft-light);opacity:var(--blask,.6);background:var(--holo)}
+.kk-polysk{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit}
+.kk-polysk::before{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08) 25%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.08) 75%,transparent);transform:translateX(-160%) skewX(-16deg);mix-blend-mode:soft-light}
+.kk-polysk::after{content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 18% 22%,#fff 0 .6cqw,transparent 1.2cqw),radial-gradient(circle at 82% 30%,#fff 0 .5cqw,transparent 1cqw),radial-gradient(circle at 70% 78%,#fff 0 .7cqw,transparent 1.4cqw),radial-gradient(circle at 26% 70%,#fff 0 .4cqw,transparent .9cqw)}
+.kk.kk-pelna .kk-polysk::before{animation:kkPolysk 4.8s cubic-bezier(.4,0,.2,1) infinite}
+.kk.kk-mini:not(.r-zwykla):not(.zablokowana) .kk-polysk::before{animation:kkPolysk 7s cubic-bezier(.4,0,.2,1) infinite}
+.kk.kk-mini:nth-child(3n+2) .kk-polysk::before{animation-delay:2.3s}.kk.kk-mini:nth-child(3n) .kk-polysk::before{animation-delay:4.6s}
+.kk.r-srebro .kk-polysk::before{mix-blend-mode:screen;opacity:.55}
+.kk.r-zloto .kk-polysk::before,.kk.r-diament .kk-polysk::before,.kk.r-legenda .kk-polysk::before{mix-blend-mode:screen;opacity:.75}
+.kk.kk-pelna:is(.r-zloto,.r-diament,.r-legenda) .kk-polysk::after{animation:kkIskry 2.4s ease-in-out infinite}
+.kk.holograficzna .kk-polysk{background:linear-gradient(125deg,rgba(255,0,128,.12),rgba(255,214,0,.12),rgba(0,220,160,.12),rgba(0,140,255,.12),rgba(190,0,255,.12));background-size:300% 300%;animation:kkTecza 6s linear infinite;mix-blend-mode:color-dodge}
+@keyframes kkPolysk{0%,55%{transform:translateX(-160%) skewX(-16deg)}100%{transform:translateX(330%) skewX(-16deg)}}
+@keyframes kkIskry{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.9;transform:scale(1)}}
+@keyframes kkTecza{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.kk-polysk::before,.kk-polysk::after,.kk-polysk{animation:none!important}}
 .kk.r-zwykla{--tlo:linear-gradient(160deg,#FBF6E8,#E2D6B8);--ramka:#9C8A62;--holo:none;--blask:0}
 .kk.r-braz{--tlo:linear-gradient(155deg,#F6D2AE 0%,#D99A62 28%,#F0BC8C 46%,#B8723E 70%,#E1A472 100%);--ramka:#6E3A14;--holo:radial-gradient(circle at var(--x) var(--y),rgba(255,226,196,.85),transparent 45%),linear-gradient(115deg,transparent 35%,rgba(255,236,214,.55) 48%,transparent 60%);--blask:.55}
 .kk.r-srebro{--tlo:linear-gradient(155deg,#FFFFFF 0%,#C9CED4 24%,#F1F3F5 44%,#A3ABB3 68%,#E2E6EA 86%,#B7BEC5 100%);--ramka:#5E6872;--holo:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,1),transparent 40%),linear-gradient(115deg,transparent 32%,rgba(255,255,255,.75) 47%,transparent 58%);--blask:.7}
@@ -536,7 +550,7 @@ window.Karty=(function(){
 .kk-tyl-st strong{grid-row:1/3;grid-column:2;font-family:"Barlow Condensed",sans-serif;font-size:18px;align-self:center}
 .kk-tyl .kk-rekordy li{font-size:10.5px;padding:3px 7px}
 .kk.kk-odwrot::before{display:none!important}
-.kk.kk-odwrot{height:100%;aspect-ratio:auto!important;display:flex;flex-direction:column;justify-content:space-between;gap:2cqw;padding:7cqw 6cqw 0;box-sizing:border-box}
+.kk.kk-odwrot{height:100%;aspect-ratio:auto!important;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:7% 6% 0;box-sizing:border-box}
 .kk-odwrot .kk-o-gora{display:flex;align-items:center;justify-content:center;gap:3cqw;margin-top:1cqw}
 .kk-odwrot .kk-o-ovr{font-family:"Barlow Condensed",Bungee,BungeeZ,sans-serif;font-weight:800;font-size:10cqw;line-height:1}
 .kk-odwrot .kk-o-nazwa{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:8.5cqw;text-transform:uppercase;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
