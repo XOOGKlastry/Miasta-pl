@@ -74,7 +74,7 @@ window.Walka=(()=>{
  }
 
  function ekran(html){lobby('<div class="walka-ekran">'+html+'</div>');const p=document.getElementById('walkaHp');if(p)p.classList.add('hidden');}
- const wrocKlocki='<div class="klocki"><a class="big" href="ranking.html">Ranking</a><a class="ghost big" href="gry.html">Inne gry</a></div>';
+ const wrocKlocki='<div class="klocki"><a class="big" href="ranking.html">Ranking</a><a class="ghost big" href="gry.html">Wróć do wyboru gry</a></div>';
 
  async function poddaj(){
   if(!S||S.status!=='live'||!confirm('Poddać walkę? Przegrana liczy się do rankingu.'))return;

@@ -62,7 +62,7 @@
 .start h2,.koniec h2{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:28px;margin:0}
 .start p,.koniec p{margin:0;font-weight:700;color:var(--braz-2)}
 </style>
-<link rel="stylesheet" href="naglowek.css?v=3">
+<link rel="stylesheet" href="naglowek.css?v=3"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=2">
 </head>
 <body class="ekran-strzal">
@@ -79,7 +79,7 @@
 <script src="tablice-powiaty.js"></script>
 <script src="efekty.js?v=17"></script>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=36"></script>
+<script src="wspolne.js?v=37"></script>
 <script>
 const {$,shuffle,pick,fmt}=ZP;
 const CZAS=60;
@@ -159,7 +159,7 @@ function koniec(){
   const d=document.createElement("div");d.className="koniec";
   d.innerHTML='<div class="pole"><h2>'+fmt(gra.pkt)+' pkt</h2><p>'+(nowy?"Nowy rekord!":"Rekord: "+fmt(r)+" pkt")+'</p>'
     +(gra.bledy.length?'<p style="font-size:13px;text-align:left">Pomyłki:<br>'+gra.bledy.slice(0,4).map(z=>"• "+z.wyjasn).join("<br>")+'</p>':'<p>Bez ani jednej pomyłki!</p>')
-    +'<button class="klocek" id="znowu">Jeszcze raz</button><a class="klocek jasny" href="gry.html">Inne gry</a></div>';
+    +'<button class="klocek" id="znowu">Jeszcze raz</button><a class="klocek jasny" href="gry.html">Wróć do wyboru gry</a></div>';
   document.querySelector(".tresc").appendChild(d);$("znowu").onclick=start;
   if(nowy&&gra.pkt>0)setTimeout(ZP.fanfary,200);
   ZP.kartyPoGrze();

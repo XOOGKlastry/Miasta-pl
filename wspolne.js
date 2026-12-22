@@ -311,6 +311,12 @@ function linkMapy(el,kod,nazwa){
   a.innerHTML='<img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26"><span></span>';
   a.querySelector("span").textContent=nazwa?nazwa+" na mapapolski.com":"Poznaj Polskę na mapapolski.com";
 }
+// powrót do listy gier pod wynikiem; na planszy, w Podboju i tam, gdzie taki odnośnik już jest, nic nie dokłada
+function powrotGry(el){
+  if(!el||el.querySelector('.zp-wroc,a[href="gry.html"],a[href^="./#poziom"],a[href^="podboj"]'))return;
+  const a=document.createElement("a");a.className="zp-wroc";a.href="gry.html";a.textContent="Wróć do wyboru gry";
+  const m=el.querySelector(".zp-domapy");if(m)m.before(a);else el.appendChild(a);
+}
 function obserwujKoniec(){
   const sprawdz=()=>{
     const s=sesja;sesja={ok:0,wszystkie:0};
@@ -324,7 +330,7 @@ function obserwujKoniec(){
   ["summary","done","wynik","koniec"].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     let byl=el.classList.contains("hidden");
-    new MutationObserver(()=>{const teraz=el.classList.contains("hidden");if(byl&&!teraz){if(!el.querySelector(".zp-domapy"))linkMapy(el);sprawdz();}byl=teraz;}).observe(el,{attributes:true,attributeFilter:["class"]});
+    new MutationObserver(()=>{const teraz=el.classList.contains("hidden");if(byl&&!teraz){if(!el.querySelector(".zp-domapy"))linkMapy(el);powrotGry(el);sprawdz();}byl=teraz;}).observe(el,{attributes:true,attributeFilter:["class"]});
   });
 }
 // przycisk kolekcji kart w prawym górnym rogu każdej gry (z liczbą nowych kart)
@@ -1049,7 +1055,7 @@ async function loadGminy(){
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
   let a=h>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-window.ZP={$,pasekPelny,poPrzerwie,linkMapy,modulKart,ocenaGdzie,etykietyMiast,nagrodaDnia,IKONA_5050,jokery,dodajJoker,jokerCel,seria,zeton,kartyPoGrze,podkladWektorowy,centra,doCentrum,ustawObszar,encyklopedia,dopiszEncykl,poprawki,popRzeki,popHerby,zoomSvg,komunikat,mapaGdzie,fokus,kreatorGry,wObszarze,obszarNazwa,get OBSZAR(){return OBSZAR;},ksztaltZPodkladem,poswiata,fanfary,WOJ_KOD,loadPowiaty,loadGminy,pasek,odliczanie,poleWpisu,pasuje,lapacz,ZAKRESY,zakresy,zakresStan,wZakresie,zapisz,waga,opanowane,statystyki,losujNauka,wojSasiedzi,nauka,seeded,dayKey,FALLBACK,norm,shuffle,pick,fetchT,fmt,km,loadWoj,wojOf,loadCities,projection,fitViewport,registerSW,inRing};
+window.ZP={$,pasekPelny,poPrzerwie,linkMapy,powrotGry,modulKart,ocenaGdzie,etykietyMiast,nagrodaDnia,IKONA_5050,jokery,dodajJoker,jokerCel,seria,zeton,kartyPoGrze,podkladWektorowy,centra,doCentrum,ustawObszar,encyklopedia,dopiszEncykl,poprawki,popRzeki,popHerby,zoomSvg,komunikat,mapaGdzie,fokus,kreatorGry,wObszarze,obszarNazwa,get OBSZAR(){return OBSZAR;},ksztaltZPodkladem,poswiata,fanfary,WOJ_KOD,loadPowiaty,loadGminy,pasek,odliczanie,poleWpisu,pasuje,lapacz,ZAKRESY,zakresy,zakresStan,wZakresie,zapisz,waga,opanowane,statystyki,losujNauka,wojSasiedzi,nauka,seeded,dayKey,FALLBACK,norm,shuffle,pick,fetchT,fmt,km,loadWoj,wojOf,loadCities,projection,fitViewport,registerSW,inRing};
 })();
 
 // Konfiguracja i kontrola kont po załadowaniu strony.
