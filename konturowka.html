@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pl" class="plansza">
+<head>
+<meta charset="utf-8" />
+<script src="telemetria.js?v=3"></script>
+<script src="start.js?v=1"></script>
+<script src="postep.js?v=1"></script>
+<script src="przejscie.js?v=2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Konturówka · PolskoZnawca</title>
+<meta name="description" content="Mapa bez podpisów i zielona tablica: rzeki, góry, jeziora i miasta Polski." />
+<link rel="icon" href="icon.svg?v=15" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="PolskoZnawca" />
+<meta property="og:title" content="Konturówka · PolskoZnawca" />
+<meta property="og:description" content="Mapa bez podpisów i zielona tablica: rzeki, góry, jeziora i miasta Polski." />
+<meta property="og:url" content="https://xoogklastry.github.io/Miasta-pl/konturowka.html" />
+<meta property="og:image" content="https://xoogklastry.github.io/Miasta-pl/icon-512.png" />
+<meta property="og:locale" content="pl_PL" />
+<meta name="theme-color" content="#FFF6E0" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="wspolne.css?v=27" />
+<link rel="stylesheet" href="naglowek.css?v=4"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="konturowka.css?v=1">
+</head>
+<body class="ekran-konturowka">
+<div class="app">
+
+<header>
+  <a class="back" href="./" aria-label="Wróć do listy gier">‹</a>
+  <h1>Konturówka</h1>
+  <span class="round" id="round"></span>
+<!--ng--><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">mapapolski.com</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
+
+<div class="stats hidden" id="stats">
+  <span class="gold">Punkty <b id="pts">0</b></span>
+  <span>Trafione <b id="hits">0</b></span>
+  <span>Rekord <b id="best">0</b></span>
+</div>
+
+<main>
+  <section class="setup z-kreatorem" id="setup">
+    <h2>Co jest na konturówce?</h2>
+    <div class="kt-zestawy" id="kt-zestawy"></div>
+    <div class="kt-podpis">Tablica</div>
+    <div class="kt-wybor"><button type="button" data-u="t:p">Nazwy na tablicy<small>zgadnięte skreśla kreda</small></button><button type="button" data-u="t:t">Z pamięci<small>tablica jest pusta, wpisujesz sam</small></button></div>
+    <div class="kt-wybor" id="kt-ile"><button type="button" data-u="i:w">Najważniejsze<small></small></button><button type="button" data-u="i:wsz">Wszystkie<small></small></button></div>
+    <div id="kt-kolejnosc" class="kt-wybor"><button type="button" data-u="k:rzeka">Od źródła do ujścia<small>lewe i prawe po kolei</small></button><button type="button" data-u="k:strony">Najpierw lewe<small>potem prawe</small></button></div>
+    <button class="big" id="startBtn" disabled>Do tablicy!</button>
+    <div class="datastate" id="datastate">Wczytywanie mapy…</div>
+  </section>
+  <section class="stage hidden" id="stage"><svg id="kt-mapa" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa konturowa z zaznaczonym obiektem"></svg></section>
+  <div class="kt-dol hidden" id="kt-dol">
+    <div class="kt-pyt" id="kt-pyt" aria-live="polite"></div>
+    <div id="kt-wpis"></div>
+    <div class="kt-tablica" id="kt-tablica"></div>
+  </div>
+  <section class="summary hidden" id="summary"></section>
+</main>
+</div>
+<script src="wspolne.js?v=38"></script>
+<script src="konturowka.js?v=1"></script>
+</body>
+</html>

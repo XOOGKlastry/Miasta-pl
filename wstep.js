@@ -90,7 +90,7 @@ window.Wstep=(function(){
  const DOBRA="Gdynia",MIASTA=["Kraków","Gdynia","Łódź"];
  // gry na ekranach wstępu: [ikona, nazwa, jednym zdaniem, adres]
  const GRY=[["🗺️","Gdzie to jest?","wskaż miasto na mapie","gdzie.html"],["🛰️","Z lotu ptaka","poznaj miasto z góry","zdjecie.html"],["🛡️","Jaki to herb?","herby gmin i miast","herb.html"],
-  ["🚗","Tablice","skąd jest ta rejestracja","tablice.html"],["✂️","Kształt powiatu","poznaj go po konturze","ksztalt.html?rodzaj=p"],["⏱️","Miasta na czas","wypisz jak najwięcej","miasta.html"],
+  ["🖍️","Konturówka","rzeki i góry na szkolnej tablicy","konturowka.html"],["🚗","Tablice","skąd jest ta rejestracja","tablice.html"],["✂️","Kształt powiatu","poznaj go po konturze","ksztalt.html?rodzaj=p"],["⏱️","Miasta na czas","wypisz jak najwięcej","miasta.html"],
   ["⚡","Szybki strzał","prawda czy fałsz, 60 s","strzal.html"],["🔗","Łańcuch gmin","od ostatniej litery","lancuch.html"],["🌊","Nad jaką rzeką?","miasta i ich rzeki","rzeki.html"],
   ["⚖️","Więcej czy mniej?","która gmina ma więcej","wiecej.html"],["🃏","Karta w ciemno","pojedynek Twoimi kartami","karta-w-ciemno.html"],["🧠","Memory","znajdź pary","memory.html"]];
  const gry=(n,link)=>'<div class="ws-gry">'+GRY.slice(0,n).map((g,i)=>(link?'<a class="ws-gra" href="'+g[3]+'"':'<div class="ws-gra"')+' style="--i:'+i+'"><span aria-hidden="true">'+g[0]+'</span><div><b>'+g[1]+'</b><small>'+g[2]+'</small></div>'+(link?'</a>':'</div>')).join("")+'</div>';

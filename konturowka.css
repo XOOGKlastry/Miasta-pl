@@ -1,0 +1,84 @@
+/* Konturówka: mapa konturowa i zielona tablica szkolna */
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap");
+.ekran-konturowka .setup.z-kreatorem{gap:12px;overflow:auto;padding:2px 2px 8px}
+.kt-zestawy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kt-zestawy button{min-height:74px;padding:6px 4px;border:2px solid var(--pz-kreska);border-radius:13px;background:var(--ink-2);color:#3A2A14;box-shadow:0 2px 0 var(--pz-cien);font:700 13px/1.15 Rubik,RubikZ,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.kt-zestawy svg{width:34px;height:30px;fill:none;stroke:#286E43;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kt-zestawy button[aria-pressed=true],.kt-wybor button[aria-pressed=true]{background:var(--gold)}
+.kt-wybor{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kt-wybor button{min-height:46px;padding:7px 9px;border:2px solid var(--pz-kreska);border-radius:12px;background:var(--ink-2);color:#3A2A14;font:800 14px/1.2 Rubik,RubikZ,sans-serif;box-shadow:0 2px 0 var(--pz-cien)}
+.kt-wybor small{display:block;font-weight:500;font-size:12px;margin-top:2px}
+.kt-podpis{font:800 13px/1 Rubik,RubikZ,sans-serif;margin:4px 0 -4px}
+.ekran-konturowka .stage{flex:1 1 0;min-height:190px;position:relative;overflow:hidden;border-radius:16px;background:#FBF6E6}
+#kt-mapa{position:absolute;inset:0;width:100%;height:100%}
+#kt-mapa .pl{fill:#FFFDF4;stroke:#6b5c43;stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#kt-mapa .wo{fill:none;stroke:#d9ccac;stroke-width:.8;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+#kt-mapa .gl{fill:none;stroke:#2F7FBF;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#kt-mapa .in{fill:none;stroke:#b9d3e6;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#kt-mapa .zg{fill:none;stroke:#5FA3D3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#kt-mapa .te{fill:none;stroke:#D9422F;stroke-linecap:round;stroke-linejoin:round}
+#kt-mapa .f-in{fill:#eee4cb;stroke:#cdbf9d;stroke-width:1;vector-effect:non-scaling-stroke}
+#kt-mapa .f-zg{fill:#a9cf9a;stroke:#286E43;stroke-width:1.2;vector-effect:non-scaling-stroke}
+#kt-mapa .f-te{fill:#D9422F;fill-opacity:.78;stroke:#8f2114;stroke-width:1.6;vector-effect:non-scaling-stroke}
+#kt-mapa .woda .f-in,#kt-mapa .f-in.woda{fill:#cfe3f1;stroke:#a6c6dc}
+#kt-mapa .f-zg.woda{fill:#5FA3D3;stroke:#2F7FBF}
+#kt-mapa .p-in{fill:#c9bb98}#kt-mapa .p-zg{fill:#286E43}
+#kt-mapa .p-te{fill:#D9422F;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+#kt-mapa .fala{fill:none;stroke:#D9422F;stroke-width:2.5;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center}
+#kt-mapa .m-k{fill:#3A2A14;stroke:#fff;stroke-width:1.6;vector-effect:non-scaling-stroke}
+#kt-mapa text{font-family:Rubik,RubikZ,sans-serif;font-weight:800;fill:#3A2A14;paint-order:stroke;stroke:#FFFDF4;stroke-linejoin:round}
+#kt-mapa text.rzn{fill:#1f5f93;font-style:italic}#kt-mapa text.obn{fill:#8f2114}
+.kt-pyt{display:flex;align-items:center;gap:8px;min-height:44px;font:800 15px/1.2 Rubik,RubikZ,sans-serif;color:#3A2A14}
+.kt-pyt span{flex:1;min-width:0}.kt-pyt small{display:block;font-weight:500;font-size:13px}
+.kt-pyt button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--pz-kreska);background:var(--ink-2);color:#3A2A14;font:800 14px/1 Rubik,RubikZ,sans-serif;box-shadow:0 2px 0 var(--pz-cien)}
+.kt-pyt button.dalej{background:var(--gold)}
+/* tablica */
+.kt-tablica{flex:none;max-height:44vh;overflow:auto;border:9px solid #A9713C;border-radius:8px;box-shadow:0 3px 0 #6d4520,inset 0 0 0 1px #6d4520;padding:8px 10px 10px;color:#F4F6EE;
+ background:radial-gradient(120% 60% at 20% 10%,rgba(255,255,255,.09),transparent 60%),radial-gradient(90% 50% at 85% 80%,rgba(255,255,255,.07),transparent 65%),#2F5D48;
+ font-family:Kalam,"Segoe Print",cursive;scrollbar-color:#cfe0d0 transparent}
+.kt-tablica h3{margin:0 0 2px;font:700 17px/1.2 Kalam,"Segoe Print",cursive;color:#FFE9A0}
+.kt-kol{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.kt-kol>div+div{border-left:2px dashed rgba(255,255,255,.35);padding-left:10px}
+.kt-slowa{display:flex;flex-wrap:wrap;gap:0 14px;align-content:flex-start}
+.kt-slowa button{position:relative;background:none;border:0;color:inherit;font:400 18px/1.1 Kalam,"Segoe Print",cursive;padding:0 2px;min-height:34px;text-align:left;cursor:pointer}
+.kt-kol .kt-slowa button{font-size:17px}
+.kt-slowa button:not(:disabled):hover{color:#FFE9A0}
+.kt-slowa button svg{position:absolute;left:-4px;right:-4px;top:0;width:calc(100% + 8px);height:100%;overflow:visible;pointer-events:none}
+.kt-slowa button svg path{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;opacity:.92}
+.kt-slowa .skr{opacity:.62}.kt-slowa .zle{color:#FFB3A6;opacity:1}.kt-slowa .zle svg path{stroke:#FF9C8C}
+.kt-slowa .nie{color:#FF9C8C}
+.kt-linie{list-style:none;margin:0;padding:0;columns:2;column-gap:16px}
+.kt-kol .kt-linie{columns:1}
+.kt-linie li{break-inside:avoid;min-height:25px;border-bottom:1.5px solid rgba(255,255,255,.2);font:400 16px/25px Kalam,"Segoe Print",cursive;display:flex;gap:6px;white-space:nowrap}
+.kt-linie i{font-style:normal;opacity:.5;font-size:13px;min-width:16px}
+.kt-linie .teraz{border-bottom-color:#FFE9A0}.kt-linie .teraz i{color:#FFE9A0;opacity:1}
+.kt-linie .zle b{color:#FF9C8C}.kt-linie b{font-weight:400}
+#kt-wpis{position:relative}
+.kt-wynik{margin:0 auto;width:100%}
+.kt-dol{display:flex;flex-direction:column;gap:8px}
+@media (prefers-reduced-motion:no-preference){
+ .kt-slowa button.swieze svg path{animation:kt-kreda .5s ease-out both}
+ .kt-linie .swieze b{animation:kt-pisz .8s steps(14) both}
+ .kt-slowa .nie{animation:kt-drgaj .35s}
+ #kt-mapa .rys{stroke-dasharray:1;animation:kt-kreda 1.1s ease-out both}
+ #kt-mapa .f-te{animation:kt-puls 1.5s ease-in-out infinite}
+ #kt-mapa .fala{animation:kt-fala 1.6s ease-out infinite}
+ #kt-mapa .wejdz{animation:kt-wejdz .4s both}
+}
+@keyframes kt-kreda{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes kt-pisz{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -5% -10% 0)}}
+@keyframes kt-drgaj{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes kt-puls{50%{fill-opacity:.45}}
+@keyframes kt-fala{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+@keyframes kt-wejdz{from{opacity:0}}
+@media (min-width:1000px){
+ .ekran-konturowka .kt-zestawy{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .ekran-konturowka main.gra-w-toku{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);gap:16px}
+ .ekran-konturowka main.gra-w-toku .stage{height:100%}
+ .ekran-konturowka main.gra-w-toku .kt-dol{min-height:0;max-height:100%;justify-content:center;gap:12px;grid-column:2}
+ .ekran-konturowka .kt-kol .kt-linie li{white-space:normal}
+ .ekran-konturowka .kt-tablica{flex:0 1 auto;min-height:0;max-height:none;padding:14px 18px;border-width:13px}
+ .kt-tablica h3{font-size:22px}.kt-slowa button,.kt-kol .kt-slowa button{font-size:22px;min-height:40px}
+ .kt-linie li{font-size:20px;line-height:29px}
+ .kt-pyt{font-size:19px}.kt-pyt small{font-size:15px}
+}

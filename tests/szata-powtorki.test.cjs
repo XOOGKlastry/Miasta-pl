@@ -26,7 +26,7 @@ function service(scope,keys,fetchFn=()=>Promise.reject(Error("offline"))){
  return {events,deleted,lookup};
 }
 test("Nowy cache gry nigdy nie kasuje cache Atlasu ani wersji testowej",async()=>{
- const keys=["mapa-shell-20261223","polskoznawca-v109-ruch-powrot","test-polskoznawca-v109-ruch-powrot","polskoznawca-v110-maskotka-powtorki-szata","inna-apka"];
+ const keys=["mapa-shell-20261223","polskoznawca-v109-ruch-powrot","test-polskoznawca-v109-ruch-powrot","polskoznawca-v111-konturowka","inna-apka"];
  const f=service("https://xoogklastry.github.io/Miasta-pl/",keys);let v;f.events.activate({waitUntil:p=>v=p});await v;assert.deepEqual(f.deleted,["polskoznawca-v109-ruch-powrot"]);
  const t=service("https://xoogklastry.github.io/Miasta-pl/test/",keys);t.events.activate({waitUntil:p=>v=p});await v;assert.deepEqual(t.deleted,["test-polskoznawca-v109-ruch-powrot"]);
 });
