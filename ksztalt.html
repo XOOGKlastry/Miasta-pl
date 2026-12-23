@@ -51,6 +51,7 @@ svg path{fill-rule:evenodd}
 </style>
 <link rel="stylesheet" href="naglowek.css?v=4"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="odpowiedz-ruch.css?v=1">
 </head>
 <body class="ekran-ksztalt">
 <div class="app">
@@ -122,6 +123,7 @@ svg path{fill-rule:evenodd}
 
 <script src="topojson-client.min.js?v=17"></script>
 <script src="wspolne.js?v=38"></script>
+<script src="odpowiedz-ruch.js?v=1"></script>
 <script src="saga.js?v=11"></script><script src="poziom.js?v=2"></script>
 <script>
 const {$,shuffle,pick}=ZP;
@@ -220,6 +222,10 @@ function next(){
   const q=game.qs[game.i];game.answered=false;game.hint=false;game.pokazano=false;
   $("round").textContent=(game.i+1)+" / "+game.qs.length;
   $("feedback").classList.add("hidden");$("inset").classList.add("hidden");
+  $("stage").classList.remove("zp-kontur-odpowiedz");
+  $("pytanie").textContent=game.rodzaj==="gmina"?"Która to gmina?":"Który to powiat?";
+  $("hintBtn").classList.remove("hidden");
+  ZPOdpowiedzRuch.wyczyscKontur($("shape"));
   $("hintBtn").disabled=false;
   // odpowiadać można dopiero, gdy wczyta się zdjęcie satelitarne (najwyżej 3 s)
   ["answers","inputrow"].forEach(id=>$(id).classList.add("czeka"));
@@ -265,6 +271,10 @@ function answer(o,btn){
   if(!ok&&game.wpis&&o===null)game.res;
   $("pts").textContent=game.pts;$("hits").textContent=game.hits;
   $("hintBtn").disabled=true;drawInset(q.p);
+  $("hintBtn").classList.add("hidden");
+  $("stage").classList.add("zp-kontur-odpowiedz");
+  $("pytanie").textContent=q.p.full;
+  ZPOdpowiedzRuch.kontur($("shape"),ok);
   game.res.push({p:q.p,ok,got,picked:ok?null:o});
   const fb=$("feedback");
   fb.innerHTML='<div class="txt"><strong></strong><span></span></div><button class="next" id="nextBtn"></button>';

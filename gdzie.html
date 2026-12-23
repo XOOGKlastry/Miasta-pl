@@ -58,6 +58,7 @@
 </style>
 <link rel="stylesheet" href="naglowek.css?v=4"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="odpowiedz-ruch.css?v=1">
 </head>
 <body class="ekran-gdzie">
 <div class="app">
@@ -100,6 +101,10 @@
   <div class="target hidden" id="target"><div class="nm" id="tName"></div><div class="hint" id="tHint"></div></div>
   <section class="stage hidden" id="stage">
     <div id="map"></div>
+    <div id="odlKarta" class="zp-odl-karta hidden">
+      <strong id="odlLiczba"></strong><small>W linii prostej • do 5 km pełne pkt</small>
+      <div class="zp-odl-legenda"><span><i></i><b id="odlPunkt">Twój punkt</b></span><span class="cel"><i></i>Właściwe miasto</span></div>
+    </div>
     <div class="tip" id="tip">Stuknij w mapę, możesz poprawiać</div>
     <div class="tura hidden" id="tura"><div><b id="turaKto"></b><div class="licz" id="turaLicz">3</div><small id="turaInfo">Przygotuj się</small></div></div>
   </section>
@@ -114,6 +119,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="topojson-client.min.js?v=17"></script>
 <script src="wspolne.js?v=38"></script>
+<script src="odpowiedz-ruch.js?v=1"></script>
 <script>
 const {$,shuffle,fmt}=ZP;
 let CITIES=[],P=null,game=null,base="";
@@ -165,7 +171,7 @@ function startTurnTimer(){
   if(!game.multi)return;
   $("tbar").classList.remove("hidden");
   game.tick=ZP.pasek($("tbar"),$("tfill"),TURA,()=>{
-    if(!game.guess){const m=map.getCenter();game.guess={lat:m.lat,lon:m.lng};}$("okBtn").disabled=false;$("okBtn").click();
+    if(!game.guess){const m=map.getCenter();game.guess={lat:m.lat,lon:m.lng,auto:true};}$("okBtn").disabled=false;$("okBtn").click();
   },()=>!game||game.answered,{malo:6});
 }
 function odliczanie(gracz,gotowe){
@@ -192,14 +198,14 @@ function next(){
   const kto=game.multi?"Gracz "+(game.i%2+1):"";
   $("tHint").textContent=[kto,$("hint").value==="1"?"woj. "+c.woj:""].filter(Boolean).join(" · ");
   if(game.multi)$("avg").textContent=Math.floor(game.i/2)+1+"/"+(game.qs.length/2);
-  ov.clearLayers();etykiety.ukryj();
+  ov.clearLayers();etykiety.ukryj();$("odlKarta").classList.add("hidden");
   if(wojWarstwa)wojWarstwa.setStyle(f=>Object.assign({},WOJ_STYL,{fillOpacity:$("hint").value==="1"&&f.properties.nazwa===c.woj?.18:0}));
-  map.invalidateSize({pan:false});map.flyToBounds(PL_B,{duration:.5});
+  map.invalidateSize({pan:false});ZPOdpowiedzRuch.kadr(map,PL_B,{duration:.5});
   $("tip").classList.remove("hidden");
   $("feedback").classList.add("hidden");$("okBtn").classList.remove("hidden");$("okBtn").disabled=true;
   if(game.multi){
     const gracz=game.i%2+1;
-    document.body.className="gracz"+gracz;
+    document.body.classList.remove("gracz1","gracz2");document.body.classList.add("gracz"+gracz);
     odliczanie(gracz,startTurnTimer);
   }
 }
@@ -215,12 +221,19 @@ $("okBtn").onclick=()=>{
   game.answered=true;
   const c=game.qs[game.i],g=game.guess,d=ZP.km(c,g),oc=ZP.ocenaGdzie(d),got=oc.razem;
   ov.clearLayers();
-  L.circle([c.lat,c.lon],{radius:50000,color:"#F2C14E",weight:1,opacity:.6,fill:false,interactive:false}).addTo(ov);
-  L.polyline([[g.lat,g.lon],[c.lat,c.lon]],{color:"#F2C14E",weight:2,dashArray:"6 5",interactive:false}).addTo(ov);
+  // Próg pełnej punktacji w ocenaGdzie wynosi 5 km, a nie dekoracyjne 50 km.
+  L.circle([c.lat,c.lon],{radius:5000,color:"#F2C14E",weight:1.5,opacity:.85,fill:false,interactive:false}).addTo(ov);
+  if(d>0){
+    const l=L.polyline([[g.lat,g.lon],[c.lat,c.lon]],{color:"#F2C14E",weight:3.8,opacity:1,lineCap:"round",interactive:false,className:"zp-odl-linia"}).addTo(ov);
+    ZPOdpowiedzRuch.linia(l);
+  }
+  $("odlLiczba").textContent=ZPOdpowiedzRuch.odleglosc(d);
+  $("odlPunkt").textContent=g.auto?"Punkt po czasie":"Twój punkt";
+  $("odlKarta").classList.remove("hidden");
   L.circleMarker([g.lat,g.lon],PIN).addTo(ov);
   L.circleMarker([c.lat,c.lon],{radius:9,color:"#0A181B",weight:2,fillColor:"#F2C14E",fillOpacity:1}).addTo(ov)
     .bindTooltip(c.name,{permanent:true,direction:"top",className:"nazwa",offset:[0,-8]});
-  map.flyToBounds(L.latLngBounds([[g.lat,g.lon],[c.lat,c.lon]]).pad(0.5),{maxZoom:9,duration:.6});
+  ZPOdpowiedzRuch.kadr(map,L.latLngBounds([[g.lat,g.lon],[c.lat,c.lon]]).pad(0.5),{maxZoom:9,duration:.6,paddingTopLeft:[0,Math.min(60,map.getSize().y*.25)]});
   etykiety.pokaz([{ll:[c.lat,c.lon],n:c.name},{ll:[g.lat,g.lon]}]);
   if(oc.dziesiatka&&ZP.fanfary)ZP.fanfary();
   const gr=game.multi?game.i%2:0;
@@ -242,7 +255,7 @@ $("okBtn").onclick=()=>{
 };
 function endGame(){
   ["target","stage","okBtn","feedback","tbar"].forEach(id=>$(id).classList.add("hidden"));
-  if(game.tick)game.tick.stop();clearInterval(game.odl);document.body.className="";
+  if(game.tick)game.tick.stop();clearInterval(game.odl);document.body.classList.remove("gracz1","gracz2");map.stop();ov.clearLayers();etykiety.ukryj();$("odlKarta").classList.add("hidden");
   $("round").textContent="";
   const k=bestKey(),best=+(localStorage.getItem(k)||0),rec=!game.multi&&game.pts>best;
   if(rec)localStorage.setItem(k,game.pts);

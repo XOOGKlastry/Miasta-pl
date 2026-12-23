@@ -1,0 +1,21 @@
+/* Odczyt wyniku niezależny od koloru i animacji. */
+#shape .zp-kontur-wynik{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none;filter:drop-shadow(0 1px 1px #3a2a14)}
+#shape .zp-kontur-ok{stroke:#C6F0A9}
+#shape .zp-kontur-poznaj{stroke:#FFE4A0}
+#stage.zp-kontur-odpowiedz #pytanie{max-width:calc(100% - 20px);border:2px solid #3A2A14;border-radius:12px;background:#FFF8E7;color:#3A2A14;font:800 clamp(14px,3.8vw,20px)/1.2 Rubik,RubikZ,sans-serif;white-space:normal;overflow-wrap:anywhere;padding:7px 12px;box-shadow:0 2px 0 #3A2A14}
+.zp-odl-karta{position:absolute;top:10px;right:10px;z-index:650;max-width:calc(100% - 68px);min-width:132px;color:#3A2A14;background:#FFF8E7;border:2px solid #3A2A14;border-radius:12px;box-shadow:0 2px 0 #3A2A14;padding:8px 11px;pointer-events:none;font:700 12px/1.2 Rubik,RubikZ,sans-serif}
+.zp-odl-karta strong{display:block;color:#3A2A14;font-size:clamp(21px,5vw,29px);font-weight:900;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.zp-odl-karta small{display:block;font-size:11px;color:#65563E;margin-bottom:5px}
+.zp-odl-legenda{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;font-weight:700}
+.zp-odl-legenda span{display:inline-flex;gap:4px;align-items:center}
+.zp-odl-legenda i{display:inline-block;width:11px;height:11px;border:2px solid #3A2A14;border-radius:50%;background:#E8F1EE}
+.zp-odl-legenda .cel i{background:#F4BF46}
+.zp-odl-linia{filter:drop-shadow(0 1px 1px rgba(58,42,20,.8))}
+@media(prefers-reduced-motion:no-preference){
+ .zp-rysowana{stroke-dasharray:1 1;stroke-dashoffset:0;animation:zpRysujOdpowiedz .85s cubic-bezier(.22,.75,.3,1) both}
+ .zp-odl-linia.zp-rysowana{animation-delay:.12s;animation-duration:.9s}
+ .zp-odl-karta:not(.hidden),#stage.zp-kontur-odpowiedz #pytanie{animation:zpPojawWynik .27s ease-out both}
+}
+@keyframes zpRysujOdpowiedz{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes zpPojawWynik{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-height:460px){.zp-odl-karta{padding:5px 8px}.zp-odl-karta strong{font-size:20px}}
