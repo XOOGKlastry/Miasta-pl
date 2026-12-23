@@ -95,6 +95,8 @@ function projection(features,W,pad){
    Na jednym pasku działa zawsze jeden zegar: nowy zatrzymuje poprzedni. Gdy gracz wyjdzie z gry (telefon, inna karta), czas czeka;
    opcja wTle:true zostawia go w biegu (walka na żywo i Podbój, gdzie czas liczy się też drugiej stronie).
    pasek(box, fill, sekundy, koniec, czyStop, {malo: s, tyk(ms), wTle}) → {stop(), dodaj(ms), zostalo()} ---- */
+let pbBlad=false;
+function pb(h,...args){try{return window.PB?.[h]?.(...args);}catch(e){if(!pbBlad){pbBlad=true;console.warn("Maskotka: ",e);}}}
 function pasekPelny(box,fill){
   if(box._czas)box._czas.stop();if(fill._ruch){fill._ruch.cancel();fill._ruch=null;}
   box.classList.remove("malo","stop");fill.style.transition="background .2s";fill.style.width="100%";fill.style.transformOrigin="0 50%";
@@ -115,7 +117,7 @@ function pasek(box,fill,sekundy,koniec,czyStop,o){
     if(czeka()){if(!stoi){zuzyte+=Date.now()-od;stoi=true;if(fill._ruch)fill._ruch.pause();}}
     else if(stoi){od=Date.now();stoi=false;rysuj();}
   };
-  const stop=()=>{if(koniecZegara)return;koniecZegara=true;clearInterval(id);document.removeEventListener("visibilitychange",widac);if(fill._ruch)fill._ruch.pause();if(box._czas===z)box._czas=null;};
+  const stop=()=>{if(koniecZegara)return;koniecZegara=true;clearInterval(id);document.removeEventListener("visibilitychange",widac);if(fill._ruch)fill._ruch.pause();if(box._czas===z){box._czas=null;pb("zegarStop",box);}};
   const tik=()=>{
     if(koniecZegara)return;
     if(czyStop&&czyStop()){stop();return;}
@@ -123,10 +125,11 @@ function pasek(box,fill,sekundy,koniec,czyStop,o){
     const ms=zostalo();box.classList.toggle("malo",ms<=malo);
     if(!fill.animate)rysuj();
     if(o.tyk)o.tyk(ms);
+    pb("zegar",box,ms,calosc);
     if(ms<=0){stop();koniec&&koniec();}
   };
   const z={stop,zostalo,dodaj(ms){if(koniecZegara)return;zuzyte-=ms;rysuj();tik();}};
-  box._czas=z;document.addEventListener("visibilitychange",widac);rysuj();id=setInterval(tik,100);
+  box._czas=z;document.addEventListener("visibilitychange",widac);rysuj();pb("zegar",box,zostalo(),calosc);id=setInterval(tik,100);
   return z;
 }
 /* gry z własnym zegarem: fn(ms) dostaje czas spędzony poza grą, żeby go oddać */
@@ -324,7 +327,7 @@ function obserwujKoniec(){
     if(s.wszystkie>=3&&s.ok/s.wszystkie>=0.8)setTimeout(fanfary,250);
     // PolandBall podsumowuje rundę (nie komentuje pojedynczych odpowiedzi)
     if(window.PB&&s.wszystkie>=1){const q=s.ok/s.wszystkie;
-      setTimeout(()=>PB.reakcja(q>=.5,q>=.9?"Świetna runda! "+s.ok+"/"+s.wszystkie:q>=.6?"Dobra robota! "+s.ok+"/"+s.wszystkie:q>=.4?"Nieźle! "+s.ok+"/"+s.wszystkie:"Następnym razem będzie lepiej!",3200),900);}
+      setTimeout(()=>PB.reakcja(q>=.5,q>=.9?"Świetna runda! "+s.ok+"/"+s.wszystkie:q>=.6?"Dobra robota! "+s.ok+"/"+s.wszystkie:q>=.4?"Nieźle! "+s.ok+"/"+s.wszystkie:"Następnym razem będzie lepiej!",3200,q>=.9?"delight":q>=.6?"proud":q>=.4?"thinking":"smutek"),900);}
     kartyPoGrze();
   };
   ["summary","done","wynik","koniec"].forEach(id=>{
@@ -976,9 +979,9 @@ function obserwujJoker(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",obserwujJoker);else setTimeout(obserwujJoker,0);
 // maskotka PolandBall: ładowana na każdej stronie z grą, reaguje na odpowiedzi
-(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=6";document.head.appendChild(s);})();
+(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=7";document.head.appendChild(s);})();
 function zapisz(kind,id,ok,cicho){
-  if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;seriaOdp(ok);}
+  if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;seriaOdp(ok);pb("odpowiedz",ok,seria());}
   if(ok&&kind!=="wymienianie"&&GMINNE.indexOf(kind)<0)punktyMonet(kind);
   const s=nauka(),k=kind+":"+id,r=s[k]||{ok:0,no:0};
   if(ok){r.ok++;if(GMINNE.includes(kind))lotNagrody(kind==="kontur"?"▣":"◈",1);}else r.no++;

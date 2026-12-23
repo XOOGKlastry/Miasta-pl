@@ -61,3 +61,82 @@ html.zp-m .zp-mon[hidden] .mon-pel::before{content:var(--zp-mon)}
 .zp-mapa:hover,.zp-domapy:hover{filter:brightness(1.15)}
 .zp-mapa:active{transform:translateY(3px);box-shadow:0 0 0 #3A2A14}
 }
+
+/* Wspólne wykończenie 2026: delikatniejsza krawędź, ciepły papier, kolor informacyjny.
+   Tylko jasny motyw i strony menu; karty kolekcjonerskie, plansze i grafiki zachowują własne ramki. */
+:is(body.z-menu,html.plansza body) :is(.zp-ng,.zp-kol,.zp-mon,.zp-jk,.zp-mapa,.zp-domapy){
+  border-width:2px;border-color:#5B4830;box-shadow:0 2px 0 #5B4830;border-radius:11px;
+}
+:is(body.z-menu,html.plansza body) :is(.zp-mon,.zp-jk){border-radius:10px;font-weight:800}
+:is(body.z-menu,html.plansza body) :is(.zp-ng,.zp-kol,.zp-mon,.zp-mapa,.zp-domapy):active{transform:translateY(2px);box-shadow:0 0 0 #5B4830}
+:is(body.z-menu,html.plansza body) .zp-jk{background:#FFF8E7;box-shadow:none}
+body.z-menu .tresc>.naglowek,body.z-menu .kolumny>.naglowek{
+  font-size:clamp(15px,4vw,17px);color:#1D2E18;text-shadow:none;letter-spacing:.015em;margin-bottom:-2px;
+}
+body.z-menu .tresc>.naglowek:after,body.z-menu .kolumny>.naglowek:after{
+  content:"";display:inline-block;width:28px;height:2px;margin-left:9px;vertical-align:middle;border-radius:2px;background:#46683E;
+}
+body.z-menu .tresc :is(.pole:not(.kk),details.sek){border-width:2px;border-color:#5B4830;box-shadow:0 3px 0 #5B4830}
+body.z-menu .tresc :is(.klocek,.przelacznik button,.rzadkosci button){border-width:2px;border-color:#5B4830;box-shadow:0 2px 0 #5B4830}
+body.z-menu .tresc .klocek:active{transform:translateY(2px);box-shadow:none}
+body.z-menu .tresc :is(.wiersz .ik,.gra .ico,.imperium .ik,.gracz .awatar,.awatary button){border-width:2px;border-color:#5B4830}
+body.z-menu .tresc .wiersz{border-bottom-width:1px;border-bottom-style:solid;border-bottom-color:#CFC0A0;min-height:60px}
+body.z-menu .tresc .wiersz:last-child{border-bottom:0}
+body.z-menu .tresc .wiersz div b{font-weight:750}
+body.z-menu .tresc .wiersz div small{font-weight:500;line-height:1.4}
+body.z-menu .tresc .wiersz .ik{background:#F8EDD6;border-radius:10px}
+body.z-menu .tresc .kafle .pole{min-height:82px;padding:12px 6px}
+body.z-menu .tresc .postep .pasek,body.z-menu .tresc .poziom i,body.z-menu .tresc .zetony .pas{border-width:2px;border-color:#5B4830}
+body.z-menu .tresc .podpowiedz-tabeli{padding:9px 10px 11px;text-align:left}
+body.z-menu .tresc .ranking-table th{color:#5A4A2F;font-size:11px;font-weight:750;letter-spacing:.04em}
+body.z-menu .tresc .ranking-table td{border-bottom:1px solid #E1D2B0}
+body.z-menu .tresc .formularz input:not([type=checkbox]){border-width:2px;border-color:#5B4830}
+body.ekran-gry .siatka{gap:10px}
+body.ekran-gry a.gra{min-height:74px;padding:10px 18px 10px 9px;gap:8px;align-items:center}
+body.ekran-gry a.gra b{font-size:14px;line-height:1.22;overflow-wrap:anywhere;min-width:0}
+body.ekran-gry a.gra .ico{width:37px;height:37px;border-radius:10px;background:#F3E6C8!important;box-shadow:none}
+body.ekran-gry a.gra::after{right:7px;font-size:19px;color:#786344}
+body.ekran-gry a.gra:is([href^="gdzie"],[href^="slepa"],[href^="ksztalt"],[href^="miasta"],[href^="powiaty"],[href^="cieplo"]) .ico{background:#E2EED9!important}
+body.ekran-gry a.gra:is([href^="herb"],[href^="tablice"],[href^="kluby"]) .ico{background:#F7DFC1!important}
+body.ekran-gry a.gra:is([href^="rzeki"],[href^="zdjecie"],[href^="miasto"]) .ico{background:#DCEBF2!important}
+body.ekran-gry a.wlasna{background:#F5C651;padding:15px 34px 15px 14px;gap:12px}
+body.ekran-gry a.wlasna b{font-size:18px}
+body.ekran-gry a.wlasna small{font-size:12.5px;font-weight:650}
+body.ekran-gry a.wlasna>svg{flex:none;padding:6px;box-sizing:content-box;background:#FFF3CF;border:2px solid #5B4830;border-radius:11px;width:32px;height:32px}
+body.ekran-codzienne .dzien{grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:4px 11px;padding:13px}
+body.ekran-codzienne .dzien::before{width:52px;height:52px;border-width:2px;border-color:#5B4830;border-radius:11px;background-size:33px;box-shadow:none;align-self:start;grid-row:1/4}
+body.ekran-codzienne .dzien .etyk{font-size:10.5px;letter-spacing:.055em;font-weight:750}
+body.ekran-codzienne .dzien h2{font-size:15px;line-height:1.25}
+body.ekran-codzienne .dzien p{font-size:13px;font-weight:500;line-height:1.4}
+body.ekran-codzienne .dzien .rzad{grid-column:2;grid-row:4;min-width:0;gap:6px;justify-content:space-between}
+body.ekran-codzienne .dzien .rzad .kratki{min-width:0;font-size:14px;letter-spacing:1px;overflow-wrap:anywhere}
+body.ekran-codzienne .dzien .rzad .klocek{position:static;transform:none;min-height:40px;padding:0 13px;font-size:13px;flex:none}
+body.ekran-codzienne .tydzien i{border-width:2px;border-color:#5B4830;border-radius:9px;max-width:100%}
+body.ekran-codzienne .odlicz{text-shadow:none;color:#1D2E18}
+body.ekran-plansza .plansza-pasek{background:#5D8956;border-bottom-width:2px;border-color:#5B4830}
+body.ekran-plansza.sezon2 .plansza-pasek{background:#55507a}
+body.ekran-plansza .plansza-pasek button{border-radius:9px;box-shadow:0 2px 0 #5B4830}
+body.ekran-plansza .plansza-pasek .wyd{box-shadow:0 2px 0 #9B2A1E}
+html.plansza .ekran-statystyki .kafel{border:2px solid #5B4830;background:#FFF8E7;box-shadow:0 2px 0 #5B4830}
+html.plansza .ekran-statystyki .kafel b{color:#286E43;font-weight:800}
+html.plansza .ekran-statystyki .legend{color:#1D2E18;font-weight:600}
+html.plansza .ekran-statystyki .scroll h2{color:#1D2E18;font-weight:800}
+@media(max-width:375px){body.ekran-gry a.gra{gap:6px;padding-left:7px;padding-right:15px}body.ekran-gry a.gra .ico{width:32px;height:32px}body.ekran-gry a.gra b{font-size:13px}body.ekran-codzienne .dzien{grid-template-columns:44px minmax(0,1fr);gap:4px 8px;padding:10px}body.ekran-codzienne .dzien::before{width:44px;height:44px;background-size:28px}}
+@media(hover:hover) and (pointer:fine){body.z-menu .tresc :is(a.pole,button.pole,.wiersz):hover{border-color:#3A2A14}body.z-menu .tresc a.gra:hover{background:#FFFDF5}body.z-menu .tresc :is(a.pole,button.pole):active{transform:translateY(2px)}}
+@media(prefers-reduced-motion:reduce){body.z-menu .tresc :is(a.pole,button.pole,.klocek){transition:none!important}}
+
+/* Odznaki wewnątrz kafli, bez zasłaniania sąsiednich przycisków. */
+body.ekran-gry .siatka a.gra{display:grid;grid-template-columns:37px minmax(0,1fr);grid-template-areas:"ico tytul" "ico nagroda";grid-template-rows:minmax(0,1fr) auto;align-content:center;min-height:84px;gap:4px 8px}
+body.ekran-gry .siatka a.gra .ico{grid-area:ico;align-self:center}
+body.ekran-gry .siatka a.gra b{grid-area:tytul;align-self:end}
+body.ekran-gry .siatka a.gra :is(.znak-k,.znak-z){grid-area:nagroda;position:static;justify-self:start;max-width:100%;margin:0;border:0;border-radius:5px;line-height:1.35;padding:2px 4px;box-shadow:none;font-size:9.5px;white-space:normal}
+body.ekran-gry .siatka a.gra .znak-k{background:#F4DDA0;color:#5D3C03}
+body.ekran-gry .siatka a.gra .znak-z{background:#EDE4D2;color:#52432A}
+body.ekran-gry .trening-skrot{display:flex;align-items:center;gap:11px;padding:12px 14px;background:#E6F0DB}
+body.ekran-gry .trening-skrot .ico{display:grid;place-items:center;flex:none;width:42px;height:42px;border:2px solid #5B4830;border-radius:10px;background:#FFF8E7}
+body.ekran-gry .trening-skrot .ico svg{width:26px;height:26px}
+body.ekran-gry .trening-skrot b{display:block;font-weight:800;font-size:15px;line-height:1.25}
+body.ekran-gry .trening-skrot small{display:block;color:#46543A;font-size:12px;font-weight:500;line-height:1.35}
+body.ekran-gry .trening-skrot .strzalka{margin-left:auto;font-size:23px;color:#3A5432}
+body.z-menu .tresc>.stan,body.z-menu .tresc>.drobne{color:#1D2E18!important;text-shadow:none}
+@media(max-width:375px){body.ekran-gry .siatka a.gra{grid-template-columns:32px minmax(0,1fr);gap:4px 6px}}

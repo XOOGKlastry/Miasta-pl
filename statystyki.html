@@ -27,11 +27,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="wspolne.css?v=26" />
+<link rel="stylesheet" href="wspolne.css?v=27" />
 <style>
 svg path{fill-rule:evenodd}
 .stage{flex:none;height:38%;min-height:150px;position:relative;border-radius:var(--r);background:var(--ink-2);border:1px solid var(--line);overflow:hidden}
-#map{position:absolute;inset:0;width:100%;height:100%}
+#map{position:absolute;inset:48px 0 0;width:100%;height:calc(100% - 48px)}
+.map-rodzaj{position:absolute;inset:8px 8px auto;display:flex;gap:6px;z-index:2;align-items:center}
+.map-rodzaj button{font:700 12px Rubik,RubikZ,sans-serif;min-height:34px;padding:4px 12px;border:2px solid var(--line);border-radius:8px;background:var(--ink-2);color:var(--paper);cursor:pointer}
+.map-rodzaj button[aria-pressed=true]{background:var(--gold);color:#3a2a14;border-color:#5C3A1E}
+.map-rodzaj button:focus-visible,#map a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#map a{cursor:pointer}#map a:hover path,#map a:focus path{stroke:#3A2A14;stroke-width:2.6;filter:brightness(.92)}
+#map-status{font-size:11px;color:var(--dim);margin-left:auto;text-align:right;max-width:45%;line-height:1.15}
+.powtorka-karta{padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--ink-2)}
+.powtorka-karta h2{color:var(--paper);font-weight:800;font-size:15px;letter-spacing:0;text-transform:none}
+.powtorka-karta p{font-size:12px;color:var(--dim);margin:4px 0 10px}
+#powtorki a,.lista a.powtorka-link{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);background:var(--ink-3);border-radius:9px;text-decoration:none;color:inherit;min-height:48px}
+#powtorki a+a{margin-top:7px}#powtorki a:focus-visible,.lista a.powtorka-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#powtorki a .pow-nazwa,.lista .pow-nazwa{display:flex;flex-direction:column;min-width:0;gap:3px;white-space:normal;overflow-wrap:anywhere;flex:1}
+#powtorki .pow-nazwa small,.lista .pow-nazwa small{font-size:11px;color:var(--dim);font-weight:500;white-space:normal}
+.pow-start{font-size:12px;font-weight:800;color:#3a2a14;background:var(--gold);border:1px solid #5C3A1E;padding:6px 9px;border-radius:7px;white-space:nowrap}
+html.plansza .powtorka-karta{border-color:#3a2a14;background:#fff6e0;box-shadow:0 3px 0 #3a2a14}html.plansza #powtorki a,html.plansza .lista a.powtorka-link{background:#ffefd0;border-color:#c8ab76}
+
 #map path{stroke:#5C3A1E;stroke-width:.6;vector-effect:non-scaling-stroke}
 #map path.nowe{fill:#EADBB8}
 #map path.slabo{fill:var(--red)}
@@ -56,8 +72,8 @@ h2{font-size:13px;font-weight:500;color:var(--dim);margin:0 0 4px;letter-spacing
 .pusto{color:var(--dim);font-size:14px}
 #clearBtn{min-height:46px}
 </style>
-<link rel="stylesheet" href="naglowek.css?v=3"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
-<link rel="stylesheet" href="komputer.css?v=2">
+<link rel="stylesheet" href="naglowek.css?v=4"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="komputer.css?v=3">
 </head>
 <body class="ekran-statystyki">
 <div class="app">
@@ -68,7 +84,7 @@ h2{font-size:13px;font-weight:500;color:var(--dim);margin:0 0 4px;letter-spacing
 <!--ng--><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">mapapolski.com</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
 
 <main>
-  <section class="stage"><svg id="map" preserveAspectRatio="xMidYMid meet"></svg></section>
+  <section class="stage" aria-label="Mapa nauki"><div class="map-rodzaj" aria-label="Jednostki na mapie"><button id="map-powiat" type="button" aria-pressed="true">Powiaty</button><button id="map-gmina" type="button" aria-pressed="false">Gminy</button><small id="map-status" role="status">Wczytuję mapę…</small></div><svg id="map" preserveAspectRatio="xMidYMid meet" aria-label="Kliknij jednostkę z pomyłkami, aby powtórzyć"></svg></section>
   <div class="legend">
     <span><i style="background:var(--ok)"></i>umiem</span>
     <span><i style="background:#E8A33A"></i>niepewnie</span>
@@ -77,6 +93,11 @@ h2{font-size:13px;font-weight:500;color:var(--dim);margin:0 0 4px;letter-spacing
   </div>
 
   <div class="scroll">
+    <section class="powtorka-karta" aria-labelledby="powtorki-tytul">
+      <h2 id="powtorki-tytul">Powtórka moich błędów</h2>
+      <p>Wybierz miejsce, które Ci się myli. Pięć pytań o nie i okolicę – bez limitu czasu i nagród.</p>
+      <div id="powtorki" aria-live="polite" class="pusto">Sprawdzam zapisane pomyłki…</div>
+    </section>
     <div>
       <h2>W sumie</h2>
       <div class="kafle" id="kafle"></div>
@@ -100,7 +121,8 @@ h2{font-size:13px;font-weight:500;color:var(--dim);margin:0 0 4px;letter-spacing
 </div>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=37"></script>
+<script src="wspolne.js?v=38"></script>
+<script src="powtorka-model.js?v=1"></script>
 <script>
 const {$,fmt}=ZP;
 const ETYK={powiat:"Powiaty",gmina:"Gminy",miejsce:"Miasta ze zdjęć",miasto:"Miasta na mapie",herb:"Herby",rzeka:"Rzeki",wojewodztwo:"Województwa"};
@@ -149,14 +171,60 @@ function kategorie(){
   });
   $("katego").innerHTML=html||'<div class="pusto">Zagraj w dowolną grę, a tutaj pojawi się postęp.</div>';
 }
-function myle(){
-  const s=ZP.nauka();
-  const arr=Object.entries(s).map(([k,r])=>({kind:k.split(":")[0],id:k.slice(k.indexOf(":")+1),...r}))
-    .filter(r=>r.no>0).sort((a,b)=>(b.no-b.ok)-(a.no-a.ok)).slice(0,10);
-  $("myle").innerHTML=arr.length?arr.map(r=>'<div class="r"><span>'+(ETYK[r.kind]||r.kind)+": "+(r.kind==="powiat"?(NAZWY[r.id]||r.id):r.id)+'</span><span>'+r.no+" pomyłek, "+r.ok+' trafień</span></div>').join("")
-    :'<div class="pusto">Na razie bez pomyłek.</div>';
+const jednostki={powiat:[],gmina:[]}, mapNazwa={powiat:"Powiaty",gmina:"Gminy"};
+const mapaP=ZP.loadPowiaty().then(p=>(jednostki.powiat=p,p));
+let mapaG;
+const laduj=kind=>kind==="powiat"?mapaP:mapaG||(mapaG=ZP.loadGminy().then(p=>(jednostki.gmina=p,p)).catch(e=>{mapaG=null;throw e;}));
+const el=(tag,cls,t)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(t!==undefined)x.textContent=t;return x;};
+function laczePowtorki(kind,u,r){
+  const a=el("a","powtorka-link");a.href=Powtorka.link(kind,u.k);
+  const t=el("span","pow-nazwa"),n=el("b","",Powtorka.nazwa(kind,u)),info=el("small","",r.no+" pomyłek · "+r.ok+" trafień");
+  t.append(n,info);a.append(t,el("span","pow-start","5 pytań ›"));
+  a.setAttribute("aria-label","Powtórka: "+Powtorka.nazwa(kind,u)+", "+info.textContent+", 5 pytań");
+  return a;
 }
-let NAZWY={};
+function powtorki(){
+  const s=ZP.nauka(),arr=Object.keys(jednostki).flatMap(kind=>Powtorka.bledy(kind,jednostki[kind],s).filter(Powtorka.slaby).map(r=>({...r,kind})));
+  arr.sort((a,b)=>(b.no-b.ok)-(a.no-a.ok)||b.no-a.no||a.unit.k.localeCompare(b.unit.k));
+  const box=$("powtorki");box.replaceChildren();
+  if(!arr.length){box.append(el("p","pusto","Nie ma na razie słabych miejsc w załadowanych danych. Jeśli masz wcześniejsze pomyłki, znajdziesz je też na liście poniżej."));return;}
+  for(const r of arr.slice(0,10))box.append(laczePowtorki(r.kind,r.unit,r));
+}
+function myle(){
+  const s=ZP.nauka(),arr=Object.entries(s).map(([k,r])=>({kind:k.split(":")[0],id:k.slice(k.indexOf(":")+1),...r}))
+    .filter(r=>r.no>0).sort((a,b)=>(b.no-b.ok)-(a.no-a.ok)).slice(0,10);
+  const box=$("myle");box.replaceChildren();
+  if(!arr.length){box.append(el("div","pusto","Na razie bez pomyłek."));return;}
+  for(const r of arr){
+    const u=jednostki[r.kind]?.find(u=>u.k===r.id);
+    if(u&&Powtorka.POPRAWNY_ID(r.kind,r.id)){box.append(laczePowtorki(r.kind,u,r));continue;}
+    const row=el("div","r");row.append(el("span","",(ETYK[r.kind]||r.kind)+": "+r.id),el("span","",r.no+" pomyłek, "+r.ok+" trafień"));box.append(row);
+  }
+}
+let nowaMapa=0;
+async function pokazMape(kind){
+  const token=++nowaMapa;
+  $("map-powiat").setAttribute("aria-pressed",String(kind==="powiat"));
+  $("map-gmina").setAttribute("aria-pressed",String(kind==="gmina"));
+  $("map-status").textContent="Wczytuję…";$("map").replaceChildren();
+  try{
+    const lista=await laduj(kind);if(token!==nowaMapa)return;
+    const P=ZP.projection(lista.map(u=>u.f),500,6),svg=$("map"),ns="http://www.w3.org/2000/svg";
+    svg.setAttribute("viewBox","0 0 500 "+P.H.toFixed(0));
+    const fragment=document.createDocumentFragment(),nauka=ZP.nauka();let ile=0;
+    for(const u of lista){
+      const path=document.createElementNS(ns,"path");path.setAttribute("class",ZP.opanowane(kind,u.k));path.setAttribute("d",P.path(u.f.geometry));
+      const title=document.createElementNS(ns,"title");title.textContent=Powtorka.nazwa(kind,u);path.append(title);
+      const r=Powtorka.zapis(nauka,kind,u.k);
+      if(r.no>0){
+        ile++;const a=document.createElementNS(ns,"a");a.setAttribute("href",Powtorka.link(kind,u.k));a.setAttribute("aria-label","Powtórka: "+title.textContent);a.append(path);fragment.append(a);
+      }else fragment.append(path);
+    }
+    svg.append(fragment);$("map-status").textContent=ile?"Kliknij miejsce z pomyłką":"Jeszcze bez pomyłek";
+  }catch(_){if(token===nowaMapa)$("map-status").textContent="Nie udało się wczytać mapy. Spróbuj ponownie.";}
+}
+$("map-powiat").onclick=()=>pokazMape("powiat");
+$("map-gmina").onclick=()=>pokazMape("gmina");
 function kafle(rek){
   const s=ZP.statystyki(),ile=s.ok+s.no;
   $("kafle").innerHTML=
@@ -165,14 +233,12 @@ function kafle(rek){
    +'<div class="kafel"><b>'+s.dobrze+'</b><small>rzeczy opanowanych</small></div>'
    +'<div class="kafel"><b>'+rek.seria+'</b><small>dni z rzędu w wyzwaniu</small></div>';
 }
-ZP.loadPowiaty().then(pw=>{
-  pw.forEach(p=>NAZWY[p.k]=p.full);
-  const P=ZP.projection(pw.map(p=>p.f),500,6);
-  $("map").setAttribute("viewBox","0 0 500 "+P.H.toFixed(0));
-  $("map").innerHTML=pw.map(p=>'<path class="'+ZP.opanowane("powiat",p.k)+'" d="'+P.path(p.f.geometry)+'"/>').join("");
-  myle();
-}).catch(()=>{});
 const rek=rekordy();kafle(rek);kategorie();myle();
+pokazMape("powiat");
+mapaP.then(()=>{myle();powtorki();}).catch(()=>{$("powtorki").textContent="Nie udało się wczytać powiatów."});
+if(Object.keys(ZP.nauka()).some(k=>k.startsWith("gmina:")&&ZP.nauka()[k]?.no>0)){
+  laduj("gmina").then(()=>{myle();powtorki();}).catch(()=>{myle();powtorki();$("powtorki").append(el("p","pusto","Nie udało się wczytać gmin."));});
+}
 $("clearBtn").onclick=()=>{
   if(!confirm("Skasować postęp nauki? Rekordy zostaną zachowane."))return;
   localStorage.removeItem("nauka-v1");location.reload();

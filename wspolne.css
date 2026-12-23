@@ -307,34 +307,52 @@ svg.laduje .cien{animation:migotanie 1s ease-in-out infinite}
 #zp-ency iframe{flex:1;border:0;width:100%;background:var(--ink)}
 
 /* ── motyw „gra planszowa” dla ekranów gier (zgodny z planszą przygód) ── */
-html.plansza{--ink:#7DB36B;--ink-2:#FFF6E0;--ink-3:#F3E6C4;--line:#3A2A14;--line-2:#3A2A14;--paper:#3A2A14;--dim:#5A4A2F;
-  --gold:#F5B82E;--gold-2:#FFD15C;--gold-ink:#3A2A14;--ok:#27AE60;--red:#E84A3C;--teal:#1F7A6A;--warn:#E8A33A;--cien:0 5px 0 #3A2A14}
-html.plansza body{background:#7DB36B;font-family:Rubik,RubikZ,system-ui,sans-serif;color:#3A2A14}
+html.plansza{--ink:#82AE70;--ink-2:#FFF8E7;--ink-3:#F1E5C8;--line:#5B4830;--line-2:#5B4830;--paper:#3A2A14;--dim:#352B1E;
+  --gold:#F4BF46;--gold-2:#FFD36B;--gold-ink:#3A2A14;--ok:#287E4B;--red:#B43D34;--teal:#246F60;--warn:#D89A34;--cien:0 3px 0 #5B4830;--pz-kreska:#5B4830;--pz-cien:#5B4830}
+html.plansza body{background:linear-gradient(150deg,#91B980 0%,#82AE70 55%,#7DAA6C 100%);font-family:Rubik,RubikZ,system-ui,sans-serif;color:#3A2A14}
 html.plansza h1,html.plansza .setup h2,html.plansza .kr-ekran h2,html.plansza .summary .score,html.plansza .pytanie,html.plansza .wynik .suma,html.plansza .saga-wynik h2{font-family:Bungee,BungeeZ,Rubik,RubikZ,sans-serif;font-weight:400;letter-spacing:0}
-html.plansza header{background:#FFF6E0;margin:calc(-1*(env(safe-area-inset-top,0px) + 8px)) -12px 0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;border-bottom:4px solid #3A2A14}
-html.plansza .back{background:#F5B82E;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14}
-html.plansza .big,html.plansza .feedback .next,html.plansza .klocek{background:#F5B82E;border:3px solid #3A2A14;box-shadow:0 5px 0 #3A2A14;color:#3A2A14;font-family:Bungee,BungeeZ,sans-serif;font-weight:400}
-html.plansza .big:active,html.plansza .feedback .next:active{transform:translateY(4px);box-shadow:0 1px 0 #3A2A14}
-html.plansza .ghost{background:#FFF6E0;border:3px solid #3A2A14;box-shadow:0 4px 0 #3A2A14;color:#3A2A14}
+html.plansza header{background:var(--ink-2);margin:calc(-1*(env(safe-area-inset-top,0px) + 8px)) -12px 0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;border-bottom:2px solid var(--pz-kreska)}
+html.plansza .back{background:var(--gold);border:2px solid var(--pz-kreska);box-shadow:0 2px 0 var(--pz-cien)}
+html.plansza .big,html.plansza .feedback .next,html.plansza .klocek{background:var(--gold);border:2px solid var(--pz-kreska);box-shadow:0 3px 0 var(--pz-cien);color:#3A2A14;font-family:Bungee,BungeeZ,sans-serif;font-weight:400}
+html.plansza .big:active,html.plansza .feedback .next:active{transform:translateY(2px);box-shadow:0 1px 0 var(--pz-cien)}
+html.plansza .ghost{background:var(--ink-2);border:2px solid var(--pz-kreska);box-shadow:0 3px 0 var(--pz-cien);color:#3A2A14}
 html.plansza .stage,html.plansza .panel,html.plansza .kr-karta,html.plansza .answers button,html.plansza .kr-woj,html.plansza .wpis input,html.plansza input[type=text],html.plansza select,
-html.plansza .ostatnia,html.plansza .karty2 .k,html.plansza .typy div,html.plansza .meta div,html.plansza .staty div,html.plansza .mp-gracz,html.plansza .wg{border:3px solid #3A2A14;box-shadow:0 4px 0 #3A2A14}
-html.plansza .answers button{background:#FFF6E0;color:#3A2A14;font-family:Rubik,RubikZ,sans-serif;font-weight:700}
-html.plansza .answers button.right{background:#27AE60;color:#fff}html.plansza .answers button.wrong{background:#E84A3C;color:#fff}
-html.plansza .feedback,html.plansza .stats,html.plansza .gora{background:#FFF6E0;border:3px solid #3A2A14;border-radius:14px;padding:6px 10px;box-shadow:0 4px 0 #3A2A14}
+html.plansza .ostatnia,html.plansza .karty2 .k,html.plansza .typy div,html.plansza .meta div,html.plansza .staty div,html.plansza .mp-gracz,html.plansza .wg{border:2px solid var(--pz-kreska);box-shadow:0 3px 0 var(--pz-cien)}
+html.plansza .answers button{background:var(--ink-2);color:#3A2A14;font-family:Rubik,RubikZ,sans-serif;font-weight:700}
+html.plansza .answers button.right{background:var(--ok);color:#fff}html.plansza .answers button.wrong{background:var(--red);color:#fff}
+html.plansza .feedback,html.plansza .stats,html.plansza .gora{background:var(--ink-2);border:2px solid var(--pz-kreska);border-radius:14px;padding:6px 10px;box-shadow:0 3px 0 var(--pz-cien)}
 html.plansza .feedback .txt strong{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;color:#3A2A14}
-html.plansza .tbar{background:#FFF6E0;border:2px solid #3A2A14;height:10px;border-radius:6px}
-html.plansza .segmenty i{background:#FFF6E0;border:2px solid #3A2A14;height:10px}
-html.plansza .segmenty i.g{background:#27AE60}html.plansza .segmenty i.y{background:#F5B82E}html.plansza .segmenty i.r{background:#E84A3C}html.plansza .segmenty i.teraz{background:#3A2A14}
-html.plansza .chip{color:#3A2A14;background:#F5B82E;border:2px solid #3A2A14}
-html.plansza .wpis .pokaz,html.plansza .pokazBtn{background:#FFF6E0;border:3px dashed #3A2A14;color:#3A2A14}
-html.plansza .kr-karta.wybrana{background:#F5B82E;box-shadow:0 4px 0 #3A2A14}
+html.plansza .tbar{background:var(--ink-2);border:2px solid #3A2A14;height:10px;border-radius:6px}
+html.plansza .segmenty i{background:var(--ink-2);border:2px solid #3A2A14;height:10px}
+html.plansza .segmenty i.g{background:var(--ok)}html.plansza .segmenty i.y{background:var(--gold)}html.plansza .segmenty i.r{background:var(--red)}html.plansza .segmenty i.teraz{background:#3A2A14}
+html.plansza .chip{color:#3A2A14;background:var(--gold);border:2px solid #3A2A14}
+html.plansza .wpis .pokaz,html.plansza .pokazBtn{background:var(--ink-2);border:3px dashed #3A2A14;color:#3A2A14}
+html.plansza .kr-karta.wybrana{background:var(--gold);box-shadow:0 3px 0 var(--pz-cien)}
 html.plansza .kr-karta.wybrana b{color:#3A2A14}
 html.plansza .rows .r{border-bottom:2px dashed rgba(58,42,20,.35)}
-html.plansza .odznaka-d{background:#FFF6E0;color:#3A2A14;border:3px solid #3A2A14;animation:none}
+html.plansza .odznaka-d{background:var(--ink-2);color:#3A2A14;border:2px solid var(--pz-kreska);animation:none}
 html.plansza .datastate,html.plansza .round{color:#3A2A14}
-html.plansza #zp-komunikat{background:#FFF6E0;color:#3A2A14;border:3px solid #3A2A14;box-shadow:0 5px 0 #3A2A14}
+html.plansza #zp-komunikat{background:var(--ink-2);color:#3A2A14;border:2px solid var(--pz-kreska);box-shadow:0 3px 0 var(--pz-cien)}
 /* pojedynek: wynik zwycięzcy czytelny na jasnym tle planszy */
-html.plansza .tabela .lider{background:#F5B82E!important;border-color:#3A2A14!important}
+html.plansza .tabela .lider{background:var(--gold)!important;border-color:#3A2A14!important}
 html.plansza .tabela .lider span,html.plansza .tabela .lider strong{color:#3A2A14!important}
 /* napisy i przyciski na mapach: jasne tło, żeby brązowy tekst był czytelny */
 html.plansza :is(.licznik,.skala,.podp,.tag,#hintBtn,.zoom-przyciski button){background:rgba(255,246,224,.95);color:#3A2A14;border:2px solid #3A2A14}
+
+/* Ten sam rytm co w menu, także na etapach quizu. Długie pytania zachowują czytelny Rubik zamiast samych wielkich liter. */
+html.plansza .app>header{box-shadow:0 2px 0 #5b483018}
+html.plansza .app .pytanie{font-family:Rubik,RubikZ,system-ui,sans-serif;font-weight:750;font-size:clamp(17px,4.4vw,22px);line-height:1.3;text-wrap:pretty}
+html.plansza .app .answers button{font-weight:650;font-size:clamp(15px,3.8vw,17px);line-height:1.22;border-radius:12px}
+html.plansza .app .answers button:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 var(--pz-cien)}
+html.plansza .app .stage{box-shadow:0 2px 0 var(--pz-cien)}
+html.plansza .app .stats,html.plansza .app .gora{border-radius:12px;box-shadow:0 2px 0 var(--pz-cien)}
+html.plansza .app .feedback{border-radius:13px;border-left-width:4px}
+html.plansza .app .feedback .txt{min-width:0;overflow-wrap:anywhere}
+html.plansza .app .feedback .txt strong{font-family:Rubik,RubikZ,sans-serif;font-weight:800}
+html.plansza .app .tbar{border-color:var(--pz-kreska);height:9px}
+html.plansza .app .tbar i{background:var(--gold)}
+html.plansza .app .tbar.malo i{background:var(--red)}
+html.plansza .app .tbar.stop i{background:var(--line-2)}
+html.plansza .app :focus-visible{outline:2px solid #254B32;outline-offset:2px;box-shadow:0 0 0 2px #FFF8E7}
+@media (hover:hover) and (pointer:fine){html.plansza .app .answers button:not(:disabled):hover{background:#F7EAD0;border-color:#3A2A14}}
+@media (min-width:1000px){html.plansza .app .pytanie{font-size:22px}html.plansza .app .answers button{font-size:17px}}

@@ -1,0 +1,39 @@
+/* Powtórka – wyłącznie lokalny ekran, kolorystyka i typografia wspólnej gry. */
+.ekran-powtorka .app{max-width:760px}
+.ekran-powtorka main{overflow-y:auto;scrollbar-width:thin;padding-bottom:8px}
+.ekran-powtorka [hidden]{display:none!important}
+#pow-play{display:flex;flex-direction:column;gap:12px;min-height:0}
+.pow-top{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;gap:10px}
+.pow-badge{border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--paper);background:var(--ink-2)}
+.pow-badge.blad{background:#e8a33a;color:#3a2a14;border-color:#95631b}
+.pow-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.pow-progress i{height:6px;border-radius:4px;background:var(--line)}
+.pow-progress i.akt{background:var(--gold)}.pow-progress i.ok{background:var(--ok)}.pow-progress i.no{background:var(--red)}
+#pow-pytanie{font:800 clamp(19px,4.7vw,25px)/1.2 Rubik,RubikZ,system-ui,sans-serif;margin:0;color:var(--paper)}
+.pow-mapy{position:relative;background:var(--ink-2);border:1px solid var(--line);border-radius:13px;overflow:hidden;height:clamp(170px,31vh,280px);flex:none}
+#pow-mapa{width:100%;height:100%;padding:6px 70px 6px 6px}
+#pow-locator{position:absolute;right:9px;bottom:9px;width:80px;height:80px;border:1px solid var(--line);border-radius:8px;background:var(--ink-2);padding:4px}
+#pow-mapa path,#pow-locator path{fill:#e2d5b6;stroke:#8b7b62;stroke-width:1;stroke-opacity:.9;vector-effect:non-scaling-stroke;fill-rule:evenodd}
+#pow-mapa .cel,#pow-locator .cel{fill:#e84a3c;stroke:#532b17;stroke-width:1.7}
+.pow-legend{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.pow-legend i{width:11px;height:11px;border:1px solid #532b17;background:#e84a3c;border-radius:3px}
+#pow-answers{grid-template-columns:1fr 1fr}
+#pow-answers button{font-size:14px;min-height:62px;overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+#pow-answers button:focus-visible,#pow-next:focus-visible,.pow-back:focus-visible,#pow-repeat:focus-visible{outline:2px solid #254B32;outline-offset:3px}
+.pow-wynik{margin:0;min-height:20px;font-size:14px;color:var(--paper)}
+.pow-wynik:empty{display:none}
+.pow-panel{padding:18px;border:1.5px solid var(--line);border-radius:13px;background:var(--ink-2);color:var(--paper);text-align:center;line-height:1.45}
+.pow-panel h2{font-size:20px;margin:6px 0}
+.pow-panel p{margin:5px 0 12px}
+.pow-panel .big,.pow-panel .ghost{width:100%;display:grid;place-items:center;text-decoration:none;margin-top:12px}
+.pow-total{font:900 38px/1.1 Rubik,RubikZ,sans-serif;color:var(--gold)}
+.pow-note{color:var(--dim);font-size:12px}
+#pow-results{list-style:none;padding:0;text-align:left;margin:12px 0}
+#pow-results li{padding:9px;border-bottom:1px solid var(--line);font-size:13px}
+#pow-results li small{display:block;color:var(--dim)}
+html.plansza .pow-mapy,html.plansza .pow-panel{border:2px solid #5B4830;background:var(--ink-2);box-shadow:0 3px 0 #5B4830}
+html.plansza .pow-total{color:#286E43}
+html.plansza .pow-badge{background:#f5e7c2;color:#3a2a14}html.plansza .pow-badge.blad{background:#f8cb72}
+@media(min-width:1000px){#pow-play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:15px;align-items:start}.ekran-powtorka .app{max-width:1050px}
+  #pow-play>*{grid-column:2}.pow-mapy{grid-column:1!important;grid-row:1/7;height:380px}#pow-answers{grid-template-columns:1fr}.pow-legend{grid-column:1!important}.pow-top{grid-row:1}}
+@media(max-height:650px){.pow-mapy{height:170px}#pow-answers button{min-height:50px}}
