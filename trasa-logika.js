@@ -43,7 +43,9 @@
   }
   // następna podpowiedź: powiat z trasy, którego gracz jeszcze nie wpisał
   function podpowiedz(pow,z,wpisane){return trasa(pow,z,wpisane).slice(1,-1).find(k=>wpisane.indexOf(k)<0)||null;}
-  const API={zagadka,opis,ocena,polaczone,trasa,podpowiedz,odleglosci,MIN_KROKI,MAX_KROKI,ZAPAS};
+  // "1" to historyczny parametr wejścia z katalogu, nie stałe ziarno.
+  const ziarnoTreningu=(param,los=()=>String(Date.now())+"-"+Math.random())=>!param||param==="1"?los():param;
+  const API={ziarnoTreningu,zagadka,opis,ocena,polaczone,trasa,podpowiedz,odleglosci,MIN_KROKI,MAX_KROKI,ZAPAS};
   glob.TrasaLogika=API;
   if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);

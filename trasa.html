@@ -101,7 +101,7 @@
 </div>
 <script src="topojson-client.min.js?v=17"></script>
 <script src="wspolne.js?v=41"></script>
-<script src="trasa-logika.js?v=1"></script>
+<script src="trasa-logika.js?v=2"></script>
 <script src="polandball.js?v=9"></script>
 <script>
 const {$,norm}=ZP,T=TrasaLogika;
@@ -115,7 +115,7 @@ const nazwa=k=>{const p=PO.get(k);return p?p.label:k;};
 
 async function init(){
   POW=await ZP.loadPowiaty();PO=new Map(POW.map(p=>[p.k,p]));
-  const ziarno=TRENING?(URLP.get("trening")||String(Date.now())):"trasa-"+DZIEN;
+  const ziarno=TRENING?T.ziarnoTreningu(URLP.get("trening")):"trasa-"+DZIEN;
   Z=T.zagadka(POW,ZP.seeded(ziarno));
   if(TRENING){$("tytul").innerHTML="Trasa przez powiaty<small>trening, bez limitu dnia</small>";$("wroc").href="gry.html";document.title="Trasa przez powiaty · Polski Atlas: The Game";}
   S=(!TRENING&&czytaj())||{proby:[],podp:[],koniec:null};

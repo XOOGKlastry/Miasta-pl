@@ -1,0 +1,47 @@
+/* Katalog w tym samym stylu papieru, filcu i brązowej kreski co plansza. */
+.tresc{flex:1;min-height:0;overflow:auto;display:block;padding:12px 12px 22px;overscroll-behavior:contain}
+.tresc>[hidden],.tresc [hidden]{display:none!important}
+.tresc>div[data-pb]{margin-bottom:10px}
+.naglowek{font-family:Bungee,BungeeZ,sans-serif;font-size:16px;color:var(--krem);text-shadow:0 2px 0 var(--braz);margin:18px 2px 8px;line-height:1.3}
+.siatka{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gra{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 10px;position:relative;min-width:0}
+.gra:active{transform:translateY(3px);box-shadow:0 1px 0 var(--braz)}
+.gra .ico{width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--krem);border:2px solid var(--braz);border-radius:11px;padding:4px;box-shadow:inset 0 -3px 0 rgba(58,42,20,.12)}
+.gra .ico svg,.gra .ico img{width:100%;height:100%;object-fit:contain}
+.gra b{font-size:15px;line-height:1.17;display:block;overflow-wrap:anywhere}
+.plate{width:28px;height:12px;border-radius:2px;background:#F4F4F2;border:1px solid #111;display:flex;overflow:hidden}.plate i{width:6px;background:#1546B8}.plate span{flex:1;display:grid;place-items:center;color:#111;font:700 8px/1 Rubik,RubikZ,sans-serif}
+.katalog-panel{display:grid;gap:8px;margin:0 0 12px;padding:10px;border:2px solid var(--pz-kreska);border-radius:15px;background:#fff8e7;box-shadow:0 3px 0 var(--pz-cien)}
+.katalog-szukaj{display:flex;gap:8px;align-items:center;background:#fffdf6;border:2px solid #a69270;border-radius:10px;padding:0 9px;min-width:0;color:var(--braz-2)}
+.katalog-szukaj>svg{width:22px;height:22px;flex:none}
+.katalog-szukaj input{border:0;background:transparent;min-width:0;flex:1;min-height:44px;font:500 16px Rubik,RubikZ,sans-serif;color:var(--braz);outline:0}
+.katalog-szukaj:focus-within{border-color:var(--pz-zielen);box-shadow:0 0 0 2px #c7dfbb}
+.katalog-wyczysc{border:0;background:transparent;font-size:25px;min-width:40px;height:44px}
+.katalog-filtry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.katalog-filtry button{border:2px solid #d5c6a9;background:#fffdf6;border-radius:9px;min-height:42px;font-size:13px;font-weight:800;padding:3px}
+.katalog-filtry button[aria-pressed=true]{background:var(--zolt);border-color:var(--pz-kreska);box-shadow:0 2px 0 var(--pz-cien)}
+.katalog-wyniki{font-size:11px;color:var(--braz-2);font-weight:600;text-align:right}
+.katalog-kafel{display:flex;align-items:stretch;min-width:0;position:relative}
+.katalog-kafel>a{flex:1;min-width:0;margin:0;padding-right:49px;min-height:76px}
+.katalog-kafel .katalog-gwiazda{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:9px;background:transparent;border:0;border-radius:10px;color:#907b54}
+.katalog-gwiazda svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.katalog-gwiazda[aria-pressed=true]{color:#8f5b0d}.katalog-gwiazda[aria-pressed=true] svg{fill:#f4bf46}
+.katalog-gwiazda:active svg{transform:scale(.88)}
+.katalog-tekst,.ciemno-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.katalog-opis,.ciemno-txt small,.wlasna small{font-size:12px;font-weight:600;line-height:1.25;color:var(--braz-2);overflow-wrap:anywhere}
+.tresc>.katalog-kafel,.tresc>.pole.gra,.tresc>.trening-skrot{margin-bottom:10px}
+.wlasna{display:flex;align-items:center;gap:12px;padding:12px;background:var(--zolt)}
+.wlasna>svg{flex:none}.wlasna b{font:400 18px Bungee,BungeeZ,sans-serif;display:block;line-height:1.3}
+.ciemno{gap:12px;background:linear-gradient(120deg,#FFF6E0,#FFE9A8)}
+.ciemno.podboj{background:linear-gradient(120deg,#E4F4D8,#B9E3A2)}
+.ciemno .ico{width:52px;height:52px}.ciemno-txt b{font:400 17px Bungee,BungeeZ,sans-serif}
+.trening-skrot{display:flex;align-items:center;gap:10px;padding:11px 12px;min-height:62px}
+.trening-skrot .ico{flex:none;display:grid;place-items:center;width:40px;height:40px;background:#e4eedb;border:2px solid var(--pz-kreska);border-radius:10px}.trening-skrot .ico svg{width:26px;height:26px}.trening-skrot b,.trening-skrot small{display:block}.trening-skrot small{font-size:12px;color:var(--braz-2);font-weight:600}.trening-skrot .strzalka{margin-left:auto;font-size:25px;font-weight:800}
+.katalog-pusto{padding:18px;text-align:center;border:2px solid var(--pz-kreska);border-radius:15px;background:var(--krem);box-shadow:0 3px 0 var(--pz-cien)}
+.katalog-pusto b,.katalog-pusto small{display:block;margin-bottom:8px}.katalog-pusto button{min-height:44px;border:2px solid var(--pz-kreska);background:var(--zolt);border-radius:10px;padding:5px 12px;font-weight:800}
+@media(max-width:500px){.siatka{grid-template-columns:1fr;gap:8px}.katalog-kafel>a{min-height:69px}.gra .ico{width:42px;height:42px}.naglowek{font-size:15px}}
+@media(min-width:501px) and (max-width:660px){.gra .ico{width:34px;height:34px}.gra{gap:7px;padding-left:7px}.gra b{font-size:14px}.katalog-opis{font-size:11px}}
+@media (hover:hover) and (pointer:fine){.katalog-gwiazda:hover{background:#eadab8}}
+
+@media(min-width:900px){.ekran-gry .tresc .siatka{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.katalog-panel{max-width:680px}.katalog-ostatnie .katalog-kafel.szeroki{grid-column:span 2}}
+
+.katalog-karty{align-self:flex-start;border-radius:4px;padding:2px 6px;background:#F7E5AC;color:#69490c;font-size:10px;font-weight:800;line-height:1.15}

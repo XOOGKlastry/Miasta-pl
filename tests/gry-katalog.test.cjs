@@ -1,0 +1,32 @@
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
+const K=require("../gry-katalog.js");
+test("Katalog opisuje faktyczne gry, bez fikcyjnych linków do nagród",()=>{
+ const html=fs.readFileSync("gry.html","utf8");
+ const links=[...html.matchAll(/<a class="pole (?:gra[^"]*|wlasna)" href="([^"]+)"/g)].map(x=>x[1].replace(/&amp;/g,"&")).filter(k=>!k.startsWith("http")&&k!=="encyklopedia.html");
+ assert.equal(links.length,Object.keys(K.GRY).length);
+ for(const k of links){assert.ok(K.GRY[k],k);assert.ok(fs.existsSync(k.split("?")[0]),k);}
+ assert.ok(K.GRY["cieplo.html"]);assert.doesNotMatch(html,/const GMINNE=|znak-z/);
+});
+test("wyszukiwanie działa bez polskich znaków i łączy słowa z opisem i kategorią",()=>{
+ const s=K.read(null),row={key:"konturowka.html",name:"Konturówka",category:"Granice"};
+ assert.ok(K.matches(row,"konturowka parki", "all",s));assert.ok(K.matches(row,"gory", "all",s));
+ assert.ok(!K.matches(row,"mapa herby","all",s));assert.ok(!K.matches(row,"", "recent",s));
+ assert.equal(K.norm("ŁÓDŹ Śląsk"),"lodz slask");
+});
+test("ulubione i ostatnie zachowują rozróżnienie wariantów, filtrują złe i obce linki",()=>{
+ let s=K.read('{ "favorite":["ksztalt.html?rodzaj=g","ksztalt.html?rodzaj=g","https://obca.strona/"],"recent":["__proto__","herb.html"]}');
+ assert.deepEqual(s.favorite,["ksztalt.html?rodzaj=g"]);assert.deepEqual(s.recent,["herb.html"]);
+ s=K.favorite(s,"ksztalt.html?rodzaj=p");assert.equal(s.favorite.length,2);
+ assert.ok(K.matches({key:"ksztalt.html?rodzaj=p"}, "","favorite",s));
+ s=K.favorite(s,"ksztalt.html?rodzaj=g");assert.deepEqual(s.favorite,["ksztalt.html?rodzaj=p"]);
+ s=K.recent(s,"herb.html");s=K.recent(s,"gdzie.html");s=K.recent(s,"herb.html");assert.deepEqual(s.recent,["herb.html","gdzie.html"]);
+ for(const k of Object.keys(K.GRY))s=K.recent(s,k);assert.equal(s.recent.length,K.MAX_RECENT);
+ assert.equal(K.read("!!!").favorite.length,0);
+});
+test("katalog działa offline i zachowuje nawigację oraz dostępne kontrolki",()=>{
+ const html=fs.readFileSync("gry.html","utf8"),js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8"),sw=fs.readFileSync("sw.js","utf8");
+ for(const asset of ["gry-katalog.js?v=1","gry-katalog.css?v=1"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
+ assert.match(js,/cell\.append\(a\)/);assert.match(js,/cell\.append\(button\)/);assert.match(html,/role="status" aria-live="polite"/);
+ assert.match(js,/state\.recent\).*recentGrid\.append\(r\.cell\)/);assert.match(css,/\.katalog-gwiazda\{[^}]*width:44px;height:44px/);
+ assert.match(css,/@media\(max-width:500px\)\{\.siatka\{grid-template-columns:1fr/);
+});

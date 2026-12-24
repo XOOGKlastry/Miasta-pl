@@ -3,7 +3,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 test("Polski Atlas: The Game zachowuje adres, dane i ikonę aplikacji",()=>{
  const m=JSON.parse(read("manifest.webmanifest")),sw=read("sw.js");
  assert.equal(m.name,"Polski Atlas: The Game");assert.equal(m.short_name,"Atlas Game");assert.equal(m.start_url,"./index.html");assert.equal(m.scope,"./");assert.equal(m.icons[0].src,"icon-192.png");
- assert.match(sw,/PREFIX \+ "polskoznawca-v122-konturowka"/);
+ assert.match(sw,/PREFIX \+ "polskoznawca-v123-katalog"/);
  assert.match(read("karty.js"),/navigator\.locks\.request\("polskoznawca-paczka"/);
  for(const p of fs.readdirSync(path.join(__dirname,"..")).filter(p=>p.endsWith(".html"))) {
   const s=read(p);

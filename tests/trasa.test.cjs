@@ -29,3 +29,13 @@ test('Ocena: sąsiad trasy to „blisko”, odległy powiat to „daleko”, pod
   const daleko=P.find(p=>!z.naTrasie.has(p.k)&&!z.blisko.has(p.k)&&p.k!==z.a&&p.k!==z.b);assert.equal(T.ocena(z,daleko.k),'daleko');
   const pp=T.podpowiedz(P,z,[tr[1]]);assert.ok(z.naTrasie.has(pp));assert.notEqual(pp,tr[1]);
 });
+
+test('Wejście trening=1 z katalogu losuje nowe ziarno, jawna trasa pozostaje powtarzalna',()=>{
+  let n=0; const los=()=>String(++n);
+  assert.equal(T.ziarnoTreningu('1',los),'1');
+  assert.equal(T.ziarnoTreningu('1',los),'2');
+  assert.equal(T.ziarnoTreningu('',los),'3');
+  assert.equal(T.ziarnoTreningu('123456',los),'123456');
+  assert.equal(n,3);
+  assert.match(fs.readFileSync('trasa.html','utf8'),/TRENING\?T\.ziarnoTreningu\(URLP\.get\("trening"\)\):"trasa-"\+DZIEN/);
+});
