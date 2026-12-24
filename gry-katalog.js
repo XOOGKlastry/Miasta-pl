@@ -32,7 +32,7 @@
   "memory.html":["Odkrywaj pasujące karty","pamięć pary"]
  };
  const KARTY=new Set(["herb.html","ksztalt.html?rodzaj=g","slepa.html?tryb=g","cieplo.html"]);
- const KEY="atlas-gry-katalog-v1",MAX_RECENT=12;
+ const KEY="atlas-gry-katalog-v1",VIEW="atlas-gry-widok-v1",MAX_RECENT=12;
  const norm=v=>String(v||"").toLocaleLowerCase("pl").replace(/ł/g,"l").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  function items(v){return [...new Set((Array.isArray(v)?v:[]).filter(k=>Object.hasOwn(GRY,k)))];}
  function read(s){let o={};try{o=JSON.parse(s||"{}")||{};}catch(e){}return {favorite:items(o.favorite),recent:items(o.recent).slice(0,MAX_RECENT)};}
@@ -43,12 +43,15 @@
   const hay=norm([row.name,row.category,...(GRY[row.key]||[])].join(" "));
   return norm(q).trim().split(/\s+/).every(t=>hay.includes(t));
  }
+ function readView(s){let o={};try{o=JSON.parse(s||"{}")||{};}catch(e){}return {mode:["all","favorite","recent"].includes(o.mode)?o.mode:"all",query:typeof o.query==="string"?o.query.slice(0,200):"",key:typeof o.key==="string"&&Object.hasOwn(GRY,o.key)?o.key:""};}
  function init(){
   const main=document.querySelector("#katalog-gier"),panel=main?.querySelector(".katalog-panel");if(!panel)return;
   const recentGrid=main.querySelector(".katalog-ostatnie");
   const input=main.querySelector("#gry-szukaj"),clear=main.querySelector(".katalog-wyczysc"),status=main.querySelector("#gry-wyniki"),empty=main.querySelector(".katalog-pusto");
+  let view=null;try{if(new URLSearchParams(location.search).get("powrot")==="1")view=readView(sessionStorage.getItem(VIEW));}catch(e){}
   let raw=null;try{raw=localStorage.getItem(KEY);}catch(e){}let state=read(raw),mode="all",rows=[],groups=[],group=null;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
+  const saveView=key=>{try{sessionStorage.setItem(VIEW,JSON.stringify(readView(JSON.stringify({mode,query:input.value,key}))));}catch(e){}};
   const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.3-.9Z"/></svg>';
   function setStar(row){const f=state.favorite.includes(row.key);row.button.setAttribute("aria-pressed",String(f));row.button.setAttribute("aria-label",(f?"Usuń z ulubionych: ":"Dodaj do ulubionych: ")+row.name);row.button.title=f?"Usuń z ulubionych":"Dodaj do ulubionych";}
   function add(a,category){
@@ -62,7 +65,7 @@
    const button=document.createElement("button");button.className="katalog-gwiazda";button.type="button";button.innerHTML=star;cell.append(button);
    const row={key,name,category,cell,button,mark};rows.push(row);setStar(row);
    button.addEventListener("click",()=>{state=favorite(state,key);save();setStar(row);render();});
-   const remember=()=>{state=recent(state,key);save();};
+   const remember=()=>{state=recent(state,key);save();saveView(key);};
    a.addEventListener("click",remember);a.addEventListener("auxclick",e=>{if(e.button===1)remember();});
    return row;
   }
@@ -76,7 +79,7 @@
     if(rr&&group)group.rows.push(rr);
    }
   }
-  const learning=main.querySelector(".trening-skrot");
+  const learning=main.querySelector(".trening-skrot");if(learning)learning.addEventListener("click",()=>saveView(""));
   const knowledge=groups.find(g=>g.category==="Wiedza");
   // Linki do wiedzy są celowo poza licznikiem gier i ulubionymi.
   if(knowledge)knowledge.links=[...main.querySelectorAll('a[href="encyklopedia.html"],a[href^="https://xoogklastry.github.io/plots/"]')];
@@ -98,9 +101,9 @@
   empty.querySelector("button").addEventListener("click",()=>{input.value="";change("all");input.focus();});
   // back/forward cache może przywrócić kartę po otwarciu gry
   glob.addEventListener("pageshow",()=>{try{const v=localStorage.getItem(KEY);if(v!==null)state=read(v);}catch(e){}rows.forEach(setStar);render();});
-  panel.hidden=false;render();
+  panel.hidden=false;if(view){input.value=view.query;change(view.mode);const row=rows.find(r=>r.key===view.key&&!r.cell.hidden);if(row){requestAnimationFrame(()=>{row.cell.querySelector("a")?.focus({preventScroll:true});row.cell.scrollIntoView({block:"nearest",behavior:"instant"});});}}else render();
  }
- const API={GRY,norm,read,favorite,recent,matches,MAX_RECENT};
+ const API={GRY,norm,read,favorite,recent,matches,MAX_RECENT,readView};
  if(typeof module!=="undefined")module.exports=API;
  else if(glob.document)init();
 })(typeof window!=="undefined"?window:globalThis);

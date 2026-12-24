@@ -1,10 +1,10 @@
 // Działa offline, ale zawsze najpierw próbuje sieci, żeby poprawki docierały od razu.
 // wersja testowa (/test/) ma własne pamięci podręczne i nie kasuje pamięci gry
 const PREFIX = self.registration && self.registration.scope.includes("/test/") ? "test-" : "";
-const CACHE = PREFIX + "polskoznawca-v124-katalog-uklad";
+const CACHE = PREFIX + "polskoznawca-v125-powroty";
 const ASSETS = ["./waluty.svg?v=1","./powtorka.html","./powtorka-model.js?v=1","./powtorka.css?v=1","./powtorka.js?v=1","./gminy.topojson?v=16","./telemetria.js?v=3","./pierwsze-kroki.js?v=4","./wstep.js?v=13","./podglad.js?v=1","./karty-dane.json","./karty-v4.css","./login-ui.css?v=2","./konto-ui.css?v=1","./konto-nav.css","./karta-w-ciemno.html","./karta-w-ciemno.js?v=19","./karta-w-ciemno-zasady.js?v=6","./karta-w-ciemno.css","./online-config.js", "./online.js?v=12", "./walka.js?v=8", "./ranking-spolecznosc.js?v=4", "./ranking-spolecznosc.css?v=5", "./logowanie.html", "./ranking.html", "./podboj.html", "./trasa.html", "./trasa-logika.js?v=2", "./miasta-etykiety.json?v=1", "./podboj.js?v=11", "./podboj.css?v=6", "./podboj-pytania.js?v=3", "./odkrycia-pytania.js?v=2", "./odkrycia.json", "./podboj-gra.js?v=7", "./podboj-pionki.js?v=1", "./podboj-pionki.css?v=1", "./podboj-pionki.svg?v=1",
   "./", "./index.html", "./miasta.html", "./zdjecie.html", "./herb.html", "./herby-gmin.js?v=1", "./gdzie.html", "./ksztalt.html", "./odpowiedz-ruch.js?v=1", "./odpowiedz-ruch.css?v=1",
-  "./wiecej.html", "./sasiedzi.html", "./dzis.html", "./wyzwanie.html", "./szostka.html", "./cieplo.html", "./profil.html", "./saga.js?v=12", "./poziom.js?v=2", "./memory.html", "./strzal.html", "./karty.html", "./drogi.json?v=1", "./lancuch.html", "./grafiki/plansza/plansza.json?v=2", "./karty-geo.json", "./polandball.js?v=9", "./krainy.js?v=5", "./krainy-grafiki.json", "./malowana-plansza.css?v=4", "./grafiki/krainy/natura.webp", "./grafiki/krainy/wies.webp", "./grafiki/krainy/zabytki.webp", "./grafiki/krainy/przygoda.webp", "./grafiki/krainy/laka.webp", "./grafiki/krainy/morze.webp", "./ciekawostki.json", "./karty.js?v=39", "./instaluj.js?v=2", "./efekty.js?v=17", "./plansza.css?v=6", "./gry.html","./gry-katalog.js?v=2","./gry-katalog.css?v=2", "./plansza-formularze.css?v=2", "./naglowek.js?v=7", "./codzienne.html", "./konto.js", "./pojedynek.html", "./kluby.html", "./encyklopedia.html", "./powiaty.html", "./rzeki.html", "./konturowka.html", "./konturowka.js?v=2", "./konturowka.css?v=2", "./konturowka.json?v=1", "./statystyki.html", "./slepa.html", "./miasto.html", "./turniej.html", "./tablice.html", "./tablice-plansza.css?v=2", "./tablice-app.js?v=3",
+  "./wiecej.html", "./sasiedzi.html", "./dzis.html", "./wyzwanie.html", "./szostka.html", "./cieplo.html", "./profil.html", "./saga.js?v=12", "./poziom.js?v=2", "./memory.html", "./strzal.html", "./karty.html", "./drogi.json?v=1", "./lancuch.html", "./grafiki/plansza/plansza.json?v=2", "./karty-geo.json", "./polandball.js?v=9", "./krainy.js?v=5", "./krainy-grafiki.json", "./malowana-plansza.css?v=4", "./grafiki/krainy/natura.webp", "./grafiki/krainy/wies.webp", "./grafiki/krainy/zabytki.webp", "./grafiki/krainy/przygoda.webp", "./grafiki/krainy/laka.webp", "./grafiki/krainy/morze.webp", "./ciekawostki.json", "./karty.js?v=39", "./instaluj.js?v=2", "./efekty.js?v=17", "./plansza.css?v=6", "./gry.html","./nawigacja-gier.js?v=1","./gry-katalog.js?v=3","./gry-katalog.css?v=2", "./plansza-formularze.css?v=2", "./naglowek.js?v=7", "./codzienne.html", "./konto.js", "./pojedynek.html", "./kluby.html", "./encyklopedia.html", "./powiaty.html", "./rzeki.html", "./konturowka.html", "./konturowka.js?v=2", "./konturowka.css?v=2", "./konturowka.json?v=1", "./statystyki.html", "./slepa.html", "./miasto.html", "./turniej.html", "./tablice.html", "./tablice-plansza.css?v=2", "./tablice-app.js?v=3",
   "./tablice-app.js", "./tablice-powiaty.js", "./tablice-poland.js",
   "./wspolne.js?v=41", "./wspolne.css?v=28", "./topojson-client.min.js?v=17", "./powiaty-lekkie.json?v=1", "./woj-lekkie.json?v=1",
   "./manifest.webmanifest", "./icon.svg?v=15", "./kulka.svg","./logo-gry.svg?v=1","./logo-gry-kompakt.svg?v=1","./stat-icons.svg?v=1","./logo-gry-static.svg?v=1", "./mapapolski.svg?v=1", "./przejscie.js?v=5", "./mapa-dane.js?v=2", "./mapa-dane.json", "./informacje.html", "./postep.js?v=2", "./komputer.css?v=3", "./naglowek.css?v=5", "./ruch.css?v=1", "./ruch.js?v=1", "./start.js?v=2", "./fakty-karty.json"
@@ -26,7 +26,14 @@ self.addEventListener("activate", e => {
   );
 });
 
-self.addEventListener("fetch", e => {
+// Tylko znane dokumenty nawigacyjne: parametr trybu pozostaje w adresie,
+ // a ze skrytki pobieramy ten sam dokument HTML bez parametrów. Żadne JS/dane.
+ const QUERY_PAGES=["ksztalt.html","slepa.html","wyzwanie.html","trasa.html","gry.html","powtorka.html"];
+ function offlineNavigation(url){
+   const path=QUERY_PAGES.find(p=>url.origin===location.origin&&url.pathname===new URL("./"+p,self.registration.scope).pathname);
+   return path?caches.match("./"+path).then(hit=>hit||caches.match("./index.html")):caches.match("./index.html");
+ }
+ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   const own = url.origin === location.origin;
@@ -40,7 +47,7 @@ self.addEventListener("fetch", e => {
       fetch(e.request, { cache: "no-cache" }).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return res;
-      }).catch(() => caches.match(e.request).then(hit => hit || (e.request.mode === "navigate" ? (url.pathname === new URL("./powtorka.html", self.registration.scope).pathname ? caches.match("./powtorka.html") : caches.match("./index.html")) : Response.error())))
+      }).catch(() => caches.match(e.request).then(hit => hit || (e.request.mode === "navigate" ? offlineNavigation(url) : Response.error())))
     );
     return;
   }
