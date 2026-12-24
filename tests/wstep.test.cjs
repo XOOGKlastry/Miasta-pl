@@ -26,3 +26,8 @@ test('Profil → Jak grać: wstęp wraca, a gracz z postępem zostaje na planszy
 test('wstęp ma „Pomiń” i wczytuje się po maskotce',()=>{
  const h=czytaj('index.html');assert.match(czytaj('wstep.js'),/Pomiń/);assert.ok(h.indexOf('polandball.js')<h.indexOf('wstep.js'));assert.ok(h.indexOf('wstep.js')<h.indexOf('PK.plansza('));
 });
+test('ekran startowy: najpierw gry, potem Codzienne, a Podbój dopiero później jako nowy tryb',()=>{
+ const s=czytaj('wstep.js'),st=s.slice(s.indexOf('function start(o)')),i=k=>{const n=st.indexOf(k);assert.ok(n>0,k);return n;};
+ assert.ok(i('data-graj>')<i('st-gry"')&&i('st-gry"')<i('st-cdz"')&&i('st-cdz"')<i('st-pd"')&&i('st-pd"')<i('Gdzie co jest'));assert.match(st,/Nowy tryb/);
+ const e=s.slice(s.indexOf('const EKRANY='));assert.ok(e.indexOf('Ponad 25 gier')<e.indexOf('Podbój Polski</h1>')&&e.indexOf('>Codzienne</h1>')<e.indexOf('Podbój Polski</h1>'));
+});

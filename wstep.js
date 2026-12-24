@@ -1,9 +1,9 @@
 /* Wstęp i ekran startowy gry.
    Wstep.pokaz({po, koniec, od}) – kilka krótkich ekranów dla nowego gracza (woła go PK.plansza z pierwsze-kroki.js):
-     1. maskotka mówi, o co chodzi, 2. próbne pytanie, 3. więcej gier, 4. Podbój Polski, 5. gdzie co jest w menu, 6. co się tu zbiera.
+     1. maskotka mówi, o co chodzi, 2. próbne pytanie, 3. jakie są gry, 4. Codzienne, 5. Podbój Polski, 6. gdzie co jest w menu, 7. co się tu zbiera.
      Ponownie: Profil → „Jak grać” (index.html?wstep=1). po(): co zrobić po ostatnim ekranie albo „Pomiń”.
    Wstep.start() – ekran startowy dla gracza, który już grał: raz na wejście do aplikacji (PK.plansza pilnuje, kiedy).
-     Graj dalej, Podbój Polski z zasadami w czterech krokach, przegląd gier i mapa menu. */
+     Graj dalej, najpierw przegląd gier, potem Codzienne, nowy tryb Podbój Polski (zasady rozwijane) i mapa menu. */
 window.Wstep=(function(){
  const CSS=`
 #wstep{position:fixed;inset:0;z-index:8000;background:#7DB36B;color:#3A2A14;font-family:Rubik,RubikZ,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
@@ -73,6 +73,9 @@ window.Wstep=(function(){
 #wstep .st-pole>p{font-size:14px;font-weight:600;color:#6B5A3C;margin-bottom:6px}
 #wstep .st-pd{background:linear-gradient(160deg,#E4F4D8,#C9E9B6)}
 #wstep .st-pd .ws-dalej{min-height:50px;font-size:16px;margin-top:12px}
+#wstep .st-nowy{display:inline-block;margin-bottom:6px;padding:3px 10px;border:2.5px solid #3A2A14;border-radius:999px;background:#F5B82E;font-weight:900;font-size:12.5px}
+#wstep .st-zas summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:14.5px;cursor:pointer;list-style:none;border:3px solid #3A2A14;border-radius:14px;background:#fff}
+#wstep .st-zas summary::-webkit-details-marker{display:none}#wstep .st-zas summary::after{content:"";width:8px;height:8px;border:solid #3A2A14;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}#wstep .st-zas[open] summary::after{transform:translateY(2px) rotate(225deg)}#wstep .st-zas[open] ol{margin-top:8px}
 #wstep .st-cdz{background:linear-gradient(160deg,#FFF3D6,#FFE2A8)}
 #wstep .ws-gry.ws-cdz{grid-template-columns:1fr 1fr!important}
 #wstep .st-wiecej{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin-top:10px;border:3px solid #3A2A14;border-radius:14px;background:#fff;font-weight:900;font-size:14.5px;text-decoration:none}
@@ -81,7 +84,7 @@ window.Wstep=(function(){
  #wstep .st{width:min(960px,100%);display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;align-items:start}
  #wstep .st-gora,#wstep .st-witaj,#wstep .st-graj,#wstep .st-jak{grid-column:1/-1}
  #wstep .st-graj{justify-self:center;width:420px}
- #wstep .ws-gry{grid-template-columns:1fr 1fr 1fr}
+ #wstep .st-gry{grid-column:1/-1}#wstep .ws-gry{grid-template-columns:repeat(4,1fr)}
  #wstep .st-pd{grid-row:span 2}
 }
 @media (max-width:359px){#wstep .ws-gry{grid-template-columns:1fr}#wstep .st-gora h1{font-size:17px}#wstep .st-gora img{width:34px;height:34px}#wstep .ws-pom{padding:0 6px}}
@@ -164,8 +167,8 @@ window.Wstep=(function(){
   ()=>{kula("radosc");return '<div style="margin:auto 0"><h1 tabindex="-1">Cześć! Jak dobrze znasz Polskę?</h1><p>PolskoZnawca to gra o miastach, gminach, herbach i rzekach. Odpowiadasz na krótkie pytania i z&nbsp;każdą rundą wiesz więcej.</p></div>';},
   ()=>{kula("zwykla");return '<h1 tabindex="-1">Spróbuj od razu</h1><p>Które miasto leży nad morzem?</p><div class="ws-odp">'+MIASTA.map(m=>'<button type="button" data-m="'+m+'">'+m+'</button>').join("")+'</div><p class="ws-wynik" role="status"></p>';},
   ()=>{kula("radosc");return '<h1 tabindex="-1">Ponad 25 gier</h1><p>Mapy, herby, tablice, kształty i gry na czas. Oto kilka z nich:</p>'+gry(8)+'<p class="ws-gdzie">Wszystkie są w zakładce <b>Gry</b> 🎮 w dolnym menu.</p>';},
-  ()=>{kula("mrugniecie");return '<h1 tabindex="-1">Podbój Polski</h1><p>Gra z innymi graczami o 380 powiatów na mapie Polski.</p>'+mapaPodboju()+PODBOJ;},
   ()=>{kula("radosc");return '<h1 tabindex="-1">Codzienne</h1>'+CODZ_TXT+codz(false)+'<p class="ws-gdzie">Znajdziesz je w zakładce <b>Codzienne</b> 📅 w dolnym menu.</p>';},
+  ()=>{kula("mrugniecie");return '<h1 tabindex="-1">Podbój Polski</h1><p>Osobny tryb: gra z innymi graczami o 380 powiatów na mapie Polski.</p>'+mapaPodboju()+PODBOJ;},
   ()=>{kula("zwykla");return '<h1 tabindex="-1">Gdzie co jest</h1>'+MENU;},
   ()=>{kula("mrugniecie");return '<h1 tabindex="-1">Co tu na Ciebie czeka</h1><ul><li><span aria-hidden="true">⭐</span><div><b>Gwiazdki</b>otwierają kolejne poziomy na planszy</div></li><li><span aria-hidden="true">🃏</span><div><b>Karty gmin</b>z gier, paczek z codziennych zagadek i skarbów Podboju; album jest w Profilu</div></li><li><span aria-hidden="true">📅</span><div><b>Wyzwanie dnia</b>codziennie osiem nowych pytań</div></li></ul>';}];
  function ekran(i){
@@ -206,16 +209,16 @@ window.Wstep=(function(){
   });
   ekran(opcje.od||0);
  }
- // ekran startowy: co dziś zagrać, jak działa Podbój i gdzie szukać reszty
+ // ekran startowy: jakie są gry, co dziś zagrać, dopiero potem Podbój i mapa menu
  function start(o){
   if(box)return;opcje=o||{};
   otworz("PolskoZnawca: ekran startowy","ws-start");
   box.innerHTML='<div class="st"><div class="st-gora"><img src="icon.svg?v=15" alt=""><h1 tabindex="-1">PolskoZnawca</h1><button type="button" class="ws-pom">Pomiń</button></div>'
-   +'<div class="st-witaj"><div class="ws-kula"></div><p class="st-dymek">Cześć! W co dziś gramy? Plansza czeka, a w Podboju trwa walka o powiaty.</p></div>'
+   +'<div class="st-witaj"><div class="ws-kula"></div><p class="st-dymek">Cześć! W co dziś gramy? Wybierz grę albo wróć na planszę.</p></div>'
    +'<button type="button" class="ws-dalej st-graj" data-graj>Graj dalej</button>'
-   +'<section class="st-pole st-pd"><h2>Podbój Polski</h2><p>Zdobywaj powiaty i broń ich przed innymi graczami.</p>'+mapaPodboju()+PODBOJ+'<a class="ws-dalej" href="podboj.html">Graj w Podbój</a></section>'
+   +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Mapy, herby, tablice, rzeki i gry na czas. Stuknij i graj.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry 🎮 ›</a></section>'
    +'<section class="st-pole st-cdz"><h2>Codzienne</h2>'+CODZ_TXT+codz(true)+'<a class="st-wiecej" href="codzienne.html">Zakładka Codzienne 📅 ›</a></section>'
-   +'<section class="st-pole st-gry"><h2>Więcej gier</h2><p>Stuknij i graj od razu.</p>'+gry(12,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry: zakładka Gry 🎮 ›</a></section>'
+   +'<section class="st-pole st-pd"><span class="st-nowy">Nowy tryb</span><h2>Podbój Polski</h2><p>Zdobywaj powiaty na mapie i broń ich przed innymi graczami.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details><a class="ws-dalej" href="podboj.html">Graj w Podbój</a></section>'
    +'<section class="st-pole"><h2>Gdzie co jest</h2>'+MENU+'</section>'
    +'<button type="button" class="st-jak" data-jak>Jak grać, od początku</button></div>';
   kula("radosc");ozywPodboj();
