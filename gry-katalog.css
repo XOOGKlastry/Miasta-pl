@@ -45,3 +45,11 @@
 @media(min-width:900px){.ekran-gry .tresc .siatka{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.katalog-panel{max-width:680px}.katalog-ostatnie .katalog-kafel.szeroki{grid-column:span 2}}
 
 .katalog-karty{align-self:flex-start;border-radius:4px;padding:2px 6px;background:#F7E5AC;color:#69490c;font-size:10px;font-weight:800;line-height:1.15}
+
+/* Nadpisanie dawnej dwuwierszowej siatki naglowek.css, która nie zna
+   nowego kontenera tytułu/opisu oraz niezależnego przycisku ulubionych. */
+body.ekran-gry #katalog-gier .katalog-kafel>a.gra{display:flex;align-items:center;gap:8px;padding:10px 49px 10px 9px;min-height:76px}
+body.ekran-gry #katalog-gier .katalog-kafel>a.gra::after{display:none}
+body.ekran-gry #katalog-gier .katalog-tekst,body.ekran-gry #katalog-gier .ciemno-txt{flex:1;align-items:flex-start;text-align:left;min-width:0}
+body.ekran-gry #katalog-gier .katalog-kafel a.gra b{align-self:stretch;text-align:left}
+@media(max-width:500px){body.ekran-gry #katalog-gier .katalog-kafel>a.gra{min-height:69px;padding-block:8px}}

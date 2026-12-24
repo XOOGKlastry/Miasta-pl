@@ -12,7 +12,7 @@
   "kluby.html":["Dopasuj klub i miasto","sport piłka nożna"],
   "herb.html":["Rozpoznaj herb gminy","herby godła karty"],
   "konturowka.html":["Zaznacz lub nazwij obiekty","parki narodowe jeziora góry krainy rzeki województwa mapa"],
-  "rzeki.html":["Rozpoznaj rzeki na mapie","wisła odra hydrografia"],
+  "rzeki.html":["Dopasuj rzekę do miasta","wisła odra hydrografia"],
   "wiecej.html":["Porównuj gminy: ludność, budżety, usługi","ludność demografia większe mniejsze pogoda"],
   "ksztalt.html?rodzaj=p":["Rozpoznaj kontur powiatu","granice kształt powiaty"],
   "ksztalt.html?rodzaj=g":["Rozpoznaj kontur gminy","granice kształt gminy karty"],
