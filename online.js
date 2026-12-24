@@ -156,6 +156,8 @@ window.Online=(()=>{
  // Podbój Polski: powiaty na mapie, próby (ziarno pytań wydaje serwer), pojedynki o twierdze, monety (skarbiec), skarb tygodnia, oblężenia
  const podboj={
   mapa:()=>request('/rest/v1/rpc/conq_mapa',{}),
+  pionki:()=>request('/rest/v1/rpc/conq_pionki',{}),
+  pionek:kod=>rpcGracza('conq_pionek',{p_kod:kod==null?null:String(kod)}),
   ja:()=>rpcGracza('conq_ja',{}),
   start:(k,rodzaj,pojedynek)=>rpcGracza('conq_start',{p_k:k,p_rodzaj:rodzaj,p_pojedynek:pojedynek||null}),
   wynik:(id,dobre)=>rpcGracza('conq_wynik',{p_id:id,p_score:Math.round(dobre)}),

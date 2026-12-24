@@ -13,3 +13,27 @@ test('Google: przycisk dostaje skrót nonce, Supabase wartość jawną, a bez id
  assert.match(a.calls[0].url,/grant_type=id_token$/);assert.equal(b.provider,'google');assert.equal(b.id_token,'token-google');assert.notEqual(b.nonce,a.g.o.nonce);assert.equal(createHash('sha256').update(b.nonce).digest('hex'),a.g.o.nonce);assert.ok(a.db.has('online-session'));
  const z=zbuduj('');assert.equal(await z.api.googlePrzycisk({clientWidth:320},()=>{}),false);assert.equal(z.g.przycisk,undefined);
 });
+test('Podbój: osobna kosmetyczna preferencja nie publikuje wyniku ani stanu mapy',async()=>{
+ const {api,db,calls}=setup();
+ db.set('ranking-urzadzenie',JSON.stringify({id:'device-fixture',sekret:'fake-secret-for-unit-test-only'}));
+ db.set('online-session',JSON.stringify({access_token:'fixture-token',expires_at:Date.now()+3600000}));
+ await api.podboj.pionki();await api.podboj.pionek(null);await api.podboj.pionek('ah');
+ assert.deepEqual(calls.map(c=>c.url.split('/').pop()),['conq_pionki','conq_pionek','conq_pionek']);
+ assert.deepEqual(JSON.parse(calls[0].options.body),{});
+ assert.equal(JSON.parse(calls[1].options.body).p_kod,null);
+ assert.deepEqual(JSON.parse(calls[2].options.body),{p_device:'device-fixture',p_token:'fake-secret-for-unit-test-only',p_kod:'ah'});
+ assert.equal(calls[2].options.headers.Authorization,'Bearer fixture-token');
+});
+test('Kody pionków w kliencie są dokładnie dozwolonymi kodami bazy',()=>{
+ const skins=require('../podboj-pionki.js').KRAJE.map(x=>x.id).sort();
+ const sql=fs.readFileSync('supabase/migrations/20261224_podboj_pionki.sql','utf8');
+ for(const m of sql.matchAll(/conq_pionek in \(([^)]+)\)|p_kod not in\s*\(([^)]+)\)/g)){
+  const list=[...(m[1]||m[2]).matchAll(/'([^']+)'/g)].map(x=>x[1]).sort();
+  assert.deepEqual(list,skins);
+ }
+ assert.equal([...sql.matchAll(/conq_pionek in \(|p_kod not in\s*\(/g)].length,3);
+ assert.match(sql,/s\.user_id = auth\.uid\(\) and s\.public_id = v_me/);
+ assert.match(sql,/s\.device_id = p_device/);
+ assert.match(sql,/s\.token_hash = encode\(extensions\.digest\(p_token, 'sha256'\), 'hex'\)/);
+ assert.match(sql,/select distinct p\.owner from public\.conq_powiaty p where p\.owner is not null/);
+});

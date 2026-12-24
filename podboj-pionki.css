@@ -1,0 +1,57 @@
+/* Countryballe: pionki na podstawce i fizyczność kreskówkowa bez kosztownych filtrów. */
+.pd-ball{display:block;width:100%;height:auto;overflow:visible}
+.pd-komenda{padding:10px 12px;display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:10px;align-items:center;background:linear-gradient(130deg,#fff9e7 38%,#f2e4be);position:relative}
+.pd-hero-ball{width:68px;min-width:0;transform-origin:center 85%;animation:pd-breathe 4s ease-in-out infinite}
+.pd-komenda-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pd-eyebrow{font-size:10px;line-height:1.15;font-weight:900;letter-spacing:.085em;text-transform:uppercase;color:#68553e}
+.pd-komenda-info strong{font:400 18px/1.05 Bungee,BungeeZ,Rubik,sans-serif;overflow-wrap:anywhere;color:#392b1b}
+.pd-komenda-info small{font-size:11.5px;font-weight:700;color:#68553e}
+.pd-zmien-pionek{min-height:44px!important;padding:0 12px!important;font-size:13px!important;display:flex;align-items:center;gap:5px}
+.pd-zmien-pionek span{font-size:22px}
+.pd-pionki-panel{grid-column:1/-1;border-top:2px solid #d6bd8b;padding-top:10px}
+.pd-pionki-panel[hidden]{display:none}
+.pd-panel-gora{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pd-panel-gora h2{font:400 16px Bungee,BungeeZ,Rubik,sans-serif;margin:0!important}
+.pd-zamknij-pionki{width:44px;height:44px;border:2px solid #6c5739;border-radius:12px;background:#fff9e9;font:900 25px Rubik,sans-serif;color:#443221;cursor:pointer}
+.pd-pionki-panel p{font-size:12px;line-height:1.4;margin:3px 0 10px;color:#62533d;font-weight:700}
+.pd-pionki-panel h3{margin:11px 0 5px;font:400 12px Bungee,BungeeZ,Rubik,sans-serif;color:#493720}
+.pd-kraje{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.pd-pionek-kafel{min-width:0;min-height:80px;border:2px solid #897052;border-radius:13px;padding:5px 3px 8px;background:#fff9ed;color:#3b2b1d;box-shadow:0 3px 0 #715d44;font:800 10.5px/1.14 Rubik,RubikZ,sans-serif;cursor:pointer;position:relative;display:flex;align-items:center;flex-direction:column;justify-content:start;gap:2px;overflow-wrap:anywhere;text-align:center;transition:background .15s,transform .15s}
+.pd-pionek-kafel:hover{transform:translateY(-2px)}
+.pd-pionek-kafel[aria-pressed=true]{background:#f8cc62;border-color:#785323;box-shadow:0 3px 0 #785323}
+.pd-pionek-kafel[aria-pressed=true]::after{content:'✓';position:absolute;right:4px;top:3px;color:#fff;background:#327647;border:1px solid #285837;width:16px;height:16px;border-radius:50%;line-height:14px;font-size:10px}
+.pd-pionek-kafel .pd-ball{width:56px;max-width:90%;flex:none}
+.pd-pionek-kafel:focus-visible,.pd-zamknij-pionki:focus-visible{outline:3px solid #286399;outline-offset:3px}
+.pd-pionek-info{margin-top:12px!important;min-height:1.2em}
+.pd-map-head{display:flex;align-items:center;justify-content:space-between;padding:8px 7px 10px;gap:8px}
+.pd-map-head h2{font:400 17px/1.15 Bungee,BungeeZ,sans-serif;margin:2px 0 0!important;color:#392b1b}
+.pd-map-head>span{font-size:11px;background:#f1e0bb;color:#68553e;padding:5px 7px;border-radius:7px;font-weight:900;white-space:nowrap}
+.pd-map-tip{font-size:11.5px;font-weight:800;color:#6b563b;margin:8px 5px 2px!important;line-height:1.35}
+.pd-wlasciciel .pd-ball{width:57px;flex:none}
+.pd-ranking-ball{width:27px;height:30px;display:inline-block;vertical-align:middle;margin-right:5px}
+.pd-ranking-ball .pd-ball{width:27px}
+#gPionki,#gAnim{pointer-events:none}
+#gPionki .pd-map-pawn{filter:drop-shadow(0 1px 1px #42321b55)}
+.pd-scene-wrap{position:relative;border:2px solid #bca278;border-radius:18px;background:radial-gradient(ellipse at 50% 70%,#ffe8a6,#fdf5db 64%);margin:10px auto 4px;max-width:360px;overflow:hidden}
+.pd-battle{display:block;width:100%;height:auto;overflow:hidden}
+.pd-scene-label{position:absolute;left:8px;top:7px;font:400 13px Bungee,BungeeZ,sans-serif;color:#77512e;animation:pd-label 2.45s both}
+.pd-victor{transform-box:view-box;transform-origin:50px 90px;animation:pd-win 2.45s both}
+.pd-loser{transform-box:view-box;transform-origin:50px 90px;animation:pd-lose 2.45s both}
+.pd-bat-move{transform-origin:0 30px;transform-box:view-box;animation:pd-bat 2.45s both}
+.pd-impact{animation:pd-impact 2.45s both;transform-origin:186px 65px;transform-box:view-box}
+.pd-map-battle .pd-impact{transform-origin:0px -38px}
+.pd-map-battle .pd-victor{animation:pd-map-win 2.45s both}
+.pd-map-battle .pd-loser{animation:pd-map-lose 2.45s both}
+@keyframes pd-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes pd-win{0%{transform:translateX(-22px) rotate(-8deg) scale(.93);opacity:.2}20%{transform:translateX(4px) rotate(-5deg) scale(1.02);opacity:1}37%{transform:translateX(7px) rotate(-13deg) scale(.96,1.05)}47%{transform:translateX(38px) rotate(17deg) scale(1.1,.94)}55%{transform:translateX(27px) rotate(-9deg) scale(.94,1.04)}68%{transform:translateX(28px) translateY(-11px) scale(1.03)}78%{transform:translateX(28px) translateY(2px) scale(1.08,.94)}100%{transform:translateX(28px) scale(1)}}
+@keyframes pd-bat{0%,10%{transform:translate(-29px,25px) rotate(-70deg) scale(.3);opacity:0}22%{opacity:1;transform:translate(-14px,10px) rotate(-60deg)}37%{transform:rotate(-105deg)}45%{transform:translate(1px,-1px) rotate(88deg)}52%{transform:rotate(118deg)}64%{opacity:1;transform:rotate(7deg)}80%,100%{opacity:0;transform:translate(-28px,30px) rotate(-90deg) scale(.3)}}
+@keyframes pd-lose{0%,44%{transform:translateX(0)}48%{transform:translateX(8px) rotate(14deg) scale(.96,1.03)}55%{transform:translateX(15px) rotate(-15deg) scale(1.07,.91)}62%{transform:translateX(20px) rotate(11deg) translateY(-8px)}76%{transform:translateX(47px) translateY(5px) rotate(28deg)}90%,100%{transform:translateX(110px) translateY(20px) rotate(75deg) scale(.65);opacity:0}}
+@keyframes pd-impact{0%,44%,77%,100%{opacity:0;transform:scale(.3)}46%{opacity:1;transform:scale(1.35)}53%{opacity:1;transform:scale(.86) rotate(-9deg)}64%{opacity:.9;transform:scale(1.12) rotate(10deg)}75%{opacity:0;transform:translateY(-14px) scale(.9)}}
+@keyframes pd-label{0%,53%{opacity:0;transform:translateY(-5px)}68%,100%{opacity:1;transform:translateY(0)}}
+@keyframes pd-map-win{0%{opacity:0;transform:translateX(-25px) rotate(-10deg)}20%{opacity:1;transform:translateX(0)}38%{transform:rotate(-13deg)}48%{transform:translateX(32px) rotate(15deg) scale(1.1,.94)}65%{transform:translateX(44px) translateY(-12px) scale(1.03)}80%{transform:translateX(50px) scale(1.05,.94)}100%{transform:translateX(50px)}}
+@keyframes pd-map-lose{0%,44%{transform:translate(0,0)}48%{transform:translate(8px,-5px) rotate(15deg) scale(.94,1.06)}56%{transform:translate(12px,4px) rotate(-12deg)}68%{transform:translate(18px,-10px) rotate(15deg)}100%{transform:translate(var(--pd-out-x,120px),var(--pd-out-y,0px)) rotate(55deg) scale(.65);opacity:0}}
+@media(max-width:360px){.pd-komenda{grid-template-columns:57px minmax(0,1fr) auto;gap:7px;padding:9px}.pd-hero-ball{width:57px}.pd-komenda-info strong{font-size:15px}.pd-zmien-pionek{padding:0 8px!important}.pd-kraje{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.pd-hero-ball,.pd-victor,.pd-loser,.pd-bat-move,.pd-impact,.pd-scene-label{animation:none!important}.pd-victor{transform:translateX(28px)}.pd-loser,.pd-bat-move,.pd-impact{opacity:0}.pd-scene-label{opacity:1}.pd-map-battle{display:none!important}.pd-pionek-kafel{transition:none}}
+.pd-hurt{animation:pd-hurt 2.45s both}
+@keyframes pd-hurt{0%,44%{opacity:0}46%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pd-hurt{animation:none;opacity:0}}

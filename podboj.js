@@ -7,7 +7,10 @@
  const KOLORY=['#E84A3C','#2E86DE','#8E5CC9','#E67E22','#16A3A3','#C2185B','#7F8C8D','#B7950B','#5D6D7E','#D35400','#3949AB','#AD1457'];
  const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
  const kolor=id=>KOLORY[hash(id)%KOLORY.length];
- const awatar=(id,nick,moj)=>'<span class="awatar" style="--a:'+(moj?'#27AE60':kolor(id))+'">'+esc(String(nick||'?').trim().charAt(0).toUpperCase())+'</span>';
+ const PIONKI=window.PodbojPionki;
+ let SKIN=PIONKI.current(),SKINS=new Map(),skinZapis=false,skinEpoch=0;
+ const skin=(id,moj)=>moj?SKIN:SKINS.get(String(id))||'neutral';
+ const awatar=(id,nick,moj)=>PIONKI.svg(skin(id,moj),moj?'#27AE60':kolor(id));
  const URLP=new URLSearchParams(location.search);
  const status=$('status'),svg=$('mapa'),ark=$('arkusz'),tresc=$('ark-tresc');
  let POW=[],PO=new Map(),PATH=new Map(),STAN=new Map(),JA=null,TYG=null,wybrany=null,PROJ=null;
@@ -36,7 +39,45 @@
  // sąsiedzi stolicy, którzy jeszcze nie są Twoi
  const brakDookola=k=>{const p=PO.get(k);return p?(p.nb||[]).filter(n=>n!==k&&PO.has(n)&&!(STAN.get(n)&&JA&&STAN.get(n).owner===JA.me)):[];};
  const WOJ_NAZWA=k=>ZP.WOJ_KOD[k]||k;
- let WOJ_SRODEK={};
+ let WOJ_SRODEK={},captureActive=null;
+ const wybor=$('pd-pionki-panel'),zmien=$('pd-zmien-pionek'),pionekInfo=$('pd-pionek-info');
+ function pokazPionek(){
+  $('pd-pionek-podglad').innerHTML=PIONKI.svg(SKIN);
+  $('pd-pionek-nazwa').textContent=PIONKI.name(SKIN);
+  wybor.querySelectorAll('[data-pionek]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pionek===SKIN)));
+ }
+ function zamknijWybor(){wybor.hidden=true;zmien.setAttribute('aria-expanded','false');zmien.focus();}
+ zmien.onclick=()=>{if(!wybor.hidden){zamknijWybor();return;}wybor.hidden=false;zmien.setAttribute('aria-expanded','true');wybor.querySelector('[aria-pressed="true"]')?.focus();};
+ $('pd-zamknij-pionki').onclick=zamknijWybor;
+ wybor.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();zamknijWybor();}});
+ const kafel=x=>'<button type="button" class="pd-pionek-kafel" data-pionek="'+x.id+'" aria-label="'+esc(x.nazwa)+', '+esc(x.opis)+'" aria-pressed="false">'+PIONKI.svg(x.id)+'<span>'+esc(x.nazwa)+'</span></button>';
+ $('pd-kraje').innerHTML=PIONKI.KRAJE.filter(k=>!['ah','pr','ron'].includes(k.id)).map(kafel).join('');
+ $('pd-historyczne').innerHTML=PIONKI.KRAJE.filter(k=>['ah','pr','ron'].includes(k.id)).map(kafel).join('');
+ wybor.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pionek]');if(!b||skinZapis)return;
+  const code=b.dataset.pionek;if(!PIONKI.KRAJE.some(k=>k.id===code))return;
+  skinZapis=true;skinEpoch++;SKIN=code;const local=PIONKI.save(code);pokazPionek();koloruj();pionekInfo.textContent='Wybrano: '+PIONKI.name(code)+'. '+(local?'Zapisano na tym urządzeniu.':'Tylko w tej sesji.');
+  try{if(Online.dolaczony()&&Online.podboj.pionek){
+   await Online.podboj.pionek(code);
+   if(JA)SKINS.set(String(JA.me),code);
+   pionekInfo.textContent='Wybrano: '+PIONKI.name(code)+'. Inni gracze zobaczą ten pionek.';
+  }}catch(e){pionekInfo.textContent='Wybrano lokalnie. Nie udało się zsynchronizować z grą online.';}
+  finally{skinZapis=false;ranking();}
+ });
+ $('pd-demo-przejecia').onclick=()=>{$('pd-demo-scena').innerHTML=PIONKI.scene({skin:SKIN,barwa:'#5d6d7e'});};
+ pokazPionek();
+ async function wczytajPionki(){
+  const epoch=skinEpoch;
+  try{
+   if(typeof Online.podboj.pionki==='function'){
+    const l=await Online.podboj.pionki();if(Array.isArray(l)){SKINS=new Map(l.filter(o=>o&&PIONKI.KRAJE.some(k=>k.id===o.pionek)).map(o=>[String(o.owner),o.pionek]));}
+   }
+   if(!skinZapis&&Online.dolaczony()&&typeof Online.podboj.pionek==='function'){
+    const code=await Online.podboj.pionek(null);
+    if(!skinZapis&&epoch===skinEpoch&&PIONKI.KRAJE.some(k=>k.id===code)){SKIN=code;PIONKI.save(code);pokazPionek();}
+   }
+  }catch(e){/* starsza wersja serwera: lokalny wybór, neutralny rywal */}
+ }
  // ile dobrych odpowiedzi trzeba na cudzy powiat: obrona + 1, stolica jeszcze +1 (najwyżej 8)
  const celAtaku=(k,s)=>Math.min(8,s.score+1+(stolice().get(k)===s.owner?1:0));
  const moje=()=>JA?POW.filter(p=>{const s=STAN.get(p.k);return s&&s.owner===JA.me;}):[];
@@ -80,11 +121,15 @@
   const sr={};POW.forEach(p=>{const k=p.k.slice(0,2);(sr[k]=sr[k]||[0,0,0]);sr[k][0]+=p.lon;sr[k][1]+=p.lat;sr[k][2]++;});
   WOJ_SRODEK=Object.fromEntries(Object.entries(sr).map(([k,v])=>[k,[PROJ.x(v[0]/v[2]),PROJ.y(v[1]/v[2])]]));
   svg.setAttribute('viewBox','0 0 500 '+PROJ.H.toFixed(0));
-  svg.innerHTML='<g id="gPow">'+POW.map(p=>'<path data-k="'+p.k+'" d="'+PROJ.path(p.f.geometry,0.7)+'"/>').join('')+'</g>'
-   +'<g>'+woj.map(w=>'<path class="woj" d="'+PROJ.path(w.f.geometry,0.9)+'"/>').join('')+'</g><g id="gOzn"></g>';
+  svg.innerHTML='<g id="gPow">'+POW.map(p=>'<path role="button" tabindex="0" aria-label="'+esc(p.full)+'" data-k="'+p.k+'" d="'+PROJ.path(p.f.geometry,0.7)+'"/>').join('')+'</g>'
+   +'<g>'+woj.map(w=>'<path class="woj" d="'+PROJ.path(w.f.geometry,0.9)+'"/>').join('')+'</g><g id="gPionki" aria-hidden="true"></g><g id="gOzn"></g><g id="gAnim" aria-hidden="true"></g>';
   svg.querySelectorAll('#gPow path').forEach(el=>PATH.set(el.dataset.k,el));
   svg.addEventListener('click',e=>{const el=e.target.closest('path[data-k]');if(el)pokazPowiat(el.dataset.k);});
+  svg.addEventListener('keydown',e=>{const el=e.target.closest('path[data-k]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pokazPowiat(el.dataset.k);}});
   ZP.zoomSvg(svg,$('mapaBox')).reset();
+  let raf=0;const obs=new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;rysujPionki();});});
+  obs.observe(svg,{attributes:true,attributeFilter:['viewBox']});
+  if(typeof ResizeObserver==='function')new ResizeObserver(()=>rysujPionki()).observe(svg);
   $('laduje').textContent='';
  }
  // start: mapa przybliżona na Twoje powiaty z sąsiadami (albo na wskazany powiat), cała Polska jest pod przyciskiem ⤢
@@ -107,6 +152,7 @@
    if(s&&s.owner)f=JA&&s.owner===JA.me?'var(--pd-moj)':kolor(s.owner);
    else if(JA&&m.zdobadz&&m.ile>0)f='var(--pd-wolny-cel)';
    el.style.fill=f;
+   el.setAttribute('aria-label',p.full+(s&&s.owner?' — '+(m.moj?'Twój powiat':String(s.nick||'rywal'))+', obrona '+s.score+' z 8':' — wolny powiat'));
    el.classList.toggle('tw',!!(s&&s.score>=8));
    el.classList.toggle('cel',!!(JA&&m.ile>0&&!m.oslona&&!m.chroniony&&(m.przebij||m.pojedynek||(m.zdobadz))));
    el.classList.toggle('wyb',p.k===wybrany);
@@ -117,6 +163,41 @@
   wojewodowie().forEach((o,woj)=>{const c=WOJ_SRODEK[woj];if(c)ozn.push('<text class="ozn korona" font-size="16" x="'+c[0].toFixed(1)+'" y="'+c[1].toFixed(1)+'">👑</text>');});
   const w=PATH.get(wybrany);if(w)w.parentNode.appendChild(w);   // obrys wybranego na wierzchu
   $('gOzn').innerHTML=ozn.join('');
+  rysujPionki();
+ }
+
+ // Pionki są odrębnymi znacznikami, geometria granic i kolor właściciela nie zmieniają się.
+ function rysujPionki(){
+  const g=$('gPionki');if(!g||!PROJ)return;
+  const v=svg.getAttribute('viewBox').split(/[ ,]+/).map(Number);
+  const ctm=svg.getScreenCTM();if(!ctm||!ctm.a||!ctm.d)return;
+  // Ogólnopolska mapa: zgrupowane znaczniki; po przybliżeniu gęściejsze, ale nigdy na sobie.
+  const candidates=POW.filter(p=>STAN.get(p.k)?.owner).map(p=>({p,s:STAN.get(p.k),x:PROJ.x(p.lon),y:PROJ.y(p.lat)})).filter(o=>o.x>=v[0]&&o.x<=v[0]+v[2]&&o.y>=v[1]&&o.y<=v[1]+v[3]);
+  candidates.sort((a,b)=>Number(b.p.k===wybrany)-Number(a.p.k===wybrany)||Number(b.s.owner===JA?.me)-Number(a.s.owner===JA?.me)||b.s.score-a.s.score||a.p.k.localeCompare(b.p.k));
+  const size=28/Math.abs(ctm.a),seen=[],owners=new Set(),out=[];
+  for(const a of candidates){
+   if(a.p.k===captureActive)continue;
+   if(v[2]>300&&owners.has(a.s.owner)&&a.p.k!==wybrany)continue;
+   if(seen.some(q=>Math.hypot((q.x-a.x)*ctm.a,(q.y-a.y)*ctm.d)<35))continue;
+   const own=JA&&a.s.owner===JA.me;
+   seen.push(a);owners.add(a.s.owner);
+   out.push('<g class="pd-map-pawn" data-pionek-k="'+a.p.k+'" transform="translate('+ (a.x-size/2).toFixed(2)+' '+(a.y-size*.89).toFixed(2)+')" style="color:'+PIONKI.kolor(own?'#27AE60':kolor(a.s.owner))+'">'+PIONKI.use(skin(a.s.owner,own),'width="'+size.toFixed(2)+'" height="'+(size*1.1).toFixed(2)+'"')+'</g>');
+  }
+  g.innerHTML=out.join('');
+ }
+ function pokazPrzejecie(k){
+  if(!JA||!k||!PO.has(k))return false;
+  const v=PIONKI.takeCapture(k,JA.me,STAN);if(!v)return false;
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
+  const p=PO.get(k),q=PIONKI.retreat(p,PO,STAN,v.oldOwner),g=$('gAnim');
+  const ct=svg.getScreenCTM();if(!g||!ct||!ct.a)return false;
+  const loc={x:PROJ.x(p.lon),y:PROJ.y(p.lat)},dest=q?{x:PROJ.x(q.lon),y:PROJ.y(q.lat)}:null;
+  const zoomScale=56/Math.abs(ct.a);
+  captureActive=k;g.innerHTML=PIONKI.mapScene(v,loc,dest,zoomScale);
+  // Przez moment odłóż docelowy pionek, zwycięzca z animacji zajmie jego miejsce.
+  const pawn=$('gPionki').querySelector('[data-pionek-k="'+k+'"]');if(pawn)pawn.style.visibility='hidden';
+  setTimeout(()=>{captureActive=null;g.innerHTML='';rysujPionki();},2550);
+  return true;
  }
 
  /* ---------- dane z serwera ---------- */
@@ -127,6 +208,7 @@
    STAN=new Map((mapa||[]).map(r=>[r.k,r]));JA=ja||null;TYG=tyg||null;status.textContent='';
    if(JA&&(JA.zarobek>0||JA.zadania_monety>0))ZP.komunikat('🪙 '+[JA.zarobek>0?'Od ostatniej wizyty: +'+fmtM(JA.zarobek):'',JA.zadania_monety>0?'zadania dnia: +'+fmtM(JA.zadania_monety):''].filter(Boolean).join(', ')+' monet',4500);
   }catch(e){status.textContent=/conq_|function|schema/i.test(e.message)?'Podbój jeszcze się uruchamia. Spróbuj za chwilę.':'Brak połączenia: '+e.message;return;}
+  await wczytajPionki();
   liczniki();skarbiec();skarbTygodnia();zadania();komunikaty();koloruj();
   if(wybrany&&!ark.hidden)pokazPowiat(wybrany,true);
  }
@@ -210,7 +292,7 @@
  }
  async function ranking(){
   try{const l=await Online.podboj.ranking();const rows=$('rows');
-   rows.innerHTML=(l||[]).map(r=>'<tr class="klik'+(JA&&r.public_id===JA.me?' moj':'')+'" data-id="'+esc(r.public_id)+'" data-n="'+esc(r.nickname)+'"><td>'+r.place+'</td><td><span class="pd-kropka" style="display:inline-block;width:10px;height:10px;border-radius:3px;border:2px solid var(--braz);margin-right:6px;background:'+(JA&&r.public_id===JA.me?'var(--pd-moj)':kolor(r.public_id))+'"></span>'+esc(r.nickname)+(()=>{const n=[...wojewodowie().values()].filter(o=>o.owner===r.public_id).length;return n?' <span title="wojewoda">'+'👑'.repeat(Math.min(n,3))+'</span>':'';})()+'</td><td>'+r.powiaty+(r.twierdze?' · '+r.twierdze+'★':'')+'</td></tr>').join('')
+   rows.innerHTML=(l||[]).map(r=>'<tr class="klik'+(JA&&r.public_id===JA.me?' moj':'')+'" data-id="'+esc(r.public_id)+'" data-n="'+esc(r.nickname)+'"><td>'+r.place+'</td><td><span class="pd-kropka" style="display:inline-block;width:10px;height:10px;border-radius:3px;border:2px solid var(--braz);margin-right:6px;background:'+(JA&&r.public_id===JA.me?'var(--pd-moj)':kolor(r.public_id))+'"></span>'+'<span class="pd-ranking-ball">'+awatar(r.public_id,r.nickname,JA&&r.public_id===JA.me)+'</span>'+esc(r.nickname)+(()=>{const n=[...wojewodowie().values()].filter(o=>o.owner===r.public_id).length;return n?' <span title="wojewoda">'+'👑'.repeat(Math.min(n,3))+'</span>':'';})()+'</td><td>'+r.powiaty+(r.twierdze?' · '+r.twierdze+'★':'')+'</td></tr>').join('')
     ||'<tr><td colspan="3">Nikt jeszcze nie zdobył powiatu. Bądź pierwszy!</td></tr>';
    rows.querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>{location.href='ranking.html?gracz='+encodeURIComponent(tr.dataset.id)+'&n='+encodeURIComponent(tr.dataset.n);});
   }catch(e){}
@@ -276,7 +358,9 @@
   if(rodzaj==='pojedynek'&&!confirm('Zagrasz 8 pytań. Obrońca dostanie te same i dobę na wyrównanie Twojego wyniku. Zaczynamy?')){if(btn)btn.disabled=false;return;}
   try{
    const r=await Online.podboj.start(k,rodzaj,pojedynek);
-   const s=STAN.get(k)||{},u=new URLSearchParams({tryb:'podboj',proba:r.id,k:r.k,seed:r.seed,rodzaj:r.rodzaj});
+   const s=STAN.get(k)||{};
+   if(JA)PIONKI.remember(r.id,k,JA.me,s.owner,kolor(s.owner),skin(s.owner,false),SKIN);
+   const u=new URLSearchParams({tryb:'podboj',proba:r.id,k:r.k,seed:r.seed,rodzaj:r.rodzaj});
    if(r.cel!=null)u.set('cel',r.cel);const rywal=r.rywal||(btn&&btn.dataset.rywal);if(rywal)u.set('rywal',rywal);if(r.wlasny)u.set('obecny',s.score||0);
    location.href='wyzwanie.html?'+u.toString();
   }catch(e){if(btn)btn.disabled=false;blad(e.message);odswiez();}
@@ -288,10 +372,14 @@
   try{await rysujMape();}catch(e){$('laduje').textContent='Nie udało się wczytać mapy.';gotowe();return;}
   // gracz bez wpisu w rankingu: zapisujemy profil, żeby serwer go rozpoznał
   if(Online.enabled()&&Online.dolaczony())await Online.odswiezProfil().catch(()=>{});
-  await Promise.all([odswiez(),ranking()]).finally(gotowe);
+  await odswiez();await ranking().finally(gotowe);
   const k=URLP.get('k');
   przybliz(k&&PO.has(k)?[PO.get(k)]:moje());
-  if(k&&PO.has(k))pokazPowiat(k);
+  if(k&&PO.has(k)){
+   // Pokaż animację tylko raz po świeżym zatwierdzonym przejęciu z tej zakładki, a nie podczas zwykłego wejścia.
+   if(pokazPrzejecie(k)){ $('mapaBox').scrollIntoView?.({block:'nearest'}); }
+   else pokazPowiat(k);
+  }
   setInterval(()=>{if(!document.hidden)odswiez();},30000);
  })();
 })();

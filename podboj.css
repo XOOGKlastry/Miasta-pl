@@ -17,10 +17,10 @@
 .pd-mapa-pole{padding:6px;overflow:hidden}
 .pd-mapa{position:relative;border-radius:10px;overflow:hidden;background:#BFE3F2;border:3px solid var(--braz)}
 #mapa{display:block;width:100%;height:auto;aspect-ratio:500/472;max-height:calc(var(--app-h,100vh) - 260px);touch-action:none;user-select:none;-webkit-user-select:none}
-#mapa path{fill:var(--krem);stroke:var(--braz);stroke-width:.8;stroke-linejoin:round;cursor:pointer;vector-effect:non-scaling-stroke}
-#mapa path.cel{stroke:#B7860B;stroke-width:1.6}
-#mapa path.tw{stroke:var(--braz);stroke-width:2}
-#mapa path.wyb{stroke:#E84A3C;stroke-width:3}
+#mapa #gPow path{fill:var(--krem);stroke:var(--braz);stroke-width:.8;stroke-linejoin:round;cursor:pointer;vector-effect:non-scaling-stroke}
+#mapa #gPow path.cel{stroke:#B7860B;stroke-width:1.6}
+#mapa #gPow path.tw{stroke:var(--braz);stroke-width:2}
+#mapa #gPow path.wyb{stroke:#E84A3C;stroke-width:3}
 #mapa .ozn{font-family:Rubik,RubikZ,sans-serif;font-weight:900;fill:var(--braz);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:#FFF6E0;stroke-width:.14em}
 #mapa .woj{fill:none;stroke:var(--braz);stroke-width:1.4;pointer-events:none;vector-effect:non-scaling-stroke}
 .pd-laduje{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:var(--braz-2);margin:0!important}
@@ -83,3 +83,22 @@
 .pd-zadania li.ok i{background:var(--ziel);color:#fff}
 .pd-zadania li span{flex:1;min-width:0}
 .pd-zadania li em{font-style:normal;font-size:12px;color:var(--braz-2);white-space:nowrap}
+
+/* Mapa i pionki są główną częścią rozgrywki, ekonomia i dalsze zasady nie zasłaniają mapy. */
+.ekran-podboj .tresc{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column}
+.pd-mapa-pole{padding:7px 7px 10px}
+.pd-mapa{background:radial-gradient(ellipse at 40% 40%,#d1e8ed 20%,#b1d6e0 100%)}
+#mapa #gPow path{stroke:#695d49;stroke-width:.7}
+#mapa #gPow path.cel{stroke:#a67a17;stroke-width:1.6}
+#mapa #gPow path.tw{stroke:#483320;stroke-width:2}
+#mapa #gPow path.wyb,#mapa #gPow path:focus-visible{stroke:#bd432b;stroke-width:3;outline:none}
+#mapa #gPow path:hover{filter:brightness(.93)}
+/* Nie stylizuj geometrii ilustracji jak granic powiatów. */
+#mapa #gAnim path{cursor:default}
+#mapa #gAnim svg{overflow:visible}
+.pd-legenda{border-top:1px solid #e0cba0;margin-top:8px;padding-top:8px}
+.pd-legenda span{line-height:1.35}
+.pd-staty .pole{background:#fff8e4;border-width:2px}
+.pd-staty span{font-size:11px}
+.pd-skarbiec{border-width:2px}
+@media(min-width:1000px){.pd-komenda{max-width:none}.pd-mapa-pole .pd-mapa{max-height:620px}.pd-mapa-pole #mapa{max-height:620px}}

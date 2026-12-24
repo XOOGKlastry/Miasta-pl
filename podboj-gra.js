@@ -54,11 +54,12 @@ window.Podboj=(function(){
   pisz({res,wynik:w});
   // skarb tygodnia: paczka kart do albumu (monety dopisał już serwer)
   if(w.skarb&&ZP.modulKart)ZP.modulKart().then(K=>K.nagrodaZa('podboj-skarb:'+w.skarb.tydzien+(w.skarb.k?':'+w.skarb.k:''),w.skarb.paczka)).then(g=>{if(g)ZP.komunikat('Paczka za skarb trafiła do albumu kart!',3600);}).catch(()=>{});
-  pokazKoniec(w,res);
+  const scena=window.PodbojPionki&&PodbojPionki.confirmCapture(S.id,S.k,w.wynik);
+  pokazKoniec(w,res,scena);
  }
  function koniec(res){if(!czytaj()||!(czytaj()||{}).wynik)wyslij(res,false);else pokazKoniec(czytaj().wynik,res);}
 
- function pokazKoniec(w,res){
+ function pokazKoniec(w,res,scena){
   schowaj();['segmenty','gora','pytanie','stage','start','lobby'].forEach(id=>$(id).classList.add('hidden'));
   const n=dobre(res),pw=esc(nazwa());
   const T={
@@ -77,7 +78,7 @@ window.Podboj=(function(){
    blad:['Nie zapisano',esc(w.tekst||'Spróbuj jeszcze raz z mapy.'),-1]
   }[w.wynik]||['Koniec','Wynik: '+n+' z 8.',0];
   const box=$('wynik');
-  box.innerHTML='<div class="saga-wynik podboj-ekran"><div class="pd-licznik"><b>'+n+'</b><span>/ 8</span></div>'
+  box.innerHTML='<div class="saga-wynik podboj-ekran">'+(scena?PodbojPionki.scene(scena):'')+'<div class="pd-licznik"><b>'+n+'</b><span>/ 8</span></div>'
    +'<h2>'+T[0]+'</h2><div class="saga-odbl'+(T[2]<0?' nie':'')+'">'+T[1]+'</div>'
    +(w.skarb?'<div class="saga-odbl pd-skarb-wyn">💰 <b>Skarb tygodnia!</b> '+w.skarb.miejsce+'. miejsce: +'+w.skarb.monety+' monet i '+({legenda:'legendarna',zloto:'złota',srebro:'srebrna',braz:'brązowa'}[w.skarb.paczka]||'nowa')+' paczka kart.</div>':'')
    +(w.nowy_start?'<div class="saga-odbl pd-skarb-wyn">🐣 <b>'+(w.nowy_start.powrot?'Nowy start!':'Dobry początek!')+'</b> Przez 48 h nikt nie zaatakuje Twoich powiatów (chyba że sam zaatakujesz innego gracza). Zajmij wolne powiaty dookoła.'+(w.nowy_start.monety>0?' Na odbudowę: +'+w.nowy_start.monety+' monet.':'')+'</div>':'')

@@ -61,7 +61,7 @@
   const ustawStan=s=>L.setItem("postep-stan",JSON.stringify(s));
   const zalogowany=()=>!!L.getItem("online-session");
   const skrypt=(src)=>new Promise((ok,zle)=>{const s=root.document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>zle(Error("Brak połączenia"));root.document.head.appendChild(s);});
-  async function gotowe(){if(!root.ONLINE_CONFIG)await skrypt("online-config.js");if(!root.Online)await skrypt("online.js?v=11");}
+  async function gotowe(){if(!root.ONLINE_CONFIG)await skrypt("online-config.js");if(!root.Online)await skrypt("online.js?v=12");}
 
   let kolejka=Promise.resolve(),ostatni="";
   const poKolei=f=>(kolejka=kolejka.catch(()=>{}).then(f));

@@ -1062,4 +1062,4 @@ window.ZP={$,pasekPelny,poPrzerwie,linkMapy,powrotGry,modulKart,ocenaGdzie,etyki
 })();
 
 // Konfiguracja i kontrola kont po załadowaniu strony.
-(async()=>{try{for(const src of ["online-config.js","online.js?v=11"]){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);});}await Online.gate();}catch(e){console.warn("Nie wczytano kont online",e);}})();
+(async()=>{try{for(const src of ["online-config.js","online.js?v=12"]){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);});}await Online.gate();}catch(e){console.warn("Nie wczytano kont online",e);}})();

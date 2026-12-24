@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=1"></script>
-<script src="postep.js?v=1"></script>
+<script src="postep.js?v=2"></script>
 <script src="przejscie.js?v=4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Podbój Polski · Polski Atlas: The Game</title>
@@ -27,7 +27,8 @@
 <link rel="stylesheet" href="plansza.css?v=6" />
 <link rel="stylesheet" href="plansza-formularze.css?v=2" />
 <link rel="stylesheet" href="ranking-spolecznosc.css?v=5" />
-<link rel="stylesheet" href="podboj.css?v=4" />
+<link rel="stylesheet" href="podboj.css?v=5" />
+<link rel="stylesheet" href="podboj-pionki.css?v=1" />
 <link rel="stylesheet" href="naglowek.css?v=4"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 </head>
@@ -35,6 +36,20 @@
 <div class="wrap">
   <header class="gora"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Podbój Polski<small>zdobywaj powiaty, buduj twierdze</small></h1><!--ng--><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
   <main class="tresc">
+    <section class="pole pd-komenda" aria-label="Twój pionek Podboju">
+      <div id="pd-pionek-podglad" class="pd-hero-ball" aria-hidden="true"></div>
+      <div class="pd-komenda-info"><span class="pd-eyebrow">Twoja drużyna</span><strong id="pd-pionek-nazwa">Polska</strong><small>Wybierz wygląd swojego pionka</small></div>
+      <button class="klocek pd-zmien-pionek" id="pd-zmien-pionek" type="button" aria-controls="pd-pionki-panel" aria-expanded="false">Zmień <span aria-hidden="true">›</span></button>
+      <div id="pd-pionki-panel" class="pd-pionki-panel" hidden>
+        <div class="pd-panel-gora"><h2>Wybierz countryballa</h2><button type="button" class="pd-zamknij-pionki" id="pd-zamknij-pionki" aria-label="Zamknij wybór pionka">×</button></div>
+        <p>To tylko wygląd. Nie zmienia zasad gry, koloru terytorium ani narodowości. Wybór zapisuje się na tym urządzeniu. Gracze w rankingu mogą synchronizować wygląd z kontem.</p>
+        <h3>Europa</h3><div id="pd-kraje" class="pd-kraje" role="group" aria-label="Współczesne motywy krajów"></div>
+        <h3>Motywy historyczne</h3><p class="pd-history-note">Stylizowane motywy, nie reprodukcje oficjalnych flag.</p><div id="pd-historyczne" class="pd-kraje" role="group" aria-label="Motywy historyczne"></div>
+        <p id="pd-pionek-info" class="pd-pionek-info" role="status" aria-live="polite"></p>
+        <button type="button" class="klocek jasny" id="pd-demo-przejecia">Zobacz animację przejęcia (demo)</button>
+        <div id="pd-demo-scena" aria-live="polite"></div>
+      </div>
+    </section>
     <section class="pd-staty" aria-label="Twoje imperium">
       <div class="pole"><b id="ileMoich">–</b><span>powiaty</span></div>
       <div class="pole"><b id="ileTwierdz">–</b><span>twierdze</span></div>
@@ -44,12 +59,11 @@
       <div class="pd-sk-gora"><span class="pd-moneta" aria-hidden="true">🪙</span><div><b id="monety">0</b><small id="dochodInfo">monet w skarbcu</small></div>
         <button class="klocek" type="button" id="kupAtak">+1 atak<small id="kosztAtaku">50 🪙</small></button></div>
     </section>
-    <div id="komunikaty" class="pd-komunikaty"></div>
-    <section class="pole pd-tydzien" id="skarbTyg" hidden></section>
-    <section class="pole pd-zadania" id="zadania" hidden></section>
     <section class="pole pd-mapa-pole">
-      <div class="pd-mapa" id="mapaBox"><svg id="mapa" role="img" aria-label="Mapa powiatów Polski z ich właścicielami"></svg><p class="pd-laduje" id="laduje">Wczytywanie mapy…</p></div>
-      <div class="pd-legenda" aria-hidden="true">
+      <div class="pd-map-head"><div><span class="pd-eyebrow">Pole gry</span><h2>Mapa Podboju</h2></div><span>380 powiatów</span></div>
+      <div class="pd-mapa" id="mapaBox"><svg id="mapa" role="group" aria-label="Mapa powiatów Polski z ich właścicielami; możesz wybrać powiat z klawiatury"></svg><p class="pd-laduje" id="laduje">Wczytywanie mapy…</p></div>
+      <p class="pd-map-tip">Stuknij powiat, aby zobaczyć jego obronę. Pionki pokazują wybór graczy; bez wybranego motywu są neutralne.</p>
+      <div class="pd-legenda" aria-label="Legenda mapy" role="group">
         <span><i style="background:var(--pd-moj)"></i>Twoje</span>
         <span><i style="background:var(--pd-wolny-cel)"></i>Do zdobycia</span>
         <span><i style="background:var(--krem)"></i>Wolne</span>
@@ -64,6 +78,9 @@
         <span><b>👑</b>Wojewoda</span>
       </div>
     </section>
+    <div id="komunikaty" class="pd-komunikaty"></div>
+    <section class="pole pd-tydzien" id="skarbTyg" hidden></section>
+    <section class="pole pd-zadania" id="zadania" hidden></section>
     <p id="status" class="stan" role="status" aria-live="polite"></p>
     <section class="pole tabela">
       <h2 class="pd-tytul">Najwięksi zdobywcy</h2>
@@ -105,10 +122,11 @@
 </nav>
 </div>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=39"></script>
+<script src="wspolne.js?v=40"></script>
 <script src="naglowek.js?v=6"></script>
-<script src="online-config.js"></script><script src="online.js?v=11"></script>
-<script src="podboj.js?v=8"></script>
+<script src="online-config.js"></script><script src="online.js?v=12"></script>
+<script src="podboj-pionki.js?v=1"></script>
+<script src="podboj.js?v=9"></script>
 <script src="pierwsze-kroki.js?v=4"></script>
 </body>
 </html>
