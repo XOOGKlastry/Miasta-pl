@@ -27,130 +27,116 @@
 <link rel="stylesheet" href="plansza.css?v=6" />
 <link rel="stylesheet" href="plansza-formularze.css?v=2" />
 <style>
-/* karta gracza */
-.gracz{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;padding:14px}
-.gracz .awatar{width:84px;height:84px;border-radius:50%;background:var(--zolt);border:4px solid var(--braz);box-shadow:0 4px 0 var(--braz);display:grid;place-items:center;font-size:44px;position:relative;padding:0}
-.gracz .awatar::after{content:"✎";position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--krem);border:3px solid var(--braz);font:900 13px/20px Rubik,RubikZ,sans-serif;text-align:center}
-.tresc .gracz label.nick{display:flex;flex-direction:row;align-items:center;gap:6px;border-bottom:3px dashed rgba(58,42,20,.35)}
-.tresc .gracz .nick input{border:none!important;background:transparent!important;padding:2px 0!important;min-height:38px!important;font:400 20px Bungee,BungeeZ,sans-serif!important;min-width:0}
-.gracz .nick input::placeholder{color:rgba(58,42,20,.4)}
-.gracz .nick span{font-size:16px;opacity:.55}
-.gracz .od{display:block;font-size:12px;font-weight:700;color:var(--braz-2);margin:6px 0 8px}
-.poziom{display:flex;align-items:center;gap:8px}
-.poziom b{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:13px;white-space:nowrap}
-.poziom i{flex:1;height:16px;border:3px solid var(--braz);border-radius:9px;background:#fff;overflow:hidden}
-.poziom i span{display:block;height:100%;background:var(--ziel);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
-.poziom small{font-size:11px;font-weight:900;color:var(--braz-2);white-space:nowrap}
-/* wybór awatara */
-.awatary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px}
-.awatary[hidden]{display:none}
-.awatary button{aspect-ratio:1;border:3px solid var(--braz);border-radius:12px;background:#fff;box-shadow:0 3px 0 var(--braz);font-size:24px;padding:0;display:grid;place-items:center}
-.awatary button.akt{background:var(--zolt);transform:translateY(2px);box-shadow:0 1px 0 var(--braz)}
-/* kafle wyników */
-.kafle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kafle .pole{padding:9px 6px 8px;text-align:center;box-shadow:0 4px 0 var(--braz);border-width:3px;display:flex;flex-direction:column;justify-content:center;min-height:76px}
-.kafle .ik{font-size:18px;line-height:1}
-.kafle b{display:block;font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:19px;line-height:1.15;margin:3px 0 2px;overflow-wrap:anywhere}
-.kafle b span{font:inherit;color:inherit}
-.kafle>div>span{font-size:10.5px;font-weight:900;color:var(--braz-2);line-height:1.15}
-/* wiersze (podbój, konto, linki) */
-.lista{padding:4px 12px}
-.wiersz{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-bottom:2px dashed rgba(58,42,20,.25);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit}
-.wiersz:last-child{border-bottom:none}
-.wiersz .ik{width:40px;height:40px;flex:none;border:3px solid var(--braz);border-radius:11px;display:grid;place-items:center;font-size:19px;font-weight:900;background:#fff}
-.wiersz div{flex:1;min-width:0}
-.wiersz div b{display:block;font-size:15px;font-weight:900}
-.wiersz div small{display:block;font-size:12px;font-weight:700;color:var(--braz-2);line-height:1.3}
-.wiersz .str{font:900 20px Rubik,RubikZ,sans-serif;color:var(--braz-2)}
-.wiersz .zn{font-size:11px;font-weight:900;padding:4px 9px;border:2px solid var(--braz);border-radius:999px;background:var(--krem-2);white-space:nowrap}
-.wiersz.akt .zn{background:var(--ziel);color:#fff}
-.wiersz.wybierz .zn{background:var(--zolt)}
-.wiersz.grozne,.wiersz.grozne div b{color:var(--czer)}
-.wiersz[disabled]{opacity:.7}.wiersz[hidden]{display:none}
-/* podbój */
-.imperium[hidden]{display:none}
-.imperium{display:flex;align-items:center;gap:12px;padding:12px}
-.imperium .ik{width:48px;height:48px;flex:none;border:3px solid var(--braz);border-radius:12px;display:grid;place-items:center;font-size:26px;background:#E4F2D8}
-.imperium div{flex:1;min-width:0}
-.imperium b{display:block;font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:15px}
-.imperium small{display:block;font-size:12.5px;font-weight:700;color:var(--braz-2);line-height:1.35}
-.imperium .klocek{min-height:44px;padding:0 14px;font-size:14px}
-/* karty */
-.zetony{padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
-.zetony span{font-size:12px;font-weight:900;color:var(--braz-2)}
-.zetony b{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:20px}
-.zetony .pas{grid-column:1/-1;height:16px;border:3px solid var(--braz);border-radius:9px;background:#fff;overflow:hidden}
-.zetony .pas i{display:block;height:100%;width:0;background:var(--zolt);transition:width .4s}
-.zetony .klocek{grid-column:2;grid-row:1/3;min-height:44px;padding:0 14px;font-size:14px}
-.tresc details ul{margin:6px 0;padding-left:18px}
-.tresc details li{font-size:13px;font-weight:700;color:var(--braz-2);line-height:1.4;margin:3px 0}
-.tresc details li b,.tresc details p b{color:var(--braz)}
-.wzor{text-align:center;font-weight:900!important;padding:6px;border:2px solid var(--braz);border-radius:10px;background:rgba(245,184,46,.3)}
-.tresc .info{font-size:12.5px;padding:0 12px 12px}
-.stopka{text-align:center;font-size:12px;font-weight:700;color:var(--krem);text-shadow:0 1px 0 var(--braz)}
-
-/* Profil: karta odkrywcy, czytelne liczniki i osobny blok albumu. */
-.ekran-profil .gracz{position:relative;grid-template-columns:74px minmax(0,1fr);gap:10px 12px;padding:14px;background:linear-gradient(145deg,#fff8e7,#f6ebcc);border-width:2px;box-shadow:0 3px 0 var(--pz-cien);overflow:hidden}
-.ekran-profil .gracz .awatar{width:74px;height:74px;border-radius:22px;border-width:2px;box-shadow:0 3px 0 var(--pz-cien);font-size:38px;background:#F7D77D}
-.ekran-profil .gracz .awatar::after{border-width:2px;background:#fff8e7;line-height:22px}
-.ekran-profil .gracz .nick{border-bottom:1px dashed #bda987}
-.ekran-profil .gracz .nick input{font-size:clamp(15px,4vw,20px)!important}
-.ekran-profil .gracz .od{font-size:11px;margin:6px 0 0}
-.ekran-profil .poziom{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:4px 0 0}
-.ekran-profil .poziom b{color:#286E43;font-size:14px}
-.ekran-profil .poziom small{font-size:11px}
-.ekran-profil .poziom i{grid-column:1/-1;grid-row:2;height:13px;border:2px solid #5b4830;background:#e6dbc4}
-.ekran-profil .poziom i span{border-radius:5px;background:linear-gradient(90deg,#29854D,#70B45F);box-shadow:inset 0 -2px 0 #205d37;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.prof-guide{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:8px 9px 7px;background:#e8efd9;border:1px solid #b0b99a;border-radius:12px;min-width:0}
-.prof-guide .prof-ball{display:grid;place-items:center;flex:none;width:52px;height:55px;border:0;padding:0;background:none;cursor:pointer;transition:transform .18s}.prof-guide .prof-ball:active{transform:scale(.94)}.prof-guide .prof-ball:focus-visible{outline:2px solid #286E43;outline-offset:3px;border-radius:12px}
-.prof-guide .pb-kula{width:52px;height:55px}
+/* Profil przewija własny naturalnej wysokości układ, a nie zwijane dzieci flex. */
+.ekran-profil .tresc{display:block;min-height:0;overflow-y:auto;overflow-x:hidden}
+.ekran-profil .kolumny{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;columns:auto;min-width:0}
+.ekran-profil .kolumny>.prof-col{display:flex;flex-direction:column;gap:12px;min-width:0;flex:none;margin:0}
+.ekran-profil .prof-col>*{flex:none;min-width:0}
+.ekran-profil .prof-col>.naglowek{margin:4px 2px -3px;font-size:16px}
+.prof-ico{width:24px;height:24px;display:block;flex:none}
+.prof-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ekran-profil .pole{border-width:2px;box-shadow:0 3px 0 var(--pz-cien);border-radius:14px}
+.ekran-profil .tresc [hidden]{display:none!important}
+/* Wizytówka z wyborem awatara wewnątrz: otwarcie rozszerza kartę, nigdy nie zakrywa gracza. */
+.ekran-profil .gracz{position:relative;display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px 12px;align-items:center;padding:13px;background:var(--krem);min-width:0;overflow:visible}
+.gracz .awatar{width:66px;height:66px;border-radius:20px;background:#F7D77D;border:2px solid var(--pz-kreska);box-shadow:0 3px 0 var(--pz-cien);display:grid;place-items:center;font-size:36px;position:relative;padding:0}
+.gracz .awatar .prof-avatar-edit{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;padding:3px;border-radius:50%;background:#fffaf0;border:2px solid var(--pz-kreska)}
+.gracz .awatar .prof-avatar-svg,.awatary button .prof-avatar-svg{display:block;width:78%;height:78%;max-width:48px;max-height:48px}.awatary button .prof-avatar-svg{max-width:36px;max-height:36px}
+.ekran-profil .gracz .nick{display:flex;flex-direction:row;align-items:center;gap:4px;border-bottom:1px dashed #bda987}
+.ekran-profil .gracz .nick input{border:none!important;background:transparent!important;padding:2px 0!important;min-height:44px!important;font:700 clamp(16px,5vw,19px) Rubik,RubikZ,sans-serif!important;min-width:0}
+.gracz .nick input::placeholder{color:#7b6d50}.gracz .nick span{font-size:15px;opacity:.65}
+.gracz .od{display:block;font-size:11px;font-weight:700;color:var(--braz-2);margin:5px 0 0;overflow-wrap:anywhere}
+.ekran-profil .poziom{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:1px}
+.poziom b{color:#286E43;font:400 14px/1.2 Bungee,BungeeZ,sans-serif}
+.poziom small{font-size:11px;font-weight:700;color:var(--braz-2);text-align:right}
+.poziom i{grid-column:1/-1;grid-row:2;height:13px;border:2px solid var(--pz-kreska);border-radius:9px;background:#e6dbc4;overflow:hidden}
+.poziom i span{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#29854D,#70B45F);box-shadow:inset 0 -2px 0 #205d37;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.awatary{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:10px 8px 12px;background:#f1e7cd;border:1px solid #c8b594;border-radius:12px;min-width:0}
+.awatary .prof-wybor{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--braz-2)}
+.awatary button:not(.prof-zamknij){aspect-ratio:1;min-width:0;min-height:38px;border:2px solid var(--pz-kreska);border-radius:11px;background:#fffaf0;box-shadow:0 2px 0 var(--pz-cien);font-size:24px;padding:0;display:grid;place-items:center}
+.awatary button.akt{background:var(--zolt);border-color:#286E43;box-shadow:0 2px 0 #286E43}
+.awatary .prof-zamknij{width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:var(--braz-2);border-radius:9px}
+.prof-zamknij .prof-ico{width:19px;height:19px}
+.prof-guide{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:5px 9px;background:#e8efd9;border:1px solid #b0b99a;border-radius:11px;min-width:0}
+.prof-guide .prof-ball{display:grid;place-items:center;flex:none;width:50px;height:53px;border:0;padding:0;background:none;cursor:pointer;transition:transform .18s}.prof-guide .prof-ball:active{transform:scale(.94)}.prof-guide .prof-ball:focus-visible{outline:2px solid #286E43;outline-offset:3px;border-radius:12px}
+.prof-guide .pb-kula{width:50px;height:53px}
 .prof-guide p{font-size:12px;font-weight:500;line-height:1.35;color:#3a4c32}
 .prof-guide p b{display:block;color:#2D583C;font-size:13px;margin-bottom:2px}
-.prof-results{display:flex;flex-direction:column;gap:11px;min-width:0}
-.prof-title{display:flex;align-items:center;justify-content:space-between;gap:5px}
+/* Trzy główne liczby w jednej karcie, pozostałe sześć jako spokojny, zwarty blok. */
+.prof-results{display:flex;flex-direction:column;gap:8px;min-width:0}
+.prof-title{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .prof-title .naglowek{margin:0;font-size:16px}
-.prof-title a{font-size:11px;font-weight:900;padding:6px 9px;background:var(--krem);border:1px solid var(--pz-kreska);border-radius:9px;white-space:nowrap;box-shadow:0 2px 0 #5b483066}
-.ekran-profil .kafle{gap:9px}
-.ekran-profil .kafle .pole{min-width:0;min-height:110px;padding:9px 4px 8px;align-items:center;border:2px solid var(--pz-kreska);box-shadow:0 3px 0 var(--pz-cien);border-radius:13px;background:#fff8e7;position:relative}
-.ekran-profil .kafle .ik{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--ik-bg,#F5E7BA);border:1px solid #6c573733;font-size:21px;line-height:1}
-.ekran-profil .kafle b{font-size:clamp(15px,4.2vw,21px);line-height:1.2;font-variant-numeric:tabular-nums;margin:6px 0 2px}
-.ekran-profil .kafle .prof-stat-label{font-size:10.5px;font-weight:700;line-height:1.2;min-height:25px;display:grid;place-items:center;text-align:center;padding:0 3px;color:#5a4a2f}
-.prof-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.ekran-profil .kafle .pole[data-kind="streak"]{--ik-bg:#FBE0C9}
-.ekran-profil .kafle .pole[data-kind="cards"]{--ik-bg:#DCE8F6}
-.ekran-profil .kafle .pole[data-kind="score"]{--ik-bg:#E4EED8}
-.ekran-profil .kafle .pole[data-kind="stats"]{--ik-bg:#E6E0F2}
-.ekran-profil .kafle .pole{animation:prof-entry .32s ease-out both;animation-delay:calc(var(--stat-index,0)*35ms)}
-@keyframes prof-entry{from{transform:translateY(5px);opacity:.55}to{transform:none;opacity:1}}
-.ekran-profil .zetony{grid-template-columns:56px minmax(0,1fr) auto;gap:5px 10px;padding:12px;background:linear-gradient(135deg,#fff8e7,#f8ebcc)}
-.ekran-profil .zetony .prof-pack{grid-column:1;grid-row:1/3;display:grid;place-items:center;width:54px;height:56px;position:relative}
-.prof-pack svg{width:54px;height:56px;display:block}
-.ekran-profil .zetony>span:not(.prof-pack){grid-column:2;grid-row:1;font-size:11px}
-.ekran-profil .zetony b{grid-column:2;grid-row:2;font-size:19px}
-.ekran-profil .zetony .klocek{grid-column:3;grid-row:1/3;padding:0 12px;font-size:12px}
-.ekran-profil .zetony .pas{grid-column:1/-1;height:12px;border-width:2px;background:#e6dbc4;margin-top:3px}
-.ekran-profil .zetony .pas i{border-radius:6px;background:linear-gradient(90deg,#E8AA2D,#F5D17A)}
-.ekran-profil .prof-pack-help{grid-column:1/-1;font-size:11px;font-weight:700;color:#5a4a2f}
-.ekran-profil .prof-help{display:flex;flex-direction:column;gap:7px;padding:10px;background:#f7ecd0;border:2px solid var(--pz-kreska);border-radius:14px;box-shadow:0 3px 0 var(--pz-cien)}
-.ekran-profil .prof-help h3{margin:0 0 3px;font:400 13px/1.3 Bungee,BungeeZ,sans-serif}
-.ekran-profil .prof-help details{border:1px solid #c8b594;border-radius:9px;background:#fffaf0;padding:0 10px}
-.ekran-profil .prof-help details summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px}
-.ekran-profil .prof-help details summary::-webkit-details-marker{display:none}
-.ekran-profil .prof-help details summary::after{content:"＋";margin-left:auto;font-size:18px;color:#685232}
-.ekran-profil .prof-help details[open] summary::after{content:"−"}
-.ekran-profil .prof-help details[open]{padding-bottom:10px;border-color:#97835b}
-.ekran-profil .prof-help details summary span{flex:none;font-size:17px}
-.ekran-profil .prof-help details summary b{font-weight:700}
-.ekran-profil .lista .wiersz .ik{border-width:2px;border-color:var(--pz-kreska);background:#fffaf0}
-.ekran-profil .lista .wiersz{border-bottom-width:1px;min-height:59px}
-.ekran-profil .lista .wiersz:last-child{border-bottom:0}
-.ekran-profil .wiersz .zn{border-width:1px;background:#f3e7c9}
-.ekran-profil .wiersz.akt .zn{background:#286e43;color:#fff}
-.ekran-profil .wiersz.wybierz .zn{background:#f4bf46}
-@media(min-width:1000px){.ekran-profil .kolumny{display:grid;grid-template-columns:1fr 1fr;columns:auto;gap:24px;align-items:start}.ekran-profil .kolumny>.prof-col{display:flex;flex-direction:column;gap:13px;margin:0;min-width:0}.ekran-profil .prof-col>.naglowek{margin:3px 0 -3px}.ekran-profil .kafle b{font-size:21px}.ekran-profil .kafle .pole{min-height:120px}.ekran-profil .gracz{padding:18px}}
-@media(max-width:999px){.ekran-profil .prof-col{display:contents}}
-@media(max-width:350px){.ekran-profil .kafle b{font-size:15px}.ekran-profil .kafle .prof-stat-label{font-size:10px}.ekran-profil .kafle{gap:6px}.ekran-profil .zetony{grid-template-columns:42px minmax(0,1fr) auto;gap:4px 6px}.ekran-profil .zetony .prof-pack,.prof-pack svg{width:42px}.ekran-profil .zetony .klocek{padding:0 8px}}
-@media(prefers-reduced-motion:reduce){.ekran-profil .kafle .pole,.prof-guide *{animation:none!important;transition:none!important}}
+.prof-title a{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;min-height:40px;padding:7px 8px;background:var(--krem);border:1px solid var(--pz-kreska);border-radius:10px;white-space:nowrap;box-shadow:0 2px 0 #5b483066}
+.prof-title .prof-ico{width:16px;height:16px;color:#286e43}
+.kafle{display:flex;flex-direction:column;gap:9px;min-width:0}
+.prof-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden;background:var(--krem)}
+.prof-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:100px;padding:10px 4px 8px;text-align:center;position:relative}
+.prof-stat-grid .prof-stat+.prof-stat{border-left:1px solid #d5c6a9}
+.prof-stat .ik{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--ik-bg,#F5E7BA);color:var(--ik-color,#805619)}
+.prof-stat .prof-ico{width:25px;height:25px}
+.prof-stat b{display:block;font:400 clamp(16px,4.7vw,22px)/1.15 Bungee,BungeeZ,sans-serif;font-variant-numeric:tabular-nums;margin:5px 0 2px;max-width:100%;overflow-wrap:anywhere}
+.prof-stat-label{font-size:10.5px;font-weight:700;line-height:1.22;color:var(--braz-2);overflow-wrap:anywhere}
+.prof-stat[data-kind="streak"]{--ik-bg:#FBE0C9;--ik-color:#A7592E}
+.prof-stat[data-kind="cards"]{--ik-bg:#DCE8F6;--ik-color:#36658C}
+.prof-stat[data-kind="score"]{--ik-bg:#E4EED8;--ik-color:#356744}
+.prof-stat[data-kind="stats"]{--ik-bg:#EDE6F4;--ik-color:#665285}
+.prof-stat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;padding:0 8px;background:var(--krem)}
+.prof-stat-list .prof-stat{display:grid;grid-template-columns:31px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;min-height:62px;padding:8px 5px;text-align:left;align-content:center;justify-items:start}
+.prof-stat-list .prof-stat:nth-child(odd){border-right:1px solid #d5c6a9}
+.prof-stat-list .prof-stat:nth-child(n+3){border-top:1px solid #d5c6a9}
+.prof-stat-list .ik{grid-row:1/3;width:30px;height:30px;border-radius:9px}
+.prof-stat-list .prof-ico{width:21px;height:21px}
+.prof-stat-list b{grid-column:2;margin:0 0 3px;font-size:16px}
+.prof-stat-list .prof-stat-label{grid-column:2;font-size:10.5px}
+.prof-stat{animation:prof-entry .32s ease-out both;animation-delay:calc(var(--stat-index,0)*35ms)}
+@keyframes prof-entry{from{transform:translateY(4px);opacity:.55}to{transform:none;opacity:1}}
+/* Wiersze konta, ustawienia i pomoc dzielą jeden język ikon. */
+.lista{padding:4px 10px}
+.wiersz{display:flex;align-items:center;gap:9px;min-height:59px;padding:8px 0;border-bottom:1px solid #d9c9ad;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit}
+.wiersz:last-child{border-bottom:none}
+.wiersz .ik,.imperium .ik{width:36px;height:36px;flex:none;border:1px solid #c5b495;border-radius:10px;display:grid;place-items:center;color:#5a4a2f;background:#fffaf0}
+.wiersz .prof-ico,.imperium .prof-ico{width:22px;height:22px}
+.wiersz div,.imperium div{flex:1;min-width:0}
+.wiersz div b{display:block;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.wiersz div small{display:block;font-size:11.5px;font-weight:500;color:var(--braz-2);line-height:1.3;overflow-wrap:anywhere}
+.wiersz .str{flex:none;width:19px;height:19px;color:var(--braz-2)}
+.wiersz .zn{font-size:10px;font-weight:700;padding:4px 7px;border:1px solid var(--pz-kreska);border-radius:999px;background:var(--krem-2);white-space:normal;text-align:center;max-width:88px}
+.wiersz.akt .zn{background:#286e43;color:#fff}.wiersz.wybierz .zn{background:var(--zolt)}
+.wiersz.grozne,.wiersz.grozne div b,.wiersz.grozne .ik{color:var(--czer)}.wiersz[disabled]{opacity:.7}
+.imperium{display:flex;align-items:center;gap:9px;padding:12px}
+.imperium .ik{background:#E4EED8;color:#356744}
+.imperium b{display:block;font:400 14px/1.2 Bungee,BungeeZ,sans-serif}
+.imperium small{display:block;font-size:12px;font-weight:500;color:var(--braz-2);line-height:1.35;overflow-wrap:anywhere}
+.imperium .klocek{min-height:44px;padding:0 12px;font-size:12px}
+.zetony{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:5px 9px;align-items:center;padding:12px;background:var(--krem)}
+.zetony .prof-pack{grid-column:1;grid-row:1/3;display:grid;place-items:center;width:48px;height:50px}
+.prof-pack svg{width:48px;height:50px;display:block}
+.zetony>span:not(.prof-pack){grid-column:2;grid-row:1;font-size:11px;font-weight:700;color:var(--braz-2)}
+.zetony b{grid-column:2;grid-row:2;font:400 19px/1.2 Bungee,BungeeZ,sans-serif}
+.zetony .klocek{grid-column:3;grid-row:1/3;min-height:44px;padding:0 10px;font-size:12px}
+.zetony .pas{grid-column:1/-1;height:12px;border:2px solid var(--pz-kreska);border-radius:9px;background:#e6dbc4;margin-top:3px;overflow:hidden}
+.zetony .pas i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#E8AA2D,#F5D17A);transition:width .4s}
+.prof-pack-help{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--braz-2)}
+.prof-help{display:flex;flex-direction:column;gap:0;padding:10px 12px;background:var(--krem);border:2px solid var(--pz-kreska);border-radius:14px;box-shadow:0 3px 0 var(--pz-cien)}
+.prof-help h3{margin:0 0 4px;font:400 13px/1.3 Bungee,BungeeZ,sans-serif}
+.ekran-profil .prof-help details{border:0;border-top:1px solid #d9c9ad;border-radius:0;background:transparent;padding:0 1px}
+.prof-help details summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px}
+.prof-help details summary::-webkit-details-marker{display:none}
+.prof-help details summary::after{content:"＋";margin-left:auto;font-size:18px;color:#685232}
+.prof-help details[open] summary::after{content:"−"}
+.ekran-profil .prof-help details[open]{padding-bottom:10px}
+.prof-help details summary .prof-ico{width:20px;height:20px;color:#775d33}
+.prof-help details summary b{font-weight:700}
+.prof-help details ul{margin:6px 0;padding-left:18px}
+.prof-help details li{font-size:13px;font-weight:700;color:var(--braz-2);line-height:1.4;margin:3px 0}
+.prof-help details li b,.prof-help details p b{color:var(--braz)}
+.wzor{text-align:center;font-weight:900!important;padding:6px;border:1px solid var(--pz-kreska);border-radius:10px;background:rgba(245,184,46,.3)}
+.ekran-profil .tresc .info{font-size:12px;padding:0 10px 12px;overflow-wrap:anywhere}
+.stopka{text-align:center;font-size:12px;font-weight:700;color:var(--krem);text-shadow:0 1px 0 var(--braz)}
+@media(min-width:1000px){.ekran-profil .kolumny{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.ekran-profil .kolumny>.prof-col{gap:14px;margin:0}.ekran-profil .gracz{padding:18px}.prof-stat{min-height:110px}.prof-stat-list .prof-stat{min-height:68px}}
+@media(max-width:410px){.awatary{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.ekran-profil .tresc{padding:10px 9px 22px}.ekran-profil .gracz{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:11px}.gracz .awatar{width:58px;height:58px;font-size:32px}.awatary{grid-template-columns:repeat(4,minmax(0,1fr))}.prof-stat b{font-size:15px}.prof-stat-list .prof-stat{grid-template-columns:25px minmax(0,1fr);column-gap:5px;padding-inline:4px}.prof-stat-list{padding-inline:4px}.prof-stat-list .ik{width:25px;height:25px}.prof-stat-list .prof-ico{width:18px;height:18px}.prof-stat-list b{font-size:14px}.prof-stat-label,.prof-stat-list .prof-stat-label{font-size:10px}.zetony{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 6px}.zetony .prof-pack,.prof-pack svg{width:40px}.zetony .klocek{padding:0 8px}}
+@media(prefers-reduced-motion:reduce){.prof-stat,.prof-guide *{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="naglowek.css?v=4"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
@@ -165,12 +151,13 @@
         <label class="nick" aria-label="Twój pseudonim"><input id="nick" maxlength="24" placeholder="Twój pseudonim" autocomplete="nickname" /><span aria-hidden="true">✎</span></label>
         <small class="od" id="od"></small>
       </div>
+      <div class="awatary" id="awatary" hidden role="group" aria-label="Wybierz awatar"></div>
       <div class="poziom"><b id="poziom"></b><i role="progressbar" aria-label="Postęp do kolejnego poziomu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="profPoziomPasek"><span id="pasek"></span></i><small id="doNast"></small></div>
       <div class="prof-guide"><button type="button" class="prof-ball" id="profBall" aria-label="Przywitaj maskotkę i zobacz jej minę">🇵🇱</button><p><b id="profPowitanie">Twoja przygoda z Polską</b><span id="profRada">Każda odpowiedź to kolejny krok!</span></p></div>
     </section>
-    <section class="pole awatary" id="awatary" hidden aria-label="Wybierz awatar"></section>
 
-    <section class="prof-results" aria-labelledby="profWyniki"><div class="prof-title"><div class="naglowek" id="profWyniki">Twoje wyniki</div><a href="statystyki.html">Statystyki ›</a></div><div class="kafle" id="kafle"></div></section>
+
+    <section class="prof-results" aria-labelledby="profWyniki"><div class="prof-title"><div class="naglowek" id="profWyniki">Twoje wyniki</div><a href="statystyki.html"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chart"/></svg>Statystyki</a></div><div class="kafle" id="kafle"></div></section>
 
     <section class="pole imperium" id="imperium" hidden></section>
     </div><div class="prof-col">
@@ -178,7 +165,7 @@
     <div class="naglowek">Karty gmin</div>
     <section class="pole zetony" aria-label="Następna paczka kart"><span class="prof-pack" aria-hidden="true"><svg viewBox="0 0 62 64" fill="none" stroke="#5B4830" stroke-width="2.6" stroke-linejoin="round"><rect x="11" y="12" width="36" height="46" rx="5" fill="#90BAD8" transform="rotate(-13 29 35)"/><rect x="22" y="10" width="34" height="46" rx="5" fill="#B4D3A6" transform="rotate(10 39 33)"/><rect x="15" y="6" width="34" height="48" rx="5" fill="#F4BF46"/><rect x="20" y="12" width="24" height="26" rx="3" fill="#FFF8E7"/><path d="M32 17l2.5 6 6.5 1-5 4.5 1.5 6.5-5.5-3.5-5.5 3.5 1.5-6.5-5-4.5 6.5-1z" fill="#E8A62D"/><path d="M22 44h20M26 49h12" stroke-linecap="round"/></svg></span><span>Żetony do następnej paczki</span><b id="kiZet">0 / 25</b><div class="pas" role="progressbar" id="profPaczkaPasek" aria-label="Żetony do następnej paczki" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0"><i id="kiPasek"></i></div><a href="karty.html" class="klocek">Album</a><small class="prof-pack-help" id="profPaczkaRada">25 żetonów = paczka kart</small></section>
     <section class="prof-help" aria-label="Zasady kolekcji"><h3>Przewodnik po kartach</h3>
-    <details><summary><span aria-hidden="true">🎟️</span><b>Jak zdobywać karty</b></summary>
+    <details><summary><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#cards"/></svg><b>Jak zdobywać karty</b></summary>
       <p><b>Gry gminne</b> dają postęp konkretnej gminie:</p>
       <ul>
         <li><b>Kształt gminy:</b> trafiona gmina to od razu karta, także po podpowiedzi.</li>
@@ -189,24 +176,24 @@
       <p class="wzor">25 żetonów = paczka kart</p>
       <p>W paczce jest od 2 do 7 kart: zwykła 2, brązowa 3, srebrna 4, złota 5, diamentowa 6, legendarna 7. Rodzaj paczki: zwykła 50%, brązowa 27%, srebrna 14%, złota 6%, diamentowa 2,5%, legendarna 0,5%. Od srebrnej wzwyż w paczce jest co najmniej jedna karta tej rzadkości. Karta, którą już masz, zamienia się w 2 żetony. <b>Paczki otwierasz sam</b> w albumie, kiedy chcesz.</p>
     </details>
-    <details><summary><span aria-hidden="true">🏅</span><b>Rzadkość kart</b></summary>
+    <details><summary><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#rank"/></svg><b>Rzadkość kart</b></summary>
       <p>O rzadkości decyduje podium w którymkolwiek wskaźniku, liczone w obie strony (rekord nie zawsze jest zaletą):</p>
       <ul><li><b>Legendarna:</b> 1. miejsce w Polsce.</li><li><b>Diamentowa:</b> 2. lub 3. miejsce w Polsce.</li><li><b>Złota:</b> 1. miejsce w województwie.</li><li><b>Srebrna:</b> 2. lub 3. miejsce w województwie.</li><li><b>Zwykła:</b> bez podium.</li></ul>
       <p>Na karcie rekordy dobre są zielone, złe czerwone, a neutralne złote.</p>
     </details>
-    <details><summary><span aria-hidden="true">📊</span><b>OVR miast i wsi</b></summary>
+    <details><summary><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chart"/></svg><b>OVR miast i wsi</b></summary>
       <p>Każdy wskaźnik porównujemy w swojej grupie: wsie osobno, miasta i gminy miejsko-wiejskie razem. Średnia ważona daje pozycję w grupie, a krzywa zamienia ją na OVR od 40 do 94.</p>
       <ul id="profOvrWagi"><li>Wczytuję aktualne wagi i wskaźniki kart…</li></ul>
       <p id="profOvrStatus">Nieaktywne wskaźniki nie wpływają na wynik.</p>
       <p>↑ wyższa wartość daje wyższą ocenę, ↓ niższa daje wyższą ocenę. PIT/os. oznacza dochód gminy z PIT na mieszkańca, nie pensję. Odległość do stolicy województwa, wodociągi i kanalizacja są tylko informacją: nie wpływają na OVR ani na rzadkość. Stuknij OVR na karcie, żeby zobaczyć obliczenia.</p>
     </details>
-    <details><summary><span aria-hidden="true">✨</span><b>Ulepszanie i hologram</b></summary>
+    <details><summary><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#star"/></svg><b>Ulepszanie i hologram</b></summary>
       <p>Cały powiat w kolekcji: +1. Co 10 trafień konturu tej gminy: +1, najwyżej +4. Łącznie +5 daje kartę holograficzną. Premia podnosi OVR i każdy wskaźnik (limit 99).</p>
     </details>
-    <details><summary><span aria-hidden="true">💡</span><b>Podpowiedzi 50/50</b></summary>
+    <details><summary><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#progress"/></svg><b>Podpowiedzi 50/50</b></summary>
       <p>Za <b>każde 5 dobrych odpowiedzi z rzędu</b> dostajesz 1 podpowiedź 50/50 (masz teraz <b id="kiJok">0</b>). Usuwa 2 błędne odpowiedzi, a w Karcie w ciemno odsłania wskaźnik jednej karty. <b>Użycie podpowiedzi zeruje serię.</b></p>
     </details>
-    <details><summary><span aria-hidden="true">📖</span><b>Ciekawostki</b></summary>
+    <details><summary><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#book"/></svg><b>Ciekawostki</b></summary>
       <p>Każda karta ma pasek z ciekawostką o gminie. Stuknij go, a przeczytasz całość razem ze źródłem. Teksty pochodzą z polskiatlas.pl.</p>
     </details>
 
@@ -219,15 +206,15 @@
 
     <div class="naglowek">Więcej</div>
     <section class="pole lista">
-      <button class="wiersz" id="instaluj" type="button"><span class="ik">📲</span><div><b>Zainstaluj aplikację</b><small>ikona na ekranie telefonu, działa też bez internetu</small></div><span class="str">›</span></button>
-      <button class="wiersz" id="motyw" type="button"><span class="ik">🎨</span><div><b>Wygląd gier</b><small id="motywNazwa"></small></div><span class="str">›</span></button>
-      <a class="wiersz" href="statystyki.html"><span class="ik">📊</span><div><b>Szczegółowe statystyki</b><small>co już umiesz, a co warto powtórzyć</small></div><span class="str">›</span></a>
-      <a class="wiersz" href="encyklopedia.html"><span class="ik">📖</span><div><b>Encyklopedia</b><small>województwa, powiaty, gminy i ich karty</small></div><span class="str">›</span></a>
-      <a class="wiersz" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/"><span class="ik"><img src="mapapolski.svg?v=1" alt="" width="28" height="28"></span><div><b>polskiatlas.pl</b><small>wszystkie gminy na mapie, wykresy i rekordy</small></div><span class="str">›</span></a>
-      <a class="wiersz" href="index.html?wstep=1"><span class="ik">👋</span><div><b>Jak grać</b><small>krótki wstęp do gry</small></div><span class="str">›</span></a>
-      <a class="wiersz" href="informacje.html"><span class="ik">ℹ️</span><div><b>O grze</b><small>źródła danych, licencje i prywatność</small></div><span class="str">›</span></a>
-      <a class="wiersz" id="adminLink" hidden href="admin.html"><span class="ik">🛠️</span><div><b>Panel admina</b><small>zdjęcia, herby, rzeki, ciekawostki</small></div><span class="str">›</span></a>
-      <button class="wiersz grozne" id="usun" type="button"><span class="ik">🗑️</span><div><b>Usuń moje dane z tego urządzenia</b><small>profil, postęp, kolekcja i rekordy</small></div></button>
+      <button class="wiersz" id="instaluj" type="button"><span class="ik"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#progress"/></svg></span><div><b>Zainstaluj aplikację</b><small>ikona na ekranie telefonu, działa też bez internetu</small></div><svg class="str prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chevron"/></svg></button>
+      <button class="wiersz" id="motyw" type="button"><span class="ik"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#settings"/></svg></span><div><b>Wygląd gier</b><small id="motywNazwa"></small></div><svg class="str prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chevron"/></svg></button>
+      <a class="wiersz" href="statystyki.html"><span class="ik"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chart"/></svg></span><div><b>Szczegółowe statystyki</b><small>co już umiesz, a co warto powtórzyć</small></div><svg class="str prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chevron"/></svg></a>
+      <a class="wiersz" href="encyklopedia.html"><span class="ik"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#book"/></svg></span><div><b>Encyklopedia</b><small>województwa, powiaty, gminy i ich karty</small></div><svg class="str prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chevron"/></svg></a>
+      <a class="wiersz" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/"><span class="ik"><img src="mapapolski.svg?v=1" alt="" width="28" height="28"></span><div><b>polskiatlas.pl</b><small>wszystkie gminy na mapie, wykresy i rekordy</small></div><svg class="str prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chevron"/></svg></a>
+      <a class="wiersz" href="index.html?wstep=1"><span class="ik"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#person"/></svg></span><div><b>Jak grać</b><small>krótki wstęp do gry</small></div><svg class="str prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chevron"/></svg></a>
+      <a class="wiersz" href="informacje.html"><span class="ik"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#book"/></svg></span><div><b>O grze</b><small>źródła danych, licencje i prywatność</small></div><svg class="str prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chevron"/></svg></a>
+      <a class="wiersz" id="adminLink" hidden href="admin.html"><span class="ik"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#settings"/></svg></span><div><b>Panel admina</b><small>zdjęcia, herby, rzeki, ciekawostki</small></div><svg class="str prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chevron"/></svg></a>
+      <button class="wiersz grozne" id="usun" type="button"><span class="ik"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#close"/></svg></span><div><b>Usuń moje dane z tego urządzenia</b><small>profil, postęp, kolekcja i rekordy</small></div></button>
     </section>
     <p class="stopka" id="wersja"></p>
   </div></div></main>
@@ -252,18 +239,30 @@ const wRankingu=()=>window.Online&&Online.enabled()&&Online.dolaczony();
 // jeden pseudonim: ten z rankingu (gdy gracz dołączył), inaczej lokalny z profilu
 const mojNick=()=>(wRankingu()&&Online.profilLokalny().nick)||Konto.profil().nick||"";
 
+const PROF_AWATARY={"🦊":["fox","lis"],"🐻":["bear","niedźwiedź"],"🦉":["owl","sowa"],"🐺":["wolf","wilk"],"🦌":["deer","jeleń"],"🐗":["boar","dzik"],"🦅":["eagle","orzeł"],"🐿":["squirrel","wiewiórka"],"🦫":["beaver","bóbr"],"🐸":["frog","żaba"],"🦔":["hedgehog","jeż"],"🐝":["bee","pszczoła"]};
+const profAwatarInfo=a=>PROF_AWATARY[String(a||"").replace(/️/g,"")];
+const profAwatar=a=>{const info=profAwatarInfo(a);return info?'<svg class="prof-avatar-svg" aria-hidden="true" viewBox="0 0 48 48"><use href="stat-icons.svg?v=1#avatar-'+info[0]+'"/></svg>':esc(a);};
+const profAwatarNazwa=a=>profAwatarInfo(a)?.[1]||String(a||"");
+const profIkona=(id,klasa="prof-ico")=>'<svg class="'+klasa+'" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#'+id+'"/></svg>';
+function profWybor(pokaz,powrot=false){
+  const lista=$("awatary"),przycisk=$("awatar");
+  lista.hidden=!pokaz;przycisk.setAttribute("aria-expanded",String(pokaz));
+  if(powrot)przycisk.focus?.({preventScroll:true});
+}
 function gracz(){
   const pr=Konto.profil(),poz=Konto.poziom();
-  $("awatar").textContent=pr.awatar;$("nick").value=mojNick();
+  $("awatar").innerHTML=profAwatar(pr.awatar)+profIkona("edit","prof-avatar-edit");$("awatar").setAttribute("aria-label","Zmień awatar: "+profAwatarNazwa(pr.awatar));$("nick").value=mojNick();
   $("od").textContent="Gracz od "+new Date(pr.utworzono).toLocaleDateString("pl-PL")+(wRankingu()?" · w rankingu":" · gość");
   const procent=Math.max(0,Math.min(100,Math.round(100*poz.postep)));
   $("poziom").textContent="Poziom "+poz.poziom;$("pasek").style.width=procent+"%";$("profPoziomPasek").setAttribute("aria-valuenow",procent);
   $("doNast").textContent=fmt(poz.doNastepnego)+" do poz. "+(poz.poziom+1);
   profMascot(poz);
-  $("awatary").innerHTML=Konto.AWATARY.map(a=>'<button type="button" class="'+(a===pr.awatar?"akt":"")+'" aria-label="Awatar '+a+'">'+a+'</button>').join("");
-  $("awatary").querySelectorAll("button").forEach(b=>b.onclick=()=>{Konto.ustaw({awatar:b.textContent});gracz();profMascot(poz,"radosc");});
+  $("awatary").innerHTML='<div class="prof-wybor">Wybierz swój awatar<button class="prof-zamknij" type="button" aria-label="Zamknij wybór awatara">'+profIkona("close")+'</button></div>'+Konto.AWATARY.map((a,i)=>'<button type="button" data-awatar="'+i+'" class="'+(a===pr.awatar?"akt":"")+'" aria-label="Awatar: '+esc(profAwatarNazwa(a))+'" aria-pressed="'+String(a===pr.awatar)+'">'+profAwatar(a)+'</button>').join("");
+  $("awatary").querySelector(".prof-zamknij").onclick=()=>profWybor(false,true);
+  $("awatary").querySelectorAll("[data-awatar]").forEach(b=>b.onclick=()=>{const a=Konto.AWATARY[+b.dataset.awatar];if(!a)return;Konto.ustaw({awatar:a});gracz();profMascot(poz,"radosc");profWybor(false,true);});
 }
-$("awatar").onclick=()=>{const a=$("awatary"),o=a.hidden;a.hidden=!o;$("awatar").setAttribute("aria-expanded",String(o));};
+$("awatar").onclick=()=>profWybor($("awatary").hidden);
+$("awatary").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();profWybor(false,true);}});
 $("nick").onchange=async()=>{
   const n=$("nick").value.trim().slice(0,24);if(!n)return gracz();
   Konto.ustaw({nick:n});
@@ -330,10 +329,11 @@ function profOvr(K){
 function kafle(){
   const poz=Konto.poziom(),ser=czytaj("dzis-seria",{n:0}),sz=czytaj("szostka-stat",{gry:0,wygrane:0}),ci=czytaj("cieplo-stat",{gry:0,suma:0});
   const saga=czytaj("saga-v1",{gw:{}}),gw=Object.values(saga.gw||{}).map(Number).filter(x=>x>0),kd=czytaj("ciemno-ranking",{});
-  const k=[["🎯",poz.xp,"trafień","score"],["🔥",ser.n||0,"seria wyzwań","streak"],["⭐",gw.reduce((a,b)=>a+b,0),"gwiazdki na planszy","streak"],
-    ["🃏",null,"karty w albumie","cards"],["🔗",+localStorage.getItem("lancuch-rekord")||0,"rekord łańcucha","score"],["⚔️",(+kd.w||0)+"/"+(+kd.r||0)+"/"+(+kd.p||0),"Karta w ciemno W/R/P","stats"],
-    ["🏆",+(localStorage.getItem("dzis-best")||0),"rekord wyzwania","streak"],["🏙️",sz.gry?Math.round(100*sz.wygrane/sz.gry)+"%":"–","miasto dnia: wygrane","stats"],["🌡️",ci.gry?(ci.suma/ci.gry).toFixed(1):"–","gmina dnia: śr. prób","stats"]];
-  $("kafle").innerHTML=k.map(([i,b,l,t],j)=>'<div class="pole" data-kind="'+t+'" style="--stat-index:'+j+'"><span class="ik" aria-hidden="true">'+i+'</span><b '+(b===null?'id="ileKart"':typeof b==="number"?'data-prof-licznik="'+b+'"':'')+'>'+ (b===null?"…":typeof b==="number"?fmt(b):esc(b))+'</b><span class="prof-stat-label">'+l+'</span></div>').join("");
+  const k=[["target",poz.xp,"Trafienia","score"],["star",gw.reduce((a,b)=>a+b,0),"Gwiazdki na planszy","streak"],["cards",null,"Karty w albumie","cards"],
+    ["flame",ser.n||0,"Seria wyzwań","streak"],["trophy",+(localStorage.getItem("dzis-best")||0),"Rekord wyzwania","streak"],["chain",+localStorage.getItem("lancuch-rekord")||0,"Rekord łańcucha","score"],
+    ["duel",(+kd.w||0)+"/"+(+kd.r||0)+"/"+(+kd.p||0),"Karta w ciemno W/R/P","stats"],["city",sz.gry?Math.round(100*sz.wygrane/sz.gry)+"%":"–","Miasto dnia: wygrane","stats"],["thermometer",ci.gry?(ci.suma/ci.gry).toFixed(1):"–","Gmina dnia: śr. prób","stats"]];
+  const rysuj=([i,b,l,t],j)=>'<div class="prof-stat" data-kind="'+t+'" style="--stat-index:'+j+'"><span class="ik">'+profIkona(i)+'</span><b '+(b===null?'id="ileKart"':typeof b==="number"?'data-prof-licznik="'+b+'"':'')+'>'+ (b===null?"…":typeof b==="number"?fmt(b):esc(b))+'</b><span class="prof-stat-label">'+l+'</span></div>';
+  $("kafle").innerHTML='<div class="pole prof-stat-grid" role="group" aria-label="Postęp zdobywania Polski">'+k.slice(0,3).map(rysuj).join("")+'</div><div class="pole prof-stat-list" role="group" aria-label="Rekordy i wyniki gier">'+k.slice(3).map((w,j)=>rysuj(w,j+3)).join("")+'</div>';
   $("kafle").querySelectorAll("[data-prof-licznik]").forEach(el=>profLicznik(el,+el.dataset.profLicznik));
   ZP.modulKart().then(K=>K.zaladuj().then(()=>{if(K.migracja)K.migracja();const m=K.zdobyte().mam,n=m.size!=null?m.size:m.length,e=$("ileKart");if(e)profLicznik(e,n||0);profOvr(K);const liczba=K.liczbaPaczek?.();if(liczba>0)$("profPaczkaRada").textContent="Paczki do otwarcia w albumie: "+fmt(liczba)+". "+$("profPaczkaRada").textContent;})).catch(()=>{const e=$("ileKart");if(e)e.textContent="–";const w=$("profOvrWagi");if(w)w.innerHTML="<li>Nie udało się wczytać aktualnych wag. Sprawdź połączenie lub obliczenia bezpośrednio na karcie.</li>";});
 }
@@ -346,7 +346,7 @@ async function imperium(){
   try{
     const ja=await Online.podboj.ja();if(!ja)return;
     const ile=+ja.powiaty||0;
-    const h='<span class="ik" aria-hidden="true">🏴</span><div><b>Podbój Polski</b><small>'
+    const h='<span class="ik">'+profIkona("map")+'</span><div><b>Podbój Polski</b><small>'
       +(ile?ile+" "+(ile===1?"powiat":ile%10>=2&&ile%10<=4&&(ile%100<10||ile%100>=20)?"powiaty":"powiatów")+" · "+fmt(ja.monety||0)+" 🪙 · dochód +"+(ja.dochod_dzienny||0)+" dziennie"
         +(ja.stolica?" · 🏛️ stolica"+(ja.stolica_bezpieczna?" bezpieczna":""):"")+(ja.wojewoda&&ja.wojewoda.length?" · 👑 wojewoda":""):"Nie masz jeszcze powiatu. Wybierz pierwszy na mapie!")
       +'</small></div><a class="klocek" href="podboj.html">Mapa</a>';
@@ -357,7 +357,7 @@ async function imperium(){
 async function konto(){
   const s=window.Online&&Online.enabled()?await Online.session():null,st=s&&window.Postep?Postep.stan():{};
   const kiedy=st.kiedy?"zapisano "+new Date(st.kiedy).toLocaleString("pl-PL",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"postęp jeszcze nie jest zapisany na koncie";
-  $("metody").innerHTML='<a class="wiersz '+(s?"akt":"wybierz")+'" href="logowanie.html"><span class="ik">'+(s?"✓":"👤")+'</span><div><b>'+(s?esc(s.user&&s.user.email||"Twoje konto"):"Zaloguj się albo załóż konto")+'</b><small>'+(s?esc(kiedy):"te same karty i gwiazdki na telefonie i komputerze")+'</small></div><span class="zn">'+(s?"zapis włączony":"wejdź")+'</span></a>';
+  $("metody").innerHTML='<a class="wiersz '+(s?"akt":"wybierz")+'" href="logowanie.html"><span class="ik">'+profIkona(s?"check":"person")+'</span><div><b>'+(s?esc(s.user&&s.user.email||"Twoje konto"):"Zaloguj się albo załóż konto")+'</b><small>'+(s?esc(kiedy):"te same karty i gwiazdki na telefonie i komputerze")+'</small></div><span class="zn">'+(s?"zapis włączony":"wejdź")+'</span></a>';
   $("kontoInfo").innerHTML=s?(wRankingu()?"W rankingu grasz jako <b>"+esc(Online.profilLokalny().nick)+"</b>.":'<a href="ranking.html" style="text-decoration:underline">Dołącz do rankingu</a>, żeby grać z innymi i w Podbój Polski.')
     :wRankingu()?"Jesteś w rankingu jako <b>"+esc(Online.profilLokalny().nick)+"</b>. Kolekcja kart i postęp są tylko na tym urządzeniu."
     :'Grasz jako gość: postęp jest tylko na tym urządzeniu. <a href="ranking.html" style="text-decoration:underline">Dołącz do rankingu</a>, żeby grać z innymi i w Podbój Polski.';
