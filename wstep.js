@@ -1,6 +1,6 @@
 /* Wstęp i ekran startowy gry.
-   Wstep.pokaz({po, koniec, od}) – pięć krótkich ekranów dla nowego gracza (woła go PK.plansza z pierwsze-kroki.js):
-     1. od razu pytanie, 2. jakie są gry, 3. Codzienne, 4. Podbój Polski, 5. gdzie co jest w menu.
+   Wstep.pokaz({po, koniec, od}) – ekrany dla nowego gracza (woła go PK.plansza z pierwsze-kroki.js):
+     1. pytanie, 2. gry, 3. Codzienne, 4. Podbój Polski, 5. Karty, 6. OVR, 7. menu.
      Ponownie: Profil → „Jak grać” (index.html?wstep=1). po(): co zrobić po ostatnim ekranie albo „Pomiń”.
    Wstep.start() – ekran startowy dla gracza, który już grał: raz na wejście do aplikacji (PK.plansza pilnuje, kiedy).
      Graj dalej, najpierw przegląd gier, potem Codzienne, nowy tryb Podbój Polski (zasady rozwijane) i mapa menu.
@@ -91,6 +91,50 @@ window.Wstep=(function(){
 }
 @media (max-width:359px){#wstep .ws-gry{grid-template-columns:1fr}#wstep .st-gora h1{font-size:17px}#wstep .st-gora img{width:34px;height:34px}#wstep .ws-pom{padding:0 6px}}
 @media (max-height:640px){#wstep .ws-kula{height:92px}#wstep .ws-kula .pb-kula{width:86px;height:92px}#wstep .ws-srodek{gap:10px}#wstep .ws-karta{padding:14px 16px;min-height:416px}#wstep h1{font-size:21px}}
+
+/* Kolekcja i OVR – pokaz edukacyjny, bez naliczania nagród. */
+#wstep.ws-kolekcja .ws-kula{height:88px}#wstep.ws-kolekcja .ws-kula .pb-kula{width:82px;height:88px}
+#wstep .ws-info{font-size:13px;font-weight:600;color:#68553b;line-height:1.35;margin-top:8px}
+#wstep .ws-demo{position:relative;margin:12px 0 10px;padding:13px 10px;border:2px solid #3A2A14;border-radius:16px;background:#F3E6C4;overflow:hidden}
+#wstep .ws-demo .ws-demo-scena{display:flex;align-items:center;justify-content:center;gap:12px;min-height:110px}
+#wstep .ws-demo-karta{position:relative;display:grid;place-items:center;gap:2px;width:98px;height:124px;padding:6px;border:3px solid #3A2A14;border-radius:14px;background:#FFF6E0;box-shadow:0 4px 0 #3A2A14;text-align:center;flex:none}
+#wstep .ws-demo-karta b{font:400 29px/.95 Bungee,BungeeZ,Rubik,sans-serif}
+#wstep .ws-demo-karta small{font-size:10px;font-weight:900}#wstep .ws-demo-karta span{font-size:28px;line-height:1}
+#wstep .ws-demo-karta.ws-paczka{background:#F5B82E;border-radius:10px}
+#wstep .ws-demo-karta.ws-demo-in{animation:wsKarta .56s cubic-bezier(.2,.8,.25,1.3) both}
+@keyframes wsKarta{0%{transform:translateY(12px) rotateY(-70deg);opacity:.2}70%{transform:translateY(-5px) rotate(3deg)}100%{transform:none;opacity:1}}
+#wstep .ws-demo-znak{font-size:24px;flex:none;font-weight:900}
+#wstep .ws-demo-wybierz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 4px}
+#wstep .ws-demo-wybierz button,#wstep .ws-grupa button,#wstep .ws-ulepsz{min-height:44px;background:white;border:2px solid #3A2A14;border-radius:10px;font-size:12px;font-weight:800;line-height:1.2;padding:7px 4px}
+#wstep .ws-demo-wybierz button[aria-pressed=true],#wstep .ws-grupa button[aria-pressed=true]{background:#F5B82E;box-shadow:0 2px 0 #3A2A14}
+#wstep .ws-demo-wybierz button span{display:block;font-size:20px;margin-bottom:3px}
+#wstep .ws-demo-opis{min-height:38px;margin-top:8px!important;font-size:13px!important;font-weight:700!important}
+#wstep .ws-rzad{display:grid;gap:5px;margin:10px 0;text-align:left}
+#wstep .ws-rzad>div{display:grid;grid-template-columns:12px minmax(0,1fr) 24px;align-items:center;gap:7px;padding:6px 8px;background:#fff;border:1px solid #D8C6A0;border-radius:9px}
+#wstep .ws-rzad i{display:block;width:12px;height:28px;border-radius:4px;background:var(--kolor)}
+#wstep .ws-rzad b,#wstep .ws-rzad small{display:block}#wstep .ws-rzad b{font-size:13px}#wstep .ws-rzad small{font-size:11.5px;line-height:1.2}#wstep .ws-rzad strong{font:400 16px Bungee,BungeeZ,Rubik,sans-serif;text-align:right}
+#wstep .ws-grupa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#wstep .ws-grupa button{font-size:14px;min-height:46px}
+#wstep .ws-wagi{display:grid;gap:4px;text-align:left}
+#wstep .ws-waga{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 7px;background:#fff;border:1px solid #D8C6A0;border-radius:9px;font-size:12px}
+#wstep .ws-waga>span:first-child{font-size:17px;text-align:center}
+#wstep .ws-waga b{font-size:13px;display:block;font-weight:800}
+#wstep .ws-waga small{display:block;color:#55462e;font-size:11px}
+#wstep .ws-waga strong{font-size:13px;text-align:right}
+#wstep .ws-waga .ws-waga-tor{height:5px;border-radius:4px;background:#E9DBB9;display:block;margin-top:4px}
+#wstep .ws-waga .ws-waga-tor i{display:block;height:100%;width:var(--w);background:#528D52;border-radius:4px;transform-origin:left;animation:wsWaga .4s ease-out both}
+#wstep .ws-waga.wstrzymana{background:#F3E6C4}#wstep .ws-waga.wstrzymana .ws-waga-tor i{background:#BCA887}
+@keyframes wsWaga{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#wstep .ws-upgrade{display:grid;grid-template-columns:1fr auto 1fr;gap:7px;align-items:center;margin:10px 0;padding:10px;background:#F3E6C4;border:2px solid #3A2A14;border-radius:13px}
+#wstep .ws-upgrade small,#wstep .ws-upgrade b{display:block}#wstep .ws-upgrade b{font:400 26px Bungee,BungeeZ,Rubik,sans-serif}#wstep .ws-upgrade small{font-size:11px}
+#wstep .ws-upgrade .ws-up-bonus{font-weight:900;color:#287343}
+#wstep .ws-ulepsz{grid-column:1/-1;background:#F5B82E;font-size:14px}
+#wstep .ws-upgrade.ws-up-on .ws-up-now{animation:wsKarta .45s ease-out both;color:#287343}
+#wstep .st-karty .ws-demo-karta{margin:auto}
+#wstep .st-karty .ws-demo-scena{min-height:100px;margin:10px 0;display:flex;justify-content:center;align-items:center;gap:14px}
+#wstep .st-karty .ws-demo-karta{height:104px;width:85px}
+#wstep .st-karty .st-wiecej{width:100%;box-sizing:border-box}
+
 @media (prefers-reduced-motion:reduce){#wstep *{animation:none!important;transition:none!important}}`;
  const DOBRA="Gdynia",MIASTA=["Kraków","Gdynia","Łódź"];
  // gry: [zrzut z podglad/, nazwa, jednym zdaniem, adres, wysokość kadru]
@@ -165,19 +209,84 @@ window.Wstep=(function(){
   .map(m=>'<div><i aria-hidden="true">'+ikona(m[0])+'</i><span><b>'+m[1]+'</b>'+m[2]+'</span></div>').join("")+'</div>';
  let box=null,nr=0,opcje={},reszta=[];
  const q=s=>box.querySelector(s);
- const kula=mina=>{const e=q(".ws-kula");if(e)e.innerHTML=window.PB?PB.svg(mina):"";};
+ const kula=mina=>{
+  const e=q(".ws-kula");if(!e)return;e.innerHTML=window.PB?PB.svg(mina):"";
+  if(window.clearTimeout)window.clearTimeout(e._mrugTimer);
+  const token=e._mrugToken=(e._mrugToken||0)+1;
+  const stop=()=>!box||q(".ws-kula")!==e||token!==e._mrugToken||matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mrug=()=>{if(stop())return;if(document.hidden){e._mrugTimer=window.setTimeout(mrug,4500);return;}e.innerHTML=PB.svg("blink");e._mrugTimer=window.setTimeout(()=>{if(!box||q(".ws-kula")!==e||token!==e._mrugToken)return;e.innerHTML=PB.svg(mina);if(!stop())e._mrugTimer=window.setTimeout(mrug,5100);},150);};
+  if(window.PB&&window.setTimeout&&!stop())e._mrugTimer=window.setTimeout(mrug,3600);
+ };
+
+ // Karty: pokaz na fikcyjnej karcie. Nie wywołuje zdobywania, zakupu ani otwierania paczek.
+ const PRZYKLAD=72, RZADKOSC=[
+  ["zwykla","Zwykła","#C9B997","Bez podium rekordów"],["srebro","Srebrna","#B6C5CE","2.–3. miejsce w województwie"],
+  ["zloto","Złota","#F5B82E","1. miejsce w województwie"],["diament","Diamentowa","#81D4ED","2.–3. miejsce w Polsce"],["legenda","Legendarna","#CC96E6","1. miejsce w Polsce"]];
+ const FRAGMENTY={zwykla:3,srebro:4,zloto:5,diament:6,legenda:7};
+ const RYSUNKI={ludnosc:"👥",gestosc:"🏘️",saldo_migracji:"🚚",przyrost_naturalny:"🌱",pit_na_mieszk:"💰",bezrobocie_proc:"💼",firmy_na_1000:"🏭",zadluzenie_na_mieszk:"📉",mieszkanie_m2_os:"🏠",obciazenie_demograficzne:"👵",lesistosc_proc:"🌳",drogi_na_100km2:"🛣️",szkoly_na_1000:"🎓"};
+ let modelDane=null,modelObietnica=null,grupaOvr="miasto";
+ const em=(z)=>'<span aria-hidden="true">'+z+'</span>';
+ const demoKarta=(z,n,klasa="")=>'<div class="ws-demo-karta '+klasa+'"><small>PRZYKŁAD</small><span aria-hidden="true">'+z+'</span><b>'+n+'</b></div>';
+ const rzadkosc=()=>'<div class="ws-rzad">'+RZADKOSC.map(([k,n,c,opis])=>'<div style="--kolor:'+c+'"><i aria-hidden="true"></i><div><b>'+n+'</b><small>'+opis+'</small></div><strong>'+((window.Karty?.PROGI||FRAGMENTY)[k])+'</strong></div>').join("")+'</div>';
+ function kartyWstep(){return '<h1 tabindex="-1">Karty gmin</h1><p>Zbieraj prawdziwe polskie gminy w albumie. Zobacz, jak można zdobyć kartę.</p>'
+  +'<div class="ws-demo"><div class="ws-demo-scena" aria-hidden="true">'+demoKarta("🗺️","?", "ws-paczka")+'<span class="ws-demo-znak">→</span>'+demoKarta("🏘️",PRZYKLAD)+'</div>'
+  +'<div class="ws-demo-wybierz" aria-label="Wypróbuj zdobywanie kart">'+[["kontur","🗺️","Kontur"],["fragment","🧩","Fragmenty"],["paczka","🎁","Paczka"]].map(([k,e,n])=>'<button type="button" data-demo-karty="'+k+'" aria-pressed="false">'+em(e)+n+'</button>').join("")+'</div><p class="ws-demo-opis" role="status">To tylko pokaz – nie zmienia Twojej kolekcji.</p></div>'
+  +'<p><b>Rzadkość karty</b> zależy od rekordów (najwyższe lub najniższe wartości), nie od OVR.</p>'+rzadkosc()+'<p class="ws-info">Liczba po prawej to fragmenty potrzebne do pełnej karty. Nie ma brązowych kart – są brązowe paczki.</p>';}
+ function pokazDemo(typ){
+  const scene=q(".ws-demo-scena"),opis=q(".ws-demo-opis");if(!scene||!opis)return;
+  const dane=typ==="kontur"?["🗺️","✔","🏘️",PRZYKLAD,"proud","Trafiony kontur gminy = od razu pełna karta." ]:typ==="fragment"?["🧩","3/3","🏘️",PRZYKLAD,"happy","Poprawne odpowiedzi o tej samej gminie dają fragmenty. Zwykła potrzebuje 3, legendarna 7."]:["🎁","25","🃏","2–7","delight","Za 25 żetonów otwierasz paczkę z 2–7 kartami. Nagrody za ukończone zadania też dają paczki; album oddaje 2 żetony za duplikat."];
+  scene.innerHTML=demoKarta(dane[0],dane[1],"ws-paczka")+'<span class="ws-demo-znak">→</span>'+demoKarta(dane[2],dane[3],"ws-demo-in");
+  opis.textContent=dane[5];
+  box.querySelectorAll("[data-demo-karty]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.demoKarty===typ)));
+  kula(dane[4]);
+ }
+ // Wagi i kierunki pochodzą z jednego modelu obliczeniowego, nie z ręcznie powielonej tabeli.
+ function wagiModel(model,gr,dane){
+  if(!model)return [];
+  const z=dane?.g?.filter(g=>g.grupa===gr),paused=dane?.meta?.wstrzymane||[];
+  return model.STATY.filter(s=>s[gr]>0).map(s=>{
+   const pokrycie=z?.length?z.filter(g=>Number.isFinite(g[s.k])).length/z.length:null;
+   return {k:s.k,n:s.n,w:s[gr],kier:model.kier(s,gr),wstrzymana:paused.includes(s.k)||(pokrycie!==null&&pokrycie<.8),pokrycie};
+  }).sort((a,b)=>b.w-a.w);
+ }
+ function rysWagi(){
+  if(!box)return;const el=q(".ws-wagi"),status=q(".ws-ovr-status");if(!el||!status)return;
+  const rows=wagiModel(window.KartyModel,grupaOvr,modelDane);
+  el.innerHTML=rows.map(s=>'<div class="ws-waga'+(s.wstrzymana?' wstrzymana':'')+'">'+em(RYSUNKI[s.k]||"📊")+'<div><b>'+s.n+'</b><small>'+(s.kier==="o"?"↓ mniej = więcej punktów":"↑ więcej = więcej punktów")+'</small><span class="ws-waga-tor" aria-hidden="true"><i style="--w:'+(s.wstrzymana?0:s.w*50)+'%"></i></span></div><strong>'+(s.wstrzymana?"wstrzymany":s.w.toLocaleString("pl-PL")+'×')+'</strong></div>').join("");
+  status.textContent=modelDane?"Wagi tej edycji. Wstrzymane wskaźniki i te z pokryciem poniżej 80% grupy nie liczą się do OVR.":rows.length?"Wagi modelu. Aktualny status danych może być jeszcze niedostępny.":"Model OVR chwilowo niedostępny; sprawdź szczegóły karty w albumie.";
+ }
+ function aktualizujWagi(){
+  rysWagi();
+  if(modelDane||!window.Karty?.zaladuj)return;
+  if(!modelObietnica)modelObietnica=Promise.resolve().then(()=>window.Karty.dane?.()||window.Karty.zaladuj()).then(d=>{modelDane=d;}).catch(()=>{}).finally(()=>{modelObietnica=null;});
+  modelObietnica.then(rysWagi);
+ }
+ function ovrWstep(){return '<h1 tabindex="-1">Co znaczy OVR?</h1><p>OVR to ocena w grze na podstawie danych GUS, a nie urzędowa ocena gminy. Miasta (także MNP i miejsko-wiejskie) i wsie mają osobne rankingi.</p>'
+  +'<div class="ws-grupa" aria-label="Wybierz grupę gmin"><button type="button" data-grupa-ovr="miasto" aria-pressed="'+(grupaOvr==="miasto")+'">🏙️ Miasta</button><button type="button" data-grupa-ovr="wies" aria-pressed="'+(grupaOvr==="wies")+'">🌳 Wsie</button></div><div class="ws-wagi" aria-label="Wskaźniki i wagi OVR"></div><p class="ws-info ws-ovr-status" role="status"></p>'
+  +'<p class="ws-info">Każdy wskaźnik dostaje 40–94 za pozycję w grupie. Waga 2× oznacza dwukrotny udział w średniej, nie +2 OVR. Średnia ważona ocen trafia do rankingu 40–94: to bazowe OVR. Brak aktywnego wskaźnika w pojedynczej gminie otrzymuje neutralne 65; do bazowego OVR potrzeba danych dla co najmniej 75% aktywnych wag. PIT/os. oznacza dochód gminy z PIT na mieszkańca, nie wynagrodzenie. Powierzchnia, odległość do stolicy, wodociągi i kanalizacja nie liczą się do OVR.</p>'
+  +'<div class="ws-upgrade"><div><small>OVR bazowe</small><b>'+PRZYKLAD+'</b></div><div class="ws-up-bonus">+0</div><div><small>Twoja karta</small><b class="ws-up-now">'+PRZYKLAD+'</b></div><button class="ws-ulepsz" type="button" data-demo-ulepsz>✨ Pokaż pełne ulepszenie</button></div>'
+  +'<p class="ws-info">+1 za każde 10 poprawnych konturów tej gminy (do +4) i +1 za zebranie wszystkich gmin swojego powiatu (nie dotyczy MNP). Premia zwiększa OVR i oceny wskaźników, maksymalnie do 99. Pełne +5 daje hologram. Przykład nie przyznaje bonusu.</p><details class="st-zas"><summary>⚔️ OVR w Karcie w ciemno</summary><p class="ws-info">Wygrywa wyższa ocena wylosowanego wskaźnika. Przy równej ocenie rozstrzyga OVR. W trybie równym nie ma premii kolekcji. Opcja rekordów daje +5 tylko do ocen rekordowych wskaźników (limit 99), nie do OVR.</p></details>';}
+ function pokazUlepszenie(){
+  const p=q(".ws-upgrade");if(!p)return;const on=!p.classList.contains("ws-up-on");
+  p.classList.toggle("ws-up-on",on);q(".ws-up-now").textContent=String(on?Math.min(99,PRZYKLAD+5):PRZYKLAD);q(".ws-up-bonus").textContent=on?"+5":" +0";
+  q("[data-demo-ulepsz]").textContent=on?"↺ Cofnij pokaz":"✨ Pokaż pełne ulepszenie";kula(on?"delight":"thinking");
+ }
+ function wybierzGrupe(g){if(!["miasto","wies"].includes(g))return;grupaOvr=g;box.querySelectorAll("[data-grupa-ovr]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.grupaOvr===g)));kula(g==="wies"?"curious":"thinking");aktualizujWagi();}
+
  const EKRANY=[
   ()=>{kula("zwykla");return '<h1 tabindex="-1">Które miasto leży nad morzem?</h1><p>Tak się tu gra. Wybierz odpowiedź.</p><div class="ws-odp">'+MIASTA.map(m=>'<button type="button" data-m="'+m+'">'+m+'</button>').join("")+'</div><p class="ws-wynik" role="status"></p>';},
-  ()=>{kula("radosc");return '<h1 tabindex="-1">Jakie są gry</h1><p>Tak wyglądają pytania. Wszystkie gry znajdziesz w zakładce Gry.</p>'+gry(6);},
-  ()=>{kula("radosc");return '<h1 tabindex="-1">Codzienne</h1>'+CODZ_TXT+codz(false);},
-  ()=>{kula("mrugniecie");return '<h1 tabindex="-1">Podbój Polski</h1><p>Osobny tryb: gra z innymi graczami o 380 powiatów.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details>';},
-  ()=>{kula("zwykla");return '<h1 tabindex="-1">Gdzie co jest</h1>'+MENU();}];
+  ()=>{kula("happy");return '<h1 tabindex="-1">Jakie są gry</h1><p>Tak wyglądają pytania. Wszystkie gry znajdziesz w zakładce Gry.</p>'+gry(6);},
+  ()=>{kula("delight");return '<h1 tabindex="-1">Codzienne</h1>'+CODZ_TXT+codz(false);},
+  ()=>{kula("focus");return '<h1 tabindex="-1">Podbój Polski</h1><p>Osobny tryb: gra z innymi graczami o 380 powiatów.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details>';},
+  ()=>{kula("proud");return kartyWstep();},
+  ()=>{kula("thinking");return ovrWstep();},
+  ()=>{kula("wink");return '<h1 tabindex="-1">Gdzie co jest</h1>'+MENU();}];
  function ekran(i){
-  nr=i;const ost=i===EKRANY.length-1;
+  nr=i;const ost=i===EKRANY.length-1;box.classList.toggle("ws-kolekcja",i===4||i===5);
   q(".ws-karta").outerHTML='<div class="ws-karta"></div>';
   q(".ws-karta").innerHTML=EKRANY[i]()+'<div class="ws-dol"><button type="button" class="ws-dalej"'+(i===0?" disabled":"")+'>'+(ost?(opcje.koniec||"Gramy!"):"Dalej")+'</button></div>';
   box.querySelectorAll(".ws-kropki i").forEach((k,n)=>k.classList.toggle("akt",n===i));
-  box.scrollTop=0;q("h1").focus({preventScroll:true});ozywPodboj();if(window.Podglad)Podglad.przypnij(box);
+  box.scrollTop=0;q("h1").focus({preventScroll:true});if(i===5)aktualizujWagi();ozywPodboj();if(window.Podglad)Podglad.przypnij(box);
  }
  function odpowiedz(b){
   const ok=b.dataset.m===DOBRA;
@@ -188,7 +297,7 @@ window.Wstep=(function(){
   const d=q(".ws-dalej");d.disabled=false;d.focus({preventScroll:true});
  }
  function zamknij(){
-  if(!box)return;const po=opcje.po;pdCzysc();box.remove();box=null;reszta.forEach(e=>{e.inert=false;});reszta=[];
+  if(!box)return;const po=opcje.po;const e=q(".ws-kula");if(e&&window.clearTimeout)window.clearTimeout(e._mrugTimer);pdCzysc();box.remove();box=null;reszta.forEach(e=>{e.inert=false;});reszta=[];
   document.removeEventListener("keydown",klawisz);if(po)po();
  }
  function klawisz(e){if(e.key==="Escape")zamknij();}
@@ -204,11 +313,11 @@ window.Wstep=(function(){
   otworz("Jak grać");
   box.innerHTML='<button type="button" class="ws-pom">Pomiń</button><div class="ws-srodek"><div class="ws-kula"></div><div class="ws-karta"></div><div class="ws-kropki" aria-hidden="true">'+EKRANY.map(()=>"<i></i>").join("")+'</div></div>';
   box.addEventListener("click",e=>{
-   const m=e.target.closest("[data-m]");
-   if(m)odpowiedz(m);else if(e.target.closest(".ws-pom"))zamknij();
+   const m=e.target.closest("[data-m]"),demo=e.target.closest("[data-demo-karty]"),gr=e.target.closest("[data-grupa-ovr]");
+   if(demo)pokazDemo(demo.dataset.demoKarty);else if(gr)wybierzGrupe(gr.dataset.grupaOvr);else if(e.target.closest("[data-demo-ulepsz]"))pokazUlepszenie();else if(m)odpowiedz(m);else if(e.target.closest(".ws-pom"))zamknij();
    else if(e.target.closest(".ws-dalej"))nr===EKRANY.length-1?zamknij():ekran(nr+1);
   });
-  ekran(opcje.od||0);
+  ekran(Number.isInteger(opcje.od)&&opcje.od>=0&&opcje.od<EKRANY.length?opcje.od:0);
  }
  // ekran startowy: jakie są gry, co dziś zagrać, dopiero potem Podbój i mapa menu
  function start(o){
@@ -219,15 +328,17 @@ window.Wstep=(function(){
    +'<button type="button" class="ws-dalej st-graj" data-graj>Graj dalej</button>'
    +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Na obrazkach są prawdziwe pytania.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry</a></section>'
    +'<section class="st-pole st-cdz"><h2>Codzienne</h2>'+CODZ_TXT+codz(true)+'<a class="st-wiecej" href="codzienne.html">Wszystkie zagadki dnia</a></section>'
+   +'<section class="st-pole st-karty"><h2>Karty gmin</h2><p>Rozpoznaj kontur, zbieraj fragmenty i paczki. Poznaj OVR z danych GUS i ulepszaj zdobytą kolekcję.</p><div class="ws-demo-scena" aria-hidden="true">'+demoKarta("🏘️",PRZYKLAD)+'<span class="ws-demo-znak">+5 →</span>'+demoKarta("✨",PRZYKLAD+5)+'</div><p class="ws-info">Przykład: pełne ulepszenie daje +5 (limit 99).</p><a class="st-wiecej" href="karty.html">Otwórz album</a><button type="button" class="st-wiecej" data-karty-jak>Jak działają karty i OVR?</button></section>'
    +'<section class="st-pole st-pd"><span class="st-nowy">Nowy tryb</span><h2>Podbój Polski</h2><p>Zdobywaj powiaty na mapie i broń ich przed innymi graczami.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details><a class="ws-dalej" href="podboj.html">Graj w Podbój</a></section>'
    +'<section class="st-pole"><h2>Gdzie co jest</h2>'+MENU()+'</section>'
    +'<button type="button" class="st-jak" data-jak>Jak grać, od początku</button></div>';
   kula("radosc");ozywPodboj();if(window.Podglad)Podglad.przypnij(box);
   box.addEventListener("click",e=>{
    if(e.target.closest(".ws-pom,[data-graj]"))zamknij();
+   else if(e.target.closest("[data-karty-jak]")){zamknij();pokaz({od:4,koniec:"Wracam do gry"});}
    else if(e.target.closest("[data-jak]")){zamknij();pokaz({koniec:"Wracam do gry"});}
   });
   q("[data-graj]").focus({preventScroll:true});
  }
- return {pokaz,start};
+ return {pokaz,start,wagiModel};
 })();

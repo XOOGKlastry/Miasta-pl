@@ -187,7 +187,7 @@ body.sezon2 .plansza-pasek{background:#55507a}
 <script src="pierwsze-kroki.js?v=4"></script>
 <script src="polandball.js?v=7"></script>
 <script src="podglad.js?v=1"></script>
-<script src="wstep.js?v=7"></script>
+<script src="wstep.js?v=8"></script>
 <script src="krainy.js?v=5"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -492,7 +492,7 @@ fetch("woj-lekkie.json?v=1").then(r=>r.json()).then(gj=>{
 window.addEventListener("resize",()=>{clearTimeout(window._r);window._r=setTimeout(start,200);});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 </script>
-<script src="karty.js?v=36"></script>
+<script src="karty.js?v=37"></script>
 <script>setTimeout(()=>{Karty.liczbaNowych().then(n=>{const e=document.getElementById("kolNowe");if(e&&n>0){e.textContent=n>99?"99+":n;e.classList.remove("hidden");}}).catch(()=>{});},1500);</script>
 <script src="naglowek.js?v=6"></script>
 <script>

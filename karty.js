@@ -389,7 +389,7 @@ window.Karty=(function(){
      +(o.rowna?'': '<label>Powiat '+u.count+'/'+u.total+' <progress value="'+u.count+'" max="'+Math.max(1,u.total)+'"></progress></label><label>Kontury '+Math.min(40,u.hits)+'/40 <progress value="'+Math.min(40,u.hits)+'" max="40"></progress></label>')
      +(records||'')
      +(years.length?'<p>Zachowane odznaczenia: '+years.map(esc).join(', ')+'</p>':'')
-     +'<small>Forma: brak porównywalnych danych wieloletnich. PIT/os. to dochód gminy z PIT na mieszkańca, nie pensja. Szkoły publiczne: oczekiwanie na pełne źródło, waga wstrzymana. Zestaw GUS '+esc(DANE.edycja)+'.</small>'
+     +'<small>Forma: brak porównywalnych danych wieloletnich. PIT/os. to dochód gminy z PIT na mieszkańca, nie pensja. Zestaw GUS '+esc(DANE.edycja)+'. '+esc(DANE.meta.szkoly_status||'')+((DANE.meta.wstrzymane||[]).length?' Wstrzymane w OVR: '+esc((DANE.meta.wstrzymane||[]).map(k=>STATY.find(s=>s.k===k)?.n||k).join(', '))+'.':'')+'</small>'
      +(u.bonus===5?'<button type="button" data-tilt>✦ Włącz połysk przy przechylaniu</button>':'')+'</div>';
   }
   function dlaczego(g){

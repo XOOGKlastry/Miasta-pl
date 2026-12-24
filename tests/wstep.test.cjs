@@ -31,3 +31,49 @@ test('ekran startowy: najpierw gry, potem Codzienne, a Podbój dopiero później
  assert.ok(i('data-graj>')<i('st-gry"')&&i('st-gry"')<i('st-cdz"')&&i('st-cdz"')<i('st-pd"')&&i('st-pd"')<i('Gdzie co jest'));assert.match(st,/Nowy tryb/);
  const e=s.slice(s.indexOf('const EKRANY='));assert.ok(e.indexOf('Jakie są gry</h1>')>0&&e.indexOf('Jakie są gry</h1>')<e.indexOf('>Codzienne</h1>')&&e.indexOf('>Codzienne</h1>')<e.indexOf('Podbój Polski</h1>'));
 });
+test('wagi przewodnika są odwzorowaniem aktualnego modelu OVR i pokrycia edycji',()=>{
+ const ctx={window:{},document:{addEventListener(){}}};vm.createContext(ctx);
+ vm.runInContext(czytaj('karty.js'),ctx);vm.runInContext(czytaj('wstep.js'),ctx);
+ const Model=ctx.window.KartyModel,{wagiModel}=ctx.window.Wstep;
+ const b=JSON.parse(czytaj('baza.json')),meta=JSON.parse(czytaj('karty-dane.json'));
+ const g=b.gminy.filter(x=>/[123]$/.test(x.k)).map(x=>({...x,...meta.gminy[x.k],woj:x.k.slice(0,2)}));
+ Model.calculate(g,meta.rok,meta.wstrzymane);
+ for(const gr of ['miasto','wies']){
+  const rows=wagiModel(Model,gr,{g,meta});
+  assert.equal(rows.length,Model.STATY.filter(x=>x[gr]>0).length);
+  for(const s of rows){const stat=Model.STATY.find(x=>x.k===s.k);assert.equal(s.w,stat[gr]);assert.equal(s.kier,Model.kier(stat,gr));}
+  assert.equal(rows.find(s=>s.k==='ludnosc').kier,gr==='miasto'?'r':'o');
+  assert.equal(rows.some(s=>s.k==='kanalizacja_proc'),false);
+ }
+ const w=wagiModel(Model,'wies',{g,meta}),m=wagiModel(Model,'miasto',{g,meta});
+ assert.equal(w.find(s=>s.k==='szkoly_na_1000').wstrzymana,false);
+ assert.equal(m.find(s=>s.k==='zadluzenie_na_mieszk').wstrzymana,true);
+ const few=[{grupa:'wies',ludnosc:100},{grupa:'wies'}];
+ assert.equal(wagiModel(Model,'wies',{g:few,meta:{}}).find(s=>s.k==='ludnosc').wstrzymana,true);
+ assert.match(czytaj('karty.js'),/DANE.meta.szkoly_status/);
+ assert.doesNotMatch(czytaj('karty.js'),/Szkoły publiczne: oczekiwanie/);
+});
+test('rzeczywisty handler wstępu: demonstracja kart, zmiana grupy OVR i premia bez zapisu nagród',async()=>{
+ let reduce=true,timerId=0;const timers=new Map(),nodes=new Map(),clicks={},calls=[],ctx={window:{},matchMedia:()=>({matches:reduce}),setTimeout,clearTimeout,document:{}};
+ function n(sel){if(!nodes.has(sel)){const st=new Set();nodes.set(sel,{innerHTML:'',textContent:'',attrs:{},classList:{add(x){st.add(x)},contains(x){return st.has(x)},toggle(x,on){if(on===undefined)on=!st.has(x);on?st.add(x):st.delete(x);return on}},setAttribute(k,v){this.attrs[k]=v},focus(){},scrollTop:0});}return nodes.get(sel);}
+ const demoButtons=['kontur','fragment','paczka'].map(s=>Object.assign(n('demo:'+s),{dataset:{demoKarty:s}}));
+ const groupButtons=['miasto','wies'].map(s=>Object.assign(n('gr:'+s),{dataset:{grupaOvr:s}}));
+ const root={...n('root'),querySelector:s=>s==='[data-pd]'?null:n(s),querySelectorAll:s=>s==='[data-demo-karty]'?demoButtons:s==='[data-grupa-ovr]'?groupButtons:[],addEventListener(k,f){clicks[k]=f},remove(){}};
+ ctx.document={getElementById:()=>null,createElement:t=>t==='section'?root:{},head:{appendChild(){}},body:{children:[],appendChild(){}},addEventListener(){},removeEventListener(){},querySelector:()=>null};
+ vm.createContext(ctx);vm.runInContext(czytaj('karty.js'),ctx);
+ ctx.window.setTimeout=(f,ms)=>{timers.set(++timerId,{f,ms});return timerId};ctx.window.clearTimeout=k=>timers.delete(k);
+ ctx.PB=ctx.window.PB={styl(){},svg:s=>{calls.push(s);return '<svg></svg>'}};
+ // Stub only the data load, not the real screen/click handlers. No reward APIs are used.
+ ctx.window.Karty={PROGI:{zwykla:3,srebro:4,zloto:5,diament:6,legenda:7},dane:()=>null,zaladuj:async()=>({g:[{grupa:'miasto',ludnosc:100},{grupa:'wies',ludnosc:20}],meta:{wstrzymane:['zadluzenie_na_mieszk']}})};
+ vm.runInContext(czytaj('wstep.js'),ctx);
+ ctx.window.Wstep.pokaz({od:4});assert.match(n('.ws-karta').innerHTML,/Karty gmin/);
+ function click(sel,el={}){clicks.click({target:{closest:s=>s===sel?el:null}})}
+ reduce=false;click('[data-demo-karty]',demoButtons[0]);assert.match(n('.ws-demo-opis').textContent,/od razu pełna karta/);assert.equal(demoButtons[0].attrs['aria-pressed'],'true');assert.equal(calls.at(-1),'proud');const run=ms=>{const [key,x]=[...timers].find(([,x])=>x.ms===ms);timers.delete(key);x.f()};run(3600);assert.equal(calls.at(-1),'blink');run(150);assert.equal(calls.at(-1),'proud');
+ click('[data-demo-karty]',demoButtons[2]);assert.match(n('.ws-demo-opis').textContent,/25 żetonów/);assert.equal(calls.at(-1),'delight');
+ click('.ws-dalej');assert.match(n('.ws-karta').innerHTML,/Co znaczy OVR/);assert.match(n('.ws-wagi').innerHTML,/Zarobki/);
+ click('[data-grupa-ovr]',groupButtons[1]);assert.match(n('.ws-wagi').innerHTML,/Lesistość/);assert.doesNotMatch(n('.ws-wagi').innerHTML,/Zarobki/);
+ click('[data-demo-ulepsz]');assert.equal(n('.ws-up-now').textContent,'77');assert.equal(n('.ws-up-bonus').textContent,'+5');
+ click('[data-demo-ulepsz]');assert.equal(n('.ws-up-now').textContent,'72');
+ await new Promise(r=>setImmediate(r));
+ assert.match(n('.ws-ovr-status').textContent,/Wagi tej edycji/);
+});
