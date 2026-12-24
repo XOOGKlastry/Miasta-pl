@@ -101,7 +101,14 @@
   empty.querySelector("button").addEventListener("click",()=>{input.value="";change("all");input.focus();});
   // back/forward cache może przywrócić kartę po otwarciu gry
   glob.addEventListener("pageshow",()=>{try{const v=localStorage.getItem(KEY);if(v!==null)state=read(v);}catch(e){}rows.forEach(setStar);render();});
-  panel.hidden=false;if(view){input.value=view.query;change(view.mode);const row=rows.find(r=>r.key===view.key&&!r.cell.hidden);if(row){requestAnimationFrame(()=>{row.cell.querySelector("a")?.focus({preventScroll:true});row.cell.scrollIntoView({block:"nearest",behavior:"instant"});});}}else render();
+  panel.hidden=false;if(view){input.value=view.query;change(view.mode);const row=rows.find(r=>r.key===view.key&&!r.cell.hidden);if(row){
+    // start.js odsłania główną część dopiero po DOMContentLoaded; wcześniej focus nie działa.
+    const root=document.documentElement,focus=()=>requestAnimationFrame(()=>{
+     if(row.cell.hidden||!row.cell.isConnected||!["BODY","HTML"].includes(document.activeElement?.tagName))return;
+     row.cell.querySelector("a")?.focus({preventScroll:true});row.cell.scrollIntoView({block:"nearest",behavior:"instant"});
+    });
+    if(root.classList.contains("zp-start")){const observer=new MutationObserver(()=>{if(!root.classList.contains("zp-start")){observer.disconnect();focus();}});observer.observe(root,{attributes:true,attributeFilter:["class"]});}else focus();
+   }}else render();
  }
  const API={GRY,norm,read,favorite,recent,matches,MAX_RECENT,readView};
  if(typeof module!=="undefined")module.exports=API;
