@@ -1,5 +1,5 @@
 /* Mikroruch gry (style: ruch.css), tylko dla myszy:
-   1. przycisk lekko idzie za kursorem i sprężynuje z powrotem (jak w mapapolski.com),
+   1. przycisk lekko idzie za kursorem i sprężynuje z powrotem (jak w polskiatlas.pl),
    2. PolandBall patrzy na kursor, a po najechaniu podskakuje,
    3. karty w albumie przechylają się w stronę kursora.
    Jedna pętla, która staje, gdy nic się nie rusza. „Ogranicz animacje” wyłącza całość. */

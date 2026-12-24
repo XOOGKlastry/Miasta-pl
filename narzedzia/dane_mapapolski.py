@@ -1,4 +1,4 @@
-"""Wybrane wskaźniki gmin z mapapolski.com do gry: zapisuje mapa-dane.json.
+"""Wybrane wskaźniki gmin z polskiatlas.pl do gry: zapisuje mapa-dane.json.
 
 Uruchom z katalogu repo:
   python narzedzia/dane_mapapolski.py                      (pobiera opublikowane pliki mapy)
@@ -88,7 +88,7 @@ def zbuduj(pliki: list[dict], kody: list[str]) -> dict:
             raise ValueError(f"Wskaźnik {w['k']} prawie się nie zmienia")
         rok = max(dane[k][1] for k in kody if k in dane)
         opisy.append({**w, "rok": rok, "zrodlo": zmienna.get("source") or zrodlo or "GUS BDL", "v": wartosci})
-    return {"wersja": 1, "zbudowano": datetime.date.today().isoformat(), "skad": "mapapolski.com",
+    return {"wersja": 1, "zbudowano": datetime.date.today().isoformat(), "skad": "polskiatlas.pl",
             "dzialy": DZIALY, "gminy": kody, "wskazniki": opisy}
 
 

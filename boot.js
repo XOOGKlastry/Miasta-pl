@@ -1,4 +1,4 @@
-/* PolskoZnawca boot: Miasta na czas bez wyboru wielkości, Esri od razu. */
+/* Polski Atlas: The Game boot: Miasta na czas bez wyboru wielkości, Esri od razu. */
 document.addEventListener("DOMContentLoaded",function(){
   if(/miasta\.html/.test(location.pathname||"")){
     var sc=document.getElementById("scope");

@@ -220,7 +220,7 @@ window.Walka=(()=>{
 
  async function start(){
   styl();
-  document.getElementById('tytul').textContent='⚔️';document.title='Walka na żywo · PolskoZnawca';
+  document.getElementById('tytul').textContent='⚔️';document.title='Walka na żywo · Polski Atlas: The Game';
   if(!ID){ekran('<h2>Brak walki</h2><p>Wyzwij kogoś z rankingu.</p>'+wrocKlocki);return;}
   if(!window.Online||!Online.enabled()){ekran('<h2>Brak połączenia</h2><p>Walki na żywo wymagają internetu.</p>'+wrocKlocki);return;}
   if(!Online.dolaczony()){ekran('<h2>Najpierw ranking</h2><p>Zapisz swój pseudonim w rankingu, żeby walczyć.</p>'+wrocKlocki);return;}

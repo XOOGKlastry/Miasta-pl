@@ -97,7 +97,7 @@ window.Karty=(function(){
   const norm=s=>String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
   const WOJ_KOD={"02":"dolnośląskie","04":"kujawsko-pomorskie","06":"lubelskie","08":"lubuskie","10":"łódzkie","12":"małopolskie","14":"mazowieckie","16":"opolskie","18":"podkarpackie","20":"podlaskie","22":"pomorskie","24":"śląskie","26":"świętokrzyskie","28":"warmińsko-mazurskie","30":"wielkopolskie","32":"zachodniopomorskie"};
 
-  // CIEK: ręczne ciekawostki z panelu admina; FAKTY: nagłówek ciekawostki każdej gminy z mapapolski.com (pełne teksty w fakty/<woj>.json)
+  // CIEK: ręczne ciekawostki z panelu admina; FAKTY: nagłówek ciekawostki każdej gminy z polskiatlas.pl (pełne teksty w fakty/<woj>.json)
   let CIEK={},FAKTY={};const FAKTY_WOJ={};
   const naglowekFaktu=k=>FAKTY[k]||(CIEK[k]&&CIEK[k][0]?CIEK[k][0].t:'');
   async function zaladuj(){
@@ -403,13 +403,13 @@ window.Karty=(function(){
   },true);
   const KULA='<svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="kkKl"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#kkKl)"><rect width="40" height="20" fill="#F4F4F2"/><rect y="20" width="40" height="20" fill="#DC1E35"/></g><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="2.4"/><ellipse cx="14" cy="17" rx="3.4" ry="4.2" fill="#fff" stroke="#3A2A14" stroke-width="1.6"/><ellipse cx="26" cy="17" rx="3.4" ry="4.2" fill="#fff" stroke="#3A2A14" stroke-width="1.6"/><ellipse cx="14.6" cy="17.8" rx="1.9" ry="2.4" fill="#1D140A"/><ellipse cx="26.6" cy="17.8" rx="1.9" ry="2.4" fill="#1D140A"/></svg>';
   function linki(g){
-    return '<div class="kk-linki"><a class="kk-domapy" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/?q='+g.k+'&tab=przeglad"><img src="mapapolski.svg?v=1" alt="" width="22" height="22" style="vertical-align:-6px"> mapapolski.com</a><a href="encyklopedia.html#g'+g.k+'">📊 Dane</a>'+(g.wiki?'<a href="'+g.wiki+'" target="_blank" rel="noopener">📖 Wikipedia</a>':'')+'</div>';
+    return '<div class="kk-linki"><a class="kk-domapy" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/?q='+g.k+'&tab=przeglad"><img src="mapapolski.svg?v=1" alt="" width="22" height="22" style="vertical-align:-6px"> polskiatlas.pl</a><a href="encyklopedia.html#g'+g.k+'">📊 Dane</a>'+(g.wiki?'<a href="'+g.wiki+'" target="_blank" rel="noopener">📖 Wikipedia</a>':'')+'</div>';
   }
   function ciekawostki(k){
     const g=DANE.PO_K[k];if(!g)return;
     const w=k.slice(0,2),przed=document.activeElement;
     const d=document.createElement("div");d.className="kk-ciek";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Ciekawostki: "+g.n);
-    d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><span class="kk-ciek-kula">'+KULA+'</span><div><b>CIEKAWOSTKI</b><small>'+esc(g.n)+'</small></div><button type="button" aria-label="Zamknij">✕</button></div><ol></ol><a class="kk-ciek-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/?q='+k+'&tab=przeglad">Więcej o gminie na mapapolski.com ›</a></div>';
+    d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><span class="kk-ciek-kula">'+KULA+'</span><div><b>CIEKAWOSTKI</b><small>'+esc(g.n)+'</small></div><button type="button" aria-label="Zamknij">✕</button></div><ol></ol><a class="kk-ciek-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/?q='+k+'&tab=przeglad">Więcej o gminie na polskiatlas.pl ›</a></div>';
     const lista=l=>{d.querySelector("ol").innerHTML=l.map(x=>'<li>'+(x.n?'<b>'+esc(x.n)+'</b>':'')+'<p>'+esc(x.t)+'</p>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.etykieta||"Zobacz")+' ›</a>':'')+'</li>').join("");};
     const moje=CIEK[k]||[];lista(moje.length?moje:[{t:FAKTY[k]?"Wczytuję…":"Nie ma jeszcze ciekawostki o tej gminie."}]);
     if(FAKTY[k])(FAKTY_WOJ[w]=FAKTY_WOJ[w]||fetch("fakty/"+w+".json").then(r=>{if(!r.ok)throw Error();return r.json();})).then(f=>lista(moje.concat(f[k]||[])))

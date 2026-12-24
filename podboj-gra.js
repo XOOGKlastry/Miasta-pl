@@ -22,7 +22,7 @@ window.Podboj=(function(){
  }
 
  async function start(){
-  $('tytul').textContent='Podbój Polski';document.title='Podbój Polski · PolskoZnawca';
+  $('tytul').textContent='Podbój Polski';document.title='Podbój Polski · Polski Atlas: The Game';
   if(!S.id||!S.k||!S.seed){ekran('<h2>Brak próby</h2><p>Wybierz powiat na mapie Podboju.</p><a class="big" href="podboj.html">Mapa Podboju</a>');return;}
   const zap=czytaj();
   if(zap&&zap.wynik){pokazKoniec(zap.wynik,zap.res||[]);return;}

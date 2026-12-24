@@ -1,11 +1,11 @@
-/* Wskaźniki gmin z mapapolski.com (plik mapa-dane.json, buduje go narzedzia/dane_mapapolski.py).
+/* Wskaźniki gmin z polskiatlas.pl (plik mapa-dane.json, buduje go narzedzia/dane_mapapolski.py).
    MapaDane.zaladuj()            – wczytuje plik raz, zwraca {wskazniki, dzialy, zbudowano}
    MapaDane.gmina(kod)           – lista {w, v} wskaźników gminy, które mają wartość
    MapaDane.tekst(w, v)          – wartość z jednostką, np. „8 962 zł”
    MapaDane.zrodlo(w)            – krótka nazwa źródła z rokiem, np. „IMGW-PIB, 2025”
    MapaDane.adres(kod)           – adres gminy na mapie */
 (function(root){
-  // jedyne miejsce z adresem mapy: po przeprowadzce na mapapolski.com wystarczy zmienić tę linię
+  // jedyne miejsce z adresem mapy: po przeprowadzce na polskiatlas.pl wystarczy zmienić tę linię
   const MAPA="https://xoogklastry.github.io/plots/mapapolski/";
   let D=null,obiet=null;
   function zaladuj(){

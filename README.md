@@ -1,4 +1,4 @@
-# PolskoZnawca — Cudze chwalicie, a Polskę znacie?
+# Polski Atlas: The Game
 
 Gra o geografii Polski na telefon i komputer (PWA). Statyczne HTML, JS i CSS bez kroku budowania; ranking, pojedynki i Podbój Polski działają na Supabase.
 
@@ -23,7 +23,7 @@ node --test tests/*.test.cjs      # testy, Node 22
 | Karty gmin | `karty.js`, `karty.html`, `karta-w-ciemno.*` |
 | Podbój Polski | `podboj*.js`, `podboj.html`, `supabase/migrations/` |
 | Encyklopedia | `encyklopedia.html`, `baza.json` |
-| Dane z mapapolski.com | `mapa-dane.js`, `mapa-dane.json`, `fakty-karty.json`, `fakty/`, `narzedzia/*_mapapolski.py` |
+| Dane z polskiatlas.pl | `mapa-dane.js`, `mapa-dane.json`, `fakty-karty.json`, `fakty/`, `narzedzia/*_mapapolski.py` |
 | Konto i zapis postępu | `online.js`, `postep.js`, `logowanie.html` |
 | Układ na komputer | `komputer.css` |
 | Przejście mapa ↔ gra | `przejscie.js` (ten sam plik jest w projekcie mapy) |

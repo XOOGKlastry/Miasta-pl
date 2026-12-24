@@ -1,7 +1,7 @@
-/* Przejście między mapapolski.com a grą PolskoZnawca. Ten sam plik jest w obu projektach (gra i mapa).
+/* Przejście między polskiatlas.pl a grą Polski Atlas: The Game. Ten sam plik jest w obu projektach (gra i mapa).
    Gra → mapa: kulka toczy się od klikniętego miejsca i rozpłaszcza w pierwszą warstwę, a już na mapie spadają kolejne warstwy,
-   składają się w znak, wyskakuje nazwa mapapolski.com i logo odlatuje na swoje miejsce na stronie.
-   Mapa → gra: warstwy zwijają się w kulkę, a już w grze wyskakuje napis PolskoZnawca i kulka leci na swoje miejsce.
+   składają się w znak, wyskakuje nazwa polskiatlas.pl i logo odlatuje na swoje miejsce na stronie.
+   Mapa → gra: warstwy zwijają się w kulkę, a już w grze wyskakuje napis Polski Atlas: The Game i kulka leci na swoje miejsce.
    Przejscie.do(adres, {x, y, ruch}) zasłania ekran i przechodzi pod adres; druga strona odsłania się sama.
    Druga część trwa, gdy strona pod spodem się wczytuje. Dlatego ruszają się tylko transform i opacity osobnych elementów:
    liczy je karta graficzna i nie zacinają się, gdy przeglądarka jest zajęta. Stuknięcie pomija animację.
@@ -11,7 +11,7 @@
   const KREM="#F7F6EE",ZIELEN="#7DB36B",MAPA=/\/mapapolski\//.test(root.location.pathname);
   const KULKA='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="pzPr"><circle cx="50" cy="50" r="46"/></clipPath></defs><g clip-path="url(#pzPr)"><rect width="100" height="100" fill="#FFFDF6"/><rect x="-50" y="50" width="200" height="100" fill="#E23B3B"/></g><circle cx="50" cy="50" r="46" fill="none" stroke="#2B1D0E" stroke-width="3.6"/>'
     +[34,66].map(x=>'<ellipse cx="'+x+'" cy="40" rx="9.4" ry="12.4" fill="#fff" stroke="#2B1D0E" stroke-width="3"/><ellipse cx="'+(x+1.6)+'" cy="42.4" rx="5.4" ry="7.2" fill="#1D140A"/><circle cx="'+x+'" cy="39.4" r="2" fill="#fff"/>').join("")+'</svg>';
-  /* ---- znak mapapolski.com w częściach: trzy warstwy i mapa Polski (te same kształty co w logo.svg) ---- */
+  /* ---- znak polskiatlas.pl w częściach: trzy warstwy i mapa Polski (te same kształty co w logo.svg) ---- */
   const ROMB="M16 33.4 47.8 15.7q2.2-1.2 4.4 0L84 33.4q2.6 1.5 0 3L52.2 54.1q-2.2 1.2-4.4 0L16 36.4q-2.6-1.5 0-3Z";
   const svg=t=>'<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" aria-hidden="true">'+t+'</svg>';
   // kremowa obwódka robi odstęp między warstwami, jak w logo
@@ -21,7 +21,7 @@
   const TEREN="M26 35q8-9 16-4t14-4 18 6M31 39q8-7 14-2t14-3 12 4M40 44q6-4 10-1t12-3M41 25q8-5 16-1";
   const POLSKA='<g transform="translate(50 34.8) matrix(.49 .060 -.108 .360 0 0) translate(-50 -50)"><path d="M82.1 26.8 84.3 41.2 80 43.6 86 64.5 75.1 78.9 76.9 84.2 68.5 79 55.6 82 51.9 77.8 49 79.4 45.2 72.9 39.9 72.2 39.2 68.5 34.2 67.2 33.1 70.2 29.2 67.8 29.7 64.6 24.2 63.6 20.8 59.8 14 37.8 16 34.6 14.3 28.6 19.3 25.2 39.7 15.8 46.9 17.8 47.4 20.6 76.6 21.9Z" fill="#FFF9E8"/><path d="M49 76 49.17 73.58 51.28 71.97 54.72 73.07 58.45 72.18 68.39 66.62 70.11 64.28 69.68 59.12 71.15 57.01 70.03 54.43 67.44 53.1 63.35 44.97 57.06 44.72 50.03 41.35 47.23 37.39 43.42 36.19 45.08 33.41 47.72 31.96 49.1 22.6" fill="none" stroke="#386A7C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>';
   // początki liter napisu w logo.svg (320 × 48)
-  const LITERY=[0,29.116,47.416,68.724,87.024,108.46,129.192,137.412,153.792,172.444,180.664,191.668,210.96,231.756].map(x=>60+x*.9806).concat(320);
+  const LITERY=[60.0,86.023,111.471,120.923,140.885,162.65,172.101,194.826,211.335,221.669,244.393,264.509,278.18,304.242,320];
   const ROZSUN=[20,3,-14]; // warstwy rozsunięte przed złożeniem znaku, w setnych wysokości znaku
 
   const el=(css,html)=>{const e=d.createElement("div");e.style.cssText="position:absolute;"+css;if(html)e.innerHTML=html;return e;};
@@ -159,7 +159,7 @@
     const Z=znak(),{k}=Z,nazwa=[];z.append(Z.logo);
     // litery wycięte z logo.svg, każda osobno; leżą pod znakiem, bo wyskakują zza niego
     LITERY.slice(0,-1).forEach((x,i)=>{
-      const l=el("left:"+x*k+"px;top:0;width:"+(LITERY[i+1]-x)*k+"px;height:"+48*k+"px;background:url(logo.svg) "+-x*k+"px 0/"+320*k+"px "+48*k+"px no-repeat;will-change:transform,opacity");
+      const l=el("left:"+x*k+"px;top:0;width:"+(LITERY[i+1]-x)*k+"px;height:"+48*k+"px;background:url(logo.svg?v=2) "+-x*k+"px 0/"+320*k+"px "+48*k+"px no-repeat;will-change:transform,opacity");
       Z.logo.insertBefore(l,Z.s);nazwa.push(l);});
     const sc={cel:celMapy,czekanie:null,
       zagraj(gotowe){
@@ -190,21 +190,23 @@
   }
 
   function scenaGry(z,c){
-    const k=kulka(),rozm=Math.min(root.innerWidth*.066,44),litery=[...("PolskoZnawca")];
-    const n=el("left:0;right:0;top:calc(50% + 84px);text-align:center;white-space:nowrap;font:400 "+rozm+"px/1.2 Bungee,BungeeZ,'Arial Black',Arial,sans-serif;color:#FFF6E0;text-shadow:0 4px 0 #3A2A14,2px 0 0 #3A2A14,-2px 0 0 #3A2A14,0 -2px 0 #3A2A14,0 2px 0 #3A2A14");
-    const l=litery.map(t=>{const s=d.createElement("span");s.textContent=t;s.style.cssText="display:inline-block;will-change:transform,opacity";n.append(s);return s;});
+    const k=kulka(),W=Math.min(root.innerWidth*.68,300),H=W*156/284;
+    const n=el("left:50%;top:50%;width:"+W+"px;height:"+H+"px;margin:"+(-H/2)+"px 0 0 "+(-W/2)+"px;will-change:transform,opacity",
+      '<img src="logo-gry.svg?v=1" alt="" style="width:100%;height:100%;display:block;background:#FFF6E0;border-radius:18px;padding:12px;box-sizing:border-box">');
     z.append(n,k);
     const sc={cel:celGry,czekanie:null,
       zagraj(gotowe){
-        if(c){ruszaj(n,{opacity:[0,1]},{duration:260});setTimeout(gotowe,800);return;}
+        if(c){k.style.opacity="0";ruszaj(n,{opacity:[0,1]},{duration:260});setTimeout(gotowe,800);return;}
         ruszaj(k,[{transform:"none",easing:"ease-out"},{transform:"translateY(9px) scale(1.14,.84)",offset:.16,easing:"cubic-bezier(.2,.6,.4,1)"},{transform:"translateY(-92px) scale(.95,1.06) rotate(-10deg)",offset:.48,easing:"cubic-bezier(.6,0,.8,.5)"},{transform:"translateY(7px) scale(1.12,.86)",offset:.8,easing:"ease-out"},{transform:"none"}],{duration:760});
-        l.forEach((s,i)=>ruszaj(s,[{opacity:0,transform:"translateY(30px) scale(.3)"},{opacity:1,transform:"translateY(-12px) scale(1.12)",offset:.6},{opacity:1,transform:"none"}],{duration:340,delay:240+i*32,easing:"ease-out"}));
+        ruszaj(n,[{opacity:0,transform:"scale(.92)"},{opacity:1,transform:"none"}],{duration:420,delay:550,easing:"ease-out"});
+        ruszaj(k,{opacity:[1,0]},{duration:260,delay:550});
         setTimeout(gotowe,1250);
       },
-      czekaj(){if(!c)sc.czekanie=k.animate([{transform:"translateY(0)"},{transform:"translateY(-16px)"},{transform:"translateY(0)"}],{duration:700,iterations:Infinity,easing:"ease-in-out"});},
+      czekaj(){},
       odlot(cel){
         ruszaj(n,[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(40px) scale(.8)"}],{duration:260,easing:"ease-in"});
-        if(!cel){ruszaj(k,[{transform:"none"},{transform:"scale(0) rotate(200deg)"}],{duration:560,easing:"ease-in"});return;}
+        if(!cel||c)return;
+        ruszaj(k,{opacity:[0,1,1]},{duration:600,offset:[0,.16,1]});
         const r=k.getBoundingClientRect(),sk=cel.r.width/132*(cel.e.tagName==="IMG"?.8:1);
         ruszaj(k,[{transform:"none"},{transform:"translate("+(cel.r.left+cel.r.width/2-r.left-66)+"px,"+(cel.r.top+cel.r.height/2-r.top-66)+"px) scale("+sk+") rotate(360deg)"}],{duration:600,easing:"cubic-bezier(.6,0,.25,1)"});
       }};

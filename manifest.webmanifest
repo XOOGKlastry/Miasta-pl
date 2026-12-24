@@ -1,6 +1,6 @@
 {
-  "name": "PolskoZnawca: Cudze chwalicie, a Polskę znacie?",
-  "short_name": "PolskoZnawca",
+  "name": "Polski Atlas: The Game",
+  "short_name": "Atlas Game",
   "description": "Gry geograficzne o Polsce: z lotu ptaka, mapa, herby, tablice, kluby, rzeki i granice. Grasz sam albo ze znajomymi.",
   "start_url": "./index.html",
   "scope": "./",

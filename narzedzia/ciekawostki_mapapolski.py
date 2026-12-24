@@ -1,4 +1,4 @@
-"""Ciekawostki na karty gmin z danych mapapolski.com.
+"""Ciekawostki na karty gmin z danych polskiatlas.pl.
 
 Z pliku gmina-fakty.json wybiera do 3 ciekawostek na gminę i zapisuje:
   fakty-karty.json    nagłówek najlepszej ciekawostki każdej gminy (wczytywany razem z kartami)

@@ -61,9 +61,9 @@ window.Wstep=(function(){
 /* ekran startowy */
 #wstep.ws-start{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
 #wstep .st{width:min(460px,100%);min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;padding-bottom:6px}
-#wstep .st-gora{display:flex;align-items:center;gap:10px}
-#wstep .st-gora img{width:40px;height:40px;border-radius:11px;border:3px solid #3A2A14}
-#wstep .st-gora h1{margin:0;font-size:22px;flex:1;color:#FFF6E0;text-shadow:0 3px 0 #3A2A14,1.5px 0 0 #3A2A14,-1.5px 0 0 #3A2A14,0 -1.5px 0 #3A2A14}
+#wstep .st-gora{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#FFF6E0;border-radius:12px}
+#wstep .st-gora .pa-game-logo{display:block;width:min(100%,174px);height:auto;object-fit:contain;margin:auto}
+#wstep .st-gora h1{margin:0;flex:1;min-width:0;display:grid;place-items:center}
 #wstep .st-gora .ws-pom{align-self:center}
 #wstep .st-witaj{display:flex;align-items:center;gap:6px}
 #wstep .st-witaj .ws-kula{height:104px}#wstep .st-witaj .ws-kula .pb-kula{width:96px;height:104px}
@@ -89,7 +89,7 @@ window.Wstep=(function(){
  #wstep .st-gry{grid-column:1/-1}#wstep .ws-gry{grid-template-columns:repeat(4,1fr)}
  #wstep .st-pd{grid-row:span 2}
 }
-@media (max-width:359px){#wstep .ws-gry{grid-template-columns:1fr}#wstep .st-gora h1{font-size:17px}#wstep .st-gora img{width:34px;height:34px}#wstep .ws-pom{padding:0 6px}}
+@media (max-width:359px){#wstep .ws-gry{grid-template-columns:1fr}#wstep .st-gora h1{font-size:17px}#wstep .st-gora .pa-game-logo{width:min(100%,145px);height:auto}#wstep .ws-pom{padding:0 6px}}
 @media (max-height:640px){#wstep .ws-kula{height:92px}#wstep .ws-kula .pb-kula{width:86px;height:92px}#wstep .ws-srodek{gap:10px}#wstep .ws-karta{padding:14px 16px;min-height:416px}#wstep h1{font-size:21px}}
 
 /* Kolekcja i OVR – pokaz edukacyjny, bez naliczania nagród. */
@@ -205,7 +205,7 @@ window.Wstep=(function(){
  const CODZ_TXT='<p>Cztery nowe zagadki każdego dnia, takie same dla wszystkich.</p>';
  // ikony prosto z dolnego menu, żeby wyglądały tak samo jak na planszy
  const ikona=n=>{const s=document.querySelector('nav.dol a[data-n="'+n+'"] :is(svg,img)');return s?s.outerHTML:"";};
- const MENU=()=>'<div class="ws-menu">'+[["plansza","Plansza","poziomy przez całą Polskę"],["codzienne","Codzienne","zagadki na dziś"],["znajomi","Znajomi","ranking i pojedynki"],["gry","Gry","wszystkie gry i Podbój Polski"],["profil","Profil","wyniki i album kart"],["mapa","mapapolski.com","każda gmina na mapie"]]
+ const MENU=()=>'<div class="ws-menu">'+[["plansza","Plansza","poziomy przez całą Polskę"],["codzienne","Codzienne","zagadki na dziś"],["znajomi","Znajomi","ranking i pojedynki"],["gry","Gry","wszystkie gry i Podbój Polski"],["profil","Profil","wyniki i album kart"],["mapa","polskiatlas.pl","każda gmina na mapie"]]
   .map(m=>'<div><i aria-hidden="true">'+ikona(m[0])+'</i><span><b>'+m[1]+'</b>'+m[2]+'</span></div>').join("")+'</div>';
  let box=null,nr=0,opcje={},reszta=[];
  const q=s=>box.querySelector(s);
@@ -322,8 +322,8 @@ window.Wstep=(function(){
  // ekran startowy: jakie są gry, co dziś zagrać, dopiero potem Podbój i mapa menu
  function start(o){
   if(box)return;opcje=o||{};
-  otworz("PolskoZnawca: ekran startowy","ws-start");
-  box.innerHTML='<div class="st"><div class="st-gora"><img src="icon.svg?v=15" alt=""><h1 tabindex="-1">PolskoZnawca</h1><button type="button" class="ws-pom">Pomiń</button></div>'
+  otworz("Polski Atlas: The Game: ekran startowy","ws-start");
+  box.innerHTML='<div class="st"><div class="st-gora"><h1 tabindex="-1" aria-label="Polski Atlas: The Game"><img class="pa-game-logo" src="logo-gry.svg?v=1" alt="Polski Atlas: The Game" width="284" height="156"></h1><button type="button" class="ws-pom">Pomiń</button></div>'
    +'<div class="st-witaj"><div class="ws-kula"></div><p class="st-dymek">W co dziś gramy?</p></div>'
    +'<button type="button" class="ws-dalej st-graj" data-graj>Graj dalej</button>'
    +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Na obrazkach są prawdziwe pytania.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry</a></section>'

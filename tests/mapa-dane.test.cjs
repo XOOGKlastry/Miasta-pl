@@ -59,7 +59,7 @@ test('Pojedynek na jednym telefonie oddaje kolej drugiemu graczowi',()=>{
 test('Strony: opis, ikona i tytuł z nazwą gry; pliki z pamięci offline istnieją',()=>{
   for(const p of fs.readdirSync('.').filter(f=>f.endsWith('.html'))){
     const s=fs.readFileSync(p,'utf8');if(/name="robots" content="noindex"/.test(s))continue;
-    assert.match(s,/<meta name="description" content="[^"]{20,}"/,p);assert.match(s,/rel="icon"/,p);assert.match(s,/<title>[^<]*PolskoZnawca[^<]*<\/title>/,p);
+    assert.match(s,/<meta name="description" content="[^"]{20,}"/,p);assert.match(s,/rel="icon"/,p);assert.match(s,/<title>[^<]*Polski Atlas: The Game[^<]*<\/title>/,p);
   }
   const zasoby=fs.readFileSync('sw.js','utf8').match(/const ASSETS = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g).map(x=>x.slice(1,-1).split('?')[0]);
   for(const z of zasoby)if(z!=='./')assert.ok(fs.existsSync(z),z);

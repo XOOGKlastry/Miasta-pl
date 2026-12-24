@@ -298,7 +298,7 @@ function fanfary(){
   src.connect(bp).connect(v).connect(a.destination);src.start(t+.4);
 }
 // po pokazaniu podsumowania: fanfary, gdy wynik był bardzo dobry (co najmniej 80% trafień)
-// przycisk mapapolski.com przy otwartej karcie gminy (album, encyklopedia #g…) prowadzi do tej gminy, a nie do ostatnio oglądanej na mapie
+// przycisk polskiatlas.pl przy otwartej karcie gminy (album, encyklopedia #g…) prowadzi do tej gminy, a nie do ostatnio oglądanej na mapie
 document.addEventListener("click",e=>{
   const a=e.target.closest&&e.target.closest('a[data-przejscie][href$="/mapapolski/"]');if(!a)return;
   const widac=el=>{const r=el.getBoundingClientRect();return r.width>40&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility!=="hidden";};
@@ -312,7 +312,7 @@ function linkMapy(el,kod,nazwa){
   if(!a){a=document.createElement("a");a.className="zp-domapy";a.dataset.przejscie="#306078";el.appendChild(a);}
   a.href=MAPA_POLSKI+(kod?"?q="+encodeURIComponent(kod)+"&tab=przeglad":"");
   a.innerHTML='<img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26"><span></span>';
-  a.querySelector("span").textContent=nazwa?nazwa+" na mapapolski.com":"Poznaj Polskę na mapapolski.com";
+  a.querySelector("span").textContent=nazwa?nazwa+" na polskiatlas.pl":"Poznaj Polskę na polskiatlas.pl";
 }
 // powrót do listy gier pod wynikiem; na planszy, w Podboju i tam, gdzie taki odnośnik już jest, nic nie dokłada
 function powrotGry(el){
@@ -356,7 +356,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=37";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=38";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
