@@ -64,7 +64,6 @@
   }}catch(e){pionekInfo.textContent='Wybrano lokalnie. Nie udało się zsynchronizować z grą online.';}
   finally{skinZapis=false;ranking();}
  });
- $('pd-demo-przejecia').onclick=()=>{$('pd-demo-scena').innerHTML=PIONKI.scene({skin:SKIN,barwa:'#5d6d7e'});};
  pokazPionek();
  async function wczytajPionki(){
   const epoch=skinEpoch;

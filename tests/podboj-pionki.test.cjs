@@ -67,3 +67,21 @@ test('animacja ma zwycięzcę, przegranego i efekt gwiazd; respektuje ograniczen
  assert.match(html,/aria-controls="pd-pionki-panel" aria-expanded="false"/);
  assert.ok(html.indexOf('pd-mapa-pole')<html.indexOf('id="komunikaty"'));
 });
+
+test('brak przycisku testowego w wyborze pionka – tylko rzeczywiste przejęcia',()=>{
+ const html=fs.readFileSync('podboj.html','utf8'),js=fs.readFileSync('podboj.js','utf8');
+ assert.doesNotMatch(html,/pd-demo-przejecia|pd-demo-scena/);
+ assert.doesNotMatch(js,/pd-demo-przejecia|pd-demo-scena/);
+ assert.match(html,/id="pd-kraje"/);
+ assert.match(js,/PIONKI.takeCapture/);
+});
+test('jednorazowy losowy przydział dopuszcza wyłącznie współczesne pionki uczestników bez wyboru',()=>{
+ const sql=fs.readFileSync('narzedzia/podboj-losuj-brakujace-pionki.sql','utf8');
+ const list=sql.match(/unnest\(array\[([^\]]+)\]/)[1].match(/'[a-z]+'/g).map(s=>s.slice(1,-1));
+ assert.deepEqual(list,P.KRAJE.filter(k=>!['ah','pr','ron'].includes(k.id)).map(k=>k.id));
+ assert.match(sql,/select owner as id from public.conq_powiaty/);
+ assert.match(sql,/select gracz from public.conq_proby/);
+ assert.match(sql,/select public_id from public.conq_portfel/);
+ assert.match(sql,/order by random\(\)/);
+ assert.equal((sql.match(/set conq_pionek=l.kod from losy l\s+where s.public_id=l.public_id and s.conq_pionek is null/g)||[]).length,2);
+});
