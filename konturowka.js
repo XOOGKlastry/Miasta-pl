@@ -7,13 +7,17 @@ const PYT={doplywy:"Jak nazywa się ten dopływ?",rzeki:"Jaka to rzeka?",jeziora
 const usta=(()=>{try{return Object.assign({z:"d-wisla",t:"p",i:"w",k:"rzeka"},JSON.parse(localStorage.getItem("konturowka-ust")||"{}"));}catch(e){return {z:"d-wisla",t:"p",i:"w",k:"rzeka"};}})();
 {const q=new URLSearchParams(location.search).get("zestaw");if(q)usta.z=q;}
 let D=null,WOJ=null,P=null,gra=null,POLE=null,VB=null,ANI=0;
+const STAN_MAPY={cel:"te",trafiony:"zg",pominiety:"bl",inny:"in"};
 const gotowe=window.ZPStart&&ZPStart.czekaj?ZPStart.czekaj():()=>{};
-Promise.all([fetch("konturowka.json?v=1").then(r=>r.ok?r.json():null).catch(()=>null),ZP.loadWoj()]).then(([d,w])=>{
+Promise.all([fetch("konturowka.json?v=1").then(r=>{if(!r.ok)throw Error("Brak zestawów");return r.json();}),ZP.loadWoj()]).then(([d,w])=>{
+  if(!d?.zestawy?.length||!w?.length)throw Error("Brak danych mapy");
   D=d;WOJ=w;P=ZP.projection(w.map(x=>x.f),W,8);
-  if(!D){$("datastate").textContent="Nie udało się wczytać mapy. Spróbuj ponownie.";gotowe();return;}
   if(!D.zestawy.some(z=>z.id===usta.z))usta.z="d-wisla";
-  $("startBtn").disabled=false;$("datastate").textContent="Mapa: "+D.zrodla+".";ekran();gotowe();
-});
+  $("startBtn").disabled=false;$("datastate").textContent="Mapa: "+D.zrodla+".";ekran();
+}).catch(()=>{
+  $("startBtn").disabled=true;$("datastate").replaceChildren("Nie udało się wczytać mapy. ");
+  const b=document.createElement("button");b.type="button";b.className="kt-ponow";b.textContent="Spróbuj ponownie";b.onclick=()=>location.reload();$("datastate").append(b);
+}).finally(gotowe);
 const zest=()=>D.zestawy.find(z=>z.id===usta.z);
 const klucz=()=>"konturowka-best-"+usta.z+"-"+usta.t+"-"+usta.i;
 function ekran(){
@@ -38,16 +42,44 @@ function zasieg(o){let b=[1e9,1e9,-1e9,-1e9];const d=(x,y)=>{b=[Math.min(b[0],x)
 function start(){
   const z=zest(),dop=z.r==="doplywy";let o=z.o.filter(x=>usta.i==="wsz"||x.w);
   let kol=dop?(usta.k==="strony"?o.filter(x=>x.s==="L").concat(o.filter(x=>x.s==="P")):usta.k==="losowo"?shuffle(o.slice()):o.slice()):shuffle(o.slice());
-  gra={z,dop,o,kol,i:-1,pts:0,hits:0,res:[],byly:[],hard:usta.t==="t",miasta:new Map()};
+  gra={z,dop,o,kol,i:-1,pts:0,hits:0,res:[],byly:[],wyniki:new Map(),hard:usta.t==="t",miasta:new Map()};
   $("setup").classList.add("hidden");$("summary").classList.add("hidden");
   ["stats","stage","kt-dol"].forEach(id=>$(id).classList.remove("hidden"));document.querySelector("main").classList.add("gra-w-toku");
   $("pts").textContent=0;$("hits").textContent=0;$("best").textContent=localStorage.getItem(klucz())||0;
   $("kt-wpis").classList.toggle("hidden",!gra.hard);
-  if(gra.hard&&!POLE)POLE=ZP.poleWpisu($("kt-wpis"),()=>[],v=>sprawdz(v,null),{placeholder:"Wpisz nazwę…",bezPodpowiedzi:true,poprawne:()=>gra&&gra.q?nazwy(gra.q):[]});
-  VB=null;tablica();nast();
+  if(gra.hard&&!POLE){
+    POLE=ZP.poleWpisu($("kt-wpis"),()=>[],v=>sprawdz(v,null),{placeholder:"Wpisz nazwę…",bezPodpowiedzi:true,poprawne:()=>gra&&gra.q?nazwy(gra.q,gra.z.r):[]});
+    POLE.input.setAttribute("aria-label","Nazwa zaznaczonego obiektu");
+    const b=document.createElement("button");b.type="button";b.id="kt-potwierdz";b.textContent="Sprawdź";
+    b.onclick=()=>{const v=POLE.input.value.trim();if(v)sprawdz(v,null);else POLE.input.focus({preventScroll:true});};
+    $("kt-wpis").append(b);
+  }
+  VB=null;$("kt-mapa").removeAttribute("viewBox");tablica();nast();
 }
-const nazwy=o=>{const n=[o.n];if(/ PN$/.test(o.n))n.push(o.n.replace(/ PN$/,""),o.n.replace(/ PN$/," Park Narodowy"));if(o.n==="Skrwa Prawa")n.push("Skrwa");
-  if(gra.z.r==="jeziora")n.push("Jezioro "+o.n);if(o.n==="Wyżyna Krakowsko-Częstochowska")n.push("Jura Krakowsko-Częstochowska","Jura");if(/^Góry /.test(o.n))n.push(o.n.slice(5));return n;};
+// Nazwy oficjalne parków: https://ppn.gov.pl/lista-parkow-narodowych
+// Nie zmieniamy kluczy zapisu nauki ani nazw na tablicy.
+function nazwy(o,rodzaj){
+  const n=[o.n];
+  if(rodzaj==="parki"){
+    const podst=o.n.replace(/ PN$/,"");
+    if(o.n.endsWith(" PN"))n.push(podst,podst+" Park Narodowy","PN "+podst);
+    else{
+      const odmiana=podst==="Góry Stołowe"?"Gór Stołowych":podst;
+      n.push(odmiana,podst+" PN","PN "+odmiana,odmiana+" PN","Park Narodowy "+odmiana);
+    }
+  }
+  if(o.n==="Skrwa Prawa")n.push("Skrwa");
+  if(rodzaj==="jeziora")n.push("Jezioro "+o.n);
+  if(rodzaj==="rzeki"||rodzaj==="doplywy")n.push("Rzeka "+o.n);
+  if(rodzaj==="woj")n.push("Województwo "+o.n,"Woj. "+o.n);
+  if(o.n==="Wyżyna Krakowsko-Częstochowska")n.push("Jura Krakowsko-Częstochowska","Jura");
+  if(/^Góry /.test(o.n))n.push(o.n.slice(5));
+  return [...new Set(n)];
+}
+function stanObiektu(g,o){
+  if(g.wyniki.has(o))return g.wyniki.get(o)?STAN_MAPY.trafiony:STAN_MAPY.pominiety;
+  return o===g.q?STAN_MAPY.cel:STAN_MAPY.inny;
+}
 function tablica(){
   const g=gra,alf=[...g.o].sort((a,b)=>a.n.localeCompare(b.n,"pl"));
   const slowa=l=>'<div class="kt-slowa">'+l.map(o=>'<button type="button" data-n="'+o.n+'">'+o.n+'</button>').join("")+'</div>';
@@ -65,7 +97,7 @@ function nast(){
   $("kt-pyt").innerHTML='<span>'+PYT[g.z.r]+(pod?'<small>'+pod+'</small>':'')+'</span><button type="button" id="kt-nie">Nie wiem</button>';
   $("kt-nie").onclick=()=>odpowiedz(false);
   $("kt-tablica").querySelectorAll(".teraz").forEach(e=>e.classList.remove("teraz"));
-  if(g.hard){const l=naTablicy(q.n);l.classList.add("teraz");l.scrollIntoView({block:"nearest"});POLE.wyczysc();POLE.wylacz(false);POLE.focus();}
+  if(g.hard){const l=naTablicy(q.n);l.classList.add("teraz");l.scrollIntoView({block:"nearest"});POLE.wyczysc();POLE.wylacz(false);$("kt-potwierdz").disabled=false;POLE.focus();}
   rysuj(false);
 }
 // główne miasta nad rzeką przed ujściem dopływu i za nim
@@ -78,19 +110,20 @@ function kadr(q){
   let x=(b[0]+b[2])/2-w/2,y=(b[1]+b[3])/2-h/2;
   x=w>=W?(W-w)/2:Math.min(Math.max(x,0),W-w);y=h>=P.H?(P.H-h)/2:Math.min(Math.max(y,0),P.H-h);return [x,y,w,h];
 }
-function jedz(do_){const s=$("kt-mapa"),z=VB;cancelAnimationFrame(ANI);VB=do_;const u=v=>s.setAttribute("viewBox",v.map(n=>n.toFixed(2)).join(" "));
-  if(!z||matchMedia("(prefers-reduced-motion:reduce)").matches||document.hidden)return u(do_);
+function jedz(do_){const s=$("kt-mapa"),akt=s.getAttribute("viewBox"),z=akt?akt.split(/\s+/).map(Number):null;cancelAnimationFrame(ANI);VB=do_;const u=v=>s.setAttribute("viewBox",v.map(n=>n.toFixed(2)).join(" "));
+  if(!z||z.length!==4||!z.every(Number.isFinite)||matchMedia("(prefers-reduced-motion:reduce)").matches||document.hidden)return u(do_);
   const t0=performance.now();(function kl(t){let p=Math.min(1,Math.max(0,(t-t0)/650));p=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;u(z.map((a,i)=>a+(do_[i]-a)*p));if(p<1)ANI=requestAnimationFrame(kl);})(t0);}
 function rysuj(po){
   const g=gra,q=g.q,z=g.z,sv=$("kt-mapa"),r=$("stage").getBoundingClientRect(),v=po?VB:kadr(q),k=v[2]/Math.max(1,r.width);
-  const woda=z.r==="jeziora"?" woda":"",kto=o=>o===q?"te":g.byly.includes(o)?"zg":"in";
+  const woda=z.r==="jeziora"?" woda":"",kto=o=>stanObiektu(g,o);
+  sv.setAttribute("aria-label",po?"Mapa: "+q.n+(g.wyniki.get(q)?" – trafione":" – do powtórki"):"Mapa konturowa z zaznaczonym obiektem");
   let h='<path class="pl" d="'+WOJ.map(w=>P.path(w.f.geometry)).join("")+'"/>';
   if(!g.dop&&z.r!=="woj")h='<path class="pl" d="'+WOJ.map(w=>P.path(w.f.geometry)).join("")+'" style="stroke:#d9ccac"/>';
   if(g.dop)h+='<path class="gl" d="'+linia(z.l)+'"/>';
   const rys=o=>{const c=kto(o),nowy=o===q&&!po;
-    if(o.x)return '<circle class="p-'+c+(o===q&&po?" wejdz":"")+'" cx="'+X(o.x).toFixed(1)+'" cy="'+Y(o.x).toFixed(1)+'" r="'+((c==="te"?8:c==="zg"?4:3)*k).toFixed(2)+'"/>'+(nowy?'<circle class="fala" cx="'+X(o.x).toFixed(1)+'" cy="'+Y(o.x).toFixed(1)+'" r="'+(20*k).toFixed(2)+'"/>':'');
+    if(o.x)return '<circle class="p-'+c+(o===q&&po?" wejdz":"")+'" cx="'+X(o.x).toFixed(1)+'" cy="'+Y(o.x).toFixed(1)+'" r="'+((o===q?8:c==="in"?3:4)*k).toFixed(2)+'"/>'+(nowy?'<circle class="fala" cx="'+X(o.x).toFixed(1)+'" cy="'+Y(o.x).toFixed(1)+'" r="'+(20*k).toFixed(2)+'"/>':'');
     if(o.l)return '<path class="'+c+(nowy?" rys":"")+'" pathLength="1"'+(c==="te"?' stroke-width="'+(4.5*k).toFixed(2)+'"':'')+' d="'+linia(o.l)+'"/>';
-    return '<path class="f-'+c+woda+'" d="'+obszar(o)+'"/>';};
+    return '<path class="f-'+c+woda+(o===q&&po?" kt-ujawniony":"")+'" d="'+obszar(o)+'"/>';};
   // dopływy źródło–ujście: tylko zgadnięte i bieżący, żeby mapa niczego nie podpowiadała
   h+=g.o.filter(o=>o!==q&&(!g.dop||g.byly.includes(o))).map(rys).join("")+rys(q);
   // podpisy: miasta, rzeka główna, zgadnięte nazwy
@@ -103,20 +136,20 @@ function rysuj(po){
       zaj.push(b);T.push('<text class="'+(kl||"")+(po?" wejdz":"")+'" x="'+(x+dx).toFixed(1)+'" y="'+(y+dy).toFixed(1)+'" font-size="'+fs(n).toFixed(2)+'" stroke-width="'+(3.2*k).toFixed(2)+'">'+t+'</text>');return true;}
     return false;};
   const srodek=o=>{if(o.x)return [X(o.x),Y(o.x)];if(o.l){const p=o.l[Math.floor(o.l.length*.45)];return [X(p),Y(p)];}const b=zasieg(o);return [(b[0]+b[2])/2,(b[1]+b[3])/2];};
-  if(po){const [x,y]=srodek(q);pod(x,y,q.n,15,"obn");}
+  if(po){const [x,y]=srodek(q);pod(x,y,(g.wyniki.get(q)?"✓ ":"↺ ")+q.n,15,"obn "+(g.wyniki.get(q)?"trafiony":"pominiety"));}
   const M=new Map();
   if(g.dop)odcinek(q).forEach(m=>m&&M.set(m[0],m));
   if(po)(q.miasta||[]).forEach(m=>M.set(m[0],m));
   M.forEach(m=>{const x=X([m[1],m[2]]),y=P.y(m[2]);h+='<circle class="m-k'+(po?" wejdz":"")+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(4.4*k).toFixed(2)+'"/>';zaj.push([x-5*k,y-5*k,x+5*k,y+5*k]);});
   M.forEach(m=>pod(X([m[1],m[2]]),P.y(m[2]),m[0],13,""));
   if(g.dop){const p=z.l[Math.floor(z.l.length*Math.min(.97,q.m+.04))];if(p)pod(X(p),Y(p),z.rzeka,14,"rzn");}
-  g.byly.forEach(o=>{if(o===q)return;const [x,y]=srodek(o);if(x>v[0]&&x<v[0]+v[2]&&y>v[1]&&y<v[1]+v[3])pod(x,y,o.n,11.5,o.l||woda?"rzn":"");});
+  g.byly.forEach(o=>{if(o===q)return;const [x,y]=srodek(o);if(x>v[0]&&x<v[0]+v[2]&&y>v[1]&&y<v[1]+v[3])pod(x,y,(g.wyniki.get(o)?"":"↺ ")+o.n,11.5,g.wyniki.get(o)?(o.l||woda?"rzn":""):"pominiety");});
   sv.innerHTML=h+T.join("");if(!po)jedz(v);
 }
 $("kt-tablica").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b&&gra&&!gra.odp&&!b.disabled)sprawdz(b.dataset.n,b);});
 function sprawdz(v,b){
   const g=gra;if(!g||g.odp||!g.q)return;
-  if(ZP.pasuje(v,nazwy(g.q)))return odpowiedz(true);
+  if(b?v===g.q.n:ZP.pasuje(v,nazwy(g.q,g.z.r)))return odpowiedz(true);
   g.proby++;
   if(b){b.classList.remove("nie");void b.offsetWidth;b.classList.add("nie");setTimeout(()=>b.classList.remove("nie"),700);}
   if(g.proby>=2&&!g.hard)return odpowiedz(false);
@@ -126,10 +159,10 @@ const KREDA='<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="t
 function odpowiedz(ok){
   const g=gra,q=g.q;if(g.odp)return;g.odp=true;
   const pkt=ok?(g.hard?(g.proby?3:5):(g.proby?1:2)):0;g.pts+=pkt;if(ok)g.hits++;
-  $("pts").textContent=g.pts;$("hits").textContent=g.hits;g.res.push({q,ok});g.byly.push(q);
+  $("pts").textContent=g.pts;$("hits").textContent=g.hits;g.res.push({q,ok});g.byly.push(q);g.wyniki.set(q,ok);
   ZP.zapisz("konturowka",g.z.id+":"+q.n,ok);
   const e=naTablicy(q.n);
-  if(g.hard){e.querySelector("b").textContent=q.n;e.classList.add("swieze");if(!ok)e.classList.add("zle");POLE.wyczysc();POLE.wylacz(true);}
+  if(g.hard){e.querySelector("b").textContent=q.n;e.classList.add("swieze");if(!ok)e.classList.add("zle");POLE.wyczysc();POLE.wylacz(true);$("kt-potwierdz").disabled=true;}
   else{e.insertAdjacentHTML("beforeend",KREDA);e.classList.add("swieze","skr");if(!ok)e.classList.add("zle");e.disabled=true;}
   setTimeout(()=>e.classList.remove("swieze"),1000);e.scrollIntoView({block:"nearest"});
   rysuj(true);
@@ -150,7 +183,7 @@ function koniec(){
   $("setBtn").onclick=()=>{s.classList.add("hidden");$("setup").classList.remove("hidden");ekran();};
 }
 $("startBtn").onclick=start;
-let ST=0;addEventListener("resize",()=>{clearTimeout(ST);ST=setTimeout(()=>{if(gra&&gra.q&&!$("stage").classList.contains("hidden")){VB=kadr(gra.q);$("kt-mapa").setAttribute("viewBox",VB.join(" "));rysuj(gra.odp);}},150);});
-window.KONTUROWKA={stan:()=>gra,usta};
+let ST=0;addEventListener("resize",()=>{clearTimeout(ST);ST=setTimeout(()=>{if(gra&&gra.q&&!$("stage").classList.contains("hidden")){cancelAnimationFrame(ANI);VB=kadr(gra.q);$("kt-mapa").setAttribute("viewBox",VB.join(" "));rysuj(gra.odp);}},150);});
+window.KONTUROWKA={stan:()=>gra,usta,nazwy,stanObiektu};
 ZP.fitViewport();ZP.registerSW();
 })();

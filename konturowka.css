@@ -82,3 +82,34 @@
  .kt-linie li{font-size:20px;line-height:29px}
  .kt-pyt{font-size:19px}.kt-pyt small{font-size:15px}
 }
+
+/* Mapa po odpowiedzi: cel, trafienie i miejsce do powtórki są różnymi stanami. */
+#kt-mapa .zg{stroke:#286E43;stroke-width:3}
+#kt-mapa .bl{fill:none;stroke:#9C5825;stroke-width:3;stroke-dasharray:6 4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#kt-mapa .f-zg.woda{fill:#a9cf9a;stroke:#286E43}
+#kt-mapa .f-bl{fill:#EBCB8A;stroke:#9C5825;stroke-width:1.6;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+#kt-mapa .p-zg,#kt-mapa .p-bl{stroke:#FFFDF4;stroke-width:1.6;vector-effect:non-scaling-stroke}
+#kt-mapa .p-bl{fill:#9C5825;stroke:#FFFDF4;stroke-dasharray:2 1}
+#kt-mapa text.trafiony{fill:#286E43}
+#kt-mapa text.pominiety{fill:#82451D}
+#kt-mapa .kt-ujawniony{stroke-width:2.5}
+.kt-linie li{white-space:normal;overflow-wrap:anywhere;line-height:1.35;align-items:baseline;padding:3px 0}
+#kt-potwierdz,.kt-ponow{flex:none;padding:6px 12px;border:2px solid var(--pz-kreska);border-radius:12px;background:var(--gold);color:#3A2A14;font:800 14px/1.2 Rubik,RubikZ,sans-serif;box-shadow:0 2px 0 var(--pz-cien)}
+#kt-potwierdz:disabled{opacity:.45}
+.kt-ponow{min-height:40px}
+.ekran-konturowka .summary{overflow:auto}
+.ekran-konturowka .summary .kt-wynik{flex-shrink:0;box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){
+ #kt-mapa .kt-ujawniony{animation:kt-potwierdz-mapa .55s ease-out both}
+}
+@keyframes kt-potwierdz-mapa{from{fill-opacity:.45;stroke-width:4}to{fill-opacity:1;stroke-width:2.5}}
+@media(max-width:420px){.kt-linie{columns:1}.kt-linie li{min-height:25px}#kt-potwierdz{padding-inline:9px}}
+/* Gdy klawiatura skraca widok, zachowujemy pole i mapę w tej samej kolumnie.
+   Tablica może się skurczyć i przewijać we własnej ramce. */
+@media(max-width:999px){
+ .ekran-konturowka main.gra-w-toku{overflow-y:auto;overflow-x:hidden}
+ .ekran-konturowka .stage{min-height:clamp(120px,calc(var(--app-h,100dvh) * .32),190px)}
+ .ekran-konturowka .kt-dol{flex:0 1 auto;min-height:0}
+ .ekran-konturowka .kt-pyt,.ekran-konturowka #kt-wpis{flex:none}
+ .ekran-konturowka .kt-tablica{flex:0 1 auto;min-height:48px;max-height:min(44vh,calc(var(--app-h,100dvh) * .44))}
+}
