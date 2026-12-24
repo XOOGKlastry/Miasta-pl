@@ -978,7 +978,7 @@ function obserwujJoker(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",obserwujJoker);else setTimeout(obserwujJoker,0);
 // maskotka PolandBall: ładowana na każdej stronie z grą, reaguje na odpowiedzi
-(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=8";document.head.appendChild(s);})();
+(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=9";document.head.appendChild(s);})();
 function zapisz(kind,id,ok,cicho){
   if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;seriaOdp(ok);pb("odpowiedz",ok,seria());}
   if(ok&&kind!=="wymienianie"&&GMINNE.indexOf(kind)<0)punktyMonet(kind);

@@ -11,7 +11,19 @@ window.Wstep=(function(){
 #wstep button,#wstep a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #wstep .ws-pom{align-self:flex-end;flex:none;min-height:44px;padding:0 14px;border:0;background:none;font-weight:800;font-size:15px}
 #wstep .ws-srodek{flex:1 0 auto;width:min(440px,100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-#wstep .ws-kula{height:136px;flex:none}#wstep .ws-kula .pb-kula{width:126px;height:136px}
+#wstep .ws-kula{height:136px;flex:none;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;line-height:0;border-radius:20px}#wstep .ws-kula .pb-kula{width:126px;height:136px}
+#wstep .ws-kula .pb-cialo{animation:wsPbIdle 6.4s ease-in-out infinite}
+#wstep .ws-kula .pb-cien{animation:wsPbShadow 6.4s ease-in-out infinite}
+#wstep .ws-kula .pb-eye-idle,#wstep .ws-kula .pb-zr{animation:none}
+#wstep .ws-kula[data-reakcja="hop"] .pb-cialo{animation:wsPbHop .78s cubic-bezier(.24,.7,.3,1) both}
+#wstep .ws-kula[data-reakcja="hop"] .pb-cien{animation:wsPbHopShadow .78s ease-in-out both}
+#wstep .ws-kula[data-reakcja="tilt"] .pb-cialo{animation:wsPbTilt .65s ease-in-out both}
+@keyframes wsPbIdle{0%,100%{transform:none}18%{transform:translateY(-2px) rotate(-2deg)}35%{transform:none}56%{transform:translateY(-4px) rotate(2deg)}72%{transform:none}82%{transform:translateY(-7px)}91%{transform:translateY(0)}}
+@keyframes wsPbShadow{0%,35%,72%,91%,100%{opacity:.18;transform:none}18%,56%{opacity:.15;transform:scale(.92)}82%{opacity:.12;transform:scale(.78)}}
+@keyframes wsPbHop{0%,100%{transform:none}14%{transform:translateY(2px) scale(1.05,.95)}36%{transform:translateY(-15px) rotate(-6deg)}53%{transform:translateY(-11px) rotate(5deg)}72%{transform:translateY(1px) scale(1.04,.96)}88%{transform:translateY(-4px)}}
+@keyframes wsPbHopShadow{0%,100%{opacity:.18;transform:none}36%,53%{opacity:.08;transform:scale(.65)}72%{opacity:.19;transform:scale(1.04)}}
+@keyframes wsPbTilt{0%,100%{transform:none}30%{transform:rotate(-6deg) translateY(-2px)}65%{transform:rotate(3deg)}}
+
 #wstep .ws-karta{width:100%;min-height:432px;display:flex;flex-direction:column;background:#FFF6E0;border:4px solid #3A2A14;border-radius:22px;box-shadow:0 6px 0 #3A2A14;padding:20px 18px;text-align:center}
 #wstep h1{font-family:Bungee,BungeeZ,Rubik,sans-serif;font-weight:400;font-size:25px;line-height:1.12;margin:0 0 10px;outline:none;text-wrap:balance}
 #wstep p{margin:0;font-size:16px;line-height:1.45;font-weight:500}#wstep .ws-dol{margin-top:auto;padding-top:16px}
@@ -293,6 +305,7 @@ window.Wstep=(function(){
  function dlFeedback(deck,text,success=null){
   const el=deck.querySelector("[data-dl-feedback]");el.classList.toggle("good",success===true);el.classList.toggle("bad",success===false);
   el.innerHTML=(window.PB?PB.svg(success===true?"happy":success===false?"thinking":"curious"):"")+'<span>'+demoEsc(text)+'</span>';
+  if(box)kula(success===true?"radosc":success===false?"thinking":"look-down");
  }
  const demoGeo=(x,y)=>[DEMO_MAP.geo[0]+x*DEMO_MAP.geo[2],DEMO_MAP.geo[1]+y*DEMO_MAP.geo[3]];
  const demoXY=(lon,lat)=>[(lon-DEMO_MAP.geo[0])/DEMO_MAP.geo[2],(lat-DEMO_MAP.geo[1])/DEMO_MAP.geo[3]];
@@ -408,14 +421,35 @@ window.Wstep=(function(){
   .map(m=>'<div><i aria-hidden="true">'+ikona(m[0])+'</i><span><b>'+m[1]+'</b>'+m[2]+'</span></div>').join("")+'</div>';
  let box=null,nr=0,opcje={},reszta=[];
  const q=s=>box.querySelector(s);
+ const KULA_BUTTON='<button type="button" class="ws-kula" aria-label="Przybij piątkę maskotce"></button>';
+ // Jedna zaplanowana czynność naraz, bez wymiany całego SVG przy każdym spojrzeniu.
+ const IDLE_MINY=[["blink",130,2100],["look-left",620,2700],["blink",130,1850],["look-right",690,2500],["look-down",530,2800]];
+ const KULA_BAZA={happy:"delight",proud:"delight",wink:"neutral",wow:"curious",zdziwienie:"curious","look-down":"curious"};
+ const KULA_HOP=new Set(["radosc","delight","happy","proud","laugh"]);
  const kula=mina=>{
-  const e=q(".ws-kula");if(!e)return;e.innerHTML=window.PB?PB.svg(mina):"";
-  if(window.clearTimeout)window.clearTimeout(e._mrugTimer);
+  const e=box?.querySelector(".ws-kula");if(!e||!window.PB)return;
+  window.clearTimeout?.(e._mrugTimer);
   const token=e._mrugToken=(e._mrugToken||0)+1;
+  const baza=KULA_BAZA[mina]||mina;
   const stop=()=>!box||q(".ws-kula")!==e||token!==e._mrugToken||matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const mrug=()=>{if(stop())return;if(document.hidden){e._mrugTimer=window.setTimeout(mrug,4500);return;}e.innerHTML=PB.svg("blink");e._mrugTimer=window.setTimeout(()=>{if(!box||q(".ws-kula")!==e||token!==e._mrugToken)return;e.innerHTML=PB.svg(mina);if(!stop())e._mrugTimer=window.setTimeout(mrug,5100);},150);};
-  if(window.PB&&window.setTimeout&&!stop())e._mrugTimer=window.setTimeout(mrug,3600);
+  const face=m=>{
+   const svg=e.querySelector?.(".pb-kula");
+   if(!svg||!PB.ustawMine?.(svg,m))e.innerHTML=PB.svg(m);
+  };
+  const react=kind=>{e.setAttribute("data-reakcja","");void e.offsetWidth;e.setAttribute("data-reakcja",kind);};
+  face(mina);react(KULA_HOP.has(mina)?"hop":mina==="zdziwienie"||mina==="wow"?"tilt":"");
+  if(stop()||!window.setTimeout)return;
+  const later=(ms,fn)=>{if(!stop())e._mrugTimer=window.setTimeout(()=>{if(!stop())fn();},ms);};
+  let i=0;
+  const idle=()=>{
+   const r=e.getBoundingClientRect?.();
+   if(document.hidden||(r&&Number.isFinite(window.innerHeight)&&(r.bottom<0||r.top>window.innerHeight))){later(1500,idle);return;}
+   const [m,hold,gap]=IDLE_MINY[i++%IDLE_MINY.length];
+   face(m);later(hold,()=>{face(baza);later(gap,idle);});
+  };
+  later(850,()=>{face(baza);react("");later(1600,idle);});
  };
+
 
  // Karty: pokaz na fikcyjnej karcie. Nie wywołuje zdobywania, zakupu ani otwierania paczek.
  const PRZYKLAD=72, RZADKOSC=[
@@ -510,9 +544,10 @@ window.Wstep=(function(){
  function pokaz(o){
   if(box)return;opcje=o||{};
   otworz("Jak grać");
-  box.innerHTML='<button type="button" class="ws-pom">Pomiń</button><div class="ws-srodek"><div class="ws-kula"></div><div class="ws-karta"></div><div class="ws-kropki" aria-hidden="true">'+EKRANY.map(()=>"<i></i>").join("")+'</div></div>';
+  box.innerHTML='<button type="button" class="ws-pom">Pomiń</button><div class="ws-srodek">'+KULA_BUTTON+'<div class="ws-karta"></div><div class="ws-kropki" aria-hidden="true">'+EKRANY.map(()=>"<i></i>").join("")+'</div></div>';
   box.addEventListener("submit",dlSubmit);
   box.addEventListener("click",e=>{
+   if(e.target.closest(".ws-kula")){kula("radosc");return;}
    if(dlClick(e))return;
    const m=e.target.closest("[data-m]"),demo=e.target.closest("[data-demo-karty]"),gr=e.target.closest("[data-grupa-ovr]");
    if(demo)pokazDemo(demo.dataset.demoKarty);else if(gr)wybierzGrupe(gr.dataset.grupaOvr);else if(e.target.closest("[data-demo-ulepsz]"))pokazUlepszenie();else if(m)odpowiedz(m);else if(e.target.closest(".ws-pom"))zamknij();
@@ -525,7 +560,7 @@ window.Wstep=(function(){
   if(box)return;opcje=o||{};
   otworz("Polski Atlas: The Game: ekran startowy","ws-start");
   box.innerHTML='<div class="st"><div class="st-gora"><h1 tabindex="-1" aria-label="Polski Atlas: The Game"><img class="pa-game-logo" src="logo-gry.svg?v=1" alt="Polski Atlas: The Game" width="284" height="156"></h1><button type="button" class="ws-pom">Pomiń</button></div>'
-   +'<div class="st-witaj"><div class="ws-kula"></div><p class="st-dymek">W co dziś gramy?</p></div>'
+   +'<div class="st-witaj">'+KULA_BUTTON+'<p class="st-dymek">W co dziś gramy?</p></div>'
    +'<button type="button" class="ws-dalej st-graj" data-graj>Graj dalej</button>'
    +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Nie oglądaj screenów — sprawdź, jak odpowiada się w każdej grze.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry</a></section>'
    +'<section class="st-pole st-cdz"><h2>Codzienne</h2>'+CODZ_TXT+codz(true)+'<a class="st-wiecej" href="codzienne.html">Wszystkie zagadki dnia</a></section>'
@@ -536,6 +571,7 @@ window.Wstep=(function(){
   kula("radosc");
   box.addEventListener("submit",dlSubmit);
   box.addEventListener("click",e=>{
+   if(e.target.closest(".ws-kula")){kula("radosc");return;}
    if(dlClick(e))return;
    if(e.target.closest(".ws-pom,[data-graj]"))zamknij();
    else if(e.target.closest("[data-karty-jak]")){zamknij();pokaz({od:4,koniec:"Wracam do gry"});}

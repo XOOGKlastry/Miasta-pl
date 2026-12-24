@@ -68,7 +68,7 @@ test('rzeczywisty handler wstępu: demonstracja kart, zmiana grupy OVR i premia 
  vm.runInContext(czytaj('wstep.js'),ctx);
  ctx.window.Wstep.pokaz({od:4});assert.match(n('.ws-karta').innerHTML,/Karty gmin/);
  function click(sel,el={}){clicks.click({target:{closest:s=>s===sel?el:null}})}
- reduce=false;click('[data-demo-karty]',demoButtons[0]);assert.match(n('.ws-demo-opis').textContent,/od razu pełna karta/);assert.equal(demoButtons[0].attrs['aria-pressed'],'true');assert.equal(calls.at(-1),'proud');const run=ms=>{const [key,x]=[...timers].find(([,x])=>x.ms===ms);timers.delete(key);x.f()};run(3600);assert.equal(calls.at(-1),'blink');run(150);assert.equal(calls.at(-1),'proud');
+ reduce=false;click('[data-demo-karty]',demoButtons[0]);assert.match(n('.ws-demo-opis').textContent,/od razu pełna karta/);assert.equal(demoButtons[0].attrs['aria-pressed'],'true');assert.equal(calls.at(-1),'proud');const run=ms=>{const [key,x]=[...timers].find(([,x])=>x.ms===ms);timers.delete(key);x.f()};run(850);assert.equal(calls.at(-1),'delight');run(1600);assert.equal(calls.at(-1),'blink');run(130);assert.equal(calls.at(-1),'delight');run(2100);assert.equal(calls.at(-1),'look-left');run(620);assert.equal(calls.at(-1),'delight');
  click('[data-demo-karty]',demoButtons[2]);assert.match(n('.ws-demo-opis').textContent,/25 żetonów/);assert.equal(calls.at(-1),'delight');
  click('.ws-dalej');assert.match(n('.ws-karta').innerHTML,/Co znaczy OVR/);assert.match(n('.ws-wagi').innerHTML,/Zarobki/);
  click('[data-grupa-ovr]',groupButtons[1]);assert.match(n('.ws-wagi').innerHTML,/Lesistość/);assert.doesNotMatch(n('.ws-wagi').innerHTML,/Zarobki/);
@@ -76,4 +76,6 @@ test('rzeczywisty handler wstępu: demonstracja kart, zmiana grupy OVR i premia 
  click('[data-demo-ulepsz]');assert.equal(n('.ws-up-now').textContent,'72');
  await new Promise(r=>setImmediate(r));
  assert.match(n('.ws-ovr-status').textContent,/Wagi tej edycji/);
+ click('.ws-kula');assert.equal(calls.at(-1),'radosc');assert.equal(n('.ws-kula').attrs['data-reakcja'],'hop');assert.equal(timers.size,1);
+ click('.ws-pom');assert.equal(timers.size,0);
 });

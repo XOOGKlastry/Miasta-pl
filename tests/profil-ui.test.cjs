@@ -48,7 +48,7 @@ test("profil: OVR korzysta z aktualnych wag, kierunków, wstrzymań i pokrycia",
 });
 test("profil: zachowane wejścia, progres, album i bezpośrednia nawigacja do statystyk",()=>{
   for(const id of ["awatar","awatary","nick","poziom","pasek","doNast","profPoziomPasek","kafle","kiZet","kiPasek","profPaczkaPasek","metody","motyw","usun"])assert.ok(html.includes('id="'+id+'"'),id);
-  assert.match(html,/href="statystyki\.html"/);assert.match(html,/href="karty\.html"/);assert.match(html,/src="polandball\.js\?v=8"/);
+  assert.match(html,/href="statystyki\.html"/);assert.match(html,/href="karty\.html"/);assert.match(html,/src="polandball\.js\?v=9"/);
   assert.match(html,/K\.migracja\(\)/);assert.match(html,/K\.zdobyte\(\)\.mam/);assert.match(html,/z%25/);
 });
 

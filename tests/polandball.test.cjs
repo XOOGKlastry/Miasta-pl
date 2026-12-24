@@ -178,3 +178,14 @@ test("przewodnik na ekranie powtórki działa bez zegara i znika przed podsumowa
   a.appendChild(new El("button"));f.mutacje([{target:a,type:"childList",addedNodes:[a.lastElementChild]}]);f.flush();assert.equal(guide().dataset.mina,"zwykla");
   end.hidden=false;f.mutacje([{target:end,type:"attributes"}]);f.flush();assert.equal(guide(),undefined);
 });
+
+test("radość bez gwiazd w źrenicach i wymiana oczu bez restartu ciała",()=>{
+  const {PB}=srodowisko(),joy=PB.svg("delight");
+  assert.doesNotMatch(joy,/<polygon|#F8CE66/);
+  assert.equal((joy.match(/fill="#1D140A"/g)||[]).length,2);
+  assert.equal((joy.match(/r="1.55" fill="#fff"/g)||[]).length,2);
+  const eyes={outerHTML:"old"},body={keep:true},svg={querySelector:s=>s===".pb-oczy"?eyes:null,body};
+  assert.equal(PB.ustawMine(svg,"blink"),true);assert.match(eyes.outerHTML,/pb-eye-motion/);assert.doesNotMatch(eyes.outerHTML,/<ellipse/);
+  assert.equal(PB.ustawMine(svg,"look-right"),true);assert.match(eyes.outerHTML,/<ellipse/);assert.equal(svg.body,body);
+  assert.equal(PB.ustawMine({querySelector:()=>null},"delight"),false);
+});

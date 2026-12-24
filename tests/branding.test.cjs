@@ -3,7 +3,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 test("Polski Atlas: The Game zachowuje adres, dane i ikonę aplikacji",()=>{
  const m=JSON.parse(read("manifest.webmanifest")),sw=read("sw.js");
  assert.equal(m.name,"Polski Atlas: The Game");assert.equal(m.short_name,"Atlas Game");assert.equal(m.start_url,"./index.html");assert.equal(m.scope,"./");assert.equal(m.icons[0].src,"icon-192.png");
- assert.match(sw,/PREFIX \+ "polskoznawca-v120-jeden-atlas"/);
+ assert.match(sw,/PREFIX \+ "polskoznawca-v121-zywa-kulka"/);
  assert.match(read("karty.js"),/navigator\.locks\.request\("polskoznawca-paczka"/);
  for(const p of fs.readdirSync(path.join(__dirname,"..")).filter(p=>p.endsWith(".html"))) {
   const s=read(p);
@@ -11,7 +11,7 @@ test("Polski Atlas: The Game zachowuje adres, dane i ikonę aplikacji",()=>{
   assert.doesNotMatch(s,/>mapapolski\.com</i,p);
   if(s.includes('przejscie.js?v='))assert.match(s,/przejscie\.js\?v=5/,p);
  }
- for(const p of ["logo-gry.svg?v=1","logo-gry-kompakt.svg?v=1","wstep.js?v=12","przejscie.js?v=5"])assert.ok(sw.includes("./"+p),p);
+ for(const p of ["logo-gry.svg?v=1","logo-gry-kompakt.svg?v=1","wstep.js?v=13","przejscie.js?v=5"])assert.ok(sw.includes("./"+p),p);
  assert.match(read("index.html"),/src="logo-gry-kompakt.svg\?v=1"/);
  assert.match(read("wstep.js"),/src="logo-gry.svg\?v=1"/);
 });
