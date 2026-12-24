@@ -16,6 +16,7 @@
  let POW=[],PO=new Map(),PATH=new Map(),STAN=new Map(),JA=null,TYG=null,wybrany=null,PROJ=null;
 
  const monety=()=>JA?+JA.monety||0:0;
+ const MONETA=window.ZPWaluty?.svg("coin",true)||"monet";
  const oblezone=()=>new Map(((TYG&&TYG.oblezenia)||[]).map(o=>[o.k,o]));
  // stolice graczy (k -> owner) i wojewodowie (kod województwa -> {owner,nick})
  const stolice=()=>new Map(((TYG&&TYG.stolice)||[]).map(o=>[o.k,o.owner]));
@@ -205,10 +206,12 @@
   try{
    const [mapa,ja,tyg]=await Promise.all([Online.podboj.mapa(),Online.dolaczony()?Online.podboj.ja().catch(()=>null):null,Online.podboj.tydzien().catch(()=>null)]);
    STAN=new Map((mapa||[]).map(r=>[r.k,r]));JA=ja||null;TYG=tyg||null;status.textContent='';
-   if(JA&&(JA.zarobek>0||JA.zadania_monety>0))ZP.komunikat('🪙 '+[JA.zarobek>0?'Od ostatniej wizyty: +'+fmtM(JA.zarobek):'',JA.zadania_monety>0?'zadania dnia: +'+fmtM(JA.zadania_monety):''].filter(Boolean).join(', ')+' monet',4500);
+   if(JA&&(JA.zarobek>0||JA.zadania_monety>0))ZP.komunikat([JA.zarobek>0?'Od ostatniej wizyty: +'+fmtM(JA.zarobek):'',JA.zadania_monety>0?'zadania dnia: +'+fmtM(JA.zadania_monety):''].filter(Boolean).join(', ')+' monet',4500);
   }catch(e){status.textContent=/conq_|function|schema/i.test(e.message)?'Podbój jeszcze się uruchamia. Spróbuj za chwilę.':'Brak połączenia: '+e.message;return;}
   await wczytajPionki();
   liczniki();skarbiec();skarbTygodnia();zadania();komunikaty();koloruj();
+  const zarobek=JA?Math.max(0,+JA.zarobek||0)+Math.max(0,+JA.zadania_monety||0):0;
+  if(zarobek&&window.ZPWaluty)ZPWaluty.lot("coin",zarobek,document.querySelector("#skarbiec .pd-moneta"));
   if(wybrany&&!ark.hidden)pokazPowiat(wybrany,true);
  }
  function liczniki(){
@@ -224,7 +227,7 @@
   const wk=weekend();
   $('monety').textContent=fmtM(JA.monety);
   $('dochodInfo').textContent='monet · +'+fmtM(JA.dochod_godzinowy)+' co godzinę · +'+fmtM(JA.dzienne)+' codziennie'+(wk&&wk.teraz?' · 🎉 weekend':'')+(JA.przygraniczne?' · 🛂 '+JA.przygraniczne+' przy granicy':'');
-  $('kosztAtaku').textContent=fmtM(JA.koszt_ataku)+' 🪙';
+  $('kosztAtaku').innerHTML=fmtM(JA.koszt_ataku)+' '+MONETA;
   if(window.ZPNaglowek&&ZPNaglowek.saldo)ZPNaglowek.saldo(JA.monety);
   const pelny=JA.limit>=(UST('ataki_max')||50);
   $('kupAtak').disabled=JA.monety<JA.koszt_ataku||pelny;
@@ -237,7 +240,7 @@
   b.disabled=true;try{const r=await Online.podboj.kupAtak();ZP.komunikat('Masz dodatkowy atak! Dziś: '+r.limit+' ataków. Następny kosztuje '+fmtM(r.koszt_ataku)+' monet.');await odswiez();}catch(er){ZP.komunikat(er.message);b.disabled=false;}};
  // nagroda za skarb zależy od miejsca: 1. 100 monet i legendarna paczka, 2.–3. 50 i złota, dalsi 25 i srebrna
  const NAGRODY=()=>(TYG&&TYG.skarb_nagrody)||[500,250,100];
- const NAGRODA_SKARBU=n=>n<=1?fmtM(NAGRODY()[0])+' 🪙 i legendarna paczka':n<=3?fmtM(NAGRODY()[1])+' 🪙 i złota paczka':fmtM(NAGRODY()[2])+' 🪙 i srebrna paczka';
+ const NAGRODA_SKARBU=n=>n<=1?fmtM(NAGRODY()[0])+' '+MONETA+' i legendarna paczka':n<=3?fmtM(NAGRODY()[1])+' '+MONETA+' i złota paczka':fmtM(NAGRODY()[2])+' '+MONETA+' i srebrna paczka';
  function skarbTygodnia(){
   const box=$('skarbTyg'),sk=[...skarby().values()].filter(o=>PO.has(o.k));if(!sk.length){box.hidden=true;return;}
   const moje=mojeSkarby();
@@ -255,7 +258,7 @@
   const box=$('zadania');if(!JA||!JA.zadania){box.hidden=true;return;}
   const z=JA.zadania,ile=z.filter(x=>x.zrobione).length;
   box.innerHTML='<h2>📜 Zadania dnia<small>'+ile+' / '+z.length+(JA.komplet?' · komplet ✓':'')+'</small></h2><ul>'
-   +z.map(x=>'<li class="'+(x.zrobione?'ok':'')+'"><i>'+(x.zrobione?'✓':'')+'</i><span>'+esc(x.opis)+'</span><em>+'+fmtM(UST('zadanie'))+' 🪙</em></li>').join('')
+   +z.map(x=>'<li class="'+(x.zrobione?'ok':'')+'"><i>'+(x.zrobione?'✓':'')+'</i><span>'+esc(x.opis)+'</span><em>+'+fmtM(UST('zadanie'))+' '+MONETA+'</em></li>').join('')
    +'</ul><small style="font-weight:700;color:var(--braz-2);font-size:12px">Za komplet trzech jeszcze +'+fmtM(UST('zadania_komplet'))+' monet. Nagroda wpada sama po grze.</small>';
   box.hidden=false;
  }
@@ -319,9 +322,9 @@
    if(m.umocnij)akcje.push(przycisk('atak','🛡️ Umocnij','masz '+s.score+' z 8, zagraj lepiej',blokada));
    if(m.przebij)akcje.push(przycisk('atak',m.ile?'⚔️ Przebij':'🌱 Zacznij tutaj','potrzeba '+celAtaku(k,s)+' z 8'+(stolice().get(k)===s.owner?' · stolica: łup 20% monet':'')+(mamOchrone()?' · stracisz ochronę':''),blokada));
    if(m.pojedynek)akcje.push(przycisk('pojedynek','⚔️ Pojedynek 24 h','obrońca ma dobę na odpowiedź'+(mamOchrone()?' · stracisz ochronę':''),blokada));
-   if(m.tarcza)akcje.push('<button class="klocek jasny dwulinia" id="tarcza"'+(monety()<KOSZT_TARCZY()||(JA.tarcze||0)>=2?' disabled':'')+'>🛡️ Tarcza 24 h<small>'+((JA.tarcze||0)>=2?'masz już 2 tarcze':KOSZT_TARCZY()+' 🪙 · masz '+monety()+' · nikt nie zaatakuje przez dobę')+'</small></button>');
-   if(atakiZostalo<=0&&(m.zdobadz||m.umocnij||m.przebij||m.pojedynek))akcje.push('<button class="klocek jasny dwulinia" id="kupAtak2"'+(monety()<JA.koszt_ataku?' disabled':'')+'>➕ Dodatkowy atak<small>'+fmtM(JA.koszt_ataku)+' 🪙 · masz '+fmtM(monety())+'</small></button>');
-   if(m.moj&&JA.powiaty>=10&&JA.stolica!==k)akcje.push('<button class="klocek jasny dwulinia" id="stolica"'+(JA.stolica&&monety()<JA.koszt_stolicy?' disabled':'')+'>🏛️ '+(JA.stolica?'Przenieś tu stolicę':'Ustaw stolicę')+'<small>'+(JA.stolica?JA.koszt_stolicy+' 🪙 · masz '+monety():'za darmo · podwójny dochód i +1 obrony')+'</small></button>');
+   if(m.tarcza)akcje.push('<button class="klocek jasny dwulinia" id="tarcza"'+(monety()<KOSZT_TARCZY()||(JA.tarcze||0)>=2?' disabled':'')+'>🛡️ Tarcza 24 h<small>'+((JA.tarcze||0)>=2?'masz już 2 tarcze':KOSZT_TARCZY()+' '+MONETA+' · masz '+monety()+' · nikt nie zaatakuje przez dobę')+'</small></button>');
+   if(atakiZostalo<=0&&(m.zdobadz||m.umocnij||m.przebij||m.pojedynek))akcje.push('<button class="klocek jasny dwulinia" id="kupAtak2"'+(monety()<JA.koszt_ataku?' disabled':'')+'>➕ Dodatkowy atak<small>'+fmtM(JA.koszt_ataku)+' '+MONETA+' · masz '+fmtM(monety())+'</small></button>');
+   if(m.moj&&JA.powiaty>=10&&JA.stolica!==k)akcje.push('<button class="klocek jasny dwulinia" id="stolica"'+(JA.stolica&&monety()<JA.koszt_stolicy?' disabled':'')+'>🏛️ '+(JA.stolica?'Przenieś tu stolicę':'Ustaw stolicę')+'<small>'+(JA.stolica?JA.koszt_stolicy+' '+MONETA+' · masz '+monety():'za darmo · podwójny dochód i +1 obrony')+'</small></button>');
    if(m.moj&&JA.stolica===k){const br=brakDookola(k);
     akcje.unshift('<p class="uwaga">🏛️ To Twoja stolica: +1 do obrony i '+(br.length?'podwójny dochód. Zajmij wszystkie powiaty dookoła (brakuje: '+esc(br.map(n=>PO.get(n).short).join(', '))+'), a będzie bezpieczna: potrójny dochód i +1 atak dziennie.':'<b>bezpieczna</b>: wszystko dookoła jest Twoje, więc potrójny dochód i +1 atak dziennie.')+' Jeśli ją stracisz, zdobywca zabierze 20% Twoich monet.</p>');}
    if(!m.moj&&!m.wolny&&stolice().get(k)===s.owner)akcje.unshift('<p class="uwaga">🏛️ Stolica gracza '+esc(s.nick)+': potrzeba o 1 dobrą odpowiedź więcej, a zdobycie da łup 20% jego monet.</p>');

@@ -1,4 +1,4 @@
-/* Dane z mapapolski.com i gra „Więcej czy mniej?” na wskaźnikach gmin. */
+/* Dane z polskiatlas.pl i gra „Więcej czy mniej?” na wskaźnikach gmin. */
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const ctx={window:{},fetch:async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync('mapa-dane.json','utf8'))})};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('mapa-dane.js','utf8'),ctx);
@@ -32,7 +32,7 @@ test('Wartości z jednostką: odmiana lat i dni, znak zmiany, spacje w tysiącac
 });
 test('Źródło jest krótkie i ma rok, adres mapy prowadzi do gminy',()=>{
   for(const w of D.wskazniki){const z=M.zrodlo(w);assert.ok(z.length<=45,z);assert.match(z,/, \d{4}$/);}
-  assert.match(M.adres('2478011'),/mapapolski\/\?q=2478011/);
+  assert.match(M.adres('2478011'),/plots\/\?q=2478011/);
 });
 test('Więcej czy mniej: para ma zawsze różne wartości na ekranie, a dłuższa seria daje bliższe pary',()=>{
   const lista=D.gminy.map(k=>({k})),los=ziarno(7);
@@ -50,7 +50,9 @@ test('Więcej czy mniej: para ma zawsze różne wartości na ekranie, a dłuższ
 test('Maskotka ma źrenice w każdej minie, a wszystkie rysunki kulki mają oczy',()=>{
   const c={window:{},document:{readyState:'complete',addEventListener(){},querySelectorAll:()=>[]},setTimeout(){}};vm.createContext(c);vm.runInContext(fs.readFileSync('polandball.js','utf8'),c);
   for(const m of ['zwykla','radosc','smutek','zdziwienie','mrugniecie',undefined])assert.match(c.window.PB.svg(m),/fill="#1D140A"/,String(m));
-  for(const p of ['icon.svg','kulka.svg','przejscie.js','karty.js','karty.html','memory.html'])assert.match(fs.readFileSync(p,'utf8'),/#1D140A/,p);
+  for(const p of ['icon.svg','kulka.svg','przejscie.js'])assert.match(fs.readFileSync(p,'utf8'),/#1D140A/,p);
+  for(const p of ['karty.html','memory.html'])assert.match(fs.readFileSync(p,'utf8'),/src="kulka.svg"/,p);
+  assert.match(fs.readFileSync('karty.js','utf8'),/PB\.svg\("zwykla"\)/);
 });
 test('Pojedynek na jednym telefonie oddaje kolej drugiemu graczowi',()=>{
   // to wywołanie raz już zniknęło i pojedynek kończył się po pierwszym graczu

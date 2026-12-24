@@ -300,13 +300,13 @@ function fanfary(){
 // po pokazaniu podsumowania: fanfary, gdy wynik był bardzo dobry (co najmniej 80% trafień)
 // przycisk polskiatlas.pl przy otwartej karcie gminy (album, encyklopedia #g…) prowadzi do tej gminy, a nie do ostatnio oglądanej na mapie
 document.addEventListener("click",e=>{
-  const a=e.target.closest&&e.target.closest('a[data-przejscie][href$="/mapapolski/"]');if(!a)return;
+  const a=e.target.closest&&e.target.closest('a[data-przejscie][href$="/plots/"]');if(!a)return;
   const widac=el=>{const r=el.getBoundingClientRect();return r.width>40&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility!=="hidden";};
   const karty=[...document.querySelectorAll(".kk.kk-pelna[data-k]:not(.zablokowana)")].filter(widac),h=location.hash.match(/^#g(\d{7})$/);
   const k=karty.length===1?karty[0].dataset.k:h?h[1]:null;
-  if(k)a.href=a.href.replace(/\/mapapolski\/.*$/,"/mapapolski/?q="+k+"&tab=przeglad");
+  if(k){const u=new URL(a.href);u.searchParams.set("q",k);u.searchParams.set("tab","przeglad");a.href=u.href;}
 },true);
-const MAPA_POLSKI="https://xoogklastry.github.io/plots/mapapolski/";
+const MAPA_POLSKI="https://xoogklastry.github.io/plots/";
 function linkMapy(el,kod,nazwa){
   if(!el)return;let a=el.querySelector(".zp-domapy");
   if(!a){a=document.createElement("a");a.className="zp-domapy";a.dataset.przejscie="#306078";el.appendChild(a);}
@@ -341,7 +341,7 @@ function przyciskKolekcji(){
   if(/karty\.html/.test(location.pathname))return;
   const h=document.querySelector("body header"),a=h&&h.querySelector(".zp-kol"),jk=h&&h.querySelector(".zp-jk");
   if(jk){const odsJk=()=>{jk.querySelector("b").textContent=jokery();};odsJk();ZP_JK_ODS=odsJk;}
-  if(!document.querySelector('script[src*="naglowek.js"]')){const sc=document.createElement("script");sc.src="naglowek.js?v=6";document.head.appendChild(sc);}
+  if(!document.querySelector('script[src*="naglowek.js"]')){const sc=document.createElement("script");sc.src="naglowek.js?v=7";document.head.appendChild(sc);}
   if(!a)return;
   // liczba nowych kart dopiero, gdy przeglądarka ma wolną chwilę
   const licz=()=>{const go=()=>Karty.liczbaNowych().then(n=>{if(n>0){const i=document.createElement("i");i.textContent=n>99?"99+":n;a.appendChild(i);}}).catch(()=>{});
@@ -356,7 +356,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=38";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=39";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
@@ -761,7 +761,7 @@ function popRzeki(lista,p){
 }
 function popHerby(lista,p,nazwa){nazwa=nazwa||(c=>c.name||c.n);return lista.filter(c=>p.herby[nazwa(c)]!==false);}
 
-/* ---- encyklopedia w okienku nad grą (gra zostaje w tle) ---- */
+/* ---- samodzielna encyklopedia w osobnej karcie (gra pozostaje bez zmian) ---- */
 function celEncykl(c){
   if(!c)return null;
   if(c.p)return "p"+c.p;if(c.g)return "g"+c.g;if(c.w)return "w"+c.w;
@@ -770,23 +770,16 @@ function celEncykl(c){
 }
 function encyklopedia(c){
   const h=celEncykl(c);if(!h)return;
-  let o=document.getElementById("zp-ency");
-  if(!o){
-    o=document.createElement("div");o.id="zp-ency";
-    o.innerHTML='<div class="ency-pasek"><b>Encyklopedia</b><button aria-label="Zamknij">✕</button></div><iframe title="Encyklopedia"></iframe>';
-    o.querySelector("button").onclick=()=>{o.classList.remove("otwarte");setTimeout(()=>{o.querySelector("iframe").src="about:blank";},300);};
-    document.body.appendChild(o);
-  }
-  o.querySelector("iframe").src="encyklopedia.html?osadzona=1#"+h;
-  requestAnimationFrame(()=>o.classList.add("otwarte"));
+  // Osobna karta zachowuje niedokończoną sesję gry; Encyklopedia ma własną nawigację.
+  window.open("encyklopedia.html#"+h,"_blank","noopener");
 }
 // przycisk „Więcej w encyklopedii” w pasku po odpowiedzi
 function dopiszEncykl(fb,c){
   if(!fb||!celEncykl(c))return;
   const txt=fb.querySelector(".txt");if(!txt)return;
-  const a=document.createElement("button");a.className="ency-link";a.type="button";
-  a.textContent="ⓘ więcej o "+(c.nazwa||c.miasto||"tym miejscu");
-  a.onclick=e=>{e.stopPropagation();encyklopedia(c);};
+  const a=document.createElement("a");a.className="ency-link";a.href="encyklopedia.html#"+celEncykl(c);a.target="_blank";a.rel="noopener";
+  a.textContent="ⓘ więcej o "+(c.nazwa||c.miasto||"tym miejscu");a.title="Otwórz encyklopedię w nowej karcie";
+  a.onclick=e=>e.stopPropagation();
   txt.appendChild(a);
 }
 
@@ -925,16 +918,22 @@ function punktyMonet(kind){
   const n=Math.floor(a/10);if(n){zeton(n);a-=n*10;}
   try{localStorage.setItem("monety-pkt",String(a));}catch(e){}
 }
-function zeton(n){lotNagrody("🎟️",n||1);try{localStorage.setItem("karty-zetony",String((+localStorage.getItem("karty-zetony")||0)+(n||1)));}catch(e){}}
+function zeton(n){
+  const ile=n||1;
+  try{localStorage.setItem("karty-zetony",String((+localStorage.getItem("karty-zetony")||0)+ile));}catch(e){return;}
+  if(window.ZPWaluty)ZPWaluty.lot("token",ile,document.querySelector(".zp-kol"),document.querySelector("#answers .ok,#stage,#pytanie"));
+  else lotNagrody("Ż",ile);
+}
 /* ---- podpowiedzi 50/50: +1 za każde 5 dobrych odpowiedzi z rzędu (5, 10, 15…), zbierają się na zapas.
    Użycie podpowiedzi zeruje serię. Gra podaje poprawną odpowiedź przez jokerCel albo opcję „poprawne” pola wpisu. ---- */
 let JOKER_CEL=null,JOKER_RECZNY=false;
-const IKONA_5050='<svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg>';
+const IKONA_5050=window.ZPWaluty?.svg("hint")||'<span class="ik5050">50/50</span>';
 function jokery(){return +localStorage.getItem("jokery")||0;}
 function seria(){return +localStorage.getItem("seria-globalna")||0;}
 let ZP_JK_ODS=null;
 function dodajJoker(n,powod){
-  try{localStorage.setItem("jokery",String(jokery()+(n||1)));}catch(e){}
+  let przyznano=false;try{localStorage.setItem("jokery",String(jokery()+(n||1)));przyznano=true;}catch(e){}
+  if(przyznano&&window.ZPWaluty)ZPWaluty.lot("hint",n||1,document.querySelector(".zp-jk")||document.getElementById("zp-joker"),document.querySelector("#answers .ok,#stage,#pytanie"));
   komunikat("+"+(n||1)+" podpowiedź 50/50"+(powod?" · "+powod:""),2600);odswiezJoker();if(ZP_JK_ODS)ZP_JK_ODS();
 }
 function seriaOdp(ok){
@@ -979,7 +978,7 @@ function obserwujJoker(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",obserwujJoker);else setTimeout(obserwujJoker,0);
 // maskotka PolandBall: ładowana na każdej stronie z grą, reaguje na odpowiedzi
-(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=7";document.head.appendChild(s);})();
+(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=8";document.head.appendChild(s);})();
 function zapisz(kind,id,ok,cicho){
   if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;seriaOdp(ok);pb("odpowiedz",ok,seria());}
   if(ok&&kind!=="wymienianie"&&GMINNE.indexOf(kind)<0)punktyMonet(kind);

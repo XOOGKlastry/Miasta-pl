@@ -13,9 +13,9 @@ test("Nowe barwy: czytelny papier, żółty przycisk, sukces i błąd; nie zmien
 });
 test("Nowe wersje arkuszy i maskotki w offline oraz na ekranach, z osobną stroną powtórki",()=>{
  const sw=read("sw.js");
- for(const p of ["plansza.css?v=6","wspolne.css?v=27","komputer.css?v=3","naglowek.css?v=4","polandball.js?v=7","wspolne.js?v=40","powtorka.html","powtorka-model.js?v=1","powtorka.css?v=1","powtorka.js?v=1","gminy.topojson?v=16"])assert.ok(sw.includes('"./'+p+'"'),p);
+ for(const p of ["plansza.css?v=6","wspolne.css?v=28","komputer.css?v=3","naglowek.css?v=5","polandball.js?v=8","wspolne.js?v=41","powtorka.html","powtorka-model.js?v=1","powtorka.css?v=1","powtorka.js?v=1","gminy.topojson?v=16"])assert.ok(sw.includes('"./'+p+'"'),p);
  const p=read("powtorka.html");
- assert.match(p,/id="pow-top"/);assert.match(p,/wspolne\.css\?v=27/);assert.match(p,/naglowek\.css\?v=4/);
+ assert.match(p,/id="pow-top"/);assert.match(p,/wspolne\.css\?v=28/);assert.match(p,/naglowek\.css\?v=5/);
  assert.match(read("powtorka.js"),/PB\.odpowiedz\(r\.trafione,visualStreak\)/);
 });
 function service(scope,keys,fetchFn=()=>Promise.reject(Error("offline"))){

@@ -181,7 +181,7 @@ window.Walka=(()=>{
    +'<div class="rywale"><b>'+esc(nick(moj))+' '+Math.max(0,hp(moj))+' ❤</b><span>:</span><b>'+Math.max(0,hp(on()))+' ❤ '+esc(nick(on()))+'</b></div>'
    +(poddal?'<p>'+poddal+'</p>':'')
    +'<p class="elo">Ranking pojedynków: <b class="'+(delta<0?'minus':'')+'">'+(delta>0?'+':'')+(delta||0)+'</b> → '+rating+' pkt</p>'
-   +'<p class="datastate">🎟️ +'+NAGRODA[wynik]+' żetonów na karty za walkę, do tego punkty za każdą dobrą odpowiedź.</p>'
+   +'<p class="datastate">'+(window.ZPWaluty?.svg("token")||"")+' +'+NAGRODA[wynik]+' żetonów na karty za walkę, do tego punkty za każdą dobrą odpowiedź.</p>'
    +'<div id="walkaRewanzInfo"></div>'
    +'<div class="klocki"><button class="big" id="walkaRewanz">Rewanż</button><a class="ghost big" href="ranking.html?gracz='+encodeURIComponent(moj===0?S.b:S.a)+'&n='+encodeURIComponent(nick(on()))+'">Profil i wiadomości</a><a class="ghost big" href="ranking.html">Ranking</a></div>');
   if(wynik==='wygrana')setTimeout(ZP.fanfary,300);

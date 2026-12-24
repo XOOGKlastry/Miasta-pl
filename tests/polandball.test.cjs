@@ -72,6 +72,18 @@ test("24 miny, pięć dotychczasowych aliasów, bez licznika i z niezmienioną f
   assert.doesNotMatch(PB.svg("<script>"),/<script>/);
 });
 
+test("każda stara mina korzysta z kanonicznej geometrii; neutralna nie ma brwi i mruga wewnątrz zachowanej projekcji",()=>{
+  const {PB}=srodowisko(),face=m=>PB.svg(m).match(/<g class="pb-oczy".*<\/svg>/s)[0];
+  const alias={zwykla:"neutral",radosc:"delight",smutek:"sad",zdziwienie:"wow",mrugniecie:"wink"};
+  for(const [a,b] of Object.entries(alias))assert.equal(face(a),face(b),a);
+  assert.doesNotMatch(face("zwykla"),/pb-brwi/);
+  assert.match(face("neutral"),/pb-eye-idle/);
+  assert.equal((face("neutral").match(/pb-zr/g)||[]).length,2);
+  assert.match(face("sad"),/class="pb-brwi"/);
+  assert.match(face("focus"),/class="pb-brwi"/);
+  // Wewnętrzny element mruga, nie nadpisujemy transformacji skali nosa i oczu.
+  assert.match(src,/\.pb-kula \.pb-eye-idle\{transform-origin:81px 44.65px;animation:pbMrug/);
+});
 test("miny zależą od serii, po błędzie wspierają, stres tylko na końcu",()=>{
   const {PB}=srodowisko();
   assert.equal(PB.minaWyniku(true,1),"radosc");

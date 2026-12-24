@@ -5,7 +5,7 @@ test('każda gra z listy gier zachowuje zrzut pytania; wstęp zawiera aktywne pr
  const g=czytaj('gry.html'),m=vm.runInNewContext('('+g.match(/const PODGLAD=(\{.*?\});/)[1]+')');
  const adresy=[...g.matchAll(/<a class="pole gra[^"]*"[^>]*href="([^"]+)"|<a href="([^"]+)" class="pole gra/g)].map(x=>(x[1]||x[2]).replace(/&amp;/g,'&'));
  assert.ok(adresy.length>20,String(adresy.length));
- for(const a of adresy)if(!/encyklopedia|mapapolski/.test(a)){assert.ok(m[a],a);jest(m[a]);}
+ for(const a of adresy)if(!/encyklopedia|github\.io\/plots\//.test(a)){assert.ok(m[a],a);jest(m[a]);}
  const w=czytaj('wstep.js');
  for(const k of ['map','area','plate','type','list','board','compare','true','shape'])assert.match(w,new RegExp('(?:[",:])'+k+'(?:[",:])'));
  assert.doesNotMatch(w,/podglad\/[^"' ]+\.webp/);

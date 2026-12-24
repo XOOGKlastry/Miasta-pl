@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <!-- Wspólny kontur planszówki, trzy różne kształty – nie tylko trzy kolory. -->
+ <symbol id="coin" viewBox="0 0 32 32">
+  <g stroke="#3A2A14" stroke-width="1.6" stroke-linejoin="round">
+   <path d="M5 15.6v3.7c0 6 4.9 10.1 11 10.1s11-4.1 11-10.1v-3.7" fill="#BA7827"/>
+   <path d="M8.8 23v3M13 25v3m6-.2v-3m4.2-1.6v3" stroke="#8D5724" stroke-width="1"/>
+   <circle cx="16" cy="14.8" r="11.5" fill="#F4BF46"/>
+   <circle cx="16" cy="14.8" r="8.3" fill="#FFE39A" stroke="#C28C37" stroke-width="1.2"/>
+   <path d="m16 7.8 2.2 4.8 4.8 2.2-4.8 2.2-2.2 4.8-2.2-4.8L9 14.8l4.8-2.2Z" fill="#C98D2E"/>
+   <path d="m16 7.8 2.2 4.8-2.2 2.2-2.2-2.2Z" fill="#FFF6E0" stroke="none"/>
+   <path d="M7.3 13Q8 8.6 12 6.7" fill="none" stroke="#FFF5C9" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+ </symbol>
+ <symbol id="token" viewBox="0 0 32 32">
+  <g stroke="#3A2A14" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M5 8h22v5a3 3 0 0 0 0 6v5H5v-5a3 3 0 0 0 0-6Z" fill="#287878" transform="translate(0 2)"/>
+   <path d="M5 6h22v5a3 3 0 0 0 0 6v5H5v-5a3 3 0 0 0 0-6Z" fill="#8DCFC3"/>
+   <path d="M9 10v8m14-8v8" stroke="#377E78" stroke-dasharray="1 2.5" stroke-width="1.2"/>
+   <rect x="11.4" y="9.7" width="7.5" height="10" rx="1.4" fill="#D9F0EF" transform="rotate(-13 15.2 14.7)"/>
+   <rect x="14.4" y="9" width="7.6" height="10.2" rx="1.4" fill="#FFFAEA"/>
+   <path d="M16.5 12h3.5m-3.5 2.9h2.5" stroke="#377E78" stroke-width="1.5"/>
+  </g>
+ </symbol>
+ <symbol id="hint" viewBox="0 0 32 32">
+  <g stroke="#3A2A14" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+   <path d="m16 2.5 12 5.2v8.7c0 7-5.8 11.6-12 14-6.2-2.4-12-7-12-14V7.7Z" fill="#BBDFFF"/>
+   <path d="M16 2.5 4 7.7v8.7c0 7 5.8 11.6 12 14Z" fill="#FFF6E0" stroke="none"/>
+   <path d="m16 2.5 12 5.2v8.7c0 7-5.8 11.6-12 14-6.2-2.4-12-7-12-14V7.7Z" fill="none"/>
+   <path d="M7.8 24 24.7 7.8" stroke="#3172A3"/>
+   <g fill="none" stroke-width="1.25">
+    <path d="M7.5 9.2h3.5m-3.5 0v2.6H9.8q1.25 0 1.25 1.2v.6q0 1.2-1.25 1.2H7.5"/>
+    <rect x="12.4" y="9.2" width="3.1" height="5.6" rx=".8"/>
+    <path d="M16.4 17.4h3.5m-3.5 0V20h2.3q1.25 0 1.25 1.2v.6q0 1.2-1.25 1.2h-2.3"/>
+    <rect x="21.3" y="17.4" width="3.1" height="5.6" rx=".8"/>
+   </g>
+  </g>
+ </symbol>
+</svg>

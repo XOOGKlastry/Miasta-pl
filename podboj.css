@@ -56,7 +56,7 @@
 .pd-skarbiec{padding:8px 10px;background:linear-gradient(135deg,#FFF6E0,#FFE9A8)}
 .pd-skarbiec[hidden],.pd-tydzien[hidden],.pd-zadania[hidden]{display:none}
 .pd-sk-gora{display:flex;align-items:center;gap:10px;min-width:0}
-.pd-moneta{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#F5B82E;border:3px solid var(--braz);box-shadow:inset 0 -4px 0 rgba(58,42,20,.2)}
+.pd-moneta{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:transparent;border:0;box-shadow:none}
 .pd-sk-gora>div{flex:1;min-width:0}
 .pd-sk-gora b{display:block;font:400 24px/1.05 Bungee,BungeeZ,sans-serif;color:var(--braz)}
 .pd-sk-gora small{display:block;font-size:12px;font-weight:800;color:var(--braz-2)}
@@ -102,3 +102,5 @@
 .pd-staty span{font-size:11px}
 .pd-skarbiec{border-width:2px}
 @media(min-width:1000px){.pd-komenda{max-width:none}.pd-mapa-pole .pd-mapa{max-height:620px}.pd-mapa-pole #mapa{max-height:620px}}
+
+.pd-moneta .pa-waluta{width:44px;height:44px}

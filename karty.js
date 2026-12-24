@@ -403,13 +403,13 @@ window.Karty=(function(){
   },true);
   const KULA='<svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="kkKl"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#kkKl)"><rect width="40" height="20" fill="#F4F4F2"/><rect y="20" width="40" height="20" fill="#DC1E35"/></g><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="2.4"/><ellipse cx="14" cy="17" rx="3.4" ry="4.2" fill="#fff" stroke="#3A2A14" stroke-width="1.6"/><ellipse cx="26" cy="17" rx="3.4" ry="4.2" fill="#fff" stroke="#3A2A14" stroke-width="1.6"/><ellipse cx="14.6" cy="17.8" rx="1.9" ry="2.4" fill="#1D140A"/><ellipse cx="26.6" cy="17.8" rx="1.9" ry="2.4" fill="#1D140A"/></svg>';
   function linki(g){
-    return '<div class="kk-linki"><a class="kk-domapy" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/?q='+g.k+'&tab=przeglad"><img src="mapapolski.svg?v=1" alt="" width="22" height="22" style="vertical-align:-6px"> polskiatlas.pl</a><a href="encyklopedia.html#g'+g.k+'">📊 Dane</a>'+(g.wiki?'<a href="'+g.wiki+'" target="_blank" rel="noopener">📖 Wikipedia</a>':'')+'</div>';
+    return '<div class="kk-linki"><a class="kk-domapy" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/?q='+g.k+'&tab=przeglad"><img src="mapapolski.svg?v=1" alt="" width="22" height="22" style="vertical-align:-6px"> polskiatlas.pl</a><a href="encyklopedia.html#g'+g.k+'">📊 Dane</a>'+(g.wiki?'<a href="'+g.wiki+'" target="_blank" rel="noopener">📖 Wikipedia</a>':'')+'</div>';
   }
   function ciekawostki(k){
     const g=DANE.PO_K[k];if(!g)return;
     const w=k.slice(0,2),przed=document.activeElement;
     const d=document.createElement("div");d.className="kk-ciek";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Ciekawostki: "+g.n);
-    d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><span class="kk-ciek-kula">'+KULA+'</span><div><b>CIEKAWOSTKI</b><small>'+esc(g.n)+'</small></div><button type="button" aria-label="Zamknij">✕</button></div><ol></ol><a class="kk-ciek-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/?q='+k+'&tab=przeglad">Więcej o gminie na polskiatlas.pl ›</a></div>';
+    d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><span class="kk-ciek-kula">'+KULA+'</span><div><b>CIEKAWOSTKI</b><small>'+esc(g.n)+'</small></div><button type="button" aria-label="Zamknij">✕</button></div><ol></ol><a class="kk-ciek-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/?q='+k+'&tab=przeglad">Więcej o gminie na polskiatlas.pl ›</a></div>';
     const lista=l=>{d.querySelector("ol").innerHTML=l.map(x=>'<li>'+(x.n?'<b>'+esc(x.n)+'</b>':'')+'<p>'+esc(x.t)+'</p>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.etykieta||"Zobacz")+' ›</a>':'')+'</li>').join("");};
     const moje=CIEK[k]||[];lista(moje.length?moje:[{t:FAKTY[k]?"Wczytuję…":"Nie ma jeszcze ciekawostki o tej gminie."}]);
     if(FAKTY[k])(FAKTY_WOJ[w]=FAKTY_WOJ[w]||fetch("fakty/"+w+".json").then(r=>{if(!r.ok)throw Error();return r.json();})).then(f=>lista(moje.concat(f[k]||[])))
@@ -603,7 +603,8 @@ window.Karty=(function(){
 @keyframes pkWej{from{opacity:0}}
 .pk.r-zwykla{--pk1:#4A3A1E;--pk2:#FFF6E0}.pk.r-braz{--pk1:#5A3216;--pk2:#E7A06B}.pk.r-srebro{--pk1:#3E4248;--pk2:#E6EEF6}.pk.r-zloto{--pk1:#6A4A00;--pk2:#F5B82E}.pk.r-diament{--pk1:#24406A;--pk2:#9FD8FF}
 .pk-kula{position:absolute;left:50%;top:64%;width:86px;height:86px;margin-left:-43px;z-index:2;transition:transform .6s cubic-bezier(.5,-0.4,.5,1.4),opacity .5s}
-.pk-kula svg{width:100%;height:100%;display:block;overflow:visible;animation:pkSkok .62s cubic-bezier(.3,0,.7,1) infinite alternate;transform-origin:50% 100%}
+.pk-kula svg,.pk-kula img{width:100%;height:100%;display:block;overflow:visible;animation:pkSkok .62s cubic-bezier(.3,0,.7,1) infinite alternate;transform-origin:50% 100%}
+.pk-kula .pb-cialo,.pk-kula .pb-cien,.pk-kula .pb-eye-motion,.pk-kula .pb-zr{animation:none!important}
 .pk-kula::after{content:"";position:absolute;left:12%;right:12%;bottom:-10px;height:12px;border-radius:50%;background:rgba(0,0,0,.28);animation:pkCien .62s cubic-bezier(.3,0,.7,1) infinite alternate}
 @keyframes pkSkok{0%{transform:translateY(0) scale(1.12,.86)}18%{transform:translateY(-6px) scale(.95,1.06)}100%{transform:translateY(-70px) scale(1,1)}}
 @keyframes pkCien{0%{transform:scale(1);opacity:.9}100%{transform:scale(.55);opacity:.4}}
@@ -734,8 +735,8 @@ window.Karty=(function(){
       w.className="pk r-"+g.rz;
       const wo=WOJ&&WOJ[g.woj]?WOJ[g.woj]:"";
       let iskry="";for(let n=0;n<(pelne?40:18);n++)iskry+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;animation-duration:'+(3+Math.random()*4).toFixed(1)+'s;animation-delay:'+(-Math.random()*6).toFixed(1)+'s"></i>';
-      w.innerHTML='<div class="pk-iskry">'+iskry+'</div><div class="pk-kula"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="pkK"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#pkK)" transform="rotate(-8 50 50)"><rect width="100" height="50" fill="#F4F4F2"/><rect y="50" width="100" height="50" fill="#DC1E35"/><ellipse cx="36" cy="27" rx="14" ry="6" fill="#fff" opacity=".7"/></g><circle cx="50" cy="50" r="44" fill="none" stroke="#3A2A14" stroke-width="4"/><ellipse cx="38" cy="40" rx="8" ry="10" fill="#fff" stroke="#3A2A14" stroke-width="3"/><ellipse cx="64" cy="40" rx="8" ry="10" fill="#fff" stroke="#3A2A14" stroke-width="3"/><ellipse cx="39.4" cy="42" rx="4.4" ry="5.6" fill="#1D140A"/><ellipse cx="65.4" cy="42" rx="4.4" ry="5.6" fill="#1D140A"/></svg></div><div class="pk-blysk"></div>'
-        +'<span class="pk-licznik">'+(g._paczka?"Z PACZKI":"NOWA KARTA")+(wiele?" "+(i+1)+" / "+karty.length:"")+(g._duplikat?" · JUŻ MASZ +"+DUPLIKAT+" 🎟️":"")+(g._joker?" · +1 PODPOWIEDŹ 50/50":"")+'</span>'+'<button class="pk-pomin">'+(wiele?"Wszystkie ›":"Pomiń ›")+'</button>'
+      w.innerHTML='<div class="pk-iskry">'+iskry+'</div><div class="pk-kula">'+(window.PB?PB.svg("zwykla"):'<img src="kulka.svg" alt="">')+ '</div><div class="pk-blysk"></div>'
+        +'<span class="pk-licznik">'+(g._paczka?"Z PACZKI":"NOWA KARTA")+(wiele?" "+(i+1)+" / "+karty.length:"")+(g._duplikat?" · JUŻ MASZ +"+DUPLIKAT+" "+(window.ZPWaluty?.svg("token",true)||" żetony"):"")+(g._joker?" · +1 PODPOWIEDŹ 50/50":"")+'</span>'+'<button class="pk-pomin">'+(wiele?"Wszystkie ›":"Pomiń ›")+'</button>'
         +'<div class="pk-krok k1"><small>WOJEWÓDZTWO</small>'+wo+'<b>'+esc(g.woj)+'</b></div>'
         +'<div class="pk-krok k2"><small>'+(mnp(g)?"MIASTO NA PRAWACH POWIATU":esc(g.typ.toUpperCase()))+'</small><b>'+(mnp(g)?"MNP":TYP[g.typ]||"GM")+'</b><small style="letter-spacing:2px">'+esc(g.powiat)+'</small></div>'
         +'<div class="pk-krok k3"><small>'+RZ[g.rz].toUpperCase()+' KARTA</small><span class="pk-ovr">'+(g.ovr||"?")+'</span></div>'

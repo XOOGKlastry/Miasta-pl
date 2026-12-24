@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
-<script src="start.js?v=1"></script>
+<script src="start.js?v=2"></script>
 <script src="postep.js?v=2"></script>
-<script src="przejscie.js?v=4"></script>
+<script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Encyklopedia · Polski Atlas: The Game</title>
 <meta name="description" content="Encyklopedia 2479 gmin, 380 powiatów i 16 województw: ludność, powierzchnia, wskaźniki i karty." />
@@ -23,8 +23,8 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="wspolne.css?v=27" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap">
+<link rel="stylesheet" href="wspolne.css?v=28" />
 <style>
 .zakladki{display:flex;gap:6px;flex:none}
 .zakladki button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--ink-2);font-weight:700;font-size:14px}
@@ -68,8 +68,6 @@
 .akcje{display:flex;gap:8px}
 .akcje a,.akcje button{flex:1;display:grid;place-items:center;text-decoration:none;min-height:50px;color:inherit}
 .akcje a.big{color:var(--gold-ink)}
-.osadzona .app>header{display:none}
-.osadzona #zamknij{visibility:hidden}
 .app>header{min-width:0}.app>header h1{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.app>header .round{flex:none;white-space:nowrap}@media (max-width:440px){.app>header .round{display:none}}
 #wsk b{font-size:18px}
 .zm-dzial{margin:14px 0 6px;font-size:14px}.zm-zr{display:block;margin-top:2px;font-size:11px}.zm-mapa{display:grid;place-items:center;margin-top:14px;text-decoration:none}
@@ -104,7 +102,7 @@
 @media (prefers-reduced-motion:reduce){.enc-karta .obrot{animation:none}}
 .zamknij{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;background:var(--ink);padding:4px 0}
 </style>
-<link rel="stylesheet" href="naglowek.css?v=4"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="naglowek.css?v=5"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 </head>
 <body class="ekran-encyklopedia">
@@ -113,7 +111,7 @@
   <a class="back" href="./" aria-label="Wróć">‹</a>
   <h1>Encyklopedia</h1>
   <span class="round" id="stan">…</span>
-<!--ng--><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/mapapolski/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
+<!--ng--><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
 <main>
   <div class="zakladki" id="zakladki">
     <button data-t="g" class="akt">Gminy<small id="nG"></small></button>
@@ -128,9 +126,9 @@
 <section class="karta" id="karta"><div class="wnetrze" id="kartaW"></div></section>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=40"></script>
-<script src="karty.js?v=38"></script>
-<script src="mapa-dane.js?v=1"></script>
+<script src="wspolne.js?v=41"></script>
+<script src="karty.js?v=39"></script>
+<script src="mapa-dane.js?v=2"></script>
 <script>
 const {$,fmt}=ZP;
 let B={w:[],p:[],g:[]},IDX={},RZEKI={},MIEJSCA={},HERBY={},zakladka="g";
@@ -168,8 +166,8 @@ function rozwiaz(h){
   if(x)return x.rodzaj+x.k;
   $("szukaj").value=par.get("m")||"";rysujListe();return "";
 }
-const OSADZONA=new URLSearchParams(location.search).has("osadzona");
-if(OSADZONA)document.documentElement.classList.add("osadzona");
+// Stare odnośniki osadzona=1 otwierają teraz pełną stronę.
+{const u=new URL(location.href);if(u.searchParams.has("osadzona")){u.searchParams.delete("osadzona");history.replaceState(history.state,"",u);}}
 const woj=x=>ZP.WOJ_KOD[x.k.slice(0,2)];
 const powiat=x=>IDX["p"+x.k.slice(0,4)];
 function opis(x){
@@ -222,8 +220,8 @@ async function geometria(x){
 }
 async function otworz(id,bezHistorii){
   const x=IDX[id];if(!x)return;
-  if(!bezHistorii)history.pushState(null,"","#"+id);
-  else if(OSADZONA)history.replaceState(null,"","#"+id);
+  if(!bezHistorii)history.pushState({encyCard:true},"","#"+id);
+  else if(location.hash!=="#"+id)history.replaceState(history.state,"","#"+id);
   const W=$("kartaW"),kod=x.rodzaj==="g"?x.k.slice(0,6):x.k;
   const p=x.rodzaj==="g"?powiat(x):null;
   const herb=x.herb?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(x.herb)+"?width=120":(HERBY[x.n]||"");
@@ -257,7 +255,7 @@ async function otworz(id,bezHistorii){
     const ch=$("dzieci").querySelector(".chipy");
     dz.sort((a,b)=>kol.compare(a.n,b.n)).forEach(v=>{const a=document.createElement("a");a.textContent=v.n;a.onclick=()=>otworz(v.rodzaj+v.k);ch.appendChild(a);});
   }
-  $("zamknij").onclick=()=>{if(OSADZONA&&history.length<2){$("karta").classList.remove("otwarta");history.replaceState(null,"",location.pathname+location.search);}else history.back();};
+  $("zamknij").onclick=()=>{if(history.state?.encyCard){history.back();}else{$("karta").classList.remove("otwarta");history.replaceState(history.state,"",location.pathname+location.search);}};
   $("karta").classList.add("otwarta");$("karta").scrollTop=0;
   kartyJednostki(x,id);
   if(x.rodzaj==="g")daneZMapy(x);
@@ -326,7 +324,6 @@ async function kartyJednostki(x,id){
   }
 }
 window.addEventListener("popstate",()=>{if(location.hash.length>2)otworz(rozwiaz(location.hash.slice(1)),true);else $("karta").classList.remove("otwarta");});
-window.addEventListener("hashchange",()=>{if(OSADZONA&&location.hash.length>2)otworz(rozwiaz(location.hash.slice(1)),true);});
 laduj();ZP.fitViewport();ZP.registerSW();
 </script>
 </body>

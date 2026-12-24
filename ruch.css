@@ -1,4 +1,4 @@
-/* Mikroruch gry, ten sam pomysł co w mapapolski.com (micro.css): najedziesz albo stukniesz i coś się rusza.
+/* Mikroruch gry, ten sam pomysł co w polskiatlas.pl (micro.css): najedziesz albo stukniesz i coś się rusza.
    Używane są osobne właściwości translate, scale i rotate, więc nic nie kłóci się z transform ustawionym gdzie indziej.
    „Ogranicz animacje” w systemie wyłącza wszystko (cały plik jest w jednym warunku; skrypt ruch.js też to sprawdza). */
 @media (prefers-reduced-motion:no-preference){

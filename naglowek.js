@@ -132,7 +132,10 @@
     if(window.ZPStart)ZPStart.monety(ile);
     try{localStorage.setItem("zp-monety",String(ile));}catch(e){}
     c.onclick=sklep;
-    if(!isNaN(poprz)&&ile>poprz){c.classList.remove("wzrost");void c.offsetWidth;c.classList.add("wzrost");}
+    if(!isNaN(poprz)&&ile>poprz&&!/podboj\.html$/.test(location.pathname)){
+      if(window.ZPWaluty)ZPWaluty.lot("coin",ile-poprz,c);
+      else{c.classList.remove("wzrost");void c.offsetWidth;c.classList.add("wzrost");}
+    }
     c.dataset.m=ile;
     // licznik podpowiedzi też otwiera sklep
     const jk=[...h.querySelectorAll(".zp-jk")];const j=document.getElementById("jokery");if(j&&j.parentNode)jk.push(j.parentNode);
@@ -161,7 +164,8 @@
     const j=document.getElementById("jokery");if(j)j.textContent=jokeryTeraz();
     document.querySelectorAll(".zp-jk b").forEach(b=>b.textContent=jokeryTeraz());
   }
-  const IK5050='<svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg>';
+  const IK5050=window.ZPWaluty?.svg("hint")||'<span class="ik5050">50/50</span>';
+  const MONETA=window.ZPWaluty?.svg("coin",true)||"monet";
   function sklep(){
     stylSklepu();if(document.querySelector(".zp-sk-tlo"))return;
     const tlo=document.createElement("div");tlo.className="zp-sk-tlo";
@@ -175,12 +179,12 @@
     function rysuj(){
       const S=SALDO||{},m=+S.monety||0,cena=+S.koszt_podpowiedzi||1000,dzis=+S.podpowiedzi_dzis||0,max=+S.podpowiedzi_max||30;
       const pakiet=(n,rabat)=>{const c=Math.round(cena*n*(1-rabat));const nie=m<c||dzis+n>max;
-        return '<button type="button" data-n="'+n+'"'+(nie?' disabled':'')+'>'+IK5050.replace('class="ik5050"','class="ik5050" style="width:26px;height:26px"')+'<span>×'+n+'</span><small>'+fmtM(c)+' 🪙</small>'+(rabat?'<em>−'+Math.round(rabat*100)+'%</em>':'')+'</button>';};
-      okno.innerHTML='<h2>Skarbiec</h2><div class="stan"><span aria-hidden="true">🪙</span>'+fmtM(m)+'<small>monet</small></div>'
+        return '<button type="button" data-n="'+n+'"'+(nie?' disabled':'')+'>'+IK5050+'<span>×'+n+'</span><small>'+fmtM(c)+' '+MONETA+'</small>'+(rabat?'<em>−'+Math.round(rabat*100)+'%</em>':'')+'</button>';};
+      okno.innerHTML='<h2>Skarbiec</h2><div class="stan">'+(window.ZPWaluty?.svg("coin")||"")+' '+fmtM(m)+'<small>monet</small></div>'
         +'<p class="muted">Monety zarabiasz w Podboju Polski: codziennie dla każdego gracza i co godzinę za każdy Twój powiat.</p>'
         +'<p>Podpowiedzi 50/50: masz <b>'+jokeryTeraz()+'</b>. Działają we wszystkich grach.</p>'
         +'<div class="pp">'+pakiet(1,0)+pakiet(5,.1)+pakiet(10,.2)+'</div>'
-        +'<p class="muted">Dziś kupione: '+dzis+' z '+max+'.'+(S.koszt_ataku?' Dodatkowy atak w Podboju: '+fmtM(S.koszt_ataku)+' 🪙.':'')+'</p>'
+        +'<p class="muted">Dziś kupione: '+dzis+' z '+max+'.'+(S.koszt_ataku?' Dodatkowy atak w Podboju: '+fmtM(S.koszt_ataku)+' '+MONETA+'.':'')+'</p>'
         +(blad?'<p role="alert" style="color:#B3261E">'+escN(blad)+'</p>':'')
         +'<div class="dol"><button type="button" class="zam">Zamknij</button>'+(wPodboju?'<button type="button" class="zam">Wracam do mapy</button>':'<a href="podboj.html">Do Podboju →</a>')+'</div>';
       okno.querySelectorAll(".zam").forEach(b=>b.onclick=zamknij);

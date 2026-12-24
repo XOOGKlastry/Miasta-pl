@@ -1,4 +1,4 @@
-/* Ciekawostki na kartach: pliki z mapapolski.com i miejsce na karcie. */
+/* Ciekawostki na kartach: pliki z polskiatlas.pl i miejsce na karcie. */
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const NAG=json('fakty-karty.json'),GMINY=json('baza.json').gminy.filter(g=>/[123]$/.test(g.k));
@@ -21,7 +21,7 @@ test('Każdy ekran gry ma układ na komputer, zapis postępu i wpis w pamięci o
     const s=fs.readFileSync(f+'.html','utf8');
     assert.match(s,/komputer\.css\?v=/,f);assert.match(s,/postep\.js\?v=/,f);assert.match(s,/<body[^>]*class="ekran-/,f);
   }
-  for(const p of ['postep.js?v=2','komputer.css?v=3','naglowek.css?v=4','start.js?v=1','fakty-karty.json','online.js?v=12'])assert.ok(sw.includes('./'+p),p);
+  for(const p of ['postep.js?v=2','komputer.css?v=3','naglowek.css?v=5','start.js?v=2','fakty-karty.json','online.js?v=12'])assert.ok(sw.includes('./'+p),p);
   const css=fs.readFileSync('komputer.css','utf8');
   assert.equal(css.slice(0,css.indexOf('@media')).includes('.wrap{'),false,'telefon bez zmian');
 });
@@ -33,7 +33,7 @@ test('Nic nie skacze: nagłówek i motyw są w HTML, a plik ma jedną wersję w 
     const s=fs.readFileSync(f,'utf8');
     assert.match(s,/start\.js\?v=/,f);assert.match(s,/naglowek\.css\?v=/,f);assert.match(s,/przejscie\.js\?v=/,f);
     if(s.includes('wspolne.css?v='))assert.match(s,/<html lang="pl" class="plansza">/,f);
-    if(f!=='tablice.html')assert.match(s,/class="zp-mapa"[^>]*mapapolski/,f);
+    if(f!=='tablice.html')assert.match(s,/class="zp-mapa"[^>]*plots\//,f);
     if(s.includes('nav class="dol"'))assert.match(s,/data-n="mapa"/,f);
   }
   // środek ekranu odsłania start.js; na telefonie wynik wchodzi w miejsce pola do wpisywania

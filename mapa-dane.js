@@ -6,7 +6,7 @@
    MapaDane.adres(kod)           – adres gminy na mapie */
 (function(root){
   // jedyne miejsce z adresem mapy: po przeprowadzce na polskiatlas.pl wystarczy zmienić tę linię
-  const MAPA="https://xoogklastry.github.io/plots/mapapolski/";
+  const MAPA="https://xoogklastry.github.io/plots/";
   let D=null,obiet=null;
   function zaladuj(){
     if(!obiet)obiet=fetch("mapa-dane.json").then(r=>{if(!r.ok)throw Error("Nie udało się wczytać danych z mapy");return r.json();}).then(przyjmij).catch(e=>{obiet=null;throw e;});

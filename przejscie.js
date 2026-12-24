@@ -8,7 +8,9 @@
    Bez pamięci sesji albo przy innej domenie jest to zwykłe przejście pod adres. */
 (function(root){
   const KLUCZ="pz-przejscie",WAZNE=12000,d=root.document;
-  const KREM="#F7F6EE",ZIELEN="#7DB36B",MAPA=/\/mapapolski\//.test(root.location.pathname);
+  const KREM="#F7F6EE",ZIELEN="#7DB36B";
+  function jestMapa(adres){try{const u=new URL(adres,root.location.href);return /^(www\.)?polskiatlas\.pl$/i.test(u.hostname)||(/(^|\/)plots\/(?:index\.html)?$/.test(u.pathname)||/\/mapapolski\/(?:index\.html)?$/.test(u.pathname));}catch{return false;}}
+  const MAPA=d.documentElement.dataset.atlasPortal==="1"||jestMapa(root.location.href);
   const KULKA='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="pzPr"><circle cx="50" cy="50" r="46"/></clipPath></defs><g clip-path="url(#pzPr)"><rect width="100" height="100" fill="#FFFDF6"/><rect x="-50" y="50" width="200" height="100" fill="#E23B3B"/></g><circle cx="50" cy="50" r="46" fill="none" stroke="#2B1D0E" stroke-width="3.6"/>'
     +[34,66].map(x=>'<ellipse cx="'+x+'" cy="40" rx="9.4" ry="12.4" fill="#fff" stroke="#2B1D0E" stroke-width="3"/><ellipse cx="'+(x+1.6)+'" cy="42.4" rx="5.4" ry="7.2" fill="#1D140A"/><circle cx="'+x+'" cy="39.4" r="2" fill="#fff"/>').join("")+'</svg>';
   /* ---- znak polskiatlas.pl w częściach: trzy warstwy i mapa Polski (te same kształty co w logo.svg) ---- */
@@ -53,7 +55,7 @@
   // ruch(): czy animować; mapa podmienia tę funkcję na swój przełącznik animacji.
   // Ograniczony ruch w systemie: w grze przejście zostaje, ale elementy tylko się pojawiają, bez latania.
   const api={do:(a,o)=>idz(a,o),KULKA,ruch:()=>true};
-  const cicho=()=>!MAPA&&!!(root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const cicho=()=>!!(root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches);
   let trwa=false;
 
   /* ================= pierwsza połowa: na stronie, z której wychodzimy ================= */
@@ -62,7 +64,7 @@
     if(trwa)return;
     if(o.ruch===false||!d.body.animate){root.location.href=adres;return;}
     trwa=true;
-    const naMape=/\/mapapolski\//.test(adres),kolor=naMape?KREM:ZIELEN;
+    const naMape=jestMapa(adres),kolor=naMape?KREM:ZIELEN;
     const x=o.x??root.innerWidth/2,y=o.y??root.innerHeight/2,dx=x-root.innerWidth/2,dy=y-root.innerHeight/2,c=cicho();
     const z=zaslona(),t=kolo(x,y,kolor),Z=znak(),k=kulka();let koniec;
     z.append(t);
@@ -111,10 +113,9 @@
   const widoczny=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width>8&&r.height>4&&r.bottom>0&&r.top<root.innerHeight&&r.right>0?r:null;};
   // gdzie na stronie stoi logo: wstęp, nagłówek albo pole wyszukiwania w ramce (telefon)
   function celMapy(){
-    const w=d.querySelector("#wstep .wg .logo img"),r=widoczny(w);if(r)return {e:w,r};
-    const g=d.querySelector("header.top .logo img"),q=widoczny(g);if(q)return {e:g,r:q};
-    try{const f=d.querySelector("iframe"),i=f.contentDocument.querySelector("#mpLogo img"),a=widoczny(i),b=f.getBoundingClientRect();
-      if(a)return {e:i,r:{left:a.left+b.left,top:a.top+b.top,width:a.width,height:a.height}};}catch(e){}
+    const w=d.querySelector("#wstep .w-top .w-logo"),r=widoczny(w);if(r)return {e:w,r};
+    const g=d.querySelector("#atlasChrome .logo img"),q=widoczny(g);if(q)return {e:g,r:q};
+    const i=d.querySelector("#mpLogo img"),a=widoczny(i);if(a)return {e:i,r:a};
     return null;
   }
   function celGry(){
@@ -159,7 +160,7 @@
     const Z=znak(),{k}=Z,nazwa=[];z.append(Z.logo);
     // litery wycięte z logo.svg, każda osobno; leżą pod znakiem, bo wyskakują zza niego
     LITERY.slice(0,-1).forEach((x,i)=>{
-      const l=el("left:"+x*k+"px;top:0;width:"+(LITERY[i+1]-x)*k+"px;height:"+48*k+"px;background:url(logo.svg?v=2) "+-x*k+"px 0/"+320*k+"px "+48*k+"px no-repeat;will-change:transform,opacity");
+      const l=el("left:"+x*k+"px;top:0;width:"+(LITERY[i+1]-x)*k+"px;height:"+48*k+"px;background:url(mapapolski/logo.svg?v=2) "+-x*k+"px 0/"+320*k+"px "+48*k+"px no-repeat;will-change:transform,opacity");
       Z.logo.insertBefore(l,Z.s);nazwa.push(l);});
     const sc={cel:celMapy,czekanie:null,
       zagraj(gotowe){

@@ -433,7 +433,7 @@ window.Wstep=(function(){
   +'<p><b>Rzadkość karty</b> zależy od rekordów (najwyższe lub najniższe wartości), nie od OVR.</p>'+rzadkosc()+'<p class="ws-info">Liczba po prawej to fragmenty potrzebne do pełnej karty. Nie ma brązowych kart – są brązowe paczki.</p>';}
  function pokazDemo(typ){
   const scene=q(".ws-demo-scena"),opis=q(".ws-demo-opis");if(!scene||!opis)return;
-  const dane=typ==="kontur"?["🗺️","✔","🏘️",PRZYKLAD,"proud","Trafiony kontur gminy = od razu pełna karta." ]:typ==="fragment"?["🧩","3/3","🏘️",PRZYKLAD,"happy","Poprawne odpowiedzi o tej samej gminie dają fragmenty. Zwykła potrzebuje 3, legendarna 7."]:["🎁","25","🃏","2–7","delight","Za 25 żetonów otwierasz paczkę z 2–7 kartami. Nagrody za ukończone zadania też dają paczki; album oddaje 2 żetony za duplikat."];
+  const dane=typ==="kontur"?["🗺️","✔","🏘️",PRZYKLAD,"proud","Trafiony kontur gminy = od razu pełna karta." ]:typ==="fragment"?["🧩","3/3","🏘️",PRZYKLAD,"happy","Poprawne odpowiedzi o tej samej gminie dają fragmenty. Zwykła potrzebuje 3, legendarna 7."]:['<svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><use href="waluty.svg?v=1#token"/></svg>',"25","🃏","2–7","delight","Za 25 żetonów otwierasz paczkę z 2–7 kartami. Nagrody za ukończone zadania też dają paczki; album oddaje 2 żetony za duplikat."];
   scene.innerHTML=demoKarta(dane[0],dane[1],"ws-paczka")+'<span class="ws-demo-znak">→</span>'+demoKarta(dane[2],dane[3],"ws-demo-in");
   opis.textContent=dane[5];
   box.querySelectorAll("[data-demo-karty]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.demoKarty===typ)));

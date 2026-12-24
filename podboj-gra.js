@@ -55,11 +55,11 @@ window.Podboj=(function(){
   // skarb tygodnia: paczka kart do albumu (monety dopisał już serwer)
   if(w.skarb&&ZP.modulKart)ZP.modulKart().then(K=>K.nagrodaZa('podboj-skarb:'+w.skarb.tydzien+(w.skarb.k?':'+w.skarb.k:''),w.skarb.paczka)).then(g=>{if(g)ZP.komunikat('Paczka za skarb trafiła do albumu kart!',3600);}).catch(()=>{});
   const scena=window.PodbojPionki&&PodbojPionki.confirmCapture(S.id,S.k,w.wynik);
-  pokazKoniec(w,res,scena);
+  pokazKoniec(w,res,scena,true);
  }
  function koniec(res){if(!czytaj()||!(czytaj()||{}).wynik)wyslij(res,false);else pokazKoniec(czytaj().wynik,res);}
 
- function pokazKoniec(w,res,scena){
+ function pokazKoniec(w,res,scena,swiezy=false){
   schowaj();['segmenty','gora','pytanie','stage','start','lobby'].forEach(id=>$(id).classList.add('hidden'));
   const n=dobre(res),pw=esc(nazwa());
   const T={
@@ -85,7 +85,7 @@ window.Podboj=(function(){
    +(w.stolica_woj?'<div class="saga-odbl pd-skarb-wyn">🏙️ <b>Stolica województwa!</b> Za pierwsze dojście +'+w.stolica_woj.monety+' monet, a dopóki ją trzymasz: +'+w.stolica_woj.szanse+' atak i +'+w.stolica_woj.dzienne+' monet każdego dnia.</div>':'')
    +(w.lup>0?'<div class="saga-odbl pd-skarb-wyn">🏛️ <b>Zdobyłeś stolicę rywala!</b> Łup: +'+w.lup+' monet.</div>':'')
    +(w.zadania_monety>0?'<div class="saga-odbl">📜 Zadania dnia: +'+w.zadania_monety+' monet</div>':'')
-   +(w.monety!=null?'<p class="pd-skarbiec-wyn">🪙 W skarbcu Podboju: <b>'+w.monety+'</b> monet</p>':'')
+   +(w.monety!=null?'<p class="pd-skarbiec-wyn">'+(window.ZPWaluty?.svg("coin")||"")+' W skarbcu Podboju: <b>'+w.monety+'</b> monet</p>':'')
    +'<div class="btnrow"><a class="big" href="'+mapaUrl()+'">Mapa Podboju</a></div><div class="rows"></div></div>';
   const rows=box.querySelector('.rows');
   res.forEach((r,i)=>{const q=(pytania||[])[i];const d=document.createElement('div');d.className='r';
@@ -93,6 +93,11 @@ window.Podboj=(function(){
    d.querySelector('b').textContent=!q?TYPY[r.t][1]:q.t==='k'?q.p.full:q.t==='t'?q.p.kod+': '+q.p.nazwa:q.t==='s'||q.t==='w'?(q.a.label||q.a.n)+' i '+(q.b.label||q.b.n):q.t==='p'?q.c.n+': '+q.pw.label:q.t==='r'?q.c.n+': '+q.c.rzeka:q.c.n;
    d.querySelector('small').textContent=TYPY[r.t][1];const ok=PodbojPytania.dobra(r),pt=d.querySelector('.pt');pt.textContent=ok?'✓':'✗';pt.className='pt '+(ok?'ok':'no');rows.appendChild(d);});
   box.classList.remove('hidden');
+  // Nie powtarzaj po przeładowaniu, tylko odpowiedź serwera z tej próby.
+  if(swiezy&&w.wynik!=='juz'&&window.ZPWaluty){
+   const przychody=[w.skarb?.monety,w.nowy_start?.monety,w.stolica_woj?.monety,w.lup,w.zadania_monety].reduce((a,v)=>a+Math.max(0,+v||0),0);
+   if(przychody)ZPWaluty.lot("coin",przychody,box.querySelector(".pd-skarbiec-wyn"),box.querySelector(".pd-skarb-wyn"));
+  }
   if(T[2]>0||w.skarb)setTimeout(ZP.fanfary,500);
  }
  return {start,rozpocznij,postep,koniec,get powiat(){return powiat;}};
