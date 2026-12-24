@@ -1,9 +1,10 @@
 /* Wstęp i ekran startowy gry.
-   Wstep.pokaz({po, koniec, od}) – kilka krótkich ekranów dla nowego gracza (woła go PK.plansza z pierwsze-kroki.js):
-     1. maskotka mówi, o co chodzi, 2. próbne pytanie, 3. jakie są gry, 4. Codzienne, 5. Podbój Polski, 6. gdzie co jest w menu, 7. co się tu zbiera.
+   Wstep.pokaz({po, koniec, od}) – pięć krótkich ekranów dla nowego gracza (woła go PK.plansza z pierwsze-kroki.js):
+     1. od razu pytanie, 2. jakie są gry, 3. Codzienne, 4. Podbój Polski, 5. gdzie co jest w menu.
      Ponownie: Profil → „Jak grać” (index.html?wstep=1). po(): co zrobić po ostatnim ekranie albo „Pomiń”.
    Wstep.start() – ekran startowy dla gracza, który już grał: raz na wejście do aplikacji (PK.plansza pilnuje, kiedy).
-     Graj dalej, najpierw przegląd gier, potem Codzienne, nowy tryb Podbój Polski (zasady rozwijane) i mapa menu. */
+     Graj dalej, najpierw przegląd gier, potem Codzienne, nowy tryb Podbój Polski (zasady rozwijane) i mapa menu.
+   Kafelek gry pokazuje prawdziwy zrzut pytania (podglad/<nazwa>.webp), a po najechaniu cały ekran (podglad.js). */
 window.Wstep=(function(){
  const CSS=`
 #wstep{position:fixed;inset:0;z-index:8000;background:#7DB36B;color:#3A2A14;font-family:Rubik,RubikZ,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
@@ -25,12 +26,13 @@ window.Wstep=(function(){
 #wstep .ws-kropki{display:flex;gap:8px;flex:none}#wstep .ws-kropki i{width:10px;height:10px;border-radius:6px;background:rgba(58,42,20,.28);transition:width .25s}#wstep .ws-kropki i.akt{width:26px;background:#3A2A14}
 #wstep :focus-visible{outline:3px solid #306078;outline-offset:3px}#wstep h1:focus{outline:none}
 #wstep .ws-karta{animation:wsW .3s cubic-bezier(.3,1.2,.4,1)}@keyframes wsW{from{transform:translateY(10px);opacity:.4}}
-/* kafelki gier */
-#wstep .ws-gry{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;text-align:left}
-#wstep .ws-gra{min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:9px;padding:9px 10px;border:3px solid #3A2A14;border-radius:14px;background:#fff;box-shadow:0 3px 0 #3A2A14;text-decoration:none;min-height:58px;animation:wsK .4s calc(var(--i)*45ms) cubic-bezier(.3,1.4,.5,1) both}
-#wstep .ws-gra:active{transform:translateY(3px);box-shadow:none}
-#wstep .ws-gra>span{font-size:25px;flex:none;width:30px;text-align:center}#wstep .ws-gra b,#wstep .ws-gra small{overflow-wrap:anywhere}#wstep .ws-gra b{display:block;font-size:13.5px;font-weight:900;line-height:1.15}#wstep .ws-gra small{display:block;font-size:11.5px;line-height:1.25;font-weight:600;color:#6B5A3C;margin-top:1px}
-@keyframes wsK{from{opacity:0;transform:translateY(10px) scale(.9)}}
+/* kafelki gier: na górze prawdziwe pytanie z tej gry */
+#wstep .ws-gry{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;text-align:left}
+#wstep .ws-gra{min-width:0;box-sizing:border-box;display:flex;flex-direction:column;border:3px solid #3A2A14;border-radius:14px;background:#fff;box-shadow:0 3px 0 #3A2A14;text-decoration:none;overflow:hidden}
+#wstep a.ws-gra:active{transform:translateY(3px);box-shadow:none}
+#wstep .ws-gra img{display:block;width:100%;height:auto;aspect-ratio:16/11;object-fit:cover;object-position:50% var(--y,40%);background:#7DB36B;border-bottom:3px solid #3A2A14;box-sizing:border-box}
+#wstep .ws-gra div{padding:7px 10px 9px}
+#wstep .ws-gra b,#wstep .ws-gra small{display:block;overflow-wrap:anywhere}#wstep .ws-gra b{font-size:14px;font-weight:900;line-height:1.2}#wstep .ws-gra small{font-size:12px;line-height:1.3;font-weight:500;color:#6B5A3C;margin-top:1px}
 #wstep .ws-gdzie{margin-top:10px;font-size:13.5px;font-weight:700;line-height:1.35}
 /* Podbój: mapa z heksów, na której zielone pola rozchodzą się od jednego powiatu */
 #wstep .ws-pd{position:relative;margin:4px auto 8px;max-width:420px;background:#CFE8F5;border:3px solid #3A2A14;border-radius:16px;overflow:hidden}
@@ -54,7 +56,7 @@ window.Wstep=(function(){
 /* mapa menu */
 #wstep .ws-menu{display:grid;gap:7px;margin-top:8px;text-align:left}
 #wstep .ws-menu div{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:#F3E6C4;font-size:13.5px;line-height:1.3}
-#wstep .ws-menu i{flex:none;width:34px;height:34px;border-radius:10px;background:#FFF6E0;border:2.5px solid #3A2A14;display:grid;place-items:center;font-style:normal;font-size:18px;box-sizing:border-box}
+#wstep .ws-menu i{flex:none;width:30px;height:30px;display:grid;place-items:center}#wstep .ws-menu i svg{width:26px;height:26px}
 #wstep .ws-menu i img{width:26px;height:26px}#wstep .ws-menu b{display:block;font-weight:900;font-size:14.5px}
 /* ekran startowy */
 #wstep.ws-start{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
@@ -91,12 +93,12 @@ window.Wstep=(function(){
 @media (max-height:640px){#wstep .ws-kula{height:92px}#wstep .ws-kula .pb-kula{width:86px;height:92px}#wstep .ws-srodek{gap:10px}#wstep .ws-karta{padding:14px 16px;min-height:416px}#wstep h1{font-size:21px}}
 @media (prefers-reduced-motion:reduce){#wstep *{animation:none!important;transition:none!important}}`;
  const DOBRA="Gdynia",MIASTA=["Kraków","Gdynia","Łódź"];
- // gry na ekranach wstępu: [ikona, nazwa, jednym zdaniem, adres]
- const GRY=[["🗺️","Gdzie to jest?","wskaż miasto na mapie","gdzie.html"],["🛰️","Z lotu ptaka","poznaj miasto z góry","zdjecie.html"],["🛡️","Jaki to herb?","herby gmin i miast","herb.html"],
-  ["🖍️","Konturówka","rzeki i góry na szkolnej tablicy","konturowka.html"],["🚗","Tablice","skąd jest ta rejestracja","tablice.html"],["✂️","Kształt powiatu","poznaj go po konturze","ksztalt.html?rodzaj=p"],["⏱️","Miasta na czas","wypisz jak najwięcej","miasta.html"],
-  ["⚡","Szybki strzał","prawda czy fałsz, 60 s","strzal.html"],["🔗","Łańcuch gmin","od ostatniej litery","lancuch.html"],["🌊","Nad jaką rzeką?","miasta i ich rzeki","rzeki.html"],
-  ["⚖️","Więcej czy mniej?","która gmina ma więcej","wiecej.html"],["🃏","Karta w ciemno","pojedynek Twoimi kartami","karta-w-ciemno.html"],["🧠","Memory","znajdź pary","memory.html"]];
- const gry=(n,link)=>'<div class="ws-gry">'+GRY.slice(0,n).map((g,i)=>(link?'<a class="ws-gra" href="'+g[3]+'"':'<div class="ws-gra"')+' style="--i:'+i+'"><span aria-hidden="true">'+g[0]+'</span><div><b>'+g[1]+'</b><small>'+g[2]+'</small></div>'+(link?'</a>':'</div>')).join("")+'</div>';
+ // gry: [zrzut z podglad/, nazwa, jednym zdaniem, adres, wysokość kadru]
+ const GRY=[["gdzie","Gdzie to jest?","wskaż miasto na mapie","gdzie.html","45%"],["zdjecie","Z lotu ptaka","poznaj miasto z góry","zdjecie.html","62%"],["herb","Jaki to herb?","herby gmin i miast","herb.html","42%"],
+  ["konturowka","Konturówka","rzeki i góry na tablicy","konturowka.html","30%"],["tablice","Tablice","skąd jest ta rejestracja","tablice.html","15%"],["ksztalt","Kształt powiatu","poznaj go po konturze","ksztalt.html?rodzaj=p","42%"],
+  ["wiecej","Więcej czy mniej?","która gmina ma więcej","wiecej.html","22%"],["strzal","Szybki strzał","prawda czy fałsz, 60 s","strzal.html","62%"]];
+ const kafle=(l,link)=>'<div class="ws-gry">'+l.map(g=>(link?'<a class="ws-gra" href="'+g[3]+'"':'<div class="ws-gra"')+' data-podglad="'+g[0]+'"><img src="podglad/'+g[0]+'.webp?v=1" alt="" width="360" height="665" decoding="async" style="--y:'+g[4]+'"><div><b>'+g[1]+'</b><small>'+g[2]+'</small></div>'+(link?'</a>':'</div>')).join("")+'</div>';
+ const gry=(n,link)=>kafle(GRY.slice(0,n),link);
  // mapa Podboju: prawdziwe powiaty (podboj-mini.json), krótka animacja jednej rozgrywki
  const PD_ZIEL=["2477"],PD_ROZ=["2410","2414","2469","2408"],PD_SKARB=["2402","2461"];
  const PD_GRACZE={o2:["2405","2472","2412","2479","2413","2478","2466"],o3:["1661","1609","1607","1605","1608"],o4:["1465","1418","1432","1421","1412","1408","1434","1417"],o5:["2261","2215","2205"],o6:["3064","3021"]};
@@ -154,29 +156,28 @@ window.Wstep=(function(){
   +'<li><div><b>5 dobrych odpowiedzi</b> i wolny powiat jest Twój. Kolejne muszą graniczyć z Twoimi.</div></li>'
   +'<li><div><b>Twój wynik to obrona.</b> Rywal przejmie powiat, jeśli zdobędzie więcej. 8 z 8 to twierdza ★: zostaje już tylko pojedynek.</div></li>'
   +'<li><div><b>Nagrody:</b> powiaty co godzinę dają monety na ataki i tarcze, całe województwo to korona wojewody 👑, a skarby tygodnia 💰 dają paczki kart do albumu.</div></li></ol>';
- const CODZ=[["🎯","Wyzwanie dnia","8 pytań, jedna próba","wyzwanie.html"],["🏙️","Miasto dnia","kontur w 6 próbach","szostka.html"],["🌡️","Gmina dnia","ciepło-zimno","cieplo.html"],["🧭","Trasa dnia","przez sąsiednie powiaty","trasa.html"]];
- const codz=link=>'<div class="ws-gry ws-cdz">'+CODZ.map((g,i)=>(link?'<a class="ws-gra" href="'+g[3]+'"':'<div class="ws-gra"')+' style="--i:'+i+'"><span aria-hidden="true">'+g[0]+'</span><div><b>'+g[1]+'</b><small>'+g[2]+'</small></div>'+(link?'</a>':'</div>')).join("")+'</div>';
- const CODZ_TXT='<p>Co dzień cztery nowe zagadki, te same dla wszystkich graczy. Za każdą ukończoną dostajesz paczkę z kartą gminy, a kolejne dni z rzędu budują Twoją serię 🔥</p>';
- const MENU='<div class="ws-menu"><div><i>🪜</i><span><b>Plansza</b>poziomy z gwiazdkami, krok po kroku przez Polskę</span></div><div><i>📅</i><span><b>Codzienne</b>wyzwanie dnia i gry na dziś</span></div>'
-  +'<div><i>🏆</i><span><b>Znajomi</b>ranking i pojedynki</span></div><div><i>🎮</i><span><b>Gry</b>wszystkie gry, Podbój Polski i własna gra</span></div>'
-  +'<div><i>🙂</i><span><b>Profil</b>wyniki, karty gmin i ustawienia</span></div><div><i><img src="mapapolski.svg?v=1" alt=""></i><span><b>mapapolski.com</b>każda gmina na mapie, z danymi i opowieściami</span></div></div>';
+ const CODZ=[["wyzwanie","Wyzwanie dnia","8 pytań, jedna próba","wyzwanie.html","45%"],["szostka","Miasto dnia","kontur w 6 próbach","szostka.html","28%"],["cieplo","Gmina dnia","ciepło czy zimno","cieplo.html","48%"],["trasad","Trasa dnia","przez sąsiednie powiaty","trasa.html","36%"]];
+ const codz=link=>kafle(CODZ,link).replace('class="ws-gry"','class="ws-gry ws-cdz"');
+ const CODZ_TXT='<p>Cztery nowe zagadki każdego dnia, takie same dla wszystkich.</p>';
+ // ikony prosto z dolnego menu, żeby wyglądały tak samo jak na planszy
+ const ikona=n=>{const s=document.querySelector('nav.dol a[data-n="'+n+'"] :is(svg,img)');return s?s.outerHTML:"";};
+ const MENU=()=>'<div class="ws-menu">'+[["plansza","Plansza","poziomy przez całą Polskę"],["codzienne","Codzienne","zagadki na dziś"],["znajomi","Znajomi","ranking i pojedynki"],["gry","Gry","wszystkie gry i Podbój Polski"],["profil","Profil","wyniki i album kart"],["mapa","mapapolski.com","każda gmina na mapie"]]
+  .map(m=>'<div><i aria-hidden="true">'+ikona(m[0])+'</i><span><b>'+m[1]+'</b>'+m[2]+'</span></div>').join("")+'</div>';
  let box=null,nr=0,opcje={},reszta=[];
  const q=s=>box.querySelector(s);
  const kula=mina=>{const e=q(".ws-kula");if(e)e.innerHTML=window.PB?PB.svg(mina):"";};
  const EKRANY=[
-  ()=>{kula("radosc");return '<div style="margin:auto 0"><h1 tabindex="-1">Cześć! Jak dobrze znasz Polskę?</h1><p>PolskoZnawca to gra o miastach, gminach, herbach i rzekach. Odpowiadasz na krótkie pytania i z&nbsp;każdą rundą wiesz więcej.</p></div>';},
-  ()=>{kula("zwykla");return '<h1 tabindex="-1">Spróbuj od razu</h1><p>Które miasto leży nad morzem?</p><div class="ws-odp">'+MIASTA.map(m=>'<button type="button" data-m="'+m+'">'+m+'</button>').join("")+'</div><p class="ws-wynik" role="status"></p>';},
-  ()=>{kula("radosc");return '<h1 tabindex="-1">Ponad 25 gier</h1><p>Mapy, herby, tablice, kształty i gry na czas. Oto kilka z nich:</p>'+gry(8)+'<p class="ws-gdzie">Wszystkie są w zakładce <b>Gry</b> 🎮 w dolnym menu.</p>';},
-  ()=>{kula("radosc");return '<h1 tabindex="-1">Codzienne</h1>'+CODZ_TXT+codz(false)+'<p class="ws-gdzie">Znajdziesz je w zakładce <b>Codzienne</b> 📅 w dolnym menu.</p>';},
-  ()=>{kula("mrugniecie");return '<h1 tabindex="-1">Podbój Polski</h1><p>Osobny tryb: gra z innymi graczami o 380 powiatów na mapie Polski.</p>'+mapaPodboju()+PODBOJ;},
-  ()=>{kula("zwykla");return '<h1 tabindex="-1">Gdzie co jest</h1>'+MENU;},
-  ()=>{kula("mrugniecie");return '<h1 tabindex="-1">Co tu na Ciebie czeka</h1><ul><li><span aria-hidden="true">⭐</span><div><b>Gwiazdki</b>otwierają kolejne poziomy na planszy</div></li><li><span aria-hidden="true">🃏</span><div><b>Karty gmin</b>z gier, paczek z codziennych zagadek i skarbów Podboju; album jest w Profilu</div></li><li><span aria-hidden="true">📅</span><div><b>Wyzwanie dnia</b>codziennie osiem nowych pytań</div></li></ul>';}];
+  ()=>{kula("zwykla");return '<h1 tabindex="-1">Które miasto leży nad morzem?</h1><p>Tak się tu gra. Wybierz odpowiedź.</p><div class="ws-odp">'+MIASTA.map(m=>'<button type="button" data-m="'+m+'">'+m+'</button>').join("")+'</div><p class="ws-wynik" role="status"></p>';},
+  ()=>{kula("radosc");return '<h1 tabindex="-1">Jakie są gry</h1><p>Tak wyglądają pytania. Wszystkie gry znajdziesz w zakładce Gry.</p>'+gry(6);},
+  ()=>{kula("radosc");return '<h1 tabindex="-1">Codzienne</h1>'+CODZ_TXT+codz(false);},
+  ()=>{kula("mrugniecie");return '<h1 tabindex="-1">Podbój Polski</h1><p>Osobny tryb: gra z innymi graczami o 380 powiatów.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details>';},
+  ()=>{kula("zwykla");return '<h1 tabindex="-1">Gdzie co jest</h1>'+MENU();}];
  function ekran(i){
   nr=i;const ost=i===EKRANY.length-1;
   q(".ws-karta").outerHTML='<div class="ws-karta"></div>';
-  q(".ws-karta").innerHTML=EKRANY[i]()+'<div class="ws-dol"><button type="button" class="ws-dalej"'+(i===1?" disabled":"")+'>'+(ost?(opcje.koniec||"Gramy!"):"Dalej")+'</button></div>';
+  q(".ws-karta").innerHTML=EKRANY[i]()+'<div class="ws-dol"><button type="button" class="ws-dalej"'+(i===0?" disabled":"")+'>'+(ost?(opcje.koniec||"Gramy!"):"Dalej")+'</button></div>';
   box.querySelectorAll(".ws-kropki i").forEach((k,n)=>k.classList.toggle("akt",n===i));
-  box.scrollTop=0;q("h1").focus({preventScroll:true});ozywPodboj();
+  box.scrollTop=0;q("h1").focus({preventScroll:true});ozywPodboj();if(window.Podglad)Podglad.przypnij(box);
  }
  function odpowiedz(b){
   const ok=b.dataset.m===DOBRA;
@@ -214,14 +215,14 @@ window.Wstep=(function(){
   if(box)return;opcje=o||{};
   otworz("PolskoZnawca: ekran startowy","ws-start");
   box.innerHTML='<div class="st"><div class="st-gora"><img src="icon.svg?v=15" alt=""><h1 tabindex="-1">PolskoZnawca</h1><button type="button" class="ws-pom">Pomiń</button></div>'
-   +'<div class="st-witaj"><div class="ws-kula"></div><p class="st-dymek">Cześć! W co dziś gramy? Wybierz grę albo wróć na planszę.</p></div>'
+   +'<div class="st-witaj"><div class="ws-kula"></div><p class="st-dymek">W co dziś gramy?</p></div>'
    +'<button type="button" class="ws-dalej st-graj" data-graj>Graj dalej</button>'
-   +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Mapy, herby, tablice, rzeki i gry na czas. Stuknij i graj.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry 🎮 ›</a></section>'
-   +'<section class="st-pole st-cdz"><h2>Codzienne</h2>'+CODZ_TXT+codz(true)+'<a class="st-wiecej" href="codzienne.html">Zakładka Codzienne 📅 ›</a></section>'
+   +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Na obrazkach są prawdziwe pytania.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry</a></section>'
+   +'<section class="st-pole st-cdz"><h2>Codzienne</h2>'+CODZ_TXT+codz(true)+'<a class="st-wiecej" href="codzienne.html">Wszystkie zagadki dnia</a></section>'
    +'<section class="st-pole st-pd"><span class="st-nowy">Nowy tryb</span><h2>Podbój Polski</h2><p>Zdobywaj powiaty na mapie i broń ich przed innymi graczami.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details><a class="ws-dalej" href="podboj.html">Graj w Podbój</a></section>'
-   +'<section class="st-pole"><h2>Gdzie co jest</h2>'+MENU+'</section>'
+   +'<section class="st-pole"><h2>Gdzie co jest</h2>'+MENU()+'</section>'
    +'<button type="button" class="st-jak" data-jak>Jak grać, od początku</button></div>';
-  kula("radosc");ozywPodboj();
+  kula("radosc");ozywPodboj();if(window.Podglad)Podglad.przypnij(box);
   box.addEventListener("click",e=>{
    if(e.target.closest(".ws-pom,[data-graj]"))zamknij();
    else if(e.target.closest("[data-jak]")){zamknij();pokaz({koniec:"Wracam do gry"});}

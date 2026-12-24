@@ -75,12 +75,17 @@ a.pole.gra::after{content:"›";position:absolute;right:9px;top:50%;transform:tr
 </div>
 
 <script src="polandball.js?v=7"></script>
+<script src="podglad.js?v=1"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});</script>
 <script>
+// po najechaniu na grę: prawdziwy zrzut pytania (podglad.js)
+const PODGLAD={"gdzie.html":"gdzie","zdjecie.html":"zdjecie","miasto.html":"miasto","miasta.html":"miasta","tablice.html":"tablice","kluby.html":"kluby","herb.html":"herb","konturowka.html":"konturowka","rzeki.html":"rzeki","wiecej.html":"wiecej","ksztalt.html?rodzaj=p":"ksztalt","ksztalt.html?rodzaj=g":"ksztaltg","slepa.html":"slepa","slepa.html?tryb=g":"slepag","sasiedzi.html":"sasiedzi","powiaty.html":"powiaty","wyzwanie.html?tryb=mini&gra=o":"polacz","wyzwanie.html?tryb=mini&gra=y":"miniy","wyzwanie.html?tryb=mini&gra=a":"minia","podboj.html":"podboj","karta-w-ciemno.html":"ciemno","strzal.html":"strzal","lancuch.html":"lancuch","trasa.html?trening=1":"trasa","memory.html":"memory"};
+document.querySelectorAll("a.pole.gra").forEach(a=>{const n=PODGLAD[a.getAttribute("href")];if(n)a.dataset.podglad=n;});
 // gry gminne dają karty, pozostałe żetony na paczki
 const GMINNE=["herb.html","ksztalt.html?rodzaj=g","slepa.html?tryb=g","cieplo.html"];
 document.querySelectorAll("a.pole.gra").forEach(a=>{const h=a.getAttribute("href")||"";if(/mapapolski|encyklopedia|profil|codzienne|karta-w-ciemno|podboj|gry\.html/.test(h))return;
   const z=document.createElement("small");const g=GMINNE.indexOf(h)>=0;z.className=g?"znak-k":"znak-z";z.textContent=g?"🃏 karty gmin":"🎟️ żetony";a.querySelector("b").after(z);});
+Podglad.przypnij(document);
 </script>
 <script src="naglowek.js?v=6"></script>
 <script src="pierwsze-kroki.js?v=4"></script>

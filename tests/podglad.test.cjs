@@ -1,0 +1,16 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const plik=f=>path.join(__dirname,'..',f),czytaj=f=>fs.readFileSync(plik(f),'utf8');
+const jest=n=>assert.ok(fs.statSync(plik('podglad/'+n+'.webp')).size>4000,n);
+test('każda gra z listy i z ekranu startowego ma zrzut pytania',()=>{
+ const g=czytaj('gry.html'),m=vm.runInNewContext('('+g.match(/const PODGLAD=(\{.*?\});/)[1]+')');
+ const adresy=[...g.matchAll(/<a class="pole gra[^"]*"[^>]*href="([^"]+)"|<a href="([^"]+)" class="pole gra/g)].map(x=>(x[1]||x[2]).replace(/&amp;/g,'&'));
+ assert.ok(adresy.length>20,String(adresy.length));
+ for(const a of adresy)if(!/encyklopedia|mapapolski/.test(a)){assert.ok(m[a],a);jest(m[a]);}
+ const w=czytaj('wstep.js');for(const n of ['GRY','CODZ'])for(const [,k] of w.match(new RegExp('const '+n+'=\\[[\\s\\S]*?\\]\\];'))[0].matchAll(/\["([a-z]+)","/g))jest(k);
+});
+test('podgląd mieści się w oknie i nie zasłania kafelka, gdy obok jest miejsce',()=>{
+ const ctx={document:{},addEventListener(){}};ctx.window=ctx;vm.runInNewContext(czytaj('podglad.js'),ctx);
+ const r=(left,top,w=280,h=80)=>({left,top,width:w,height:h,right:left+w,bottom:top+h});
+ for(const [x,y] of [[20,20],[600,400],[1140,850]]){const k=r(x,y),[l,t]=ctx.Podglad.miejsce(k,1440,900);assert.ok(l>=8&&l+248<=1432&&t>=8&&t+458<=892);assert.ok(l>=k.right||l+248<=k.left);}
+ assert.match(czytaj('podglad.js'),/hover:hover/);
+});

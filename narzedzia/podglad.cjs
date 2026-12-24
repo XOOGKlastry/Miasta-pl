@@ -1,0 +1,15 @@
+// Zrzuty pytań do podglądu gier: node narzedzia/podglad.cjs <folder> [klucze,po,przecinku] [ziarno] (serwer gry na porcie 8797).
+// PNG trafiają do <folder>/gry; wybrane zmniejsz do 480×886 WebP i zapisz w podglad/<klucz>.webp. Podbój rób z żywej strony.
+const {chromium}=require('C:/Users/kompu/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const B='http://localhost:8797/',O=process.argv[2]+'/gry/',tylko=(process.argv[3]||'').split(',').filter(Boolean);
+const G={gdzie:'gdzie.html',zdjecie:'zdjecie.html',miasto:'miasto.html',miasta:'miasta.html',tablice:'tablice.html',kluby:'kluby.html',herb:'herb.html',konturowka:'konturowka.html',rzeki:'rzeki.html',wiecej:'wiecej.html',ksztalt:'ksztalt.html?rodzaj=p',ksztaltg:'ksztalt.html?rodzaj=g',slepa:'slepa.html',slepag:'slepa.html?tryb=g',sasiedzi:'sasiedzi.html',powiaty:'powiaty.html',polacz:'wyzwanie.html?tryb=mini&gra=o',miniy:'wyzwanie.html?tryb=mini&gra=y',minia:'wyzwanie.html?tryb=mini&gra=a',podboj:'podboj.html',ciemno:'karta-w-ciemno.html',strzal:'strzal.html',lancuch:'lancuch.html',trasa:'trasa.html?trening=1',memory:'memory.html',wyzwanie:'wyzwanie.html',szostka:'szostka.html',cieplo:'cieplo.html',trasad:'trasa.html'};
+(async()=>{const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
+const L=Object.entries(G).filter(([k])=>!tylko.length||tylko.includes(k));
+const jedna=async([k,u])=>{const c=await b.newContext({viewport:{width:390,height:720},deviceScaleFactor:2,serviceWorkers:'block',locale:'pl-PL'});
+ await c.route(/supabase\.co/,r=>r.abort());await c.addInitScript(z=>{let s=z;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647;};localStorage.setItem('tm-od','?');localStorage.setItem('pk-start','1');localStorage.setItem('pk-wszystko','1');},+(process.argv[4]||4711));
+ const p=await c.newPage();try{await p.goto(B+u,{waitUntil:'domcontentloaded',timeout:15000});await p.waitForTimeout(2500);
+ await p.screenshot({path:O+k+'_0.png'});
+ for(let i=0;i<7;i++){const kr=p.locator('.kreator button:visible:not(.kr-wstecz)').filter({hasNotText:/^\s*[‹←]/}).first();if(await kr.count()){const da=p.locator('.kreator button:visible').filter({hasText:/^\s*(Dalej|Gramy!?|Zagraj|Start|Graj)\s*$/i}).first();await ((await da.count())?da:kr).click({timeout:2500}).catch(()=>{});await p.waitForTimeout(700);continue;}
+ const e=p.locator('button:visible').filter({hasText:/^\s*(Dalej|Zagraj|Graj|Start|Do tablicy!|Zaczynam|Zaczynamy|Gramy|Rozpocznij mecz.*|Piszę.*)\s*(→|›)?\s*$/i}).first();if(!await e.count()||!await e.isEnabled())break;await e.click({timeout:2500}).catch(()=>{});await p.waitForTimeout(800);}
+ await p.waitForTimeout(6500);await p.screenshot({path:O+k+'_'+(process.argv[4]||1)+'.png'});console.log(k,'ok',p.url().split('/').pop());}catch(e){console.log(k,'BLAD',e.message.split('\n')[0]);}await c.close();};
+const q=[...L];await Promise.all([0,1,2,3,4,5,6,7].map(async()=>{while(q.length)await jedna(q.shift());}));await b.close();})();

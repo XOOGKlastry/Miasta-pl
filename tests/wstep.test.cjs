@@ -29,5 +29,5 @@ test('wstęp ma „Pomiń” i wczytuje się po maskotce',()=>{
 test('ekran startowy: najpierw gry, potem Codzienne, a Podbój dopiero później jako nowy tryb',()=>{
  const s=czytaj('wstep.js'),st=s.slice(s.indexOf('function start(o)')),i=k=>{const n=st.indexOf(k);assert.ok(n>0,k);return n;};
  assert.ok(i('data-graj>')<i('st-gry"')&&i('st-gry"')<i('st-cdz"')&&i('st-cdz"')<i('st-pd"')&&i('st-pd"')<i('Gdzie co jest'));assert.match(st,/Nowy tryb/);
- const e=s.slice(s.indexOf('const EKRANY='));assert.ok(e.indexOf('Ponad 25 gier')<e.indexOf('Podbój Polski</h1>')&&e.indexOf('>Codzienne</h1>')<e.indexOf('Podbój Polski</h1>'));
+ const e=s.slice(s.indexOf('const EKRANY='));assert.ok(e.indexOf('Jakie są gry</h1>')>0&&e.indexOf('Jakie są gry</h1>')<e.indexOf('>Codzienne</h1>')&&e.indexOf('>Codzienne</h1>')<e.indexOf('Podbój Polski</h1>'));
 });
