@@ -110,7 +110,7 @@
 
 <script src="topojson-client.min.js?v=17"></script>
 <script src="efekty.js?v=17"></script>
-<script src="wspolne.js?v=41"></script>
+<script src="wspolne.js?v=42"></script>
 <script>
 const {$,fmt}=ZP;
 const START=new Date(2026,9,1),DZIEN=ZP.dayKey();
@@ -120,7 +120,7 @@ let st_temp=null,G=[],PO_ETYK=new Map(),P=null,tryb="dzien",cel=null,proby=[],ko
 
 /* ---------- dane: wszystkie gminy z sąsiedztwem ---------- */
 async function laduj(){
-  const [t,pw,woj]=await Promise.all([fetch("gminy.topojson?v=16").then(r=>r.json()),ZP.loadPowiaty(),ZP.loadWoj()]);
+  const [t,pw,woj]=await Promise.all([fetch("gminy.topojson?v=17").then(r=>r.json()),ZP.loadPowiaty(),ZP.loadWoj()]);
   const obj=Object.values(t.objects).sort((a,b)=>b.geometries.length-a.geometries.length)[0];
   const fs=topojson.feature(t,obj).features,sas=topojson.neighbors(obj.geometries);
   const powN={};pw.forEach(p=>powN[p.k]=p.city?"miasto "+p.n:"pow. "+p.n);

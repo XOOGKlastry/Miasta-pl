@@ -356,7 +356,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=39";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=40";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
@@ -1035,7 +1035,7 @@ let GMC=null;
 async function loadGminy(){
   if(GMC)return GMC;
   const pw=await loadPowiaty();
-  const t=await (await fetch("gminy.topojson?v=16")).json();
+  const t=await (await fetch("gminy.topojson?v=17")).json();
   const o=t.objects.gminy||Object.values(t.objects).sort((a,b)=>(b.geometries||[]).length-(a.geometries||[]).length)[0];
   const fs=topojson.feature(t,o).features;
   const powNazwa={};pw.forEach(p=>powNazwa[p.k]=p.full);

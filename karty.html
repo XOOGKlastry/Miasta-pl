@@ -136,6 +136,7 @@ details[open]>summary .strz{transform:rotate(90deg)}
 </style>
 <link rel="stylesheet" href="naglowek.css?v=5"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="kolekcja.css?v=1">
 </head>
 <body class="ekran-karty">
 <div class="wrap">
@@ -143,6 +144,7 @@ details[open]>summary .strz{transform:rotate(90deg)}
   <main class="tresc" id="main">
     <section class="pole postep"><div class="gora2"><span>Zebrane karty</span><b id="ile">0 / 2479</b></div><div class="pasek"><i id="pasek" style="width:0"></i></div><div class="rzadkosci" id="rzadkosci"></div><div class="zetony"><span><svg class="pa-waluta pa-waluta-token" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#token"/></svg> Żetony do paczki</span><b id="zet">0 / 25</b></div><div class="pasek zet"><i id="zetPasek" style="width:0"></i></div><a class="zasady" href="profil.html#kartyInfo">Jak zdobywać karty i jak liczy się OVR ›</a></section>
     <div data-pb="Oto Twoja kolekcja! Zbieraj wszystkie gminy."></div>
+    <section class="pole" id="kolekcja" aria-label="Mapa kolekcji i misje" hidden></section>
     <section class="pole ap" aria-label="Porządek w albumie">
       <input id="szukajK" type="search" placeholder="Szukaj w kolekcji: gmina, powiat…" autocomplete="off" enterkeyhint="search">
       <div class="ap-chipy" id="rodzaj" role="group" aria-label="Rodzaj gminy"></div>
@@ -151,11 +153,13 @@ details[open]>summary .strz{transform:rotate(90deg)}
     <div id="sekcje" style="display:flex;flex-direction:column;gap:12px"></div>
   </main>
 </div>
-<script src="wspolne.js?v=41"></script>
+<script src="wspolne.js?v=42"></script>
 <script src="polandball.js?v=9"></script>
-<script src="karty.js?v=39"></script>
+<script src="karty.js?v=40"></script>
+<script src="kolekcja.js?v=1"></script>
 <script>
 const {$}=ZP;
+let kolekcja=null;
 let D=null,filtr="",WOJ_SVG={},szukaj="",limitWsz=60;
 // album: karty zawsze od najwyższego OVR; do wyboru rodzaj gminy (zapamiętany na telefonie)
 const RODZAJE=[["","Wszystkie"],["wies","Wiejskie"],["mw","Miejsko-wiejskie"],["miasto","Miejskie"],["mnp","Na prawach powiatu"]];
@@ -216,6 +220,7 @@ function rysuj(){
   if($("wiecejKart"))$("wiecejKart").onclick=()=>{limitWsz+=60;rysuj();};
   if(nowe.length)localStorage.setItem("karty-widziane",JSON.stringify([...new Set(w.concat(nowe))]));
   rysujPaczki();
+  kolekcja?.update(st);
 }
 const KULA_P='<img src="kulka.svg" alt="" aria-hidden="true">';
 function rysujPaczki(){
@@ -279,12 +284,15 @@ function podglad(g,otwarta,st){
 }
 Karty.styl();
 const gotowe=ZPStart.czekaj();
-Promise.all([Karty.zaladuj(),Karty.geometrie(),fetch("woj-lekkie.json?v=1").then(r=>r.json())]).then(([d,_,gj])=>{
+Promise.all([Karty.zaladuj(),Karty.geometrie(),fetch("woj-lekkie.json?v=1").then(r=>r.json())]).then(([d,geo,gj])=>{
   D=d;
+  if(window.Kolekcja){kolekcja=Kolekcja.init($("kolekcja"),D,geo,g=>{const st=Karty.zdobyte();podglad(g,st.mam.has(g.k),st);});$("kolekcja").hidden=false;}
   let t=null;$("szukajK").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{szukaj=e.target.value;rysuj();},180);};
   gj.features.forEach(f=>{const P=ZP.projection([f],100,4);WOJ_SVG[f.properties.nazwa]='<svg viewBox="0 0 100 '+P.H.toFixed(0)+'"><path d="'+P.path(f.geometry,0.6)+'"/></svg>';});
   rysuj();
 }).catch(e=>{$("stan").textContent="nie udało się wczytać albumu";console.error(e);}).finally(gotowe);
+window.addEventListener("pageshow",e=>{if(D&&e.persisted)rysuj();});
+window.addEventListener("storage",e=>{if(D&&(!e.key||e.key==="nauka-v1"||e.key.startsWith("karty-")))kolekcja?.update(Karty.zdobyte());});
 ZP.fitViewport&&ZP.fitViewport();ZP.registerSW();
 </script>
 <script src="naglowek.js?v=7"></script>

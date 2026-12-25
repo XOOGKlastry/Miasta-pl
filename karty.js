@@ -285,6 +285,8 @@ window.Karty=(function(){
    powierzchnia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h3M3 15h3M9 3v3M15 3v3"/></svg>',
    gestosc:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
    saldo_migracji:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>',
+   przyrost_naturalny:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 19l7-7 4 3 7-10M15 5h6v6"/></svg>',
+   szkoly_na_1000:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5zM6 10v7c4 3 8 3 12 0v-7M21 8v7"/></svg>',
    dochod_na_mieszk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M9 8h6l-6 8h6"/></svg>',
    bezrobocie_proc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg>',
    wodociag_proc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>',
@@ -301,7 +303,7 @@ window.Karty=(function(){
   const mnp=g=>+g.k.slice(2,4)>=61;
   const liczba=(v,d)=>Number(v).toLocaleString("pl-PL",{maximumFractionDigits:d==null?1:d});
   function wartosc(g,k){
-    const v=g[k];if(v==null)return "brak danych";
+    const v=g[k];if(!Number.isFinite(v))return "brak danych";
     if(k==="ludnosc")return liczba(v,0)+" mieszk.";
     if(k==="powierzchnia")return liczba(v,1)+" km²";
     if(k==="gestosc")return liczba(v,0)+" os./km²";
@@ -322,17 +324,64 @@ window.Karty=(function(){
     return g.herb?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(g.herb)+"?width=80":"";
   }
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  // Awers kolekcjonerski: kluczowe dane, prawdziwe rekordy, następnie najmocniejsze
+  // oceny bazowe w grupie. To tylko kolejność prezentacji, nie zmiana obliczeń OVR.
+  const ETYKIETY={ludnosc:"Ludność",powierzchnia:"Powierzchnia",gestosc:"Gęstość",
+    saldo_migracji:"Migracja",przyrost_naturalny:"Przyrost naturalny",pit_na_mieszk:"PIT na os.",
+    bezrobocie_proc:"Bezrobocie",firmy_na_1000:"Firmy",zadluzenie_na_mieszk:"Zadłużenie",
+    mieszkanie_m2_os:"Mieszkanie / os.",obciazenie_demograficzne:"Obciążenie demogr.",
+    lesistosc_proc:"Lesistość",drogi_na_100km2:"Drogi twarde",szkoly_na_1000:"Szkoły",
+    odleglosc_stolica:"Do stolicy woj.",wodociag_proc:"Wodociągi",kanalizacja_proc:"Kanalizacja"};
+  const IK_STAT=k=>IK[k]||(k==="pit_na_mieszk"?IK.dochod_na_mieszk:IK.ludnosc);
+  const wstrzymane=()=>DANE?.meta?.wstrzymane||[];
+  const statNaKarcie=k=>STATY.find(s=>s.k===k);
+  function statystykiFrontu(g,{mini=false,ukryj=null,zablokowana=false}={}){
+    const grupa=g.grupa||Model.grupa(g),pauza=wstrzymane(),dozwolone=k=>!pauza.includes(k)&&statNaKarcie(k)&&!statNaKarcie(k).info;
+    const stałe=Model.TWARZ[grupa].filter(dozwolone);
+    // W Karcie w ciemno pozycja ani podkreślenie wskaźnika nie zdradza ukrytej odpowiedzi.
+    // Pozostaje dotychczasowy stały zestaw, z dodatkowym ukrytym polem jeśli nie było go na awersie.
+    if(ukryj)return [...new Set([...stałe,...(dozwolone(ukryj)?[ukryj]:[])])].map(k=>({k}));
+    const kluczowe=grupa==="wies"?["ludnosc","lesistosc_proc","saldo_migracji","przyrost_naturalny","bezrobocie_proc"]:
+      ["ludnosc","pit_na_mieszk","bezrobocie_proc","firmy_na_1000","saldo_migracji"];
+    const rekordy=new Map();
+    if(!zablokowana)for(const r of g.rekordy||[])if(dozwolone(r.k)&&Number.isFinite(g[r.k])&&!rekordy.has(r.k))rekordy.set(r.k,r);
+    const najlepsze=STATY.filter(s=>dozwolone(s.k)&&s[grupa]>0&&Number.isFinite(g.oc?.[s.k])&&Number.isFinite(g[s.k]))
+      .sort((a,b)=>g.oc[b.k]-g.oc[a.k]||b[grupa]-a[grupa]).map(s=>s.k);
+    const wyroznik=zablokowana?undefined:[...rekordy.keys(),...najlepsze].find(k=>k!=="ludnosc");
+    const lista=mini?["ludnosc",wyroznik,...kluczowe]:["ludnosc",wyroznik,...kluczowe,...[...rekordy.keys()].slice(0,2),...najlepsze,...stałe];
+    return [...new Set(lista.filter(dozwolone))].slice(0,mini?2:8).map(k=>({k,rekord:rekordy.get(k),wyroznik:k===wyroznik}));
+  }
+  function statTitle(s){return s.k==="pit_na_mieszk"?"Dochód gminy z PIT na mieszkańca (nie pensja)":s.n;}
+  function statHTML(g,q,ot,o,oc,mini){
+    const s=statNaKarcie(q.k),kr=typeof s.t==="object"?Model.kier(s,g.grupa||Model.grupa(g)):null,show=ot&&o.ukryj!==s.k;
+    const raw=show?wartosc(g,s.k):"",pkt=show&&oc[s.k]!=null?oc[s.k]:"?";
+    const rekord=q.rekord?((q.rekord.dir==="min"?"↓ ":"↑ ")+q.rekord.miejsce+". "+(q.rekord.scope==="pl"?"w Polsce":"w woj.")):"";
+    const title=statTitle(s)+(kr?" · "+(kr==="o"?"Na wsi mniej = lepiej":"W mieście więcej = lepiej"):"")+(show?" · "+raw:"")+(rekord?" · "+(q.rekord.opis||rekord):"");
+    const classes=[kr?"kier-"+(kr==="o"?"dol":"gora"):"",q.wyroznik?"kk-wyroznienie":""].filter(Boolean).join(" ");
+    return '<span data-k="'+s.k+'"'+(classes?' class="'+classes+'"':'')+' title="'+esc(title)+'">'
+      +(!mini?IK_STAT(s.k):'')+'<em>'+(!mini&&kr?'<u>'+(kr==="o"?"▼":"▲")+'</u>':'')+esc(ETYKIETY[s.k]||s.n)+'</em>'
+      +(!mini?'<b>'+pkt+'</b>':'')+'<i>'+esc(raw)+'</i>'
+      +(rekord&&!mini?'<small class="kk-rekord-znak">'+esc(rekord)+'</small>':'')+'</span>';
+  }
   // tryb: "mini" (album), "pelna" (podgląd i prezentacja)
   function karta(g,o){
     o=o||{};const ot=o.otwarta!==false,pelna=o.tryb==="pelna",u=o.rowna?{bonus:0,count:0,total:0,hits:0}:ulepszenie(g),oc=Object.fromEntries(Object.entries(g.oc||{}).map(([k,v])=>[k,Math.min(99,v+u.bonus)])),h=ot?herbSrc(g):"";
-    const st=pelna?'<span class="kk-linia"></span><div class="kk-st">'+Model.TWARZ[g.grupa||'miasto'].filter(k=>!(DANE&&DANE.meta&&(DANE.meta.wstrzymane||[]).includes(k))).map(k=>STATY.find(x=>x.k===k)).filter(Boolean).map(s=>{const kr=typeof s.t==='object'?Model.kier(s,g.grupa||'miasto'):null;return '<span data-k="'+s.k+'"'+(kr?' class="kier-'+(kr==='o'?'dol':'gora')+'" title="'+(kr==='o'?'Na wsi mniej = lepiej':'W mieście więcej = lepiej')+'"':'')+'>'+(IK[s.k]||IK.ludnosc)+'<em>'+(kr?'<u>'+(kr==='o'?'▼':'▲')+'</u>':'')+s.n+'</em><b>'+(ot&&o.ukryj!==s.k&&oc[s.k]!=null?oc[s.k]:"?")+'</b><i>'+(ot&&o.ukryj!==s.k?wartosc(g,s.k):"")+'</i></span>';}).join("")+'</div>':'';
-    return '<div class="kk kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+'" data-k="'+g.k+'">'+(o.nowa?'<span class="kk-nowa">NOWA</span>':'')+'<span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
-      +'<div class="kk-lewa"><button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="Dlaczego takie OVR?">'+(ot&&g.ovr!=null?Math.min(99,g.ovr+u.bonus):"?")+'</button>'+(ot&&u.bonus?'<small class="kk-premia">+'+u.bonus+'</small>':'')+'<span class="kk-typ">'+(mnp(g)?"MNP":TYP[g.typ]||"GM")+'</span>'+(h?'<img class="kk-herb" alt="" loading="lazy" src="'+h+'">':'')+'<span class="kk-kres"></span><span class="kk-wojs">'+(WS[g.woj]||"")+'</span></div>'
-      +'<div class="kk-mapka" data-m="'+g.k+'"></div>'
-      +(ot&&pelna&&!o.ukryj&&!o.rowna&&naglowekFaktu(g.k)?'<button type="button" class="kk-wst" data-c="'+g.k+'" aria-label="Ciekawostka: '+esc(naglowekFaktu(g.k))+'">'+KULA+'<span>'+esc(naglowekFaktu(g.k))+'</span></button>':ot&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':'')
-      +'<div class="kk-nazwa">'+(ot?esc(g.n):"???")+'</div>'
-      +'<div class="kk-jedn">'+(ot?(mnp(g)?"miasto na prawach powiatu<br>woj. "+g.woj:g.typ+(pelna?"<br>"+esc(g.powiat)+" · woj. "+g.woj:"<br>"+esc(String(g.powiat).replace(/^powiat /,"pow. ")))):(o.postep?"postęp "+o.postep+"/"+prog(g)+" fragmentów":"woj. "+g.woj))+'</div>'
-      +st+(pelna&&ot&&!o.ukryj&&!o.bezSzczegolow?szczegoly(g,u,o):'')+'<div class="kk-rz">'+RZ[g.rz].toUpperCase()+' · #'+g.nr+'</div></div>';
+    const rows=statystykiFrontu(g,{mini:!pelna,ukryj:o.ukryj,zablokowana:!ot});
+    const st=ot?'<div class="kk-stat-head">'+(pelna?'<span>Wskaźniki</span><span>Oceny</span>':'<span>Najważniejsze dane</span>')+'</div><div class="kk-st">'+rows.map(q=>statHTML(g,q,ot,o,oc,!pelna)).join("")+'</div>':
+      '<div class="kk-mask"><span>Do zdobycia</span><b>'+Math.max(0,Number(o.postep)||0)+' / '+prog(g)+'</b><small>fragmentów</small></div>';
+    const fakt=ot&&pelna&&!o.ukryj&&!o.rowna&&naglowekFaktu(g.k);
+    const typ=mnp(g)?"MNP":TYP[g.typ]||"GM",ocena=ot&&g.ovr!=null?Math.min(99,g.ovr+u.bonus):"?";
+    const jednostka=ot?(mnp(g)?"Miasto na prawach powiatu":esc(g.typ))+(pelna?" · woj. "+esc(g.woj):"")+(mnp(g)?"":(pelna?"<br>":" · ")+esc(String(g.powiat).replace(/^powiat /,pelna?"powiat ":"pow. "))):"woj. "+esc(g.woj);
+    return '<div class="kk karta-atlas kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+(o.ukryj?' kk-blind':'')+(ot&&g.n.length>25?' kk-nazwa-dluga':ot&&g.n.length>17?' kk-nazwa-szeroka':'')+'" data-k="'+g.k+'"'+(o.ukryj?' data-blind="true"':'')+'>'+
+      (o.nowa?'<span class="kk-nowa">NOWA</span>':'')+'<span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
+      +'<div class="kk-tresc"><div class="kk-top"><span>POLSKI ATLAS</span><span>'+esc(WS[g.woj]||"")+' · '+typ+'</span></div>'
+      +'<div class="kk-hero"><div class="kk-lewa"><small class="kk-ocena-label">OVR</small><button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="OVR '+ocena+(!ot||o.ukryj?'':' – dlaczego taka ocena?')+'"'+(!ot||o.ukryj?' disabled':'')+'>'+ocena+'</button>'
+      +(ot&&u.bonus?'<small class="kk-premia">+'+u.bonus+'</small>':'')
+      +'<div class="kk-herb-pole">'+(h?'<img class="kk-herb" alt="Herb: '+esc(g.n)+'" loading="lazy" src="'+esc(h)+'" onerror="this.remove()">':'')+'</div></div><div class="kk-mapka" data-m="'+g.k+'"></div></div>'
+      +'<div class="kk-tozsamosc"><div class="kk-nazwa">'+(ot?esc(g.n).replace(/-/g,"-<wbr>"):"???")+'</div><div class="kk-jedn">'+jednostka+'</div></div>'
+      +st
+      +(fakt?'<button type="button" class="kk-wst" data-c="'+g.k+'" aria-label="Ciekawostka: '+esc(fakt)+'">'+KULA+'<span>'+esc(fakt)+'</span></button>':ot&&!o.ukryj&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':'')
+      +(pelna&&ot&&!o.ukryj&&!o.bezSzczegolow?szczegoly(g,u,o):'')+'<div class="kk-rz"><span>'+RZ[g.rz].toUpperCase()+'</span><span>#'+g.nr+'</span></div></div></div>';
   }
   // rekord dobry (zielony), zły (czerwony) albo neutralny (złoty)
   function znakRekordu(r,g){
@@ -353,29 +402,29 @@ window.Karty=(function(){
   // odwrót karty: postęp ulepszeń, pozostałe wskaźniki i pozostałe rekordy
   function tyl(g){
     const u=ulepszenie(g),m=+g.k.slice(2,4)>=61,wstrz=(DANE.meta&&DANE.meta.wstrzymane)||[];
-    const przod=new Set(Model.TWARZ[g.grupa||'miasto']);
+    const przod=new Set(statystykiFrontu(g).map(q=>q.k));
     const reszta=STATY.filter(s=>!przod.has(s.k)&&!wstrz.includes(s.k)&&!s.info);
     const pasek=(n,v,mx)=>'<label><span>'+n+'</span><i><b style="width:'+Math.round(100*Math.min(v,mx)/Math.max(1,mx))+'%"></b></i><em>'+Math.min(v,mx)+'/'+mx+'</em></label>';
     const pol=(g.pozycjaWoj?'#'+g.pozycjaWoj+' w woj. '+esc(g.woj.replace(/ie$/,'im')):'')
       +(g.stolicaWoj?(g.pozycjaWoj?' · ':'')+'stolica województwa':g.odleglosc_stolica!=null?(g.pozycjaWoj?' · ':'')+(g.odleglosc_stolica<1?'stolica województwa':liczba(g.odleglosc_stolica,0)+' km do: '+esc(g.najblizsza_stolica)):'');
-    return '<div class="kk kk-pelna kk-odwrot r-'+g.rz+'"><span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
+    return '<div class="kk kk-pelna kk-odwrot karta-atlas-tyl r-'+g.rz+'"><span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
       +'<div class="kk-o-gora"><span class="kk-o-ovr">'+(ocenaOVR(g)??'?')+'</span><span class="kk-o-nazwa">'+esc(g.n)+'</span></div>'
       +'<div class="kk-o-blok"><b>Ulepszenia</b>'+(m?'':pasek('Powiat',u.count,u.total))+pasek('Kontury',u.hits,40)
       +'<p>Premia <strong>+'+u.bonus+'</strong>'+(u.bonus===5?' · hologram':' · przy +5 hologram')+'</p></div>'
-      +'<div class="kk-o-blok"><b>Pozostałe dane</b><div class="kk-o-st">'+reszta.map(s=>'<span>'+(IK[s.k]||IK.ludnosc)+'<em>'+s.n+'</em><strong>'+(g.oc&&g.oc[s.k]!=null?g.oc[s.k]:'–')+'</strong><i>'+wartosc(g,s.k)+'</i></span>').join('')+'</div></div>'
+      +'<div class="kk-o-blok"><b>Pozostałe dane</b><div class="kk-o-st">'+reszta.map(s=>'<span data-k="'+s.k+'" title="'+esc(statTitle(s))+'">'+IK_STAT(s.k)+'<em>'+esc(ETYKIETY[s.k]||s.n)+'</em><strong>'+(g.oc&&g.oc[s.k]!=null?Math.min(99,g.oc[s.k]+u.bonus):'–')+'</strong><i>'+esc(wartosc(g,s.k))+'</i></span>').join('')+'</div></div>'
       +(herbSrc(g)?'<div class="kk-o-herb"><img alt="Herb: '+esc(g.n)+'" onerror="this.parentNode.remove()" src="'+herbSrc(g)+'"></div>':'')
       +(pol?'<p class="kk-o-pol">'+pol+'</p>':'')
       +'<div class="kk-rz"'+(g.k==='1009032'?' data-nb="1"':'')+'>'+RZ[g.rz].toUpperCase()+' · #'+g.nr+'</div></div>';
   }
 
   function panel(g){
-    const u=ulepszenie(g),r=rekordyHTML(g),m=+g.k.slice(2,4)>=61;
+    const u=ulepszenie(g),r=rekordyHTML(g),m=+g.k.slice(2,4)>=61,przod=new Set(statystykiFrontu(g).map(q=>q.k));
     return '<div class="kk-panel">'
       +(g.pozycjaWoj?'<p class="kk-poz">#'+g.pozycjaWoj+' w woj. '+esc(g.woj.replace(/ie$/,'im'))+' · '+(g.grupa==='wies'?'wśród wsi':'wśród miast i M-W')+'</p>':'')
       +(g.odleglosc_stolica!=null?'<p class="kk-poz">'+(g.odleglosc_stolica<1?'Stolica województwa':'Do stolicy województwa: '+liczba(g.odleglosc_stolica,0)+' km ('+esc(g.najblizsza_stolica)+(g.inne_woj?', sąsiednie województwo':'')+')')+'</p>':'')
       +(r?'<b class="kk-pn">Rekordy</b>'+r:'<p class="kk-brak">Bez rekordów w pierwszej piątce.</p>')
       +(naglowekFaktu(g.k)?'<b class="kk-pn">Ciekawostka</b><button type="button" class="kk-fakt" data-c="'+g.k+'"><span>'+esc(naglowekFaktu(g.k))+'</span><i>czytaj ›</i></button>':'')
-      +'<b class="kk-pn">Pozostałe dane</b><div class="kk-reszta">'+STATY.filter(s=>!Model.TWARZ[g.grupa||'miasto'].includes(s.k)&&!s.info).map(s=>'<span>'+(IK[s.k]||'')+'<em>'+s.n+'</em><i>'+wartosc(g,s.k)+'</i><b>'+(g.oc[s.k]??'–')+'</b></span>').join('')+'</div>'
+      +'<b class="kk-pn">Pozostałe dane</b><div class="kk-reszta">'+STATY.filter(s=>!przod.has(s.k)&&!s.info&&!wstrzymane().includes(s.k)).map(s=>'<span>'+(IK[s.k]||'')+'<em>'+s.n+'</em><i>'+wartosc(g,s.k)+'</i><b>'+(g.oc[s.k]??'–')+'</b></span>').join('')+'</div>'
       +'<div class="kk-postep">'+(m?'':'<label><span>Powiat</span><progress value="'+u.count+'" max="'+Math.max(1,u.total)+'"></progress><em>'+u.count+'/'+u.total+'</em></label>')
       +'<label><span>Kontury</span><progress value="'+Math.min(40,u.hits)+'" max="40"></progress><em>'+Math.min(40,u.hits)+'/40</em></label></div>'
       +(u.bonus?'<p class="kk-bonus">Premia karty: +'+u.bonus+(u.bonus===5?' · karta holograficzna':'')+'</p>':'')
@@ -597,6 +646,79 @@ window.Karty=(function(){
 .kk-postep progress{width:100%;height:10px;accent-color:#27AE60}
 .kk-postep em{font-style:normal;text-align:right}
 .kk .kk-nowa{position:absolute;left:50%;top:1.5cqw;transform:translateX(-50%);background:#E84A3C;color:#fff;font-size:4.5cqw;font-weight:900;padding:.5cqw 3cqw;border-radius:0 0 2cqw 2cqw;z-index:5}
+/* Nowa karta: pojedynczy, płynny układ zamiast nakładających się bloków absolutnych. */
+.kk.karta-atlas{--atrament:#26392f;--papier:#fffaf0;--linia:#b9ae98;--metal:#a58c64;--tlo:#eaddc1;--ramka:#a58c64;display:block;aspect-ratio:auto;padding:0;border:1px solid var(--ramka);border-radius:5.2%;box-sizing:border-box;box-shadow:0 3px 0 #30271f44,0 6px 12px #24382720;color:var(--atrament);filter:none;background:var(--tlo);isolation:isolate}
+.kk.karta-atlas::before{display:none!important}.kk.karta-atlas::after{z-index:0;opacity:.16;pointer-events:none}
+.kk.karta-atlas>.kk-ramka{inset:1.75cqw;border-radius:4%;border:1px solid var(--ramka);box-shadow:none;z-index:1}
+.kk.karta-atlas>.kk-ramka::before,.kk.karta-atlas>.kk-ramka::after{display:none}
+.kk.karta-atlas>.kk-polysk{z-index:7;opacity:.38}.kk.karta-atlas.kk-mini .kk-polysk::before{animation:none}
+.kk.karta-atlas.r-srebro{--tlo:linear-gradient(145deg,#f7f8f6,#c6ccd1,#f6f7f3);--ramka:#8e9da2}
+.kk.karta-atlas.r-zloto{--tlo:linear-gradient(145deg,#fff1bc,#dfba60,#fff3c9);--ramka:#9b772c}
+.kk.karta-atlas.r-diament{--tlo:linear-gradient(145deg,#edfaff,#b6d6e5,#f4efff);--ramka:#688da6}
+.kk.karta-atlas.r-legenda{--tlo:linear-gradient(145deg,#fbf0d7,#dcb576,#f9e4b7);--ramka:#97703d}
+.kk.karta-atlas.r-diament,.kk.karta-atlas.r-legenda{animation:none}
+.kk.karta-atlas.r-legenda>.kk-ramka{border-width:.6cqw;box-shadow:inset 0 0 0 .45cqw #fff1c8}
+.kk.karta-atlas .kk-top,.kk.karta-atlas .kk-hero,.kk.karta-atlas .kk-tozsamosc,.kk.karta-atlas .kk-stat-head,.kk.karta-atlas .kk-st,.kk.karta-atlas .kk-mask,.kk.karta-atlas .kk-rz{position:relative;z-index:2;min-width:0}
+.kk.karta-atlas .kk-tresc{display:flex;flex-direction:column;gap:2.5cqw;padding:5.5cqw 6cqw 4.5cqw;box-sizing:border-box;min-width:0;position:relative;z-index:2}
+.kk.karta-atlas .kk-top{display:flex;justify-content:space-between;align-items:center;font:800 3.8cqw/1 Rubik,RubikZ,sans-serif;letter-spacing:.18cqw;gap:2cqw;white-space:nowrap;color:var(--atrament);padding:0 1cqw}
+.kk.karta-atlas .kk-top span:last-child{font-weight:700;letter-spacing:0}
+.kk.karta-atlas .kk-hero{display:grid;grid-template-columns:29% minmax(0,1fr);height:48cqw;gap:3cqw}
+.kk.karta-atlas .kk-lewa{position:relative;width:auto;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:1cqw 0;background:#fffaf05c;border-radius:2.8cqw;border:1px solid #42331d25}
+.kk.karta-atlas .kk-ocena-label{font:800 3.5cqw/1 Rubik,RubikZ,sans-serif;letter-spacing:.2cqw;opacity:.76}
+.kk.karta-atlas .kk-ovr{font-family:"Barlow Condensed",Rubik,RubikZ,sans-serif;font-size:18cqw;line-height:.96;font-weight:800;letter-spacing:-.03em;padding:0;min-height:0;border:0;box-shadow:none;background:none;color:inherit;width:auto}
+.kk.karta-atlas .kk-ovr:focus-visible{outline:2px solid #31654f;outline-offset:2px}
+.kk.karta-atlas .kk-premia{position:absolute;left:auto;right:-1cqw;top:-.8cqw;font:800 3.3cqw/1 Rubik,RubikZ,sans-serif;padding:1.2cqw;background:#315b45;color:white}
+.kk.karta-atlas .kk-herb-pole{flex:1;min-height:0;display:grid;place-items:center;width:100%;margin-top:1cqw}
+.kk.karta-atlas .kk-herb{width:18cqw;height:19cqw;max-height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #232b2230)}
+.kk.karta-atlas .kk-mapka{position:relative;inset:auto;width:auto;height:auto;min-width:0;overflow:hidden;border-radius:2.8cqw;border:1px solid #4d594577;background:#dce7dc}
+.kk.karta-atlas .kk-tozsamosc{display:grid;gap:1.15cqw;text-align:center;padding:0 1cqw}
+.kk.karta-atlas .kk-nazwa{position:static;font:800 10.2cqw/.98 "Barlow Condensed",Rubik,RubikZ,sans-serif;letter-spacing:.08cqw;text-transform:uppercase;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.kk.karta-atlas .kk-jedn{position:static;opacity:1;color:#384b3d;font:600 3.8cqw/1.2 Rubik,RubikZ,sans-serif;text-align:center;overflow-wrap:anywhere}
+.kk.karta-atlas .kk-stat-head{display:flex;justify-content:space-between;align-items:center;font:800 3.7cqw/1 "Barlow Condensed",Rubik,RubikZ,sans-serif;text-transform:uppercase;letter-spacing:.18cqw;margin-top:.7cqw;padding:0 1cqw}
+.kk.karta-atlas .kk-st{position:relative;inset:auto;margin:0;padding:0;background:transparent;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2cqw;align-items:stretch}
+.kk.karta-atlas .kk-st>span{display:grid;grid-template-columns:4cqw minmax(0,1fr) auto;grid-template-rows:auto auto;gap:.45cqw 1.1cqw;align-items:center;border:1px solid rgba(75,63,38,.22);border-radius:2cqw;background:var(--papier);padding:1.7cqw 1.35cqw;margin:0;min-width:0;box-shadow:none;color:var(--atrament)}
+.kk.karta-atlas .kk-st>span.kk-wyroznienie{background:#f4ead3;border-color:#aa9874}
+.kk.karta-atlas .kk-st>span svg{width:4cqw;height:4cqw;grid-row:1/3;align-self:start;margin-top:.4cqw;color:#54725a}
+.kk.karta-atlas .kk-st>span em{font:700 max(10px,4.1cqw)/1.04 "Barlow Condensed",Rubik,RubikZ,sans-serif;white-space:normal;overflow-wrap:anywhere;color:inherit}
+.kk.karta-atlas .kk-st>span i{grid-column:2;grid-row:2;font:600 max(9px,3.15cqw)/1.12 Rubik,RubikZ,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:.88;color:inherit}
+.kk.karta-atlas .kk-st>span b{grid-column:3;grid-row:1/3;min-width:6.5cqw;color:#294a36;font:800 max(17px,7.6cqw)/1 "Barlow Condensed",Rubik,RubikZ,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.kk.karta-atlas .kk-st>span u{font-size:2.9cqw;padding:.15cqw .65cqw;vertical-align:0}
+.kk.karta-atlas .kk-rekord-znak{grid-column:1/-1;color:#6b5425;font:800 max(8px,3cqw)/1.05 Rubik,RubikZ,sans-serif;text-align:right;border-top:1px solid #bcae8c66;padding-top:.45cqw;margin-top:.4cqw}
+.kk.karta-atlas .kk-rz{display:flex;justify-content:space-between;align-items:center;position:relative;inset:auto;margin:0;padding:1.7cqw .7cqw 0;border-top:1px solid var(--ramka);font:800 3.8cqw/1 Rubik,RubikZ,sans-serif;letter-spacing:.2cqw;color:var(--atrament)}
+.kk.karta-atlas .kk-wst{position:relative;inset:auto;width:100%;min-height:8.5cqw;border:1px solid #74634750;border-radius:2cqw;padding:1.3cqw 2cqw;background:#fffaf0cc;color:var(--atrament);font:600 3.7cqw/1.1 Rubik,RubikZ,sans-serif;gap:1.5cqw;z-index:8}
+.kk.karta-atlas .kk-wst svg{width:6cqw;height:6cqw}.kk.karta-atlas .kk-wst span{-webkit-line-clamp:1;text-overflow:ellipsis}
+.kk.karta-atlas .kk-pb{top:43cqw;bottom:auto;right:7cqw;width:10cqw;height:10cqw;animation:none;filter:none}
+.kk.karta-atlas .kk-pb::after{display:none}.kk.karta-atlas .kk-nowa{font-size:3.4cqw;left:auto;right:5.4cqw;top:0;transform:none;padding:.6cqw 1.9cqw}
+.kk.karta-atlas:has(.kk-nowa) .kk-top{padding-top:2.8cqw}
+.kk.karta-atlas.kk-mini{aspect-ratio:auto;padding:0}.kk.karta-atlas.kk-mini .kk-tresc{min-height:140cqw;height:100%;gap:1.8cqw;justify-content:space-between}
+.kk.karta-atlas.kk-mini .kk-hero{height:48cqw}.kk.karta-atlas.kk-mini .kk-nazwa{font-size:10cqw}
+.kk.karta-atlas.kk-nazwa-szeroka .kk-nazwa{font-size:8.8cqw}.kk.karta-atlas.kk-nazwa-dluga .kk-nazwa{font-size:7.6cqw}
+.kk.karta-atlas.kk-mini .kk-jedn{font-size:max(9px,4cqw)}.kk.karta-atlas.kk-mini .kk-stat-head{font-size:max(8px,3.75cqw)}
+.kk.karta-atlas.kk-mini .kk-st>span{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:.5cqw;padding:2cqw 1.25cqw}
+.kk.karta-atlas.kk-mini .kk-st>span em{font-size:max(9px,4.5cqw);grid-column:1}.kk.karta-atlas.kk-mini .kk-st>span i{grid-column:1;font-size:max(9px,4cqw)}
+.kk.karta-atlas.kk-mini .kk-st>span b,.kk.karta-atlas.kk-mini .kk-st>span svg{display:none}
+.kk.karta-atlas.kk-mini .kk-rz{font-size:4cqw}
+.kk.karta-atlas.zablokowana{--tlo:#e3e3db!important;--ramka:#92958b;color:#57615a}
+.kk.karta-atlas.zablokowana .kk-lewa,.kk.karta-atlas.zablokowana .kk-mask{background:#d7d9d3}
+.kk.karta-atlas.zablokowana .kk-mapka{filter:grayscale(1) brightness(.85);border-color:#a6aaa2}
+.kk.karta-atlas .kk-mask{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:25cqw;border:1px dashed #92998e;border-radius:3cqw;font:700 4cqw/1.2 Rubik,RubikZ,sans-serif;gap:1.1cqw}
+.kk.karta-atlas .kk-mask b{font:800 12cqw/1 "Barlow Condensed",Rubik,RubikZ,sans-serif}
+.kk.karta-atlas .kk-mask small{font-size:4cqw}
+.kk.karta-atlas.kk-pelna.kk-blind .kk-st>span{padding-top:1.15cqw;padding-bottom:1.15cqw}
+.kk.karta-atlas.kk-pelna.kk-blind .kk-hero{height:41cqw}
+.kk.kk-odwrot.karta-atlas-tyl{padding:5.5% 6% 4.5%;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:4px;box-shadow:none;filter:none}
+.kk.karta-atlas-tyl .kk-o-nazwa{white-space:normal;overflow-wrap:anywhere;font-size:7.6cqw;line-height:.98}
+.kk.karta-atlas-tyl .kk-o-blok{background:#fffaf0e8;border:1px solid #42331d20;padding:2cqw;gap:1cqw;flex-shrink:0}
+.kk.karta-atlas-tyl .kk-o-st{gap:1cqw 2cqw}
+.kk.karta-atlas-tyl .kk-o-st span{grid-template-columns:4cqw minmax(0,1fr) auto;column-gap:1cqw}
+.kk.karta-atlas-tyl .kk-o-st em{font-size:3.9cqw;overflow-wrap:anywhere}
+.kk.karta-atlas-tyl .kk-o-st i{font-size:3cqw;white-space:normal;overflow-wrap:anywhere}
+.kk.karta-atlas-tyl .kk-o-st strong{font-size:6.4cqw;color:#294a36}
+.kk.karta-atlas-tyl .kk-o-herb{flex:1;min-height:0;overflow:hidden}
+.kk.karta-atlas-tyl .kk-o-herb img{max-height:24cqw;max-width:28cqw}
+.kk.karta-atlas-tyl .kk-rz{position:static;margin:auto 0 0;padding:1cqw 0 0;line-height:1;font-size:3.7cqw;flex-shrink:0}
+@media (prefers-reduced-motion:reduce){.kk.karta-atlas,.kk.karta-atlas::after,.kk.karta-atlas *,.kk.karta-atlas *::before,.kk.karta-atlas *::after{animation:none!important;transition:none!important}}
+
 /* prezentacja nowej karty, jak po otwarciu paczki */
 .pk{position:fixed;inset:0;z-index:6000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Rubik,RubikZ,system-ui,sans-serif;color:#FFF6E0;animation:pkWej .35s both;
   background:radial-gradient(ellipse at 50% 38%,rgba(255,246,224,.16),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 3px,transparent 3px 9px),radial-gradient(ellipse at 50% 45%,#4E7A43,#2C4A26 75%)}
@@ -621,7 +743,7 @@ window.Karty=(function(){
 .pk-krok .pk-ovr{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(96px,32vw,160px);line-height:.9;color:var(--pk2);-webkit-text-stroke:3px #3A2A14;text-shadow:0 6px 0 #3A2A14}
 .pk-rekordy{margin-top:8px}.pk-rekordy .kk-rekordy li{font-size:12px}
 .pk-karta{width:min(74vw,300px,calc((100vh - 270px) / 1.6));position:relative;z-index:2;opacity:0}
-.pk.faza4 .pk-karta{animation:pkKarta .9s cubic-bezier(.2,1.3,.3,1) both}
+.pk.faza4,.pk.podsum{overflow-y:auto;justify-content:safe center}.pk.faza4 .pk-karta{animation:pkKarta .9s cubic-bezier(.2,1.3,.3,1) both}
 @keyframes pkKarta{0%{opacity:0;transform:translateY(60px) rotateY(540deg) scale(.4)}100%{opacity:1;transform:none}}
 .pk-blysk{position:absolute;inset:0;background:#FFF6E0;opacity:0;pointer-events:none;z-index:3}
 .pk.faza4 .pk-blysk{animation:pkBlysk .7s both}
@@ -683,7 +805,7 @@ window.Karty=(function(){
     const ps=f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates;
     const d=ps.map(p=>p.map(r=>"M"+r.map(([lo,la])=>(lon2x(lo,z)-x0).toFixed(1)+" "+(lat2y(la,z)-y0).toFixed(1)).join("L")+"Z").join("")).join("");
     // poza gminą lekko przyciemnione, granica gminy wyraźnie
-    h+='<svg viewBox="0 0 '+W+' '+H+'"><path d="M0 0H'+W+'V'+H+'H0Z'+d+'" fill="rgba(20,24,34,.38)" fill-rule="evenodd"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/><path d="'+d+'" fill="none" stroke="#7B2FBF" stroke-width="2" stroke-dasharray="6 3"/></svg>'
+    h+='<svg viewBox="0 0 '+W+' '+H+'"><path d="M0 0H'+W+'V'+H+'H0Z'+d+'" fill="rgba(27,51,43,.30)" fill-rule="evenodd"/><path d="'+d+'" fill="rgba(250,248,234,.05)" fill-rule="evenodd" stroke="#fff9e8" stroke-width="3" opacity=".9"/><path d="'+d+'" fill="none" stroke="#31654f" stroke-width="1.7"/></svg>'
       +'<span class="atr">© OSM, OpenTopoMap</span>';
     el.innerHTML=h;
     el.querySelectorAll("img").forEach(i=>i.onerror=()=>{if(i.dataset.osm&&i.src!==i.dataset.osm)i.src=i.dataset.osm;else i.style.display="none";});
