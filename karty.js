@@ -431,6 +431,30 @@ window.Karty=(function(){
       +'<div class="kk-rz"'+(g.k==='1009032'?' data-nb="1"':'')+'>'+RZ[g.rz].toUpperCase()+' · #'+g.nr+'</div></div>';
   }
 
+  // Dwie strony są zwykłymi, osobnymi elementami dokumentu. Na Androidzie
+  // backface-visibility przy zagnieżdżonych SVG może przepuszczać odbicie.
+  function flipHTML(g,o={},enc=false){
+    return '<div class="kk-flip'+(enc?' enc-flip':'')+'" data-strona="przod"'+(enc?' role="button" tabindex="0" aria-label="Odwróć kartę" aria-pressed="false"':'')+'>'
+      +'<div class="kk-strona przod" aria-hidden="false">'+karta(g,o)+'</div>'
+      +'<div class="kk-strona tyl" hidden inert aria-hidden="true">'+tyl(g)+'</div></div>';
+  }
+  function ustawStroneKarty(root,odwrot=false){
+    const front=root?.querySelector(".kk-strona.przod"),back=root?.querySelector(".kk-strona.tyl");
+    if(!front||!back)return false;
+    const active=odwrot?back:front,inactive=odwrot?front:back;
+    // Najpierw ukrywamy poprzednią stronę, potem pokazujemy nową — nigdy obie naraz.
+    inactive.hidden=true;inactive.inert=true;inactive.setAttribute("aria-hidden","true");
+    active.hidden=false;active.inert=false;active.setAttribute("aria-hidden","false");
+    root.dataset.strona=odwrot?"tyl":"przod";
+    root.classList.toggle("odwrocona",!!odwrot);
+    if(root.getAttribute("role")==="button"){
+      root.setAttribute("aria-pressed",String(!!odwrot));
+      root.setAttribute("aria-label",odwrot?"Pokaż awers karty":"Odwróć kartę");
+    }
+    return !!odwrot;
+  }
+  function odwrocKarte(root){return ustawStroneKarty(root,root?.dataset.strona!=="tyl");}
+
   function panel(g){
     const u=ulepszenie(g),r=rekordyHTML(g),m=+g.k.slice(2,4)>=61,przod=new Set(statystykiFrontu(g).map(q=>q.k));
     return '<div class="kk-panel">'
@@ -757,6 +781,17 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
 .kk.kk-odwrot.karta-atlas-tyl.r-diament{background:#e4f2f8}
 .kk.kk-odwrot.karta-atlas-tyl.r-legenda{background:#fae3b2}
 .kk.karta-atlas-tyl::after,.kk.karta-atlas-tyl>.kk-polysk{display:none}
+/* Wspólna bariera nawet przy starym HTML z pamięci: jedna strona, bez lustra i bez absolutnego nakładania. */
+.kk-flip{height:auto!important;perspective:none!important;transform:none!important;animation:none!important}
+.kk-flip>.kk-strona{position:relative!important;inset:auto!important;transform:none!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important;transition:none!important;min-width:0}
+.kk-flip>.kk-strona[hidden],.kk-flip[data-strona="przod"]>.tyl,.kk-flip[data-strona="tyl"]>.przod,.kk-flip:not([data-strona]):not(.odwrocona)>.tyl,.kk-flip:not([data-strona]).odwrocona>.przod{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.kk-flip>.kk-strona>.kk{width:100%!important;height:auto!important;aspect-ratio:auto!important;transform:none!important}
+.kk-flip>.kk-strona>.kk-odwrot{overflow:visible!important}
+.kk-flip .kk-o-herb{position:relative;flex:0 0 auto;max-height:24cqw;min-height:0}
+.kk-flip[data-strona="przod"]>.przod,.kk-flip[data-strona="tyl"]>.tyl{animation:kkPokazStrone .15s ease-out both}
+@keyframes kkPokazStrone{from{opacity:.64}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.kk-flip>.kk-strona{animation:none!important}}
+
 /* prezentacja nowej karty, jak po otwarciu paczki */
 .pk{position:fixed;inset:0;z-index:6000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Rubik,RubikZ,system-ui,sans-serif;color:#FFF6E0;animation:pkWej .35s both;
   background:radial-gradient(ellipse at 50% 38%,rgba(255,246,224,.16),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 3px,transparent 3px 9px),radial-gradient(ellipse at 50% 45%,#4E7A43,#2C4A26 75%)}
@@ -782,7 +817,7 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
 .pk-rekordy{margin-top:8px}.pk-rekordy .kk-rekordy li{font-size:12px}
 .pk-karta{width:min(74vw,300px,calc((100vh - 270px) / 1.6));position:relative;z-index:2;opacity:0}
 .pk.faza4,.pk.podsum{overflow-y:auto;justify-content:safe center}.pk.faza4 .pk-karta{animation:pkKarta .9s cubic-bezier(.2,1.3,.3,1) both}
-@keyframes pkKarta{0%{opacity:0;transform:translateY(60px) rotateY(540deg) scale(.4)}100%{opacity:1;transform:none}}
+@keyframes pkKarta{0%{opacity:0;transform:translateY(22px) scale(.86)}100%{opacity:1;transform:none}}
 .pk-blysk{position:absolute;inset:0;background:#FFF6E0;opacity:0;pointer-events:none;z-index:3}
 .pk.faza4 .pk-blysk{animation:pkBlysk .7s both}
 @keyframes pkBlysk{0%{opacity:.9}100%{opacity:0}}
@@ -814,7 +849,7 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
 .pk .pk-dol{flex:none;flex-wrap:wrap;justify-content:center;position:sticky;bottom:0;padding:4px 0 6px;background:linear-gradient(transparent,#2f4d3790);width:min(94vw,440px)}.pk .pk-dol button,.pk .pk-dol a{min-height:44px;flex:1;text-align:center;padding:0 8px}
 .pk.r-legenda{--pk1:#80532c;--pk2:#f6dfa0;background:radial-gradient(ellipse at 50% 30%,#8f723a,#3a3720 76%)}.pk.r-diament{background:radial-gradient(ellipse at 50% 30%,#668da6,#243d50 76%)}.pk.r-zloto{background:radial-gradient(ellipse at 50% 30%,#a4783a,#493b28 76%)}.pk.r-srebro{background:radial-gradient(ellipse at 50% 30%,#708887,#334c49 76%)}
 .pk.faza4 .pk-blysk{animation:pkDelikatny .55s both;background:radial-gradient(ellipse at 50% 34%,var(--pk2),transparent 60%)}@keyframes pkDelikatny{0%{opacity:.32}100%{opacity:0}}
-.pk.faza4 .pk-karta{animation:pkRozwin .58s cubic-bezier(.18,.84,.35,1) both}.pk.r-zloto.faza4 .pk-karta{animation:pkObrot .8s cubic-bezier(.18,.84,.35,1) both}.pk.r-diament.faza4 .pk-karta,.pk.r-legenda.faza4 .pk-karta{animation:pkObrot .95s cubic-bezier(.18,.84,.35,1) both}@keyframes pkRozwin{from{transform:translateY(24px) scale(.9);opacity:0}to{transform:none;opacity:1}}@keyframes pkObrot{from{transform:perspective(900px) rotateY(-95deg) translateY(22px) scale(.86);opacity:.2}to{transform:none;opacity:1}}
+.pk.faza4 .pk-karta{animation:pkRozwin .58s cubic-bezier(.18,.84,.35,1) both}.pk.r-zloto.faza4 .pk-karta{animation:pkObrot .8s cubic-bezier(.18,.84,.35,1) both}.pk.r-diament.faza4 .pk-karta,.pk.r-legenda.faza4 .pk-karta{animation:pkObrot .95s cubic-bezier(.18,.84,.35,1) both}@keyframes pkRozwin{from{transform:translateY(24px) scale(.9);opacity:0}to{transform:none;opacity:1}}@keyframes pkObrot{from{transform:translateY(22px) scale(.86) rotate(-2deg);opacity:.2}to{transform:none;opacity:1}}
 .pk .pk-sum{max-height:none;overflow:visible;flex:none}.pk .pk-siatka>div{animation:pkRozwin .42s both}.pk .pk-kula svg,.pk .pk-kula img{animation:pkSkok .95s cubic-bezier(.3,0,.7,1) infinite alternate}.pk .pk-kula::after{animation:pkCien .95s infinite alternate}
 .pk :is(button,a):focus-visible{outline:3px solid #f7d676;outline-offset:3px}
 .pk .kd-plecak{display:none;pointer-events:none}.pk.pk-finish .kd-plecak{display:grid}
@@ -956,5 +991,5 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
       if(n.length)setTimeout(()=>prezentacja(n,info),1200);else setTimeout(info,1200);
     }catch(e){}
   }
-  return {nazwaGry,kierunek,herbSrc,tyl,panel,rekordyHTML,komplet,ulepszenie,wynik,ocenaOVR,odznaki,archiwizuj,prog,PROGI,PACZKI,DROP,losuj,nagrodaZa,nagrodaDnia,linki,ciekawostki,liczbaPaczek,otworzPaczke,zawartoscPaczki,czekajace,KART_W_PACZCE,NAZWA_PACZKI,DUPLIKAT,PACZKA,SZANSE,zetony,migracja,STATY,przelicz,zaladuj,zdobyte,nowe,liczbaNowych,widziane,doInwentarza,prezentacja,sprawdzPoGrze,karta,styl,podepnijMapy,geometrie,holo,wartosc,RZ,KOLEJ,PROG,gminaPoNazwie,dane:()=>DANE,IKONA,WS};
+  return {nazwaGry,kierunek,herbSrc,tyl,flipHTML,ustawStroneKarty,odwrocKarte,panel,rekordyHTML,komplet,ulepszenie,wynik,ocenaOVR,odznaki,archiwizuj,prog,PROGI,PACZKI,DROP,losuj,nagrodaZa,nagrodaDnia,linki,ciekawostki,liczbaPaczek,otworzPaczke,zawartoscPaczki,czekajace,KART_W_PACZCE,NAZWA_PACZKI,DUPLIKAT,PACZKA,SZANSE,zetony,migracja,STATY,przelicz,zaladuj,zdobyte,nowe,liczbaNowych,widziane,doInwentarza,prezentacja,sprawdzPoGrze,karta,styl,podepnijMapy,geometrie,holo,wartosc,RZ,KOLEJ,PROG,gminaPoNazwie,dane:()=>DANE,IKONA,WS};
 })();

@@ -119,3 +119,59 @@ test('Długi wyraz korzysta z kroju Barlow, a rozmiar awaryjny zapobiega ucięci
   assert.match(s,/faces\.length&&faces\.every/);
   assert.match(s,/html\.kk-font-barlow \.kk\{--kk-nazwa-rozmiar:var\(--kk-nazwa-max\)\}/);
 });
+test('Awers i rewers: nie ma klatki z dwiema widocznymi stronami, także na starym Androidzie',async()=>{
+  const {K,D}=await load(),g=D.g.find(g=>g.n==='Katowice');assert.ok(g);
+  for(const enc of [false,true]){
+    const html=K.flipHTML(g,{tryb:'pelna',rowna:true},enc);
+    assert.match(html,/data-strona="przod"/);
+    assert.match(html,/<div class="kk-strona przod" aria-hidden="false">/);
+    assert.match(html,/<div class="kk-strona tyl" hidden inert aria-hidden="true">/);
+    const root=mockFlip(enc);
+    assert.equal(K.odwrocKarte(root),true);assert.equal(root.dataset.strona,'tyl');
+    assert.equal(root.front.hidden,true);assert.equal(root.front.inert,true);assert.equal(root.front.attrs['aria-hidden'],'true');
+    assert.equal(root.back.hidden,false);assert.equal(root.back.inert,false);assert.equal(root.back.attrs['aria-hidden'],'false');
+    assert.equal(K.odwrocKarte(root),false);assert.equal(root.dataset.strona,'przod');
+    assert.equal(root.front.hidden,false);assert.equal(root.back.hidden,true);assert.equal(root.back.inert,true);
+    if(enc)assert.equal(root.attrs['aria-pressed'],'false');
+  }
+  const css=fs.readFileSync('karty.js','utf8');
+  assert.match(css,/\.kk-flip\{height:auto!important;perspective:none!important;transform:none!important/);
+  assert.match(css,/\.kk-flip>\.kk-strona\{position:relative!important;inset:auto!important;transform:none!important/);
+  assert.match(css,/\.kk-flip:not\(\[data-strona\]\)\.odwrocona>\.przod\{display:none!important;visibility:hidden!important;pointer-events:none!important/);
+  assert.match(css,/\.kk-flip>\.kk-strona>\.kk\{width:100%!important;height:auto!important;aspect-ratio:auto!important;transform:none!important/);
+  for(const file of ['karty.html','encyklopedia.html']){
+    const s=fs.readFileSync(file,'utf8');
+    assert.match(s,/Karty\.flipHTML\(g/);
+    assert.match(s,/Karty\.odwrocKarte\(f(?:l)?\)/);
+    assert.doesNotMatch(s,/rotateY\(|backface-visibility:hidden|style\.height=przod\(\)|fl\.style\.height/);
+  }
+  assert.match(css,/\.pk \.pk-karta\[hidden\],\.pk \.pk-dol\[hidden\]\{display:none!important/);
+});
+function mockFlip(enc=false){
+  const root={dataset:{strona:'przod'},attrs:{role:enc?'button':null},classList:{toggle(){}},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v}};
+  let a=false,b=true;
+  const make=(front)=>({attrs:{'aria-hidden':front?'false':'true'},inert:!front,get hidden(){return front?a:b},set hidden(v){if(front)a=v;else b=v;assert.ok(a||b,'ani jedna klatka z nakładającymi się stronami')},setAttribute(k,v){this.attrs[k]=v}});
+  root.front=make(true);root.back=make(false);root.querySelector=s=>s.includes('przod')?root.front:root.back;
+  return root;
+}
+test('Rzeczywista funkcja podglądu albumu: Katowice, obie strony i zamknięcie, bez zmian kolekcji',async()=>{
+  const {K,D,local}=await load(),g=D.g.find(g=>g.n==='Katowice'),before=[...local];
+  const root=mockFlip(),btn={attrs:{},setAttribute(k,v){this.attrs[k]=v},textContent:'',focus(){}};
+  let closed=0,focused=0,restored=0;
+  const close={focus(){focused++}};
+  const node={attrs:{},isConnected:false,classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v},
+    remove(){this.isConnected=false;closed++},querySelector(s){return s==='.kk-flip'?root:s==='.odwroc'?btn:s==='.close-preview'?close:{};}};
+  const ctx={Karty:{...K,holo(){},podepnijMapy(){},linki(){return ''}},
+    document:{activeElement:{isConnected:true,focus(){restored++}},createElement(){return node},body:{appendChild(n){n.isConnected=true}}}};
+  const s=fs.readFileSync('karty.html','utf8');
+  vm.createContext(ctx);vm.runInContext(s.slice(s.indexOf('function podglad('),s.indexOf('\nKarty.styl();',s.indexOf('function podglad(')))+'\nthis.podgladTest=podglad;',ctx);
+  ctx.podgladTest(g,true,{postep:{}});assert.equal(focused,1);
+  assert.equal(node.attrs.role,'dialog');assert.match(node.innerHTML,/class="kk-strona tyl" hidden inert/);
+  const klik={target:{closest(sel){return sel==='.odwroc'?btn:null;}}};
+  node.onclick(klik);assert.equal(root.back.hidden,false);assert.equal(root.front.hidden,true);assert.equal(btn.attrs['aria-pressed'],'true');
+  node.onclick(klik);assert.equal(root.back.hidden,true);assert.equal(root.front.hidden,false);
+  const ovr={target:{closest(sel){return sel==='.kk-flip'||sel.includes('.kk-ovr')?{}:null;}}};
+  node.onclick(ovr);assert.equal(root.dataset.strona,'przod');
+  node.onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(closed,1);assert.equal(restored,1);assert.equal(node.isConnected,false);
+  assert.deepEqual([...local],before);
+});

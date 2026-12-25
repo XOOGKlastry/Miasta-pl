@@ -74,12 +74,10 @@
 .enc-karta{display:flex;flex-direction:column;align-items:center;gap:10px}
 .enc-karta .kk-pelna{width:min(84vw,320px)}
 .enc-karta{margin:4px 0 6px}
-.enc-flip{width:min(84vw,320px);position:relative;perspective:1200px;cursor:pointer;animation:encObrot .5s cubic-bezier(.3,1.3,.5,1) both}
-.enc-flip .kk-strona{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,1.2,.4,1)}
-.enc-flip .kk-strona .kk{width:100%!important;height:100%;aspect-ratio:auto}
-.enc-flip .tyl{transform:rotateY(180deg)}
-.enc-flip.odwrocona .przod{transform:rotateY(-180deg)}
-.enc-flip.odwrocona .tyl{transform:rotateY(0)}
+.enc-flip{width:min(84vw,320px);position:relative;cursor:pointer}
+.enc-flip .kk-strona{position:relative;min-width:0}
+.enc-flip .kk-strona[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.enc-flip .kk-strona .kk{width:100%!important;height:auto!important;aspect-ratio:auto}
 .enc-flip:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:20px}
 .enc-podp{margin:-2px 0 0;font-size:12px;font-weight:700;color:var(--dim)}
 .enc-wroc{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,380px)}
@@ -90,7 +88,7 @@
 .enc-stan a{color:inherit}
 @media (prefers-reduced-motion:reduce){.enc-flip,.enc-flip .kk-strona{animation:none;transition:none}}
 .enc-karta .obrot{animation:encObrot .45s cubic-bezier(.3,1.3,.5,1) both}
-@keyframes encObrot{from{transform:rotateY(90deg) scale(.9)}}
+@keyframes encObrot{from{transform:translateY(10px) scale(.96);opacity:.4}}
 .enc-stan{font-size:13px;font-weight:700;color:var(--dim);text-align:center;max-width:340px}
 .enc-stan.mam{color:var(--ok)}
 .enc-przyciski{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -126,8 +124,8 @@
 <section class="karta" id="karta"><div class="wnetrze" id="kartaW"></div></section>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=46"></script>
-<script src="karty.js?v=44"></script>
+<script src="wspolne.js?v=47"></script>
+<script src="karty.js?v=45"></script>
 <script src="mapa-dane.js?v=2"></script>
 <script>
 const {$,fmt}=ZP;
@@ -302,18 +300,15 @@ async function kartyJednostki(x,id){
     $("wsk").innerHTML=Karty.STATY.filter(st=>!["ludnosc","powierzchnia","gestosc"].includes(st.k)&&!wstrz.includes(st.k)&&g[st.k]!=null)
       .map(st=>'<div>'+st.n+'<b>'+Karty.wartosc(g,st.k)+'</b></div>').join("")+(x.dochod_na_mieszk!=null?'<div>Dochód gminy na mieszkańca<b>'+Number(x.dochod_na_mieszk).toLocaleString("pl-PL",{maximumFractionDigits:0})+' zł</b></div>':'');
     const mapa=MapaDane.adres(x.k),nowa=window.top!==window?' target="_blank" rel="noopener"':'';
-    box.innerHTML='<div class="kk-flip enc-flip" role="button" tabindex="0" aria-label="Odwróć kartę"><div class="kk-strona przod">'+Karty.karta(g,{tryb:"pelna",bezSzczegolow:true})+'</div><div class="kk-strona tyl">'+Karty.tyl(g)+'</div></div>'
+    box.innerHTML=Karty.flipHTML(g,{tryb:"pelna",bezSzczegolow:true},true)
       +'<p class="enc-podp">Stuknij kartę, żeby ją odwrócić</p>'
       +'<div class="enc-wroc"><a class="enc-gra" href="index.html"><img src="icon-192.png" alt="" width="26" height="26">Wróć do gry</a>'
       +'<a class="enc-mapa" data-przejscie="#306078" href="'+mapa+'"'+nowa+'><img src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div>'
       +'<p class="enc-stan'+(mam.has(g.k)?' mam':'')+'">'+(mam.has(g.k)?'✓ Ta karta jest w Twoim albumie. <a href="karty.html">Album ›</a>':'Tej karty jeszcze nie masz. Zdobędziesz ją w grze Kształt gminy, trafiając ją '+Karty.prog(g)+' razy w grach gminnych albo z paczki.')+'</p>'
       +'<div class="kk-pod">'+Karty.rekordyHTML(g,0,true)+'</div>';
-    const fl=box.querySelector(".enc-flip"),odwroc=()=>fl.classList.toggle("odwrocona");
+    const fl=box.querySelector(".enc-flip"),odwroc=()=>Karty.odwrocKarte(fl);
     fl.onclick=e=>{if(!e.target.closest(".kk-pb,.kk-wst,.kk-ovr,a,button"))odwroc();};
-    fl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();odwroc();}};
-    // obie strony mają wysokość wyższej z nich, więc karta nie zmienia rozmiaru przy obracaniu
-    const wyr=()=>{fl.style.height="auto";const h=Math.max(...[...fl.querySelectorAll(".kk-strona")].map(q=>{q.style.position="relative";const v=q.firstElementChild.scrollHeight;q.style.position="";return v;}));fl.style.height=h+"px";};
-    wyr();addEventListener("resize",wyr);setTimeout(wyr,600);
+    fl.onkeydown=e=>{if(e.target===fl&&(e.key==="Enter"||e.key===" ")){e.preventDefault();odwroc();}};
     Karty.podepnijMapy(box);box.querySelectorAll(".kk").forEach(k=>Karty.holo(k));
   }else{
     const box=$("encKarty");if(!box)return;
