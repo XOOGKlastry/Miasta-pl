@@ -663,7 +663,7 @@ window.Karty=(function(){
 .kk.karta-atlas .kk-top{display:flex;justify-content:space-between;align-items:center;font:800 3.8cqw/1 Rubik,RubikZ,sans-serif;letter-spacing:.18cqw;gap:2cqw;white-space:nowrap;color:var(--atrament);padding:0 1cqw}
 .kk.karta-atlas .kk-top span:last-child{font-weight:700;letter-spacing:0}
 .kk.karta-atlas .kk-hero{display:grid;grid-template-columns:29% minmax(0,1fr);height:48cqw;gap:3cqw}
-.kk.karta-atlas .kk-lewa{position:relative;width:auto;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:1cqw 0;background:#fffaf05c;border-radius:2.8cqw;border:1px solid #42331d25}
+.kk.karta-atlas .kk-lewa{position:relative;inset:auto;width:auto;min-height:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:1cqw 0;background:#fffaf05c;border-radius:2.8cqw;border:1px solid #42331d25}
 .kk.karta-atlas .kk-ocena-label{font:800 3.5cqw/1 Rubik,RubikZ,sans-serif;letter-spacing:.2cqw;opacity:.76}
 .kk.karta-atlas .kk-ovr{font-family:"Barlow Condensed",Rubik,RubikZ,sans-serif;font-size:18cqw;line-height:.96;font-weight:800;letter-spacing:-.03em;padding:0;min-height:0;border:0;box-shadow:none;background:none;color:inherit;width:auto}
 .kk.karta-atlas .kk-ovr:focus-visible{outline:2px solid #31654f;outline-offset:2px}

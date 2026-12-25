@@ -73,3 +73,7 @@ test('Zmiana prezentacji nie mutuje OVR, rzadkości i premii ani kolekcji',async
   K.karta(g,{tryb:'pelna',rowna:true,bezSzczegolow:true});K.karta(g,{rowna:true});K.tyl(g);K.panel(g);
   assert.equal(JSON.stringify(g),before);assert.deepEqual([...local],storage);
 });
+test('Nowy elastyczny awers resetuje stare bezwzględne przesunięcie herbu i OVR',()=>{
+ const s=fs.readFileSync('karty.js','utf8');
+ assert.match(s,/\.kk\.karta-atlas \.kk-lewa\{position:relative;inset:auto;width:auto;min-height:0/);
+});
