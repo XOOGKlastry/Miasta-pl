@@ -363,22 +363,29 @@ window.Karty=(function(){
       +(!mini?'<b>'+pkt+'</b>':'')+'<i>'+esc(raw)+'</i>'
       +(rekord&&!mini?'<small class="kk-rekord-znak">'+esc(rekord)+'</small>':'')+'</span>';
   }
+  // Dzielimy tylko między słowami. Całe wyrazy (również z łącznikiem) skalujemy
+  // względem szerokości karty, zamiast łamać litery lub zasłaniać końcówki.
+  function nazwaKarty(n){
+    const words=String(n).trim().split(/\s+/);
+    const longest=Math.max(1,...words.map(w=>[...w.toLocaleUpperCase("pl-PL")].length));
+    return {html:words.map(w=>'<span class="kk-slowo">'+esc(w)+'</span>').join(" "),size:Math.min(10.2,89/longest).toFixed(2)+"cqw"};
+  }
   // tryb: "mini" (album), "pelna" (podgląd i prezentacja)
   function karta(g,o){
     o=o||{};const ot=o.otwarta!==false,pelna=o.tryb==="pelna",u=o.rowna?{bonus:0,count:0,total:0,hits:0}:ulepszenie(g),oc=Object.fromEntries(Object.entries(g.oc||{}).map(([k,v])=>[k,Math.min(99,v+u.bonus)])),h=ot?herbSrc(g):"";
-    const rows=statystykiFrontu(g,{mini:!pelna,ukryj:o.ukryj,zablokowana:!ot});
+    const rows=statystykiFrontu(g,{mini:!pelna,ukryj:o.ukryj,zablokowana:!ot}),nazwa=ot?nazwaKarty(g.n):null;
     const st=ot?'<div class="kk-stat-head">'+(pelna?'<span>Wskaźniki</span><span>Oceny</span>':'<span>Najważniejsze dane</span>')+'</div><div class="kk-st">'+rows.map(q=>statHTML(g,q,ot,o,oc,!pelna)).join("")+'</div>':
       '<div class="kk-mask"><span>Do zdobycia</span><b>'+Math.max(0,Number(o.postep)||0)+' / '+prog(g)+'</b><small>fragmentów</small></div>';
     const fakt=ot&&pelna&&!o.ukryj&&!o.rowna&&naglowekFaktu(g.k);
     const typ=mnp(g)?"MNP":TYP[g.typ]||"GM",ocena=ot&&g.ovr!=null?Math.min(99,g.ovr+u.bonus):"?";
     const jednostka=ot?(mnp(g)?"Miasto na prawach powiatu":esc(g.typ))+(pelna?" · woj. "+esc(g.woj):"")+(mnp(g)?"":(pelna?"<br>":" · ")+esc(String(g.powiat).replace(/^powiat /,pelna?"powiat ":"pow. "))):"woj. "+esc(g.woj);
-    return '<div class="kk karta-atlas kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+(o.ukryj?' kk-blind':'')+(ot&&g.n.length>25?' kk-nazwa-dluga':ot&&g.n.length>17?' kk-nazwa-szeroka':'')+'" data-k="'+g.k+'"'+(o.ukryj?' data-blind="true"':'')+'>'+
+    return '<div class="kk karta-atlas kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+(o.ukryj?' kk-blind':'')+'" data-k="'+g.k+'"'+(ot?' style="--kk-nazwa-max:'+nazwa.size+'"':'')+(o.ukryj?' data-blind="true"':'')+'>'+
       (o.nowa?'<span class="kk-nowa">NOWA</span>':'')+'<span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
       +'<div class="kk-tresc"><div class="kk-top"><span>POLSKI ATLAS</span><span>'+esc(WS[g.woj]||"")+' · '+typ+'</span></div>'
       +'<div class="kk-hero"><div class="kk-lewa"><small class="kk-ocena-label">OVR</small><button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="OVR '+ocena+(!ot||o.ukryj?'':' – dlaczego taka ocena?')+'"'+(!ot||o.ukryj?' disabled':'')+'>'+ocena+'</button>'
       +(ot&&u.bonus?'<small class="kk-premia">+'+u.bonus+'</small>':'')
       +'<div class="kk-herb-pole">'+(h?'<img class="kk-herb" alt="Herb: '+esc(g.n)+'" loading="lazy" src="'+esc(h)+'" onerror="this.remove()">':'')+'</div></div><div class="kk-mapka" data-m="'+g.k+'"></div></div>'
-      +'<div class="kk-tozsamosc"><div class="kk-nazwa">'+(ot?esc(g.n).replace(/-/g,"-<wbr>"):"???")+'</div><div class="kk-jedn">'+jednostka+'</div></div>'
+      +'<div class="kk-tozsamosc"><div class="kk-nazwa">'+(ot?nazwa.html:"???")+'</div><div class="kk-jedn">'+jednostka+'</div></div>'
       +st
       +(fakt?'<button type="button" class="kk-wst" data-c="'+g.k+'" aria-label="Ciekawostka: '+esc(fakt)+'">'+KULA+'<span>'+esc(fakt)+'</span></button>':ot&&!o.ukryj&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':'')
       +(pelna&&ot&&!o.ukryj&&!o.bezSzczegolow?szczegoly(g,u,o):'')+'<div class="kk-rz"><span>'+RZ[g.rz].toUpperCase()+'</span><span>#'+g.nr+'</span></div></div></div>';
@@ -402,13 +409,13 @@ window.Karty=(function(){
   // odwrót karty: postęp ulepszeń, pozostałe wskaźniki i pozostałe rekordy
   function tyl(g){
     const u=ulepszenie(g),m=+g.k.slice(2,4)>=61,wstrz=(DANE.meta&&DANE.meta.wstrzymane)||[];
-    const przod=new Set(statystykiFrontu(g).map(q=>q.k));
+    const przod=new Set(statystykiFrontu(g).map(q=>q.k)),nazwa=nazwaKarty(g.n);
     const reszta=STATY.filter(s=>!przod.has(s.k)&&!wstrz.includes(s.k)&&!s.info);
     const pasek=(n,v,mx)=>'<label><span>'+n+'</span><i><b style="width:'+Math.round(100*Math.min(v,mx)/Math.max(1,mx))+'%"></b></i><em>'+Math.min(v,mx)+'/'+mx+'</em></label>';
     const pol=(g.pozycjaWoj?'#'+g.pozycjaWoj+' w woj. '+esc(g.woj.replace(/ie$/,'im')):'')
       +(g.stolicaWoj?(g.pozycjaWoj?' · ':'')+'stolica województwa':g.odleglosc_stolica!=null?(g.pozycjaWoj?' · ':'')+(g.odleglosc_stolica<1?'stolica województwa':liczba(g.odleglosc_stolica,0)+' km do: '+esc(g.najblizsza_stolica)):'');
-    return '<div class="kk kk-pelna kk-odwrot karta-atlas-tyl r-'+g.rz+'"><span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
-      +'<div class="kk-o-gora"><span class="kk-o-ovr">'+(ocenaOVR(g)??'?')+'</span><span class="kk-o-nazwa">'+esc(g.n)+'</span></div>'
+    return '<div class="kk kk-pelna kk-odwrot karta-atlas-tyl r-'+g.rz+'" style="--kk-nazwa-max:'+nazwa.size+'"><span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
+      +'<div class="kk-o-gora"><span class="kk-o-ovr">'+(ocenaOVR(g)??'?')+'</span><span class="kk-o-nazwa">'+nazwa.html+'</span></div>'
       +'<div class="kk-o-blok"><b>Ulepszenia</b>'+(m?'':pasek('Powiat',u.count,u.total))+pasek('Kontury',u.hits,40)
       +'<p>Premia <strong>+'+u.bonus+'</strong>'+(u.bonus===5?' · hologram':' · przy +5 hologram')+'</p></div>'
       +'<div class="kk-o-blok"><b>Pozostałe dane</b><div class="kk-o-st">'+reszta.map(s=>'<span data-k="'+s.k+'" title="'+esc(statTitle(s))+'">'+IK_STAT(s.k)+'<em>'+esc(ETYKIETY[s.k]||s.n)+'</em><strong>'+(g.oc&&g.oc[s.k]!=null?Math.min(99,g.oc[s.k]+u.bonus):'–')+'</strong><i>'+esc(wartosc(g,s.k))+'</i></span>').join('')+'</div></div>'
@@ -647,23 +654,23 @@ window.Karty=(function(){
 .kk-postep em{font-style:normal;text-align:right}
 .kk .kk-nowa{position:absolute;left:50%;top:1.5cqw;transform:translateX(-50%);background:#E84A3C;color:#fff;font-size:4.5cqw;font-weight:900;padding:.5cqw 3cqw;border-radius:0 0 2cqw 2cqw;z-index:5}
 /* Nowa karta: pojedynczy, płynny układ zamiast nakładających się bloków absolutnych. */
-.kk.karta-atlas{--atrament:#26392f;--papier:#fffaf0;--linia:#b9ae98;--metal:#a58c64;--tlo:#eaddc1;--ramka:#a58c64;display:block;aspect-ratio:auto;padding:0;border:1px solid var(--ramka);border-radius:5.2%;box-sizing:border-box;box-shadow:0 3px 0 #30271f44,0 6px 12px #24382720;color:var(--atrament);filter:none;background:var(--tlo);isolation:isolate}
+.kk.karta-atlas{--atrament:#26392f;--papier:#fffaf0;--linia:#b9ae98;--metal:#a58c64;--tlo:#fff8e9;--ramka:#8e7650;display:block;aspect-ratio:auto;padding:0;border:1px solid var(--ramka);border-radius:4.5%;box-sizing:border-box;box-shadow:0 3px 0 #30271f44;color:var(--atrament);filter:none;background:var(--tlo);isolation:isolate}
 .kk.karta-atlas::before{display:none!important}.kk.karta-atlas::after{z-index:0;opacity:.16;pointer-events:none}
-.kk.karta-atlas>.kk-ramka{inset:1.75cqw;border-radius:4%;border:1px solid var(--ramka);box-shadow:none;z-index:1}
+.kk.karta-atlas>.kk-ramka{inset:1.75cqw;border-radius:3cqw;border:1px solid var(--ramka);box-shadow:none;z-index:1}
 .kk.karta-atlas>.kk-ramka::before,.kk.karta-atlas>.kk-ramka::after{display:none}
-.kk.karta-atlas>.kk-polysk{z-index:7;opacity:.38}.kk.karta-atlas.kk-mini .kk-polysk::before{animation:none}
-.kk.karta-atlas.r-srebro{--tlo:linear-gradient(145deg,#f7f8f6,#c6ccd1,#f6f7f3);--ramka:#8e9da2}
-.kk.karta-atlas.r-zloto{--tlo:linear-gradient(145deg,#fff1bc,#dfba60,#fff3c9);--ramka:#9b772c}
-.kk.karta-atlas.r-diament{--tlo:linear-gradient(145deg,#edfaff,#b6d6e5,#f4efff);--ramka:#688da6}
-.kk.karta-atlas.r-legenda{--tlo:linear-gradient(145deg,#fbf0d7,#dcb576,#f9e4b7);--ramka:#97703d}
+.kk.karta-atlas>.kk-polysk{z-index:7;opacity:.2}.kk.karta-atlas.kk-mini .kk-polysk::before{animation:none}
+.kk.karta-atlas.r-srebro{--tlo:#edf1f0;--ramka:#758692}
+.kk.karta-atlas.r-zloto{--tlo:#fff0c4;--ramka:#a67c25}
+.kk.karta-atlas.r-diament{--tlo:#e4f2f8;--ramka:#6488a5}
+.kk.karta-atlas.r-legenda{--tlo:#fae3b2;--ramka:#825724}
 .kk.karta-atlas.r-diament,.kk.karta-atlas.r-legenda{animation:none}
 .kk.karta-atlas.r-legenda>.kk-ramka{border-width:.6cqw;box-shadow:inset 0 0 0 .45cqw #fff1c8}
 .kk.karta-atlas .kk-top,.kk.karta-atlas .kk-hero,.kk.karta-atlas .kk-tozsamosc,.kk.karta-atlas .kk-stat-head,.kk.karta-atlas .kk-st,.kk.karta-atlas .kk-mask,.kk.karta-atlas .kk-rz{position:relative;z-index:2;min-width:0}
-.kk.karta-atlas .kk-tresc{display:flex;flex-direction:column;gap:2.5cqw;padding:5.5cqw 6cqw 4.5cqw;box-sizing:border-box;min-width:0;position:relative;z-index:2}
+.kk.karta-atlas .kk-tresc{display:flex;flex-direction:column;gap:2cqw;padding:5cqw 5cqw 4.5cqw;box-sizing:border-box;min-width:0;position:relative;z-index:2}
 .kk.karta-atlas .kk-top{display:flex;justify-content:space-between;align-items:center;font:800 3.8cqw/1 Rubik,RubikZ,sans-serif;letter-spacing:.18cqw;gap:2cqw;white-space:nowrap;color:var(--atrament);padding:0 1cqw}
 .kk.karta-atlas .kk-top span:last-child{font-weight:700;letter-spacing:0}
-.kk.karta-atlas .kk-hero{display:grid;grid-template-columns:29% minmax(0,1fr);height:48cqw;gap:3cqw}
-.kk.karta-atlas .kk-lewa{position:relative;inset:auto;width:auto;min-height:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:1cqw 0;background:#fffaf05c;border-radius:2.8cqw;border:1px solid #42331d25}
+.kk.karta-atlas .kk-hero{display:grid;grid-template-columns:29% minmax(0,1fr);height:43cqw;gap:2.4cqw}
+.kk.karta-atlas .kk-lewa{position:relative;inset:auto;width:auto;min-height:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:1cqw 0;background:transparent;border-radius:2cqw;border:0}
 .kk.karta-atlas .kk-ocena-label{font:800 3.5cqw/1 Rubik,RubikZ,sans-serif;letter-spacing:.2cqw;opacity:.76}
 .kk.karta-atlas .kk-ovr{font-family:"Barlow Condensed",Rubik,RubikZ,sans-serif;font-size:18cqw;line-height:.96;font-weight:800;letter-spacing:-.03em;padding:0;min-height:0;border:0;box-shadow:none;background:none;color:inherit;width:auto}
 .kk.karta-atlas .kk-ovr:focus-visible{outline:2px solid #31654f;outline-offset:2px}
@@ -672,16 +679,16 @@ window.Karty=(function(){
 .kk.karta-atlas .kk-herb{width:18cqw;height:19cqw;max-height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #232b2230)}
 .kk.karta-atlas .kk-mapka{position:relative;inset:auto;width:auto;height:auto;min-width:0;overflow:hidden;border-radius:2.8cqw;border:1px solid #4d594577;background:#dce7dc}
 .kk.karta-atlas .kk-tozsamosc{display:grid;gap:1.15cqw;text-align:center;padding:0 1cqw}
-.kk.karta-atlas .kk-nazwa{position:static;font:800 10.2cqw/.98 "Barlow Condensed",Rubik,RubikZ,sans-serif;letter-spacing:.08cqw;text-transform:uppercase;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-.kk.karta-atlas .kk-jedn{position:static;opacity:1;color:#384b3d;font:600 3.8cqw/1.2 Rubik,RubikZ,sans-serif;text-align:center;overflow-wrap:anywhere}
+.kk.karta-atlas .kk-nazwa{position:static;font:800 min(10.2cqw,var(--kk-nazwa-max,10.2cqw))/1.04 "Barlow Condensed",Rubik,RubikZ,sans-serif;letter-spacing:0;text-transform:uppercase;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;hyphens:none}
+.kk.karta-atlas .kk-jedn{position:static;opacity:1;color:#384b3d;font:600 3.8cqw/1.2 Rubik,RubikZ,sans-serif;text-align:center;overflow-wrap:normal;word-break:normal;hyphens:none}
 .kk.karta-atlas .kk-stat-head{display:flex;justify-content:space-between;align-items:center;font:800 3.7cqw/1 "Barlow Condensed",Rubik,RubikZ,sans-serif;text-transform:uppercase;letter-spacing:.18cqw;margin-top:.7cqw;padding:0 1cqw}
-.kk.karta-atlas .kk-st{position:relative;inset:auto;margin:0;padding:0;background:transparent;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2cqw;align-items:stretch}
-.kk.karta-atlas .kk-st>span{display:grid;grid-template-columns:4cqw minmax(0,1fr) auto;grid-template-rows:auto auto;gap:.45cqw 1.1cqw;align-items:center;border:1px solid rgba(75,63,38,.22);border-radius:2cqw;background:var(--papier);padding:1.7cqw 1.35cqw;margin:0;min-width:0;box-shadow:none;color:var(--atrament)}
-.kk.karta-atlas .kk-st>span.kk-wyroznienie{background:#f4ead3;border-color:#aa9874}
-.kk.karta-atlas .kk-st>span svg{width:4cqw;height:4cqw;grid-row:1/3;align-self:start;margin-top:.4cqw;color:#54725a}
-.kk.karta-atlas .kk-st>span em{font:700 max(10px,4.1cqw)/1.04 "Barlow Condensed",Rubik,RubikZ,sans-serif;white-space:normal;overflow-wrap:anywhere;color:inherit}
-.kk.karta-atlas .kk-st>span i{grid-column:2;grid-row:2;font:600 max(9px,3.15cqw)/1.12 Rubik,RubikZ,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:.88;color:inherit}
-.kk.karta-atlas .kk-st>span b{grid-column:3;grid-row:1/3;min-width:6.5cqw;color:#294a36;font:800 max(17px,7.6cqw)/1 "Barlow Condensed",Rubik,RubikZ,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.kk.karta-atlas .kk-st{position:relative;inset:auto;margin:0;padding:0;background:transparent;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2cqw;align-items:stretch}
+.kk.karta-atlas .kk-st>span{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:.45cqw 1cqw;align-items:center;border:0;border-bottom:1px solid #77674838;border-radius:0;background:transparent;padding:1.6cqw .8cqw;margin:0;min-width:0;box-shadow:none;color:var(--atrament)}
+.kk.karta-atlas .kk-st>span.kk-wyroznienie{background:#fffaf088;border-color:var(--ramka)}
+.kk.karta-atlas .kk-st>span svg{display:none}
+.kk.karta-atlas .kk-st>span em{grid-column:1/-1;min-width:0;font:700 max(10px,4.3cqw)/1.1 "Barlow Condensed",Rubik,RubikZ,sans-serif;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;color:inherit}
+.kk.karta-atlas .kk-st>span i{grid-column:1;grid-row:2;font:600 max(9px,3.35cqw)/1.14 Rubik,RubikZ,sans-serif;white-space:normal;overflow-wrap:normal;word-break:normal;opacity:.9;color:inherit}
+.kk.karta-atlas .kk-st>span b{grid-column:2;grid-row:2;min-width:0;color:#294a36;font:800 max(15px,7.3cqw)/1 "Barlow Condensed",Rubik,RubikZ,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
 .kk.karta-atlas .kk-st>span u{font-size:2.9cqw;padding:.15cqw .65cqw;vertical-align:0}
 .kk.karta-atlas .kk-rekord-znak{grid-column:1/-1;color:#6b5425;font:800 max(8px,3cqw)/1.05 Rubik,RubikZ,sans-serif;text-align:right;border-top:1px solid #bcae8c66;padding-top:.45cqw;margin-top:.4cqw}
 .kk.karta-atlas .kk-rz{display:flex;justify-content:space-between;align-items:center;position:relative;inset:auto;margin:0;padding:1.7cqw .7cqw 0;border-top:1px solid var(--ramka);font:800 3.8cqw/1 Rubik,RubikZ,sans-serif;letter-spacing:.2cqw;color:var(--atrament)}
@@ -691,13 +698,14 @@ window.Karty=(function(){
 .kk.karta-atlas .kk-pb::after{display:none}.kk.karta-atlas .kk-nowa{font-size:3.4cqw;left:auto;right:5.4cqw;top:0;transform:none;padding:.6cqw 1.9cqw}
 .kk.karta-atlas:has(.kk-nowa) .kk-top{padding-top:2.8cqw}
 .kk.karta-atlas.kk-mini{aspect-ratio:auto;padding:0}.kk.karta-atlas.kk-mini .kk-tresc{min-height:140cqw;height:100%;gap:1.8cqw;justify-content:space-between}
-.kk.karta-atlas.kk-mini .kk-hero{height:48cqw}.kk.karta-atlas.kk-mini .kk-nazwa{font-size:10cqw}
-.kk.karta-atlas.kk-nazwa-szeroka .kk-nazwa{font-size:8.8cqw}.kk.karta-atlas.kk-nazwa-dluga .kk-nazwa{font-size:7.6cqw}
-.kk.karta-atlas.kk-mini .kk-jedn{font-size:max(9px,4cqw)}.kk.karta-atlas.kk-mini .kk-stat-head{font-size:max(8px,3.75cqw)}
-.kk.karta-atlas.kk-mini .kk-st>span{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:.5cqw;padding:2cqw 1.25cqw}
+.kk.karta-atlas.kk-mini .kk-hero{height:45cqw}.kk.karta-atlas.kk-mini .kk-nazwa{font-size:min(10.2cqw,var(--kk-nazwa-max,10.2cqw))}
+.kk.karta-atlas .kk-slowo,.kk.karta-atlas-tyl .kk-slowo{display:inline-block;white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none}
+.kk.karta-atlas.kk-mini .kk-jedn{font-size:max(8px,3.8cqw)}.kk.karta-atlas.kk-mini .kk-stat-head{font-size:max(8px,3.75cqw)}
+.kk.karta-atlas.kk-mini .kk-st{grid-template-columns:minmax(0,1fr);gap:0}.kk.karta-atlas.kk-mini .kk-st>span{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:.5cqw;padding:1.25cqw .8cqw}
 .kk.karta-atlas.kk-mini .kk-st>span em{font-size:max(9px,4.5cqw);grid-column:1}.kk.karta-atlas.kk-mini .kk-st>span i{grid-column:1;font-size:max(9px,4cqw)}
 .kk.karta-atlas.kk-mini .kk-st>span b,.kk.karta-atlas.kk-mini .kk-st>span svg{display:none}
 .kk.karta-atlas.kk-mini .kk-rz{font-size:4cqw}
+@container (max-width:215px){.kk.karta-atlas.kk-pelna .kk-st,.kk.karta-atlas-tyl .kk-o-st{grid-template-columns:minmax(0,1fr)}}
 .kk.karta-atlas.zablokowana{--tlo:#e3e3db!important;--ramka:#92958b;color:#57615a}
 .kk.karta-atlas.zablokowana .kk-lewa,.kk.karta-atlas.zablokowana .kk-mask{background:#d7d9d3}
 .kk.karta-atlas.zablokowana .kk-mapka{filter:grayscale(1) brightness(.85);border-color:#a6aaa2}
@@ -707,27 +715,30 @@ window.Karty=(function(){
 .kk.karta-atlas.kk-pelna.kk-blind .kk-st>span{padding-top:1.15cqw;padding-bottom:1.15cqw}
 .kk.karta-atlas.kk-pelna.kk-blind .kk-hero{height:41cqw}
 .kk.kk-odwrot.karta-atlas-tyl{padding:5.5% 6% 4.5%;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:4px;box-shadow:none;filter:none}
-.kk.karta-atlas-tyl .kk-o-nazwa{white-space:normal;overflow-wrap:anywhere;font-size:7.6cqw;line-height:.98}
+.kk.karta-atlas-tyl .kk-o-gora{flex-direction:column;gap:1cqw}.kk.karta-atlas-tyl .kk-o-nazwa{max-width:100%;text-align:center;white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal;hyphens:none;font-size:min(8.5cqw,var(--kk-nazwa-max,8.5cqw));line-height:1.04}
 .kk.karta-atlas-tyl .kk-o-blok{background:#fffaf0e8;border:1px solid #42331d20;padding:2cqw;gap:1cqw;flex-shrink:0}
 .kk.karta-atlas-tyl .kk-o-st{gap:1cqw 2cqw}
-.kk.karta-atlas-tyl .kk-o-st span{grid-template-columns:4cqw minmax(0,1fr) auto;column-gap:1cqw}
-.kk.karta-atlas-tyl .kk-o-st em{font-size:3.9cqw;overflow-wrap:anywhere}
-.kk.karta-atlas-tyl .kk-o-st i{font-size:3cqw;white-space:normal;overflow-wrap:anywhere}
-.kk.karta-atlas-tyl .kk-o-st strong{font-size:6.4cqw;color:#294a36}
+.kk.karta-atlas-tyl .kk-o-st span{grid-template-columns:minmax(0,1fr) auto;column-gap:1cqw}.kk.karta-atlas-tyl .kk-o-st svg{display:none}
+.kk.karta-atlas-tyl .kk-o-st em{grid-column:1/-1;font-size:max(10px,4.3cqw);overflow-wrap:normal;word-break:normal;hyphens:none}
+.kk.karta-atlas-tyl .kk-o-st i{grid-column:1;grid-row:2;font-size:max(9px,3.35cqw);white-space:normal;overflow-wrap:normal;word-break:normal}
+.kk.karta-atlas-tyl .kk-o-st strong{grid-column:2;grid-row:2;font-size:6.8cqw;color:#294a36}
 .kk.karta-atlas-tyl .kk-o-herb{flex:1;min-height:0;overflow:hidden}
 .kk.karta-atlas-tyl .kk-o-herb img{max-height:24cqw;max-width:28cqw}
 .kk.karta-atlas-tyl .kk-rz{position:static;margin:auto 0 0;padding:1cqw 0 0;line-height:1;font-size:3.7cqw;flex-shrink:0}
 @media (prefers-reduced-motion:reduce){.kk.karta-atlas,.kk.karta-atlas::after,.kk.karta-atlas *,.kk.karta-atlas *::before,.kk.karta-atlas *::after{animation:none!important;transition:none!important}}
 
 /* Powierzchnia matowego papieru i cienki tłoczony rant. Wskaźniki pozostają czytelne. */
-.kk.karta-atlas::before{display:block!important;content:"";position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:inherit;background:repeating-linear-gradient(0deg,#4f45290a 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,#fff8 0 1px,transparent 1px 7px);opacity:.24;mix-blend-mode:multiply}
-.kk.karta-atlas>.kk-ramka{box-shadow:inset 0 0 0 .45cqw #fff9,0 0 0 .3cqw #59432427}
-.kk.karta-atlas.r-srebro>.kk-ramka{box-shadow:inset 0 0 0 .55cqw #eaf5fa,0 0 0 .35cqw #6b828d66}
-.kk.karta-atlas.r-zloto>.kk-ramka{box-shadow:inset 0 0 0 .55cqw #fff3c8,0 0 0 .35cqw #8a641c66}
-.kk.karta-atlas.r-diament>.kk-ramka{box-shadow:inset 0 0 0 .55cqw #edfaff,0 0 0 .35cqw #6f9ca97a}
-.kk.karta-atlas.r-legenda>.kk-ramka{box-shadow:inset 0 0 0 .55cqw #fff7da,0 0 0 .4cqw #73552199}
-.kk.karta-atlas .kk-st>span{box-shadow:inset 0 1px 0 #fff9}.kk.karta-atlas .kk-lewa{box-shadow:inset 0 0 0 1px #56492a22,0 1px 1px #fff8}
-.kk.karta-atlas.zablokowana::before{opacity:.06}.kk.karta-atlas.zablokowana>.kk-ramka{box-shadow:none}
+.kk.karta-atlas>.kk-ramka{box-shadow:none}
+.kk.karta-atlas.r-srebro>.kk-ramka,.kk.karta-atlas.r-zloto>.kk-ramka,.kk.karta-atlas.r-diament>.kk-ramka,.kk.karta-atlas.r-legenda>.kk-ramka{border-width:.55cqw}
+.kk.karta-atlas:not(.holograficzna)>.kk-polysk{display:none}
+.kk.karta-atlas:not(.holograficzna)::after{animation:none}
+.kk.karta-atlas.kk-pelna:not(.holograficzna){animation:none}
+.kk.kk-odwrot.karta-atlas-tyl{background:#fff8e9;color:#26392f}
+.kk.kk-odwrot.karta-atlas-tyl.r-srebro{background:#edf1f0}
+.kk.kk-odwrot.karta-atlas-tyl.r-zloto{background:#fff0c4}
+.kk.kk-odwrot.karta-atlas-tyl.r-diament{background:#e4f2f8}
+.kk.kk-odwrot.karta-atlas-tyl.r-legenda{background:#fae3b2}
+.kk.karta-atlas-tyl::after,.kk.karta-atlas-tyl>.kk-polysk{display:none}
 /* prezentacja nowej karty, jak po otwarciu paczki */
 .pk{position:fixed;inset:0;z-index:6000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Rubik,RubikZ,system-ui,sans-serif;color:#FFF6E0;animation:pkWej .35s both;
   background:radial-gradient(ellipse at 50% 38%,rgba(255,246,224,.16),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 3px,transparent 3px 9px),radial-gradient(ellipse at 50% 45%,#4E7A43,#2C4A26 75%)}

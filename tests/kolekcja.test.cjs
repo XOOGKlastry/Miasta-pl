@@ -56,7 +56,7 @@ test('Album korzysta z istniejącego stanu i podglądu karty, nowe widoki nie za
 });
 test('Nowy album jest dostępny z cache; ukończona sugestia nie znika automatycznie',()=>{
  const sw=fs.readFileSync('sw.js','utf8'),js=fs.readFileSync('kolekcja.js','utf8');
- for(const a of ['kolekcja.js?v=1','kolekcja.css?v=1','gminy.topojson?v=17','karty.js?v=42'])assert.ok(sw.includes('./'+a),a);
+ for(const a of ['kolekcja.js?v=1','kolekcja.css?v=1','gminy.topojson?v=17','karty.js?v=43'])assert.ok(sw.includes('./'+a),a);
  assert.match(js,/if\(!pow&&!suggestedCounty\)suggestedCounty=closestCounty/);
  assert.match(js,/Wybierz kolejny powiat/);
 });

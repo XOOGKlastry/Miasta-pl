@@ -83,9 +83,9 @@
 .kwc #hint:disabled{opacity:.5}
 .kwc #hint-info{text-align:center;color:var(--krem)!important;text-shadow:0 1px 0 var(--braz);font-size:13px!important}
 /* podgląd karty przed wyborem */
-.kwc-podglad{position:fixed;inset:0;z-index:60;background:rgba(40,28,10,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;animation:kwcWej .2s both}
+.kwc-podglad{position:fixed;inset:0;z-index:60;background:rgba(40,28,10,.78);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:12px;animation:kwcWej .2s both;overflow-y:auto;overflow-x:hidden}
 @keyframes kwcWej{from{opacity:0}}
-.kwc-karta{width:min(80vw,320px,calc((var(--app-h,100vh) - 170px) / 1.6))}
+.kwc-karta{width:min(90vw,340px);flex:none}
 .kwc-karta .kk{width:100%}
 .kwc-odsl{margin:0;background:#FFE27A;border:3px solid #3A2A14;border-radius:12px;padding:6px 12px;font-weight:900;color:#3A2A14}
 .kwc-przyciski{display:flex;gap:10px}

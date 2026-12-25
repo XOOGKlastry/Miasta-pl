@@ -77,3 +77,24 @@ test('Nowy elastyczny awers resetuje stare bezwzględne przesunięcie herbu i OV
  const s=fs.readFileSync('karty.js','utf8');
  assert.match(s,/\.kk\.karta-atlas \.kk-lewa\{position:relative;inset:auto;width:auto;min-height:0/);
 });
+test('Nazwy gmin na awersie, miniaturze i odwrocie mają całe niełamliwe słowa',async()=>{
+  const {K,D}=await load();
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  for(const g of D.g){
+    const words=g.n.trim().split(/\s+/).map(esc);
+    for(const html of [K.karta(g,{tryb:'pelna',rowna:true}),K.karta(g,{rowna:true}),K.tyl(g)]){
+      const size=Number(html.match(/--kk-nazwa-max:([\d.]+)cqw/)[1]);
+      assert.ok(size>0&&size<=10.2,g.n);
+      assert.deepEqual([...html.matchAll(/class="kk-slowo">([^<]+)<\/span>/g)].map(m=>m[1]),words,g.n);
+      assert.doesNotMatch(html,/<wbr>/,g.n);
+    }
+  }
+  const s=fs.readFileSync('karty.js','utf8');
+  assert.match(s,/\.kk\.karta-atlas \.kk-slowo,\.kk\.karta-atlas-tyl \.kk-slowo\{display:inline-block;white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none/);
+  assert.match(s,/\.kk\.karta-atlas \.kk-st>span em\{grid-column:1\/-1;[^}]*overflow-wrap:normal/);
+  assert.match(s,/@container \(max-width:215px\)\{\.kk\.karta-atlas\.kk-pelna \.kk-st/);
+  const album=fs.readFileSync('karty.html','utf8'),blind=fs.readFileSync('karta-w-ciemno.css','utf8');
+  assert.match(album,/--w:min\(90vw,340px\)/);
+  assert.doesNotMatch(album,/Math\.max\(165|Math\.max\(170/);
+  assert.match(blind,/\.kwc-karta\{width:min\(90vw,340px\);flex:none/);
+});
