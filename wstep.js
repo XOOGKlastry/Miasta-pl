@@ -211,6 +211,108 @@ window.Wstep=(function(){
 @media(min-width:900px){#wstep .st-gry .ws-live{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:start;gap:14px}#wstep .st-gry .ws-live-try{grid-template-columns:1fr 1fr;gap:8px}#wstep .st-gry .ws-live-body{padding:16px;gap:11px}#wstep .st-gry .ws-live-stage svg{max-height:250px}#wstep .st-gry .ws-live-stage{min-height:136px}#wstep .st-cdz .ws-live-try{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:359px){#wstep .ws-live-try button{font-size:11px}#wstep .ws-live-body,#wstep .ws-live-top,#wstep .ws-live-foot{padding:8px}#wstep .ws-live-foot{gap:4px}#wstep .ws-live-board .ws-live-options button{font-size:11px}}
 
+
+/* Wprowadzenie: jeden układ książeczki podróżnika. Przewodnik zostaje przy graczu. */
+#wstep{box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#b4d59a 0%,#8cba79 54%,#76a568 100%);padding-inline:clamp(10px,3vw,26px);scroll-padding-top:145px}
+#wstep *,#wstep *::before,#wstep *::after{box-sizing:border-box}
+#wstep .ws-srodek{width:min(100%,760px);justify-content:flex-start;gap:12px;padding:0 0 10px}
+#wstep .ws-belka{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:2px 6px 6px}
+#wstep .ws-belka img{display:block;width:min(66%,220px);height:auto}
+#wstep .ws-belka .ws-pom{background:#e8f1d8;border:1px solid #6c925b;border-radius:12px;font-size:13px;padding:0 12px}
+#wstep .ws-guide{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:0 12px;width:100%;padding:7px 12px 10px;background:#dcebc8;border:2px solid #527344;border-radius:20px;box-shadow:0 3px 0 #527344,0 6px 18px #3a2a1415}
+#wstep .ws-guide .ws-kula{height:94px;width:104px;position:relative}
+#wstep .ws-guide .ws-kula .pb-kula{width:91px;height:98px}
+#wstep .ws-guide-copy{min-width:0;display:grid;gap:4px;text-align:left}
+#wstep .ws-guide-name{font-size:10px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:#46683b}
+#wstep .ws-guide-line{display:block;margin:0;padding:9px 11px;background:#fff9e7;border:1.5px solid #735b3c;border-radius:4px 14px 14px 14px;font-size:clamp(13px,3.8vw,16px);font-weight:750;line-height:1.25;min-height:58px}
+#wstep .ws-guide-line[data-tone="good"]{background:#f9edb7;border-color:#96732e}
+#wstep .ws-guide-line[data-tone="retry"]{background:#fff1df}
+#wstep .ws-step{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;align-items:center}
+#wstep .ws-step-count{font:400 11px Bungee,BungeeZ,Rubik,sans-serif;white-space:nowrap;color:#41623b}
+#wstep .ws-kropki{display:flex;width:100%;gap:5px;height:7px}
+#wstep .ws-kropki i{flex:1;width:auto;height:7px;background:#aec69c;border-radius:4px;transition:background .22s}
+#wstep .ws-kropki i.done{background:#5b8447}
+#wstep .ws-kropki i.akt{width:auto;background:#f5b82e;box-shadow:0 0 0 1px #8e6e2b}
+#wstep .ws-karta{min-width:0;min-height:0;border:2.5px solid #4d3a22;background:#fff9e9;box-shadow:0 4px 0 #4d3a22,0 10px 24px #263e2220;border-radius:22px;padding:clamp(15px,4vw,25px);text-align:left;gap:5px}
+#wstep .ws-kicker{display:flex;align-items:center;gap:7px;margin-bottom:4px;color:#577b46;font-size:11px;font-weight:900;letter-spacing:.085em;text-transform:uppercase}
+#wstep .ws-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:#79a662;flex:none}
+#wstep .ws-karta h1{font-size:clamp(21px,5.5vw,29px);line-height:1.16;margin-bottom:8px;text-wrap:pretty}
+#wstep .ws-karta>p{font-size:15px;line-height:1.5}
+#wstep .ws-karta .ws-odp{gap:9px;margin:12px 0 2px}
+#wstep .ws-odp button{position:relative;text-align:left;padding:10px 12px 10px 49px;border:2px solid #675238;box-shadow:0 3px 0 #675238;border-radius:12px;min-height:54px;background:#fffdf6}
+#wstep .ws-odp button::before{content:attr(data-litera);position:absolute;left:11px;top:50%;transform:translateY(-50%);background:#eee3c7;color:#665236;display:grid;place-items:center;width:27px;height:27px;border-radius:7px;font-size:13px;font-weight:900}
+#wstep .ws-odp button.dobrze::before{content:"✓";background:#488250;color:#fff}
+#wstep .ws-odp button.zle::before{content:"×";background:#b5564b;color:#fff}
+#wstep .ws-odp button.dobrze{background:#d9ebca;color:#24592f}
+#wstep .ws-odp button.zle{background:#fae0d1;color:#853c2d}
+#wstep .ws-wynik{min-height:0;margin:6px 0;color:#3e6042}
+#wstep .ws-wynik:empty{display:none}
+#wstep .ws-dol{margin-top:7px;padding-top:12px;border-top:1px solid #e8dcc0;display:flex;gap:8px}
+#wstep .ws-dalej{border-width:2.5px;border-radius:13px;box-shadow:0 3px 0 #3a2a14;min-height:51px;font-size:16px}
+#wstep .ws-dalej[disabled]{visibility:visible;opacity:.48;box-shadow:none;background:#e6dcca}
+#wstep .ws-wstecz{min-width:56px;min-height:51px;border:2px solid #6c5536;border-radius:13px;background:#fffdf6;box-shadow:0 3px 0 #6c5536;font-weight:850;font-size:20px}
+#wstep .ws-live-try{gap:6px}
+#wstep .ws-live-try button{border:1.5px solid #aa9874;box-shadow:0 2px 0 #aa9874;border-radius:10px;min-height:61px;background:#fcf8ec;transition:transform .15s,background .15s}
+#wstep .ws-live-try button[aria-pressed=true]{border-color:#6b512b;box-shadow:0 2px 0 #6b512b;color:#382a18;background:#f5c955;transform:none}
+#wstep .ws-live-panel{border:1.5px solid #9a8b68;box-shadow:0 3px 0 #cbbd9e;border-radius:15px}
+#wstep .ws-live-top{background:#e8eddb;border-bottom-color:#cdd6b9}
+#wstep .ws-live-top strong{font-size:13px}
+#wstep .ws-live-body{gap:10px;padding:12px}
+#wstep .ws-live-stage{background:#e3edd8;border-color:#bac8aa}
+#wstep .ws-demo,#wstep .ws-upgrade{background:#f1ecd9;border-color:#c9b993}
+#wstep .ws-demo-karta{background:#fffcf0}
+#wstep .ws-rzad>div,#wstep .ws-waga{border-color:#e0d5bb}
+#wstep .ws-menu div{background:#f1ecd9}
+#wstep .st{gap:18px}
+#wstep .st-gora{border:1.5px solid #6f925c;border-radius:16px;background:#fff9e7;padding:13px 15px}
+#wstep .st-gora .pa-game-logo{width:min(100%,230px)}
+#wstep .st-witaj{position:sticky;top:0;z-index:3;background:#dcebc8;border:2px solid #527344;border-radius:20px;padding:5px 13px;box-shadow:0 3px 0 #527344}
+#wstep .st-dymek{border-width:1.5px;background:#fff9e7;box-shadow:none;border-radius:4px 14px 14px 14px}
+#wstep .st-dymek::before{display:none}
+#wstep .st-pole{border:2.5px solid #4d3a22;box-shadow:0 4px 0 #4d3a22,0 8px 20px #263e2218;background:#fff9e9;padding:18px;border-radius:20px}
+#wstep .st-pole h2{font-size:22px;letter-spacing:-.02em}
+#wstep .st-pd{background:#e6efda}
+#wstep .st-cdz{background:#fff1d2}
+#wstep .st-nowy{border-width:1.5px}
+#wstep .st-wiecej{border-width:2px;background:#fffdf6}
+#wstep .ws-karta{animation:wsTrailIn .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wsTrailIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+/* Sprężyste ruchy, bez efektów zasłaniających oczy i odpowiedzi. */
+#wstep .ws-kula .pb-cialo{animation:wsPbAlive 4.8s ease-in-out infinite}
+#wstep .ws-kula .pb-cien{animation:wsPbAliveShadow 4.8s ease-in-out infinite}
+#wstep .ws-kula[data-reakcja="hop"] .pb-cialo{animation:wsPbBigHop .83s cubic-bezier(.24,.75,.3,1) both}
+#wstep .ws-kula[data-reakcja="hop"] .pb-cien{animation:wsPbHopShadow .83s ease-in-out both}
+#wstep .ws-kula[data-reakcja="double"] .pb-cialo{animation:wsPbDouble .95s ease-in-out both}
+#wstep .ws-kula[data-reakcja="roll"] .pb-cialo{transform-origin:41px 42px;animation:wsPbRoll 1.05s cubic-bezier(.25,.65,.25,1) both}
+#wstep .ws-kula[data-reakcja="nod"] .pb-cialo{animation:wsPbNod .7s ease-in-out both}
+#wstep .ws-kula[data-reakcja="peek"] .pb-cialo{animation:wsPbPeek .85s ease-in-out both}
+#wstep .ws-kula[data-reakcja="double"] .pb-cien,#wstep .ws-kula[data-reakcja="roll"] .pb-cien{animation:wsPbHopShadow 1.05s ease-in-out both}
+@keyframes wsPbAlive{0%,100%{transform:none}15%{transform:translateY(-4px) rotate(-4deg)}28%{transform:none}43%{transform:translateY(-4px) rotate(4deg)}55%{transform:none}70%{transform:translateY(1px) scale(1.05,.95)}80%{transform:translateY(-10px) rotate(-3deg)}91%{transform:translateY(0)}}
+@keyframes wsPbAliveShadow{0%,28%,55%,91%,100%{opacity:.18;transform:none}15%,43%{opacity:.14;transform:scale(.88)}80%{opacity:.09;transform:scale(.67)}}
+@keyframes wsPbBigHop{0%,100%{transform:none}12%{transform:translateY(2px) scale(1.08,.92)}37%{transform:translateY(-18px) rotate(-10deg)}58%{transform:translateY(-13px) rotate(7deg)}75%{transform:translateY(2px) scale(1.08,.91)}89%{transform:translateY(-5px)}}
+@keyframes wsPbDouble{0%,52%,100%{transform:none}10%,60%{transform:scale(1.09,.91)}27%{transform:translateY(-16px) rotate(-8deg)}80%{transform:translateY(-12px) rotate(7deg)}}
+@keyframes wsPbRoll{0%{transform:none}16%{transform:translateY(2px) rotate(-15deg) scale(1.05,.95)}60%{transform:translateY(-15px) rotate(255deg)}85%{transform:translateY(-2px) rotate(360deg)}100%{transform:rotate(360deg)}}
+@keyframes wsPbNod{0%,100%{transform:none}33%{transform:translateY(2px) rotate(6deg) scale(1.04,.96)}65%{transform:translateY(-4px) rotate(-3deg)}}
+@keyframes wsPbPeek{0%,100%{transform:none}38%{transform:translateX(6px) rotate(10deg)}70%{transform:translateX(-2px) rotate(-5deg)}}
+#wstep .ws-kula .pb-eye-motion.ws-blink{animation:wsQuickBlink .145s ease-in-out both}
+@keyframes wsQuickBlink{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.10)}}
+@media(min-width:800px){
+ #wstep .ws-srodek{width:min(1040px,100%);display:grid;grid-template-columns:256px minmax(0,1fr);align-items:start;gap:18px 22px}
+ #wstep .ws-belka{grid-column:1/-1}
+ #wstep .ws-guide{top:12px;display:flex;flex-direction:column;gap:12px;padding:20px 16px}
+ #wstep .ws-guide .ws-kula{width:180px;height:177px}
+ #wstep .ws-guide .ws-kula .pb-kula{width:158px;height:170px}
+ #wstep .ws-guide-copy{width:100%}
+ #wstep .ws-guide-line{font-size:17px;min-height:67px;padding:12px 13px}
+ #wstep .ws-step{width:100%;grid-template-columns:1fr}
+ #wstep .ws-karta{padding:27px}
+ #wstep .ws-karta .ws-live-try{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #wstep .ws-karta .ws-live-stage svg{max-height:270px}
+ #wstep .st-witaj{max-width:100%;justify-content:center}
+}
+@media(max-width:359px){#wstep .ws-guide{grid-template-columns:82px minmax(0,1fr);gap:0 7px;padding:5px 8px 9px}#wstep .ws-guide .ws-kula{width:82px;height:78px}#wstep .ws-guide .ws-kula .pb-kula{width:77px;height:83px}#wstep .ws-guide-line{font-size:13px;padding:7px 8px}#wstep .ws-karta{padding:13px}}
+@media(max-height:500px){#wstep .ws-guide,#wstep .st-witaj{position:static}#wstep{scroll-padding-top:10px}}
+
 @media (prefers-reduced-motion:reduce){#wstep *{animation:none!important;transition:none!important}}`;
  const DOBRA="Gdynia",MIASTA=["Kraków","Gdynia","Łódź"];
 
@@ -301,11 +403,16 @@ window.Wstep=(function(){
   if(!DEMO[key])return;deck.dataset.live=key;demoState.set(deck,{done:[],near:null,guess:null,confirmed:false,tries:0,proby:[]});
   deck.querySelectorAll("[data-dl-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.dlMode===key)));
   deck.querySelector(".ws-live-panel").innerHTML=demoPanel(key,deck.dataset.liveLink==="1");
+  if(box){guideText("Teraz: "+DEMO[key].nav+". Spróbuj!");kula("curious","nod");}
  }
  function dlFeedback(deck,text,success=null){
   const el=deck.querySelector("[data-dl-feedback]");el.classList.toggle("good",success===true);el.classList.toggle("bad",success===false);
   el.innerHTML=(window.PB?PB.svg(success===true?"happy":success===false?"thinking":"curious"):"")+'<span>'+demoEsc(text)+'</span>';
-  if(box)kula(success===true?"radosc":success===false?"thinking":"look-down");
+  if(box){
+   if(success===true){const k=feedbackNr++%4;guideText(["Brawo! Świetnie Ci idzie.","Tak jest!","Kolejna rzecz odkryta!","Pięknie!"][k],"good");kula(["radosc","proud","wink","delight"][k],["hop","nod","double","roll"][k]);}
+   else if(success===false){guideText("Nic nie szkodzi. Spróbuj jeszcze raz.","retry");kula("thinking","tilt");}
+   else {guideText("No to sprawdźmy!");kula("look-down","peek");}
+  }
  }
  const demoGeo=(x,y)=>[DEMO_MAP.geo[0]+x*DEMO_MAP.geo[2],DEMO_MAP.geo[1]+y*DEMO_MAP.geo[3]];
  const demoXY=(lon,lat)=>[(lon-DEMO_MAP.geo[0])/DEMO_MAP.geo[2],(lat-DEMO_MAP.geo[1])/DEMO_MAP.geo[3]];
@@ -423,31 +530,48 @@ window.Wstep=(function(){
  const q=s=>box.querySelector(s);
  const KULA_BUTTON='<button type="button" class="ws-kula" aria-label="Przybij piątkę maskotce"></button>';
  // Jedna zaplanowana czynność naraz, bez wymiany całego SVG przy każdym spojrzeniu.
- const IDLE_MINY=[["blink",130,2100],["look-left",620,2700],["blink",130,1850],["look-right",690,2500],["look-down",530,2800]];
+ const IDLE_MINY=[["blink",130,2100],["look-left",620,2700],["blink",130,1850],["look-right",690,2500],["look-down",530,1350,"peek"],["wink",440,1250,"nod"],["delight",960,1700,"hop"],["look-up",600,1850],["blink",130,950],["curious",740,1600,"peek"],["proud",1050,2600,"roll"]];
  const KULA_BAZA={happy:"delight",proud:"delight",wink:"neutral",wow:"curious",zdziwienie:"curious","look-down":"curious"};
  const KULA_HOP=new Set(["radosc","delight","happy","proud","laugh"]);
- const kula=mina=>{
+ const GUIDE=[
+  ["Pierwszy krok","Cześć! Zacznijmy od jednego pytania."],
+  ["Rodzaje gier","Wybierz, jak chcesz odpowiadać. Każdy sposób to inna zabawa!"],
+  ["Codziennie coś nowego","Cztery zagadki dziennie. Sprawdź, która najbardziej Ci pasuje."],
+  ["Podbój Polski","Wybierz pionek w grze i ruszaj po powiaty!"],
+  ["Twój album","Kontury, fragmenty, paczki… Zbuduj własną kolekcję."],
+  ["Ocena OVR","Zobacz, z czego składa się ocena karty. Wypróbuj ulepszenie!"],
+  ["Gotowi do gry","Wiesz już, gdzie co jest. Ruszamy w Polskę?"]
+ ];
+ const guideText=(line,tone="")=>{const el=box?.querySelector(".ws-guide-line, .st-dymek");if(el&&line){el.textContent=line;el.setAttribute("data-tone",tone);}};
+ let tapNr=0,feedbackNr=0;
+ const TAPS=[["radosc","hop","Piątka!"],["wink","roll","Patrz, umiem przewrotkę!"],["wow","double","Jeszcze raz? Hop, hop!"],["proud","nod","Gotów do podróży!"],["curious","peek","Co dziś odkryjemy?"],["delight","double","Ale zabawa!"]];
+ function tapKula(){const [m,k,t]=TAPS[tapNr++%TAPS.length];guideText(t,"good");kula(m,k);}
+ const kula=(mina,motion)=>{
   const e=box?.querySelector(".ws-kula");if(!e||!window.PB)return;
   window.clearTimeout?.(e._mrugTimer);
   const token=e._mrugToken=(e._mrugToken||0)+1;
-  const baza=KULA_BAZA[mina]||mina;
+  const baza=KULA_BAZA[mina]||({focus:"curious",thinking:"curious",sad:"neutral",touched:"delight"}[mina])||mina;
   const stop=()=>!box||q(".ws-kula")!==e||token!==e._mrugToken||matchMedia("(prefers-reduced-motion: reduce)").matches;
   const face=m=>{
    const svg=e.querySelector?.(".pb-kula");
+   e.setAttribute("data-mina",m);
+   // Mrugnięcie jest krótkim przymknięciem naturalnych oczu, nie nową kreskówkową twarzą.
+   const eye=svg?.querySelector(".pb-eye-motion");
+   if(m==="blink"&&eye){eye.style.transformOrigin="81px 44.65px";eye.classList.remove("ws-blink");void eye.getBoundingClientRect();eye.classList.add("ws-blink");return;}
    if(!svg||!PB.ustawMine?.(svg,m))e.innerHTML=PB.svg(m);
   };
   const react=kind=>{e.setAttribute("data-reakcja","");void e.offsetWidth;e.setAttribute("data-reakcja",kind);};
-  face(mina);react(KULA_HOP.has(mina)?"hop":mina==="zdziwienie"||mina==="wow"?"tilt":"");
+  face(mina);react(motion||(KULA_HOP.has(mina)?"hop":mina==="zdziwienie"||mina==="wow"?"tilt":mina==="thinking"?"peek":""));
   if(stop()||!window.setTimeout)return;
   const later=(ms,fn)=>{if(!stop())e._mrugTimer=window.setTimeout(()=>{if(!stop())fn();},ms);};
   let i=0;
   const idle=()=>{
    const r=e.getBoundingClientRect?.();
    if(document.hidden||(r&&Number.isFinite(window.innerHeight)&&(r.bottom<0||r.top>window.innerHeight))){later(1500,idle);return;}
-   const [m,hold,gap]=IDLE_MINY[i++%IDLE_MINY.length];
-   face(m);later(hold,()=>{face(baza);later(gap,idle);});
+   const [m,hold,gap,move]=IDLE_MINY[i++%IDLE_MINY.length];
+   face(m);if(move)react(move);later(hold,()=>{face(baza);if(move)react("");later(gap,idle);});
   };
-  later(850,()=>{face(baza);react("");later(1600,idle);});
+  later(motion==="roll"?1100:motion==="double"?1000:850,()=>{face(baza);react("");later(1600,idle);});
  };
 
 
@@ -471,7 +595,7 @@ window.Wstep=(function(){
   scene.innerHTML=demoKarta(dane[0],dane[1],"ws-paczka")+'<span class="ws-demo-znak">→</span>'+demoKarta(dane[2],dane[3],"ws-demo-in");
   opis.textContent=dane[5];
   box.querySelectorAll("[data-demo-karty]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.demoKarty===typ)));
-  kula(dane[4]);
+  guideText(typ==="paczka"?"Ciekawe, co wypadnie z paczki!":typ==="fragment"?"Jeszcze kawałek i cała karta!":"Trafiony kontur? Karta jest Twoja!","good");kula(dane[4]);
  }
  // Wagi i kierunki pochodzą z jednego modelu obliczeniowego, nie z ręcznie powielonej tabeli.
  function wagiModel(model,gr,dane){
@@ -502,30 +626,31 @@ window.Wstep=(function(){
  function pokazUlepszenie(){
   const p=q(".ws-upgrade");if(!p)return;const on=!p.classList.contains("ws-up-on");
   p.classList.toggle("ws-up-on",on);q(".ws-up-now").textContent=String(on?Math.min(99,PRZYKLAD+5):PRZYKLAD);q(".ws-up-bonus").textContent=on?"+5":" +0";
-  q("[data-demo-ulepsz]").textContent=on?"↺ Cofnij pokaz":"✨ Pokaż pełne ulepszenie";kula(on?"delight":"thinking");
+  q("[data-demo-ulepsz]").textContent=on?"↺ Cofnij pokaz":"✨ Pokaż pełne ulepszenie";guideText(on?"Maksymalne ulepszenie: +5!":"Wracamy do oceny bazowej.",on?"good":"");kula(on?"delight":"thinking",on?"roll":"nod");
  }
- function wybierzGrupe(g){if(!["miasto","wies"].includes(g))return;grupaOvr=g;box.querySelectorAll("[data-grupa-ovr]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.grupaOvr===g)));kula(g==="wies"?"curious":"thinking");aktualizujWagi();}
+ function wybierzGrupe(g){if(!["miasto","wies"].includes(g))return;grupaOvr=g;box.querySelectorAll("[data-grupa-ovr]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.grupaOvr===g)));guideText(g==="wies"?"Wieś ma własne wagi. Zobacz, co się liczy.":"Miasta porównujemy tylko z miastami.");kula(g==="wies"?"curious":"thinking","nod");aktualizujWagi();}
 
  const EKRANY=[
-  ()=>{kula("zwykla");return '<h1 tabindex="-1">Które miasto leży nad morzem?</h1><p>Tak się tu gra. Wybierz odpowiedź.</p><div class="ws-odp">'+MIASTA.map(m=>'<button type="button" data-m="'+m+'">'+m+'</button>').join("")+'</div><p class="ws-wynik" role="status"></p>';},
-  ()=>{kula("happy");return '<h1 tabindex="-1">Jakie są gry</h1><p>Stuknij rodzaj odpowiedzi i rozwiąż krótką próbkę. Wszystkie gry są w zakładce Gry.</p>'+gry(6);},
-  ()=>{kula("delight");return '<h1 tabindex="-1">Codzienne</h1>'+CODZ_TXT+codz(false);},
-  ()=>{kula("focus");return '<h1 tabindex="-1">Podbój Polski</h1><p>Osobny tryb: gra z innymi graczami o 380 powiatów.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details>';},
+  ()=>{kula("curious","double");return '<h1 tabindex="-1">Które miasto leży nad morzem?</h1><p>Tak się tu gra. Wybierz odpowiedź.</p><div class="ws-odp">'+MIASTA.map((m,i)=>'<button type="button" data-litera="'+String.fromCharCode(65+i)+'" data-m="'+m+'">'+m+'</button>').join("")+'</div><p class="ws-wynik" role="status"></p>';},
+  ()=>{kula("delight","hop");return '<h1 tabindex="-1">Jakie są gry</h1><p>Stuknij rodzaj odpowiedzi i rozwiąż krótką próbkę. Wszystkie gry są w zakładce Gry.</p>'+gry(6);},
+  ()=>{kula("wink","double");return '<h1 tabindex="-1">Codzienne</h1>'+CODZ_TXT+codz(false);},
+  ()=>{kula("proud","peek");return '<h1 tabindex="-1">Podbój Polski</h1><p>Osobny tryb: gra z innymi graczami o 380 powiatów.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details>';},
   ()=>{kula("proud");return kartyWstep();},
   ()=>{kula("thinking");return ovrWstep();},
-  ()=>{kula("wink");return '<h1 tabindex="-1">Gdzie co jest</h1>'+MENU();}];
+  ()=>{kula("wink","roll");return '<h1 tabindex="-1">Gdzie co jest</h1>'+MENU();}];
  function ekran(i){
   nr=i;const ost=i===EKRANY.length-1;box.classList.toggle("ws-kolekcja",i===4||i===5);
   q(".ws-karta").outerHTML='<div class="ws-karta"></div>';
-  q(".ws-karta").innerHTML=EKRANY[i]()+'<div class="ws-dol"><button type="button" class="ws-dalej"'+(i===0?" disabled":"")+'>'+(ost?(opcje.koniec||"Gramy!"):"Dalej")+'</button></div>';
-  box.querySelectorAll(".ws-kropki i").forEach((k,n)=>k.classList.toggle("akt",n===i));
+  q(".ws-karta").innerHTML='<div class="ws-kicker">'+GUIDE[i][0]+'</div>'+EKRANY[i]()+'<div class="ws-dol">'+(i>0?'<button class="ws-wstecz" type="button" aria-label="Poprzedni krok">←</button>':'')+'<button type="button" class="ws-dalej"'+(i===0?" disabled":"")+'>'+(ost?(opcje.koniec||"Gramy!"):"Dalej →")+'</button></div>';
+  q(".ws-dalej").disabled=i===0;guideText(GUIDE[i][1]);q(".ws-step-count").textContent="Etap "+(i+1)+" / "+EKRANY.length;
+  box.querySelectorAll(".ws-kropki i").forEach((k,n)=>{k.classList.toggle("akt",n===i);k.classList.toggle("done",n<i);});
   box.scrollTop=0;q("h1").focus({preventScroll:true});if(i===5)aktualizujWagi();
  }
  function odpowiedz(b){
   const ok=b.dataset.m===DOBRA;
   box.querySelectorAll(".ws-odp button").forEach(x=>{x.disabled=true;if(x.dataset.m===DOBRA)x.classList.add("dobrze");});
   if(!ok)b.classList.add("zle");
-  kula(ok?"radosc":"zdziwienie");
+  guideText(ok?"Brawo! Znasz polskie wybrzeże.":"Nie martw się, od tego jest trening.",ok?"good":"retry");kula(ok?"radosc":"thinking",ok?"double":"tilt");
   q(".ws-wynik").textContent=ok?"Brawo! Gdynia dostała prawa miejskie dopiero w 1926 roku.":"Nad morzem leży Gdynia. Nic nie szkodzi, tu uczysz się, grając.";
   const d=q(".ws-dalej");d.disabled=false;d.focus({preventScroll:true});
  }
@@ -544,14 +669,16 @@ window.Wstep=(function(){
  function pokaz(o){
   if(box)return;opcje=o||{};
   otworz("Jak grać");
-  box.innerHTML='<button type="button" class="ws-pom">Pomiń</button><div class="ws-srodek">'+KULA_BUTTON+'<div class="ws-karta"></div><div class="ws-kropki" aria-hidden="true">'+EKRANY.map(()=>"<i></i>").join("")+'</div></div>';
+  tapNr=0;feedbackNr=0;
+  box.innerHTML='<div class="ws-srodek"><header class="ws-belka"><img src="logo-gry-kompakt.svg?v=1" alt="Polski Atlas: The Game" width="348" height="64"><button type="button" class="ws-pom">Pomiń</button></header><aside class="ws-guide">'+KULA_BUTTON+'<div class="ws-guide-copy"><span class="ws-guide-name">Twój przewodnik · stuknij kulkę</span><p class="ws-guide-line" aria-live="polite"></p></div><div class="ws-step"><span class="ws-step-count"></span><div class="ws-kropki" aria-hidden="true">'+EKRANY.map(()=>"<i></i>").join("")+'</div></div></aside><div class="ws-karta"></div></div>';
   box.addEventListener("submit",dlSubmit);
   box.addEventListener("click",e=>{
-   if(e.target.closest(".ws-kula")){kula("radosc");return;}
+   if(e.target.closest(".ws-kula")){tapKula();return;}
    if(dlClick(e))return;
    const m=e.target.closest("[data-m]"),demo=e.target.closest("[data-demo-karty]"),gr=e.target.closest("[data-grupa-ovr]");
    if(demo)pokazDemo(demo.dataset.demoKarty);else if(gr)wybierzGrupe(gr.dataset.grupaOvr);else if(e.target.closest("[data-demo-ulepsz]"))pokazUlepszenie();else if(m)odpowiedz(m);else if(e.target.closest(".ws-pom"))zamknij();
-   else if(e.target.closest(".ws-dalej"))nr===EKRANY.length-1?zamknij():ekran(nr+1);
+   else if(e.target.closest(".ws-wstecz")&&nr>0)ekran(nr-1);
+   else if(e.target.closest(".ws-dalej")&&!q(".ws-dalej").disabled)nr===EKRANY.length-1?zamknij():ekran(nr+1);
   });
   ekran(Number.isInteger(opcje.od)&&opcje.od>=0&&opcje.od<EKRANY.length?opcje.od:0);
  }
@@ -559,10 +686,11 @@ window.Wstep=(function(){
  function start(o){
   if(box)return;opcje=o||{};
   otworz("Polski Atlas: The Game: ekran startowy","ws-start");
+  tapNr=0;feedbackNr=0;
   box.innerHTML='<div class="st"><div class="st-gora"><h1 tabindex="-1" aria-label="Polski Atlas: The Game"><img class="pa-game-logo" src="logo-gry.svg?v=1" alt="Polski Atlas: The Game" width="284" height="156"></h1><button type="button" class="ws-pom">Pomiń</button></div>'
    +'<div class="st-witaj">'+KULA_BUTTON+'<p class="st-dymek">W co dziś gramy?</p></div>'
    +'<button type="button" class="ws-dalej st-graj" data-graj>Graj dalej</button>'
-   +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Nie oglądaj screenów — sprawdź, jak odpowiada się w każdej grze.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry</a></section>'
+   +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Wybierz sposób odpowiadania i spróbuj na prawdziwym zadaniu.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry</a></section>'
    +'<section class="st-pole st-cdz"><h2>Codzienne</h2>'+CODZ_TXT+codz(true)+'<a class="st-wiecej" href="codzienne.html">Wszystkie zagadki dnia</a></section>'
    +'<section class="st-pole st-karty"><h2>Karty gmin</h2><p>Rozpoznaj kontur, zbieraj fragmenty i paczki. Poznaj OVR z danych GUS i ulepszaj zdobytą kolekcję.</p><div class="ws-demo-scena" aria-hidden="true">'+demoKarta("🏘️",PRZYKLAD)+'<span class="ws-demo-znak">+5 →</span>'+demoKarta("✨",PRZYKLAD+5)+'</div><p class="ws-info">Przykład: pełne ulepszenie daje +5 (limit 99).</p><a class="st-wiecej" href="karty.html">Otwórz album</a><button type="button" class="st-wiecej" data-karty-jak>Jak działają karty i OVR?</button></section>'
    +'<section class="st-pole st-pd"><span class="st-nowy">Nowy tryb</span><h2>Podbój Polski</h2><p>Zdobywaj powiaty na mapie i broń ich przed innymi graczami.</p>'+mapaPodboju(false)+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details><a class="ws-dalej" href="podboj.html">Graj w Podbój</a></section>'
@@ -571,7 +699,7 @@ window.Wstep=(function(){
   kula("radosc");
   box.addEventListener("submit",dlSubmit);
   box.addEventListener("click",e=>{
-   if(e.target.closest(".ws-kula")){kula("radosc");return;}
+   if(e.target.closest(".ws-kula")){tapKula();return;}
    if(dlClick(e))return;
    if(e.target.closest(".ws-pom,[data-graj]"))zamknij();
    else if(e.target.closest("[data-karty-jak]")){zamknij();pokaz({od:4,koniec:"Wracam do gry"});}

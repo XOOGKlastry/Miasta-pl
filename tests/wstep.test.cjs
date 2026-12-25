@@ -77,5 +77,21 @@ test('rzeczywisty handler wstępu: demonstracja kart, zmiana grupy OVR i premia 
  await new Promise(r=>setImmediate(r));
  assert.match(n('.ws-ovr-status').textContent,/Wagi tej edycji/);
  click('.ws-kula');assert.equal(calls.at(-1),'radosc');assert.equal(n('.ws-kula').attrs['data-reakcja'],'hop');assert.equal(timers.size,1);
+ for(const [face,motion] of [['wink','roll'],['wow','double'],['proud','nod'],['curious','peek'],['delight','double']]){
+   click('.ws-kula');assert.equal(calls.at(-1),face);assert.equal(n('.ws-kula').attrs['data-reakcja'],motion);assert.equal(timers.size,1);
+ }
+ assert.match(n('.ws-guide-line, .st-dymek').textContent,/zabawa/i);
+ click('.ws-wstecz');assert.match(n('.ws-karta').innerHTML,/Karty gmin/);assert.equal(n('.ws-step-count').textContent,'Etap 5 / 7');
+ reduce=true;click('.ws-kula');assert.equal(timers.size,0);
  click('.ws-pom');assert.equal(timers.size,0);
+});
+
+test('Przewodnik ma naturalne mrugnięcie, dostępne wskazówki i więcej ruchów, bez animacji przy ograniczeniu ruchu',()=>{
+ const s=czytaj('wstep.js');
+ for(const k of ['wsPbBigHop','wsPbDouble','wsPbRoll','wsPbNod','wsPbPeek','wsQuickBlink'])assert.match(s,new RegExp('@keyframes '+k));
+ assert.match(s,/rotate\(360deg\)/);
+ assert.match(s,/ws-guide-line" aria-live="polite"/);
+ assert.match(s,/prefers-reduced-motion:reduce[\s\S]*animation:none!important/);
+ assert.match(s,/document.hidden/);
+ assert.match(s,/aria-label="Poprzedni krok"/);
 });
