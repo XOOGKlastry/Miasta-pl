@@ -98,3 +98,24 @@ test('Nazwy gmin na awersie, miniaturze i odwrocie mają całe niełamliwe słow
   assert.doesNotMatch(album,/Math\.max\(165|Math\.max\(170/);
   assert.match(blind,/\.kwc-karta\{width:min\(90vw,340px\);flex:none/);
 });
+test('Długi wyraz korzysta z kroju Barlow, a rozmiar awaryjny zapobiega ucięciu do czasu załadowania fontu',async()=>{
+  const {K,D}=await load();
+  const g=D.g.find(g=>g.n==='Goczałkowice-Zdrój');assert.ok(g);
+  const html=K.karta(g,{tryb:'pelna',rowna:true});
+  const m=html.match(/--kk-nazwa-max:([\d.]+)cqw;--kk-nazwa-awaryjna:([\d.]+)cqw/);
+  assert.ok(m);const normal=Number(m[1]),fallback=Number(m[2]);
+  assert.ok(normal*318/100>=23&&normal*318/100<=28,'czytelny rozmiar na typowym telefonie');
+  // z metryk fontów: Barlow Condensed 800 = 8.358em, Rubik 800 = 12.18em.
+  for(const w of [120,220,318]){
+    assert.ok(normal*w/100*8.36<w*.88,'Barlow mieści cały wyraz');
+    assert.ok(fallback*w/100*12.18<w*.88,'Rubik mieści cały wyraz');
+  }
+  for(const g of D.g){
+    const h=K.karta(g,{rowna:true});
+    const v=h.match(/--kk-nazwa-max:([\d.]+)cqw;--kk-nazwa-awaryjna:([\d.]+)cqw/);
+    assert.ok(v&&Number(v[1])>0&&Number(v[1])<=10.2&&Number(v[2])>0&&Number(v[2])<=10.2,g.n);
+  }
+  const s=fs.readFileSync('karty.js','utf8');
+  assert.match(s,/faces\.length&&faces\.every/);
+  assert.match(s,/html\.kk-font-barlow \.kk\{--kk-nazwa-rozmiar:var\(--kk-nazwa-max\)\}/);
+});
