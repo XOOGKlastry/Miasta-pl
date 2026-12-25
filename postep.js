@@ -28,6 +28,30 @@
   }
   // seria dni to para {dzień, liczba}: liczy się nowszy dzień, a nie największa liczba
   function scalSerie(a,b){const d=x=>String(Object.values(x).find(data)||"");return d(a)===d(b)?scalWartosc(a,b):d(a)>d(b)?a:b;}
+  // Datę pieczęci można przenieść tylko z zapisu, który już zaliczał daną krainę.
+  // 16 krain × 6 poziomów (stolica: próg 2) odpowiada obecnemu modelowi Saga.
+  // Skompletowanie sześciu poziomów dopiero podczas scalania nie dowodzi daty.
+  function poprawnePieczecie(s){
+    const w={};
+    if(!obiekt(s?.pieczecie))return w;
+    for(let i=0;i<16;i++){
+      const d=s.pieczecie[i];
+      if(typeof d!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString()!==d)continue;
+      let komplet=true;
+      for(let j=0;j<6;j++){const g=Number(s.gw?.[i*6+j]);if(!Number.isInteger(g)||g<(j===5?2:1)||g>3){komplet=false;break;}}
+      if(komplet)w[i]=d;
+    }
+    return w;
+  }
+  function scalSaga(a,b){
+    const x=json(a),y=json(b);
+    if(!obiekt(x)&&!obiekt(y))return a===undefined?b:a;
+    if(!x?.pieczecie&&!y?.pieczecie)return a===undefined?b:b===undefined||a===b?a:obiekt(x)&&obiekt(y)?JSON.stringify(scalWartosc(x,y)):a;
+    const w=scalWartosc(obiekt(x)?x:undefined,obiekt(y)?y:undefined),px=poprawnePieczecie(x),py=poprawnePieczecie(y),daty={...px};
+    for(const [i,d] of Object.entries(py))if(!daty[i]||d<daty[i])daty[i]=d;
+    const wynik={...w};if(Object.keys(daty).length)wynik.pieczecie=daty;else delete wynik.pieczecie;
+    return JSON.stringify(wynik);
+  }
   function scalTekst(k,a,b){
     if(a===b)return a;
     if(ZKONTA.has(k))return b;
@@ -45,7 +69,7 @@
     for(const k of new Set([...Object.keys(konto||{}),...Object.keys(moje||{})])){
       if(!nalezy(k))continue;
       const a=moje[k],b=konto[k];
-      w[k]=a===undefined?b:b===undefined?a:scalTekst(k,a,b);
+      w[k]=k==="saga-v1"||k==="saga-s2"?scalSaga(a,b):a===undefined?b:b===undefined?a:scalTekst(k,a,b);
     }
     return w;
   }
@@ -55,7 +79,7 @@
   const odcisk=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
   function wpisz(o){let zmiana=false;for(const k of Object.keys(o))if(nalezy(k)&&L.getItem(k)!==o[k]){L.setItem(k,o[k]);zmiana=true;}return zmiana;}
   // po wylogowaniu i przy zmianie konta urządzenie zaczyna od czystej karty (zapis zostaje na koncie)
-  function wyczysc(){for(const k of Object.keys(zapisany()))L.removeItem(k);["postep-stan","ranking-ja"].forEach(k=>L.removeItem(k));}
+  function wyczysc(){for(const k of Object.keys(zapisany()))L.removeItem(k);["postep-stan","ranking-ja"].forEach(k=>L.removeItem(k));try{root.sessionStorage?.removeItem("paszport-nowa");}catch(e){}}
 
   const stan=()=>json(L.getItem("postep-stan")||"null")||{};
   const ustawStan=s=>L.setItem("postep-stan",JSON.stringify(s));

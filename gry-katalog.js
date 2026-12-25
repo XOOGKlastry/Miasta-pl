@@ -23,6 +23,7 @@
   "wyzwanie.html?tryb=mini&gra=o":["Dopasuj osobę do miejscowości","postacie ludzie osobistości"],
   "wyzwanie.html?tryb=mini&gra=y":["Odszukaj zabytki","historia budynki miejsca"],
   "wyzwanie.html?tryb=mini&gra=a":["Rozpoznaj miejsca i wydarzenia","historia zabytki bitwy"],
+  "wyzwanie-znajomego.html":["Te same 5 pytań o gminy przez link","znajomy wyzwanie link wspólna zabawa mapy gminy"],
   "podboj.html":["Rywalizuj o powiaty","strategia terytorium twierdze kraj pionek"],
   "karta-w-ciemno.html":["Pojedynek kartami gmin","ovr znajomi karty kolekcja"],
   "cieplo.html":["Odgaduj gminy po odległości","gmina dnia trening zimno gorąco"],

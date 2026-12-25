@@ -160,3 +160,14 @@ body.z-menu .znak-z .pa-waluta{width:16px;height:16px;flex:none}
 .zetony .pa-waluta-token{width:20px;height:20px}
 .zetony + .pasek i,.zetony .pas i{background:linear-gradient(90deg,#287878,#8DCFC3)!important}
 @media(prefers-reduced-motion:reduce){.pa-waluta-lot{animation:none!important;transition:none!important}}
+
+/* Jedna rodzina mikrointerakcji (nie nadpisuje animacji mapy, kart ani maskotki). */
+:root{--pa-ui-radius:12px;--pa-ui-ink:#3a2a14;--pa-ui-paper:#fffaf0;--pa-ui-warm:#f1ddba;--pa-ui-motion:160ms cubic-bezier(.2,.7,.25,1);--pa-ui-focus:#296c83}
+body.z-menu :is(.zp-ng,.zp-kol,.zp-mon,.klocek,.przelacznik button,.rzadkosci button),html.plansza body :is(.zp-ng,.zp-kol,.zp-mon,.klocek){touch-action:manipulation;transition:background-color var(--pa-ui-motion),border-color var(--pa-ui-motion),box-shadow var(--pa-ui-motion),transform var(--pa-ui-motion)}
+body.z-menu :is(a,button,input,select,summary):focus-visible,html.plansza body :is(a,button,input,select,summary):focus-visible{outline:2px solid var(--pa-ui-focus);outline-offset:3px}
+body.z-menu .tresc :is(.stan,.drobne,.podpowiedz-tabeli){line-height:1.55}
+body.z-menu :is(.zp-ng,.zp-kol,.zp-jk,.zp-mon,.kafel b,.postep b){font-variant-numeric:tabular-nums}
+.pa-start-status{position:fixed;z-index:5;pointer-events:none;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);width:max-content;padding:14px 18px;border:2px solid #5b4830;border-radius:var(--pa-ui-radius);background:var(--pa-ui-paper);color:var(--pa-ui-ink);box-shadow:0 3px 0 #5b4830;font:500 14px/1.35 Rubik,RubikZ,system-ui,sans-serif}
+.pa-start-status img{flex:none}.pa-start-status b,.pa-start-status small{display:block}.pa-start-status b{font-size:15px}.pa-start-status small{font-size:11px;color:#62513b;margin-top:3px}
+@media (prefers-reduced-motion:no-preference){.pa-start-status img{animation:paStartWait 1.6s ease-in-out infinite}@keyframes paStartWait{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}}
+@media (prefers-reduced-motion:reduce){body.z-menu :is(.zp-ng,.zp-kol,.zp-mon,.klocek,.przelacznik button,.rzadkosci button),html.plansza body :is(.zp-ng,.zp-kol,.zp-mon,.klocek){transition:none!important}}

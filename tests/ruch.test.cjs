@@ -4,7 +4,7 @@ test('Prezentacja karty nie ma własnego przewijania (przechył 3D pokazywał pa
   for(const f of ['karty-v4.css','karty.js'])assert.doesNotMatch(c(f),/\.pk-karta\{[^}]*overflow[^:]*:(auto|scroll)/,f);
 });
 test('Pod wynikiem każdej gry jest powrót do wyboru gry',()=>{
-  assert.match(c('wspolne.js'),/powrotGry\(el\);sprawdz\(\)/);
+  assert.match(c('wspolne.js'),/powrotGry\(el\);sprawdz\(el\)/);
   for(const f of ['lancuch.html','memory.html','strzal.html','trasa.html','wyzwanie.html','tablice.html','miasta.html','walka.js','karta-w-ciemno.js'])assert.match(c(f),/Wróć do wyboru gry/,f);
 });
 test('Ruch po najechaniu szanuje „ogranicz animacje” i jest na ekranach gry',()=>{

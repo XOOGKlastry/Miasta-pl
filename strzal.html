@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
-<script src="start.js?v=2"></script>
-<script defer src="nawigacja-gier.js?v=1"></script>
-<script src="postep.js?v=2"></script>
+<script src="start.js?v=3"></script>
+<script defer src="nawigacja-gier.js?v=2"></script>
+<script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Szybki strzał · Polski Atlas: The Game</title>
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=6" />
+<link rel="stylesheet" href="plansza.css?v=7" />
 <style>
 .tresc{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 12px 14px;position:relative}
 .licznik{flex:none;display:flex;gap:8px}
@@ -63,7 +63,7 @@
 .start h2,.koniec h2{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:28px;margin:0}
 .start p,.koniec p{margin:0;font-weight:700;color:var(--braz-2)}
 </style>
-<link rel="stylesheet" href="naglowek.css?v=5"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 </head>
 <body class="ekran-strzal">
@@ -80,7 +80,7 @@
 <script src="tablice-powiaty.js"></script>
 <script src="efekty.js?v=17"></script>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=43"></script>
+<script src="wspolne.js?v=44"></script>
 <script>
 const {$,shuffle,pick,fmt}=ZP;
 const CZAS=60;
@@ -162,6 +162,7 @@ function koniec(){
     +(gra.bledy.length?'<p style="font-size:13px;text-align:left">Pomyłki:<br>'+gra.bledy.slice(0,4).map(z=>"• "+z.wyjasn).join("<br>")+'</p>':'<p>Bez ani jednej pomyłki!</p>')
     +'<button class="klocek" id="znowu">Jeszcze raz</button><a class="klocek jasny" href="gry.html">Wróć do wyboru gry</a></div>';
   document.querySelector(".tresc").appendChild(d);$("znowu").onclick=start;
+  ZP.pokazMigawkeWyniku?.(d.querySelector(".pole"),{ok:gra.dobre,wszystkie:gra.dobre+gra.zle,etykieta:"Prawidłowe odpowiedzi",tytul:"Celność rundy"});
   if(nowy&&gra.pkt>0)setTimeout(ZP.fanfary,200);
   ZP.kartyPoGrze();
 }

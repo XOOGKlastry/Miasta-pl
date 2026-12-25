@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
-<script src="start.js?v=2"></script>
-<script src="postep.js?v=2"></script>
+<script src="start.js?v=3"></script>
+<script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Polski Atlas: The Game · Plansza</title>
@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=6" />
+<link rel="stylesheet" href="plansza.css?v=7" />
 <style>
 .mapa{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mapa::-webkit-scrollbar{display:none}
@@ -147,7 +147,7 @@ body.sezon2 .separator{background:linear-gradient(#55507a,#67618f 40%,#55507a)}
 body.sezon2 .plansza-pasek{background:#55507a}
 </style>
 <link rel="stylesheet" href="malowana-plansza.css?v=4">
-<link rel="stylesheet" href="naglowek.css?v=5"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 <style>
 /* One visual hierarchy on the board: mark and actions above independent counters. */
@@ -187,6 +187,7 @@ body.sezon2 .plansza-pasek{background:#55507a}
 @media(max-width:340px){.ekran-plansza .pa-board-header{grid-template-columns:minmax(0,1fr) 36px 36px;padding-left:8px;padding-right:8px;gap:6px}.ekran-plansza .pa-board-header>:is(.zp-ng.puchar,.kolekcja){width:35px;height:35px}.pa-board-header .pa-board-metrics>.zeton,.pa-board-header .pa-board-metrics>.zp-mon{padding:3px 5px;font-size:11px}}
 </style>
 <link rel="stylesheet" href="podboj-pionki.css?v=1">
+<link rel="stylesheet" href="plansza-zywa.css?v=1"><link rel="stylesheet" href="paszport.css?v=1">
 </head>
 <body class="ekran-plansza z-menu">
 <div class="wrap">
@@ -222,13 +223,14 @@ body.sezon2 .plansza-pasek{background:#55507a}
 <script src="efekty.js?v=17"></script>
 <script src="instaluj.js?v=2"></script>
 <script src="konto.js"></script>
-<script src="saga.js?v=14"></script>
+<script src="saga.js?v=15"></script>
 <script src="pierwsze-kroki.js?v=4"></script>
 <script src="polandball.js?v=9"></script>
 <script src="podglad.js?v=1"></script>
 <script src="podboj-pionki.js?v=1"></script>
 <script src="wstep.js?v=14"></script>
 <script src="krainy.js?v=5"></script>
+<script src="plansza-zywa.js?v=1"></script><script src="paszport.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const TYPY={z:"Z lotu ptaka",g:"Gdzie to jest?",m:"Co to za miasto?",k:"Kształt powiatu",h:"Herb",t:"Tablice",r:"Rzeka",c:"Kluby",w:"Więcej czy mniej",s:"Graniczą?",v:"Województwo",p:"W którym powiecie?",q:"Szybki strzał"};
@@ -283,20 +285,19 @@ function rysujMalowana(W,uk,pl){
   Saga.SWIATY.forEach((sw,s)=>{
     const t=top[s],ph=panele[s].h;
     PASY.push({s,top:t,bottom:t+ph+BANER_M});
-    h+='<div class="malowany" data-s="'+s+'" style="top:'+t+'px;height:'+ph.toFixed(1)+'px" data-tlo="grafiki/plansza/'+panele[s].r.id+'.webp?v=2"></div>';
-    const gw=[...Array(Saga.NA_SWIAT)].reduce((a,_,i)=>a+(stan.gw[s*Saga.NA_SWIAT+i]||0),0),otw=Saga.odblokowany(s*Saga.NA_SWIAT,stan,SEZON);
+    h+='<div class="malowany" data-s="'+s+'" style="top:'+t+'px;height:'+ph.toFixed(1)+'px" data-tlo="grafiki/plansza/'+panele[s].r.id+'.webp?v=2">'+PlanszaZywa.dekoracje(panele[s].r.id)+'</div>';
+    const postep=Saga.postepKrainy(s,stan,SEZON),gw=postep.gwiazdy,otw=Saga.odblokowany(s*Saga.NA_SWIAT,stan,SEZON);
     h+='<div class="separator" style="top:'+(t+ph)+'px;height:'+BANER_M+'px"></div>';
     const wyd=s===TYDZ.kraina;
-    h+='<div class="baner pole'+(otw?"":" zamk")+(wyd?" wydarzenie":"")+'" data-s="'+s+'" style="top:'+(t+ph+(BANER_M-66)/2)+'px">'+(WOJ[sw.woj]||'<svg class="woj"></svg>')+'<div><b>'+sw.nazwa+'</b><small>'+(wyd?'🔥 wydarzenie tygodnia · podwójne nagrody':'Kraina '+(s+1)+' · stolica: '+sw.stolica)+'</small></div><span class="ile">★ '+gw+'/'+(Saga.NA_SWIAT*3)+'</span></div>';
+    h+='<div class="baner pole'+(otw?"":" zamk")+(wyd?" wydarzenie":"")+(postep.komplet?" pa-kraina-zdobyta":"")+'" data-s="'+s+'" style="top:'+(t+ph+(BANER_M-66)/2)+'px">'+(WOJ[sw.woj]||'<svg class="woj"></svg>')+'<div><b>'+sw.nazwa+'</b><small>'+(wyd?PlanszaZywa.ikona("flame")+' wydarzenie tygodnia · podwójne nagrody':postep.komplet?PlanszaZywa.ikona("check")+' zdobyta pieczęć':'Kraina '+(s+1)+' · stolica: '+sw.stolica)+'</small></div><span class="ile" aria-label="'+gw+' z '+(Saga.NA_SWIAT*3)+' gwiazdek">'+PlanszaZywa.ikona("star")+' '+gw+'/'+(Saga.NA_SWIAT*3)+'</span></div>';
   });
   pts.forEach((p,n)=>{
     const poz=Saga.poziom(n,SEZON),g=stan.gw[n]||0,otw=Saga.odblokowany(n,stan,SEZON);
     const kl=(n===biez?"teraz":otw?"zrobiony":"zamkniety")+(poz.boss?" boss":"");
-    const tresc=!otw?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7F62" stroke-width="2.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
-      :poz.boss?'<svg width="30" height="26" viewBox="0 0 34 30"><path d="M3 26 L3 8 L10 15 L17 3 L24 15 L31 8 L31 26 Z" fill="'+(n===biez?"#fff":"#E84A3C")+'" stroke="#3A2A14" stroke-width="2.5" stroke-linejoin="round"/></svg>'
-      :poz.specjalna?'<span class="spec">'+Saga.GRY[poz.specjalna].ikona+'</span><span class="nr">'+(n+1)+'</span>':(n+1);
+    const tresc=!otw?PlanszaZywa.ikona("lock"):poz.boss?PlanszaZywa.ikona("boss")
+      :poz.specjalna?'<span class="spec">'+PlanszaZywa.ikona(poz.specjalna)+'</span><span class="nr">'+(n+1)+'</span>':(n+1);
     // gwiazdki zawsze widoczne (puste też), żeby zakryć gwiazdki narysowane na ilustracji
-    h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px"><span class="kolo">'+tresc+'</span><span class="gwiazdki">'+gwiazdkiHtml(g)+'</span></button>';
+    h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" aria-label="Poziom '+(n+1)+': '+poz.nazwa+', '+(otw?(g||0)+' z 3 gwiazdek':'zablokowany')+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px"><span class="kolo">'+tresc+'</span><span class="gwiazdki">'+gwiazdkiHtml(g)+'</span></button>';
   });
   h+='<div class="pionek" id="pionek">'+(window.PB?PB.svg("zwykla"):"")+'</div>';
   pl.innerHTML=h;
@@ -313,7 +314,7 @@ function wczytujTla(pl){
   TLA_IO=new IntersectionObserver(w=>w.forEach(x=>{if(x.isIntersecting){pokaz(x.target);TLA_IO.unobserve(x.target);}}),{root:$("mapa"),rootMargin:"1200px 0px"});
   el.forEach(e=>TLA_IO.observe(e));
 }
-function gwiazdkiHtml(g){return [1,2,3].map(i=>'<span class="'+(i<=g?"z":"")+'">★</span>').join("");}
+function gwiazdkiHtml(g){return [1,2,3].map(i=>'<span class="'+(i<=g?"z":"")+'">'+PlanszaZywa.ikona(i<=g?"star":"star-empty")+'</span>').join("");}
 function rysuj(){
   const W=$("mapa").clientWidth,uk=wspolrzedne(W),{pts,H}=uk,pl=$("plotno");HPL=H;
   pl.style.height=H+"px";pl.classList.toggle("malowana-tryb",!!MALOWANA);
@@ -341,17 +342,16 @@ function rysuj(){
   // banery krain
   Saga.SWIATY.forEach((sw,s)=>{
     const y=H-DOL-s*(Saga.NA_SWIAT*STEP+BANER)-BANER+18;
-    const gw=[...Array(Saga.NA_SWIAT)].reduce((a,_,i)=>a+(stan.gw[s*Saga.NA_SWIAT+i]||0),0);
+    const postep=Saga.postepKrainy(s,stan,SEZON),gw=postep.gwiazdy;
     const otw=Saga.odblokowany(s*Saga.NA_SWIAT,stan,SEZON);
-    h+='<div class="baner pole'+(otw?"":" zamk")+'" style="top:'+y+'px">'+(WOJ[sw.woj]||'<svg class="woj"></svg>')+'<div><b>'+sw.nazwa+'</b><small>Kraina '+(s+1)+' · stolica: '+sw.stolica+'</small></div><span class="gw">★ '+gw+'/'+(Saga.NA_SWIAT*3)+'</span></div>';
+    h+='<div class="baner pole'+(otw?"":" zamk")+(postep.komplet?" pa-kraina-zdobyta":"")+'" data-s="'+s+'" style="top:'+y+'px">'+(WOJ[sw.woj]||'<svg class="woj"></svg>')+'<div><b>'+sw.nazwa+'</b><small>'+(postep.komplet?PlanszaZywa.ikona("check")+' zdobyta pieczęć':'Kraina '+(s+1)+' · stolica: '+sw.stolica)+'</small></div><span class="gw" aria-label="'+gw+' z '+(Saga.NA_SWIAT*3)+' gwiazdek">'+PlanszaZywa.ikona("star")+' '+gw+'/'+(Saga.NA_SWIAT*3)+'</span></div>';
   });
   // węzły
   pts.forEach((p,n)=>{
     const poz=Saga.poziom(n,SEZON),g=stan.gw[n]||0,otw=Saga.odblokowany(n,stan,SEZON);
     const kl=(n===biez?"teraz":otw?"zrobiony":"zamkniety")+(poz.boss?" boss":"");
-    const tresc=!otw?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A7F62" stroke-width="2.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
-      :poz.boss?'<svg width="34" height="30" viewBox="0 0 34 30"><path d="M3 26 L3 8 L10 15 L17 3 L24 15 L31 8 L31 26 Z" fill="'+(n===biez?"#fff":"#E84A3C")+'" stroke="#3A2A14" stroke-width="2.5" stroke-linejoin="round"/></svg>':String(n+1);
-    h+='<button class="wezel '+kl+'" data-n="'+n+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px"><span class="kolo">'+tresc+'</span>'+(otw&&n!==biez||g?'<span class="gwiazdki">'+gwiazdkiHtml(g)+'</span>':'')+'</button>';
+    const tresc=!otw?PlanszaZywa.ikona("lock"):poz.boss?PlanszaZywa.ikona("boss"):poz.specjalna?'<span class="spec">'+PlanszaZywa.ikona(poz.specjalna)+'</span><span class="nr">'+(n+1)+'</span>':String(n+1);
+    h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" aria-label="Poziom '+(n+1)+': '+poz.nazwa+', '+(otw?(g||0)+' z 3 gwiazdek':'zablokowany')+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px"><span class="kolo">'+tresc+'</span>'+(otw&&n!==biez||g?'<span class="gwiazdki">'+gwiazdkiHtml(g)+'</span>':'')+'</button>';
   });
   // pionkiem jest PolandBall
   h+='<div class="pionek" id="pionek">'+(window.PB?PB.svg("zwykla"):"")+'</div>';
@@ -379,9 +379,9 @@ function arkusz(n){
   const poz=Saga.poziom(n,SEZON),otw=Saga.odblokowany(n,stan,SEZON),g=stan.gw[n]||0;
   const w=$("warstwa");
   const G=poz.specjalna?Saga.GRY[poz.specjalna]:null;
-  w.innerHTML='<div class="cien" id="cien"></div><div class="arkusz pole"><h2>'+(poz.boss?"Stolica: "+poz.kraina.stolica:G?G.ikona+" "+poz.nazwa:"Poziom "+(n+1))+'</h2>'
+  w.innerHTML='<div class="cien" id="cien"></div><div class="arkusz pole"><h2>'+(poz.boss?"Stolica: "+poz.kraina.stolica:G?PlanszaZywa.ikona(poz.specjalna)+" "+poz.nazwa:"Poziom "+(n+1))+'</h2>'
     +'<p>'+(SEZON===2?"Szlak Mistrzów · ":"")+poz.kraina.nazwa+' · '+(poz.boss?"poziom mistrzowski":G?"poziom "+(n+1)+": "+G.opis:poz.nazwa)+(poz.pytan?' · '+poz.pytan+' pytań':'')+(poz.czas?' · '+poz.czas+' s na pytanie':'')+(poz.podp?'':' · bez podpowiedzi')+'</p>'
-    +(Saga.wTygodniu(n)?'<p class="wyd-info">🔥 Wydarzenie tygodnia: dodatkowe żetony i paczka za 3 gwiazdki, wynik w rankingu tygodnia.</p>':'')
+    +(Saga.wTygodniu(n)?'<p class="wyd-info">'+PlanszaZywa.ikona("flame")+' Wydarzenie tygodnia: dodatkowe żetony i paczka za 3 gwiazdki, wynik w rankingu tygodnia.</p>':'')
     +(poz.gry.length?'<div class="gry">'+poz.gry.map(x=>'<span>'+TYPY[x.t]+(x.ile>1?" ×"+x.ile:"")+'</span>').join("")+'</div>':'')
     +'<div class="rzad"><span class="rek">'+gwiazdkiHtml(g)+'</span>'+(otw?'<a class="klocek" href="'+Saga.adres(n,SEZON)+'">Graj</a>':'<span style="font-weight:700;font-size:14px">Zdobądź '+(n===0?"wszystkie poziomy pierwszej planszy":(Saga.poziom(n-1,SEZON).boss?"2 gwiazdki":"gwiazdkę")+' na poziomie '+n)+', żeby tu wejść.</span>')+'</div></div>';
   $("cien").onclick=()=>{w.innerHTML="";};
@@ -429,9 +429,10 @@ $("instX").onclick=()=>{localStorage.setItem("instaluj-ukryj","1");pokazInstaluj
 /* pasek planszy: przełącznik planszy (druga po ukończeniu pierwszej) i wydarzenie tygodnia */
 function pasekPlanszy(){
   document.body.classList.toggle("sezon2",SEZON===2);
-  const odbl=Saga.ukonczona(1),dni=Math.max(1,Math.ceil((TYDZ.koniec-Date.now())/864e5));
-  $("planszaPasek").innerHTML='<div class="sezony" role="group" aria-label="Plansza"><button data-sz="1" aria-pressed="'+(SEZON===1)+'">Plansza 1</button><button data-sz="2" aria-pressed="'+(SEZON===2)+'"'+(odbl?'':' class="zamk"')+'>'+(odbl?'':'🔒 ')+'Szlak Mistrzów</button></div>'
-    +'<button class="wyd" id="wydBtn">🔥 '+Saga.SWIATY[TYDZ.kraina].nazwa+' · '+dni+' '+(dni===1?'dzień':'dni')+'</button>';
+  const odbl=Saga.ukonczona(1),dni=Math.max(1,Math.ceil((TYDZ.koniec-Date.now())/864e5)),pieczecie=Saga.SWIATY.filter((_,s)=>Saga.postepKrainy(s,stan,SEZON).komplet).length;
+  $("planszaPasek").innerHTML='<div class="sezony" role="group" aria-label="Plansza"><button data-sz="1" aria-pressed="'+(SEZON===1)+'">Plansza 1</button><button data-sz="2" aria-pressed="'+(SEZON===2)+'"'+(odbl?'':' class="zamk"')+'>'+(odbl?'':PlanszaZywa.ikona("lock")+' ')+'Szlak Mistrzów</button></div>'
+    +'<button class="wyd" id="wydBtn">'+PlanszaZywa.ikona("flame")+' '+Saga.SWIATY[TYDZ.kraina].nazwa+' · '+dni+' '+(dni===1?'dzień':'dni')+'</button>'
+    +'<a class="pz-paszport-link" href="paszport.html?sezon='+SEZON+'" title="Paszport odkrywcy" aria-label="Paszport odkrywcy: '+pieczecie+' z 16 pieczęci">'+PlanszaZywa.ikona("passport")+'<span class="pz-paszport-nazwa">Paszport</span><span>'+pieczecie+'/16</span></a>';
   $("planszaPasek").querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{
     const z=+b.dataset.sz;if(z===SEZON)return;
     if(z===2&&!odbl){
@@ -443,7 +444,7 @@ function pasekPlanszy(){
   });
   $("wydBtn").onclick=()=>{
     const w=$("warstwa"),T=TYDZ,suma=Saga.wydarzenieSuma(T.klucz),kr=Saga.SWIATY[T.kraina];
-    w.innerHTML='<div class="cien" id="cien"></div><div class="arkusz pole"><h2>🔥 Wydarzenie tygodnia</h2><p>Kraina tygodnia: <b>'+kr.nazwa+'</b>. Do poniedziałku jej poziomy dają podwójne nagrody: 5 żetonów za pierwsze zaliczenie każdego poziomu i dodatkową paczkę za 3 gwiazdki.</p><p>Twój wynik tygodnia: <b>'+suma+' pkt</b> (za każdy poziom: 100 pkt za gwiazdkę i do 100 pkt za wynik). Tabela jest w rankingu, w zakładce „Tydzień”.</p><div class="rzad"><button class="klocek" id="wydIdz">Pokaż krainę</button><a class="klocek jasny" href="ranking.html?tydzien">Ranking</a></div></div>';
+    w.innerHTML='<div class="cien" id="cien"></div><div class="arkusz pole"><h2>'+PlanszaZywa.ikona("flame")+' Wydarzenie tygodnia</h2><p>Kraina tygodnia: <b>'+kr.nazwa+'</b>. Do poniedziałku jej poziomy dają podwójne nagrody: 5 żetonów za pierwsze zaliczenie każdego poziomu i dodatkową paczkę za 3 gwiazdki.</p><p>Twój wynik tygodnia: <b>'+suma+' pkt</b> (za każdy poziom: 100 pkt za gwiazdkę i do 100 pkt za wynik). Tabela jest w rankingu, w zakładce „Tydzień”.</p><div class="rzad"><button class="klocek" id="wydIdz">Pokaż krainę</button><a class="klocek jasny" href="ranking.html?tydzien">Ranking</a></div></div>';
     $("cien").onclick=()=>{w.innerHTML="";};
     $("wydIdz").onclick=()=>{w.innerHTML="";const b=document.querySelector('.baner[data-s="'+T.kraina+'"]');if(b)$("mapa").scrollTo({top:b.offsetTop-$("mapa").clientHeight*0.75,behavior:"smooth"});};
   };
@@ -480,8 +481,8 @@ let WIDOK=null;
 function obserwujWidok(){
   if(!window.IntersectionObserver){document.querySelectorAll(".kr,.chmury").forEach(e=>e.classList.add("widac"));return;}
   if(WIDOK)WIDOK.disconnect();
-  WIDOK=new IntersectionObserver(w=>w.forEach(e=>e.target.classList.toggle("widac",e.isIntersecting)),{root:$("mapa"),rootMargin:"120px 0px"});
-  document.querySelectorAll(".kr,.chmury").forEach(e=>WIDOK.observe(e));
+  WIDOK=new IntersectionObserver(w=>w.forEach(e=>e.target.classList.toggle("widac",e.isIntersecting)),{root:$("mapa"),rootMargin:"0px"});
+  document.querySelectorAll(".kr,.chmury,.malowany").forEach(e=>WIDOK.observe(e));
 }
 function zamkniete(){
   // mgła wisi nad krainami, których pierwszy poziom jest jeszcze zamknięty (oprócz świeżo otwartej, ta rozwieje się na oczach gracza)
@@ -511,6 +512,7 @@ function start(){
   else{naSrodek(pts[cel]);pionekNa(pts[biez],true);}
   setTimeout(()=>powitanie(pts[biez],biez),h&&cel>0?1500:700);
   gotowaPlansza();
+  AtlasPaszport.noweNaPlanszy();
 }
 const gotowaPlansza=ZPStart.czekaj();
 fetch("woj-lekkie.json?v=1").then(r=>r.json()).then(gj=>{
@@ -532,7 +534,7 @@ fetch("woj-lekkie.json?v=1").then(r=>r.json()).then(gj=>{
 window.addEventListener("resize",()=>{clearTimeout(window._r);window._r=setTimeout(start,200);});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 </script>
-<script src="karty.js?v=41"></script>
+<script src="karty.js?v=42"></script>
 <script>setTimeout(()=>{Karty.liczbaNowych().then(n=>{const e=document.getElementById("kolNowe");if(e&&n>0){e.textContent=n>99?"99+":n;e.classList.remove("hidden");}}).catch(()=>{});},1500);</script>
 <script src="naglowek.js?v=7"></script>
 <script>

@@ -25,7 +25,7 @@ test("ulubione i ostatnie zachowują rozróżnienie wariantów, filtrują złe i
 });
 test("katalog działa offline i zachowuje nawigację oraz dostępne kontrolki",()=>{
  const html=fs.readFileSync("gry.html","utf8"),js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8"),sw=fs.readFileSync("sw.js","utf8");
- for(const asset of ["gry-katalog.js?v=4","gry-katalog.css?v=2"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
+ for(const asset of ["gry-katalog.js?v=5","gry-katalog.css?v=2"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
  assert.match(js,/cell\.append\(a\)/);assert.match(js,/cell\.append\(button\)/);assert.match(html,/role="status" aria-live="polite"/);
  assert.match(js,/state\.recent\).*recentGrid\.append\(r\.cell\)/);assert.match(css,/\.katalog-gwiazda\{[^}]*width:44px;height:44px/);
  assert.match(css,/@media\(max-width:500px\)\{\.siatka\{grid-template-columns:1fr/);

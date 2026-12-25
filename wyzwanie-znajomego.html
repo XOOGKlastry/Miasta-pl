@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl" class="plansza"><head><meta charset="utf-8">
+<script src="start.js?v=3"></script><script src="przejscie.js?v=5"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wyzwanie dla znajomego · Polski Atlas: The Game</title>
+<meta name="description" content="Te same pięć pytań o gminy Polski – zagraj ze znajomym przez link.">
+<meta name="theme-color" content="#FFF6E0"><link rel="icon" href="icon.svg?v=15" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap">
+<link rel="stylesheet" href="wspolne.css?v=29"><link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="wyzwanie-znajomego.css?v=1"><script defer src="nawigacja-gier.js?v=2"></script>
+</head><body class="ekran-wyzwanie-znajomego"><div class="app">
+<header><a class="back" href="gry.html" aria-label="Wróć do listy gier">‹</a><h1>Wyzwanie</h1><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></header><script>ZPStart.naglowek()</script>
+<main class="wz-main">
+ <section class="wz-panel" id="wz-start" aria-labelledby="wz-title">
+ <div class="wz-hero"><img src="kulka.svg" alt="" width="82" height="82"><span class="wz-eyebrow">Zagrajcie we dwoje</span><h2 id="wz-title">Sprawdź się na mapie Polski</h2><p id="wz-intro">Pięć rzeczywistych gmin i cztery odpowiedzi. Udostępnij link do identycznego zestawu.</p></div>
+ <p id="wz-status" role="status">Wczytuję granice gmin…</p><div class="wz-actions"><button class="wz-primary" type="button" id="wz-start-button" disabled>Rozpocznij 5 pytań</button><button type="button" class="wz-secondary" id="wz-share-start" disabled>Kopiuj link do pytań</button><a class="wz-secondary" href="wyzwanie-znajomego.html" id="wz-new" hidden>Wylosuj nowy zestaw</a></div>
+ <small>Bez limitu czasu, kart, żetonów i rankingu. Porównujecie tylko trafienia; wynik znajomego pochodzi z udostępnionego przez niego linku, nie z serwera.</small>
+ </section>
+ <section id="wz-play" hidden aria-labelledby="wz-question-title">
+ <div class="wz-progress"><b id="wz-progress-label"></b><span id="wz-progress-segments" aria-hidden="true"></span></div>
+ <h2 id="wz-question-title" tabindex="-1">Jaką gminę zaznaczono?</h2>
+ <div class="wz-map-stage"><svg id="wz-map" role="img" aria-label="Rzeczywista mapa okolicy, wyróżniona gmina do rozpoznania" preserveAspectRatio="xMidYMid meet"></svg><svg id="wz-locator" role="img" aria-label="Położenie na tle Polski" preserveAspectRatio="xMidYMid meet"></svg><span class="wz-map-caption"><i></i> Szukana gmina · granice PRG</span></div>
+ <div id="wz-options" class="wz-options" role="group" aria-labelledby="wz-question-title"></div>
+ <p id="wz-feedback" class="wz-feedback" role="status" aria-live="polite"></p><button class="wz-primary" type="button" id="wz-next" hidden>Dalej</button>
+ </section>
+ <section class="wz-panel" id="wz-finish" hidden tabindex="-1" aria-labelledby="wz-score-title"><div class="wz-hero"><img src="kulka.svg" alt="" width="74" height="74"><span class="wz-eyebrow">Zestaw ukończony</span><h2 id="wz-score-title">Twój wynik</h2><b id="wz-score" class="wz-score"></b></div><p id="wz-compare" class="wz-compare"></p><ol id="wz-results" class="wz-results"></ol><p>Skopiuj wynik i wyślij znajomemu. Otrzyma dokładnie te same pytania.</p><div class="wz-actions"><button type="button" class="wz-primary" id="wz-share-result">Kopiuj link z wynikiem</button><a class="wz-secondary" href="wyzwanie-znajomego.html">Nowy zestaw</a><a class="wz-secondary zp-wroc" href="gry.html">Wróć do listy gier</a></div></section>
+ <div id="wz-copy" class="wz-panel wz-copy" hidden><label for="wz-copy-url">Link do udostępnienia</label><input id="wz-copy-url" readonly autocomplete="off"><span role="status" id="wz-copy-status"></span><button class="wz-secondary" id="wz-copy-close" type="button">Zamknij</button></div>
+</main></div>
+<script src="topojson-client.min.js?v=17"></script><script src="wyzwanie-znajomego-model.js?v=1"></script><script src="wyzwanie-znajomego.js?v=1"></script>
+</body></html>

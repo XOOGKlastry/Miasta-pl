@@ -19,6 +19,6 @@ window.Konto=(function(){
   }
   function zaloguj(metoda){if(metoda==="gosc")return Promise.resolve();location.href="logowanie.html";return Promise.resolve();}
   function wyloguj(){return window.Online?Online.logout():Promise.resolve();}
-  function usunDane(){try{localStorage.clear();}catch(e){}if(window.caches)caches.keys().then(k=>k.forEach(x=>caches.delete(x)));}
+  function usunDane(){try{localStorage.clear();}catch(e){}try{sessionStorage.removeItem("paszport-nowa");}catch(e){}if(window.caches)caches.keys().then(k=>k.forEach(x=>caches.delete(x)));}
   return {profil,ustaw,poziom,zaloguj,wyloguj,usunDane,AWATARY};
 })();

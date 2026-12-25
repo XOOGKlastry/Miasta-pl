@@ -61,11 +61,19 @@ window.ZPWaluty=(function(){
 window.ZPStart=(function(){
   const d=document,vv=window.visualViewport,korzen=d.documentElement;
   try{const m=localStorage.getItem("motyw");if(m&&m!=="plansza")korzen.classList.remove("plansza");}catch(e){}
-  let ile=1;korzen.classList.add("zp-start");
-  const odslon=()=>{if(--ile===0)korzen.classList.remove("zp-start");};
+  let ile=1,znak=null;korzen.classList.add("zp-start");
+  // Prawdziwy stan oczekiwania na dane, z opóźnieniem żeby nie migał przy szybkim ekranie.
+  // Niezależny od punktów i nagród; nie blokuje nagłówka ani menu.
+  function pokazCzekanie(){
+    if(ile<=0||znak||!d.body)return;
+    znak=d.createElement("div");znak.className="pa-start-status";znak.setAttribute("role","status");znak.setAttribute("aria-live","polite");
+    znak.innerHTML='<img src="kulka.svg" alt="" width="42" height="42"><span><b>Wczytuję ekran gry…</b><small>Za chwilę zaczynamy!</small></span>';
+    d.body.appendChild(znak);
+  }
+  const odslon=()=>{if(--ile===0){korzen.classList.remove("zp-start");znak?.remove();znak=null;}};
   function czekaj(){let raz=false;ile++;const g=()=>{if(raz)return;raz=true;odslon();};setTimeout(g,1500);return g;}
   // po wszystkich skryptach strony i ich reakcjach na DOMContentLoaded
-  d.addEventListener("DOMContentLoaded",()=>setTimeout(odslon,0));
+  d.addEventListener("DOMContentLoaded",()=>{setTimeout(pokazCzekanie,180);setTimeout(odslon,0);});
   function fit(){
     if(vv&&vv.scale>1.01)return;
     const h=Math.round(vv?vv.height:innerHeight)+"px";

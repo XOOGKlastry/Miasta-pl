@@ -77,11 +77,36 @@ window.Saga=(function(){
     return "wyzwanie.html?tryb=saga"+z;
   }
   function stan(sezon){try{return JSON.parse(localStorage.getItem(SEZONY[sezon===2?2:1].klucz)||"null")||{gw:{},wynik:{}};}catch(e){return {gw:{},wynik:{}};}}
+  // Pieczęć przysługuje dopiero po zaliczeniu wszystkich sześciu poziomów
+  // (w tym 2 gwiazdki w stolicy). To tylko metadane dotychczasowego postępu.
+  function postepKrainy(swiat,s,sezon){
+    sezon=sezon===2?2:1;
+    s=s||stan(sezon);
+    const p={zaliczone:0,gwiazdy:0,komplet:false};
+    if(!Number.isInteger(swiat)||swiat<0||swiat>=SWIATY.length)return p;
+    for(let i=0;i<NA_SWIAT;i++){
+      const n=swiat*NA_SWIAT+i,g=Number(s.gw?.[n]);
+      const gw=Number.isInteger(g)&&g>=0&&g<=3?g:0;
+      p.gwiazdy+=gw;if(gw>=poziom(n,sezon).progGwiazd)p.zaliczone++;
+    }
+    p.komplet=p.zaliczone===NA_SWIAT;return p;
+  }
   function zapisz(n,gwiazdki,wynik,sezon){
-    const s=stan(sezon);
+    const s=stan(sezon),swiat=Math.floor(n/NA_SWIAT),przed=postepKrainy(swiat,s,sezon).komplet;
     if(!(s.gw[n]>=gwiazdki))s.gw[n]=gwiazdki;
     if(!(s.wynik[n]>=wynik))s.wynik[n]=wynik;
-    s.ost=n;localStorage.setItem(SEZONY[sezon===2?2:1].klucz,JSON.stringify(s));return s;
+    let nowaPieczec=null;
+    // Nie przypisujemy dzisiejszej daty pieczęciom zdobytym przed aktualizacją.
+    if(!przed&&postepKrainy(swiat,s,sezon).komplet){
+      const data=new Date().toISOString();
+      if(!s.pieczecie||typeof s.pieczecie!=="object"||Array.isArray(s.pieczecie))s.pieczecie={};
+      // Ewentualna stara data bez kompletu poziomów nie jest dowodem zaliczenia.
+      s.pieczecie[swiat]=data;
+      nowaPieczec={swiat,sezon:sezon===2?2:1,data};
+    }
+    s.ost=n;localStorage.setItem(SEZONY[sezon===2?2:1].klucz,JSON.stringify(s));
+    if(nowaPieczec)try{sessionStorage.setItem("paszport-nowa",JSON.stringify(nowaPieczec));}catch(e){}
+    return s;
   }
   function gwiazdki(proc){return proc>=80?3:proc>=55?2:proc>=30?1:0;}
   // pierwsza plansza ukończona: stolica ostatniej krainy z wymaganymi gwiazdkami
@@ -120,7 +145,7 @@ window.Saga=(function(){
     const id=(sezon===2?"s2:":"")+n;
     const nagrody=[];
     const paczka=nazwa=>{const f=()=>Karty.nagrodaZa(nazwa).then(g=>{if(g&&window.ZP&&ZP.komunikat)ZP.komunikat("Paczka trafiła do albumu kart!",3200);}).catch(()=>{});
-      if(window.Karty)f();else{const sc=document.createElement("script");sc.src="karty.js?v=41";sc.onload=f;document.head.appendChild(sc);}};
+      if(window.Karty)f();else{const sc=document.createElement("script");sc.src="karty.js?v=42";sc.onload=f;document.head.appendChild(sc);}};
     if(gw===3){paczka("poziom:"+id);nagrody.push("paczka za 3 gwiazdki");}
     let wyd=null;
     if(wTygodniu(n)&&gw>0){
@@ -145,6 +170,6 @@ window.Saga=(function(){
     {id:"liczby",nazwa:"Liczby",gry:[["w",3],["v",2]]},
     {id:"woda",nazwa:"Rzeki",gry:[["r",3],["g",2]]}
   ];
-  return {SWIATY,NA_SWIAT,ILE,GRY,SEZONY,poziom,adres,stan,zapisz,gwiazdki,odblokowany,biezacy,sumaGwiazd,ukonczona,ukonczonych,sezon,ustawSezon,
+  return {SWIATY,NA_SWIAT,ILE,GRY,SEZONY,poziom,adres,stan,zapisz,postepKrainy,gwiazdki,odblokowany,biezacy,sumaGwiazd,ukonczona,ukonczonych,sezon,ustawSezon,
     tydzien,wydarzenieStan,wydarzenieSuma,wTygodniu,zakoncz,KOSTKA};
 })();

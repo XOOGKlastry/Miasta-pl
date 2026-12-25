@@ -8,7 +8,7 @@ window.KartyModel=(()=>{
   {k:'gestosc',n:'Gęstość zaludnienia',t:{miasto:'r',wies:'o'},miasto:1,wies:1},
   {k:'saldo_migracji',n:'Migracja',t:'r',miasto:1.5,wies:1.5},
   {k:'przyrost_naturalny',n:'Przyrost naturalny',t:'r',miasto:0,wies:1.5},
-  {k:'pit_na_mieszk',n:'Zarobki · PIT/os.',t:'r',miasto:2,wies:0},
+  {k:'pit_na_mieszk',n:'Dochód gminy z PIT/os.',t:'r',miasto:2,wies:0},
   {k:'bezrobocie_proc',n:'Bezrobocie',t:'o',miasto:2,wies:1},
   {k:'firmy_na_1000',n:'Firmy na 1000 os.',t:'r',miasto:1.5,wies:0},
   {k:'zadluzenie_na_mieszk',n:'Zadłużenie gminy',t:'o',miasto:1,wies:0},
@@ -51,7 +51,7 @@ window.KartyModel=(()=>{
  // Grupa remisowa, która wychodzi poza piątkę, odpada (rekord ma coś znaczyć).
  const OPIS={ludnosc:['najwięcej mieszkańców','najmniej mieszkańców'],powierzchnia:['największa powierzchnia','najmniejsza powierzchnia'],gestosc:['najgęściej zaludniona','najrzadziej zaludniona'],
   saldo_migracji:['największy napływ mieszkańców','największy odpływ mieszkańców'],przyrost_naturalny:['najwyższy przyrost naturalny','najniższy przyrost naturalny'],
-  pit_na_mieszk:['najwyższe zarobki (PIT/os.)','najniższe zarobki (PIT/os.)'],bezrobocie_proc:['najwyższe bezrobocie','najniższe bezrobocie'],
+  pit_na_mieszk:['najwyższy dochód gminy z PIT na mieszkańca','najniższy dochód gminy z PIT na mieszkańca'],bezrobocie_proc:['najwyższe bezrobocie','najniższe bezrobocie'],
   lesistosc_proc:['najbardziej zalesiona','najmniej zalesiona'],szkoly_na_1000:['najwięcej szkół na 1000 os.','najmniej szkół na 1000 os.'],
   firmy_na_1000:['najwięcej firm na 1000 os.','najmniej firm na 1000 os.'],zadluzenie_na_mieszk:['najbardziej zadłużona','najmniej zadłużona'],
   mieszkanie_m2_os:['najwięcej metrów mieszkania na osobę','najciaśniej w mieszkaniach'],obciazenie_demograficzne:['najstarsza demograficznie','najmłodsza demograficznie'],
@@ -719,6 +719,15 @@ window.Karty=(function(){
 .kk.karta-atlas-tyl .kk-rz{position:static;margin:auto 0 0;padding:1cqw 0 0;line-height:1;font-size:3.7cqw;flex-shrink:0}
 @media (prefers-reduced-motion:reduce){.kk.karta-atlas,.kk.karta-atlas::after,.kk.karta-atlas *,.kk.karta-atlas *::before,.kk.karta-atlas *::after{animation:none!important;transition:none!important}}
 
+/* Powierzchnia matowego papieru i cienki tłoczony rant. Wskaźniki pozostają czytelne. */
+.kk.karta-atlas::before{display:block!important;content:"";position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:inherit;background:repeating-linear-gradient(0deg,#4f45290a 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,#fff8 0 1px,transparent 1px 7px);opacity:.24;mix-blend-mode:multiply}
+.kk.karta-atlas>.kk-ramka{box-shadow:inset 0 0 0 .45cqw #fff9,0 0 0 .3cqw #59432427}
+.kk.karta-atlas.r-srebro>.kk-ramka{box-shadow:inset 0 0 0 .55cqw #eaf5fa,0 0 0 .35cqw #6b828d66}
+.kk.karta-atlas.r-zloto>.kk-ramka{box-shadow:inset 0 0 0 .55cqw #fff3c8,0 0 0 .35cqw #8a641c66}
+.kk.karta-atlas.r-diament>.kk-ramka{box-shadow:inset 0 0 0 .55cqw #edfaff,0 0 0 .35cqw #6f9ca97a}
+.kk.karta-atlas.r-legenda>.kk-ramka{box-shadow:inset 0 0 0 .55cqw #fff7da,0 0 0 .4cqw #73552199}
+.kk.karta-atlas .kk-st>span{box-shadow:inset 0 1px 0 #fff9}.kk.karta-atlas .kk-lewa{box-shadow:inset 0 0 0 1px #56492a22,0 1px 1px #fff8}
+.kk.karta-atlas.zablokowana::before{opacity:.06}.kk.karta-atlas.zablokowana>.kk-ramka{box-shadow:none}
 /* prezentacja nowej karty, jak po otwarciu paczki */
 .pk{position:fixed;inset:0;z-index:6000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Rubik,RubikZ,system-ui,sans-serif;color:#FFF6E0;animation:pkWej .35s both;
   background:radial-gradient(ellipse at 50% 38%,rgba(255,246,224,.16),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 3px,transparent 3px 9px),radial-gradient(ellipse at 50% 45%,#4E7A43,#2C4A26 75%)}
@@ -766,6 +775,23 @@ window.Karty=(function(){
 .kd-plecak{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:6100;width:52px;height:52px;border-radius:14px;background:#F5B82E;border:3px solid #3A2A14;box-shadow:0 4px 0 #3A2A14;display:grid;place-items:center}
 .kd-plecak.bum{animation:kdBum .35s}@keyframes kdBum{50%{transform:scale(1.3)}}
 @media (prefers-reduced-motion:reduce){.pk *,.pk,.pk-kula svg{animation:none!important}.pk-karta,.pk-dol{opacity:1!important}}
+
+/* Dialog ujawnienia: rzeczywista karta, bez opóźnionych przycisków i nachodzących nagłówków. */
+.pk{margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:calc(env(safe-area-inset-top,0px) + 74px) 12px calc(env(safe-area-inset-bottom,0px) + 18px);box-sizing:border-box;border:0;isolation:isolate;gap:12px}
+.pk:not([open]){display:none}.pk::backdrop{background:#284839}.pk .pk-head{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 10px) 12px auto;display:flex;align-items:center;gap:8px;justify-content:space-between;z-index:8}
+.pk .pk-head .pk-licznik,.pk .pk-head .pk-pomin{position:static;min-width:0;margin:0;line-height:1.2;letter-spacing:.5px;min-height:44px;display:grid;place-items:center;flex:none;box-sizing:border-box;white-space:normal}
+.pk .pk-head .pk-licznik{flex:1;background:#fff6e0;justify-content:start;padding:7px 10px}.pk .pk-head .pk-pomin{padding:7px 12px}
+.pk .pk-karta{width:min(82vw,300px)}.pk .pk-karta[hidden],.pk .pk-dol[hidden]{display:none!important}.pk.faza4,.pk.podsum{justify-content:safe center}
+.pk .pk-dol{flex:none;flex-wrap:wrap;justify-content:center;position:sticky;bottom:0;padding:4px 0 6px;background:linear-gradient(transparent,#2f4d3790);width:min(94vw,440px)}.pk .pk-dol button,.pk .pk-dol a{min-height:44px;flex:1;text-align:center;padding:0 8px}
+.pk.r-legenda{--pk1:#80532c;--pk2:#f6dfa0;background:radial-gradient(ellipse at 50% 30%,#8f723a,#3a3720 76%)}.pk.r-diament{background:radial-gradient(ellipse at 50% 30%,#668da6,#243d50 76%)}.pk.r-zloto{background:radial-gradient(ellipse at 50% 30%,#a4783a,#493b28 76%)}.pk.r-srebro{background:radial-gradient(ellipse at 50% 30%,#708887,#334c49 76%)}
+.pk.faza4 .pk-blysk{animation:pkDelikatny .55s both;background:radial-gradient(ellipse at 50% 34%,var(--pk2),transparent 60%)}@keyframes pkDelikatny{0%{opacity:.32}100%{opacity:0}}
+.pk.faza4 .pk-karta{animation:pkRozwin .58s cubic-bezier(.18,.84,.35,1) both}.pk.r-zloto.faza4 .pk-karta{animation:pkObrot .8s cubic-bezier(.18,.84,.35,1) both}.pk.r-diament.faza4 .pk-karta,.pk.r-legenda.faza4 .pk-karta{animation:pkObrot .95s cubic-bezier(.18,.84,.35,1) both}@keyframes pkRozwin{from{transform:translateY(24px) scale(.9);opacity:0}to{transform:none;opacity:1}}@keyframes pkObrot{from{transform:perspective(900px) rotateY(-95deg) translateY(22px) scale(.86);opacity:.2}to{transform:none;opacity:1}}
+.pk .pk-sum{max-height:none;overflow:visible;flex:none}.pk .pk-siatka>div{animation:pkRozwin .42s both}.pk .pk-kula svg,.pk .pk-kula img{animation:pkSkok .95s cubic-bezier(.3,0,.7,1) infinite alternate}.pk .pk-kula::after{animation:pkCien .95s infinite alternate}
+.pk :is(button,a):focus-visible{outline:3px solid #f7d676;outline-offset:3px}
+.pk .kd-plecak{display:none;pointer-events:none}.pk.pk-finish .kd-plecak{display:grid}
+@media(max-height:700px){.pk.faza4,.pk.podsum{justify-content:flex-start}.pk .pk-dol{background:#2f4d37e8;border-radius:12px}}
+@media(max-width:350px){.pk .pk-siatka{grid-template-columns:repeat(2,minmax(0,1fr))}.pk .pk-head .pk-licznik,.pk .pk-head .pk-pomin{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.pk *,.pk,.pk *::before,.pk *::after{animation:none!important;transition:none!important}.pk .pk-kula{display:none}}
 `;
     document.head.appendChild(s);
   }
@@ -825,58 +851,66 @@ window.Karty=(function(){
     styl();
     await zaladuj();
     try{await geometrie();}catch(e){}
-    let i=0;
-    const wiele=karty.length>1,kolorP=karty[0]._kolorPaczki;
-    const w=document.createElement("div");
-    const pl=document.createElement("a");pl.className="kd-plecak";pl.href="karty.html";pl.innerHTML=IKONA;pl.style.display="none";
-    document.body.appendChild(pl);
+    let i=0,zakonczona=false,ujawniona=false,podsumowana=false,timery=[];
+    const wiele=karty.length>1,kolorP=karty[0]._kolorPaczki,bezRuchu=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const w=document.createElement("dialog"),powrot=document.activeElement;
+    w.className="pk";w.setAttribute("aria-label","Odsłanianie zdobytych kart");
+    const zaplanuj=(fn,ms)=>{const t=setTimeout(()=>{if(!zakonczona)fn();},ms);timery.push(t);return t;};
+    const zatrzymaj=()=>{timery.forEach(clearTimeout);timery=[];};
+    const otworz=()=>{if(!w.isConnected){document.body.appendChild(w);w.showModal();}};
+    const usun=()=>{if(w.open)w.close();w.remove();if(powrot?.isConnected)powrot.focus();naKoniec&&naKoniec();};
     const zakoncz=()=>{
-      // karta odlatuje do kolekcji w prawym górnym rogu
-      const k=w.querySelector(".pk-karta,.pk-siatka");pl.style.display="";
-      if(k){const r=k.getBoundingClientRect(),c=pl.getBoundingClientRect();
-        k.animate([{transform:"none",opacity:1},{transform:"translate("+(c.left+26-r.left-r.width/2)+"px,"+(c.top+26-r.top-r.height/2)+"px) scale(.1) rotate(20deg)",opacity:.5}],{duration:650,easing:"cubic-bezier(.5,0,.75,0)",fill:"forwards"});}
-      w.animate([{opacity:1},{opacity:0}],{duration:600,delay:300,fill:"forwards"});
-      setTimeout(()=>{pl.classList.add("bum");},650);
-      setTimeout(()=>{w.remove();},950);setTimeout(()=>{pl.remove();naKoniec&&naKoniec();},2000);
+      if(zakonczona)return;zakonczona=true;zatrzymaj();
+      // Ostatni ruch jest wyłącznie ozdobą: własność kart już zapisana przez reguły gry.
+      if(bezRuchu||!w.animate){usun();return;}
+      w.querySelectorAll("button").forEach(b=>b.disabled=true);
+      const pl=document.createElement("span");pl.className="kd-plecak";pl.innerHTML=IKONA;pl.setAttribute("aria-hidden","true");w.appendChild(pl);w.classList.add("pk-finish");
+      const k=w.querySelector(".pk-karta,.pk-siatka");
+      if(k?.animate){const r=k.getBoundingClientRect(),c=pl.getBoundingClientRect();k.animate([{transform:"none",opacity:1},{transform:"translate("+(c.left+26-r.left-r.width/2)+"px,"+(c.top+26-r.top-r.height/2)+"px) scale(.1) rotate(12deg)",opacity:.34}],{duration:480,easing:"cubic-bezier(.5,0,.75,0)",fill:"forwards"});}
+      w.animate([{opacity:1},{opacity:0}],{duration:300,delay:480,fill:"forwards"});setTimeout(()=>pl.classList.add("bum"),480);setTimeout(usun,780);
     };
     // po kilku kartach z paczki: wszystkie naraz na stole
     const podsumowanie=()=>{
+      if(zakonczona||podsumowana)return;zatrzymaj();podsumowana=true;ujawniona=true;
       const naj=karty.reduce((a,g)=>KOLEJ.indexOf(g.rz)<KOLEJ.indexOf(a.rz)?g:a,karty[0]);
       const dupl=karty.filter(g=>g._duplikat).length;
       w.className="pk podsum r-"+naj.rz;
-      w.innerHTML='<div class="pk-sum"><h2>'+(kolorP?esc(NAZWA_PACZKI[kolorP]||"")+" paczka":"Nowe karty")+'<small>'+karty.length+' '+(karty.length<5?"KARTY":"KART")+(dupl?" · DUPLIKATY: +"+dupl*DUPLIKAT+" ŻETONÓW":"")+'</small></h2>'
-        +'<div class="pk-siatka">'+karty.map((g,n)=>'<div style="animation-delay:'+(n*.08).toFixed(2)+'s">'+karta(g,{tryb:"mini"})+'<span class="pk-znak'+(g._duplikat?' dup">JUŻ MASZ':'">NOWA')+'</span></div>').join("")+'</div></div>'
-        +'<div class="pk-dol"><button class="glowny" data-a="koniec">Do kolekcji</button><a href="karty.html">Zobacz album</a></div>';
-      w.querySelectorAll(".pk-siatka .kk").forEach(el=>holo(el));podepnijMapy(w);
-      w.querySelector("[data-a=koniec]").onclick=e=>{e.stopPropagation();zakoncz();};
+      w.innerHTML='<div class="pk-head"><span class="pk-licznik">CAŁA PACZKA · '+karty.length+' KART'+(karty.length<5?'Y':'')+'</span><button type="button" class="pk-pomin" aria-label="Zakończ odsłanianie kart">Gotowe ›</button></div><div class="pk-sum"><h2>'+(kolorP?esc(NAZWA_PACZKI[kolorP]||"")+" paczka":"Nowe karty")+'<small>'+karty.length+' '+(karty.length<5?"KARTY":"KART")+(dupl?" · DUPLIKATY: +"+dupl*DUPLIKAT+" ŻETONÓW":"")+'</small></h2>'
+        +'<div class="pk-siatka">'+karty.map((g,n)=>'<div style="animation-delay:'+(n*.06).toFixed(2)+'s">'+karta(g,{tryb:"mini"})+'<span class="pk-znak'+(g._duplikat?' dup">JUŻ MASZ':'">NOWA')+'</span></div>').join("")+'</div></div>'
+        +'<div class="pk-dol"><button type="button" class="glowny" data-a="koniec">Do kolekcji</button><a href="karty.html">Zobacz album</a></div>';
+      otworz();w.querySelectorAll(".pk-siatka .kk").forEach(el=>holo(el));podepnijMapy(w);
+      w.querySelector("[data-a=koniec]").onclick=zakoncz;w.querySelector(".pk-pomin").onclick=zakoncz;w.querySelector("[data-a=koniec]").focus();w.scrollTop=0;
     };
     const pokaz=()=>{
+      if(zakonczona)return;zatrzymaj();ujawniona=false;podsumowana=false;
       const g=karty[i],pelne=g.rz==="legenda"||g.rz==="diament"||g.rz==="zloto";
-      // w paczce z wieloma kartami pełne odsłanianie (województwo, typ, OVR) tylko dla rzadkich kart
       const szybko=wiele&&!pelne;
       w.className="pk r-"+g.rz;
       const wo=WOJ&&WOJ[g.woj]?WOJ[g.woj]:"";
-      let iskry="";for(let n=0;n<(pelne?40:18);n++)iskry+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;animation-duration:'+(3+Math.random()*4).toFixed(1)+'s;animation-delay:'+(-Math.random()*6).toFixed(1)+'s"></i>';
-      w.innerHTML='<div class="pk-iskry">'+iskry+'</div><div class="pk-kula">'+(window.PB?PB.svg("zwykla"):'<img src="kulka.svg" alt="">')+ '</div><div class="pk-blysk"></div>'
-        +'<span class="pk-licznik">'+(g._paczka?"Z PACZKI":"NOWA KARTA")+(wiele?" "+(i+1)+" / "+karty.length:"")+(g._duplikat?" · JUŻ MASZ +"+DUPLIKAT+" "+(window.ZPWaluty?.svg("token",true)||" żetony"):"")+(g._joker?" · +1 PODPOWIEDŹ 50/50":"")+'</span>'+'<button class="pk-pomin">'+(wiele?"Wszystkie ›":"Pomiń ›")+'</button>'
-        +'<div class="pk-krok k1"><small>WOJEWÓDZTWO</small>'+wo+'<b>'+esc(g.woj)+'</b></div>'
-        +'<div class="pk-krok k2"><small>'+(mnp(g)?"MIASTO NA PRAWACH POWIATU":esc(g.typ.toUpperCase()))+'</small><b>'+(mnp(g)?"MNP":TYP[g.typ]||"GM")+'</b><small style="letter-spacing:2px">'+esc(g.powiat)+'</small></div>'
-        +'<div class="pk-krok k3"><small>'+RZ[g.rz].toUpperCase()+' KARTA</small><span class="pk-ovr">'+(g.ovr||"?")+'</span></div>'
-        +'<div class="pk-karta">'+karta(g,{tryb:"pelna",bezSzczegolow:true})+'<div class="pk-rekordy">'+rekordyHTML(g,2)+'</div></div>'
-        +'<div class="pk-dol">'+(i+1<karty.length?'<button class="glowny" data-a="dalej">Następna karta</button>':wiele?'<button class="glowny" data-a="podsum">Cała paczka</button>':'<button class="glowny" data-a="koniec">Do kolekcji</button>')+'<a href="karty.html">Zobacz album</a></div>';
-      if(!w.isConnected)document.body.appendChild(w);
-      const kroki=szybko?[]:[[".k1",150],[".k2",1100],[".k3",2050]],t=[];
-      w.classList.remove("faza2","faza4","faza5");
-      setTimeout(()=>w.classList.add("faza2"),80);
-      kroki.forEach(([s,ms])=>t.push(setTimeout(()=>{w.querySelectorAll(".pk-krok").forEach(x=>x.classList.remove("widac"));w.querySelector(s).classList.add("widac");if(navigator.vibrate)try{navigator.vibrate(s===".k3"?[30,40,60]:15);}catch(e){}},ms)));
-      const odslon=()=>{t.forEach(clearTimeout);w.querySelectorAll(".pk-krok").forEach(x=>x.classList.remove("widac"));w.classList.add("faza4");
-        const el=w.querySelector(".pk-karta .kk");holo(el);podepnijMapy(w);
-        setTimeout(()=>w.classList.add("faza5"),szybko?350:700);
-        if(pelne&&window.ZP&&ZP.fanfary)setTimeout(ZP.fanfary,250);};
-      t.push(setTimeout(odslon,szybko||matchMedia("(prefers-reduced-motion: reduce)").matches?60:3100));
-      w.querySelector(".pk-pomin").onclick=e=>{e.stopPropagation();t.forEach(clearTimeout);if(wiele)podsumowanie();else if(!w.classList.contains("faza4"))odslon();else zakoncz();};
-      w.querySelectorAll(".pk-dol [data-a]").forEach(b=>b.onclick=e=>{e.stopPropagation();const a=b.dataset.a;if(a==="dalej"){i++;pokaz();}else if(a==="podsum")podsumowanie();else zakoncz();});
+      let iskry="";if(!bezRuchu)for(let n=0;n<(pelne?12:5);n++)iskry+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;animation-duration:'+(3+Math.random()*4).toFixed(1)+'s;animation-delay:'+(-Math.random()*6).toFixed(1)+'s"></i>';
+      w.innerHTML='<div class="pk-iskry" aria-hidden="true">'+iskry+'</div><div class="pk-kula" aria-hidden="true">'+(window.PB?PB.svg("zwykla"):'<img src="kulka.svg" alt="">')+ '</div><div class="pk-blysk" aria-hidden="true"></div>'
+        +'<div class="pk-head"><span class="pk-licznik">'+(g._paczka?"Z PACZKI":"NOWA KARTA")+(wiele?" "+(i+1)+" / "+karty.length:"")+(g._duplikat?" · JUŻ MASZ +"+DUPLIKAT+" ŻETONY":"")+(g._joker?" · +1 PODPOWIEDŹ 50/50":"")+'</span><button type="button" class="pk-pomin">'+(wiele?"Pokaż wszystkie ›":"Pomiń animację ›")+'</button></div>'
+        +'<div class="pk-krok k1" aria-hidden="true"><small>WOJEWÓDZTWO</small>'+wo+'<b>'+esc(g.woj)+'</b></div>'
+        +'<div class="pk-krok k2" aria-hidden="true"><small>'+(mnp(g)?"MIASTO NA PRAWACH POWIATU":esc(g.typ.toUpperCase()))+'</small><b>'+(mnp(g)?"MNP":TYP[g.typ]||"GM")+'</b><small style="letter-spacing:2px">'+esc(g.powiat)+'</small></div>'
+        +'<div class="pk-krok k3" aria-hidden="true"><small>'+RZ[g.rz].toUpperCase()+' KARTA</small><span class="pk-ovr">'+(g.ovr||"?")+'</span></div>'
+        +'<div class="pk-karta" hidden inert>'+karta(g,{tryb:"pelna",bezSzczegolow:true})+'<div class="pk-rekordy">'+rekordyHTML(g,2)+'</div></div>'
+        +'<div class="pk-dol" hidden>'+(i+1<karty.length?'<button type="button" class="glowny" data-a="dalej">Następna karta</button>':wiele?'<button type="button" class="glowny" data-a="podsum">Cała paczka</button>':'<button type="button" class="glowny" data-a="koniec">Do kolekcji</button>')+'<a href="karty.html">Zobacz album</a></div>';
+      otworz();w.scrollTop=0;w.querySelector(".pk-pomin").focus();
+      const kroki=bezRuchu||szybko?[]:[[".k1",120],[".k2",1000],[".k3",1880]];
+      kroki.forEach(([sel,ms])=>zaplanuj(()=>{w.querySelectorAll(".pk-krok").forEach(x=>x.classList.remove("widac"));w.querySelector(sel).classList.add("widac");},ms));
+      const odslon=(pominieto=false)=>{
+        if(ujawniona||zakonczona)return;ujawniona=true;zatrzymaj();w.querySelectorAll(".pk-krok").forEach(x=>x.classList.remove("widac"));w.classList.add("faza4","faza5");
+        const pole=w.querySelector(".pk-karta");pole.hidden=false;pole.inert=false;w.querySelector(".pk-dol").hidden=false;
+        holo(pole.querySelector(".kk"));podepnijMapy(w);
+        if(!wiele){w.querySelector(".pk-pomin").textContent="Gotowe ›";}
+        if(pelne&&!bezRuchu&&!pominieto&&window.ZP&&ZP.fanfary)zaplanuj(ZP.fanfary,250);
+        w.querySelector(".pk-dol [data-a]").focus({preventScroll:true});
+      };
+      w.querySelector(".pk-pomin").onclick=()=>{if(wiele)podsumowanie();else if(!ujawniona)odslon(true);else zakoncz();};
+      w.querySelectorAll(".pk-dol [data-a]").forEach(b=>b.onclick=()=>{if(!ujawniona||zakonczona)return;const a=b.dataset.a;if(a==="dalej"){i++;pokaz();}else if(a==="podsum")podsumowanie();else zakoncz();});
+      if(bezRuchu)odslon(true);else zaplanuj(odslon,szybko?180:2800);
     };
+    w.addEventListener("cancel",e=>{e.preventDefault();if(zakonczona)return;if(podsumowana||(!wiele&&ujawniona))zakoncz();else if(wiele)podsumowanie();else w.querySelector(".pk-pomin").click();});
     // kontury województw do pierwszego kroku prezentacji
     if(!WOJ){try{const gj=await fetch("woj-lekkie.json?v=1").then(r=>r.json());WOJ={};
       gj.features.forEach(f=>{const ps=f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates;let b=[1e9,1e9,-1e9,-1e9];ps.forEach(p=>p[0].forEach(([x,y])=>{b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);}));

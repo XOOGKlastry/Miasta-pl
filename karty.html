@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
-<script src="start.js?v=2"></script>
-<script src="postep.js?v=2"></script>
+<script src="start.js?v=3"></script>
+<script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Album kart · Polski Atlas: The Game</title>
@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=6" />
+<link rel="stylesheet" href="plansza.css?v=7" />
 <style>
 /* album w stylu planszy: zielone sukno, kremowe pola, brązowe obrysy, żółte akcenty */
 .tresc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 12px 28px;display:flex;flex-direction:column;gap:12px}
@@ -133,8 +133,28 @@ details[open]>summary .strz{transform:rotate(90deg)}
 .kk-podglad>p{flex:none;font-size:11px!important;margin:0}
 .kk-podglad>p:empty{display:none}
 @media (prefers-reduced-motion:reduce){.kk-strona{transition:none}}
+
+/* Fizyczne opakowanie: zgrzew i odrywany pasek, bez migającego białego błysku. */
+.otwieranie{margin:0;padding:24px;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;border:0;color:#fffdf0;background:radial-gradient(ellipse at 50% 42%,#688e5d,#294c38 74%);overflow:auto;isolation:isolate;gap:14px}
+.otwieranie:not([open]){display:none}.otwieranie::backdrop{background:#294c38}
+.otwieranie .pak-naglowek{position:absolute;inset:calc(env(safe-area-inset-top,0px) + 12px) 16px auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;box-shadow:none;padding:0;margin:0;font:800 12px Rubik,RubikZ,sans-serif;letter-spacing:1.6px;color:#fffdf0}
+.otwieranie .pak-anuluj,.otwieranie .pak-skip{border:2px solid #3a2a14;border-radius:12px;box-shadow:0 3px 0 #3a2a14;min-height:44px;padding:8px 14px;background:#fff6e0;color:#3a2a14;font:800 14px Rubik,RubikZ,sans-serif;cursor:pointer}
+.otwieranie .pak-skip[hidden],.otwieranie .pak-anuluj[hidden]{display:none}.otwieranie .pak-anuluj:disabled{opacity:.5}
+.otwieranie .paczka{width:min(190px,52vw);height:min(250px,68vw);padding:0;isolation:isolate;overflow:visible;border:3px solid #644f37;border-radius:9px;box-shadow:inset 0 0 0 2px #fff3,0 13px 22px #1a2e3277;color:#fff6e0;background:linear-gradient(145deg,#5d8851,#315b40)}
+.otwieranie .paczka::before{inset:4px 6px;border:1px solid #fff4;border-radius:5px;animation:none;background:repeating-linear-gradient(45deg,transparent 0 6px,#fff1 6px 7px,transparent 7px 10px)}
+.otwieranie .paczka::after{top:auto;bottom:0;height:16px;border:0;border-top:1px solid #241e1850;border-radius:0 0 6px 6px;background:repeating-linear-gradient(90deg,#fff3 0 2px,transparent 2px 6px)}
+.otwieranie .pak-nadruk{display:grid;place-items:center;align-content:center;gap:8px;position:absolute;inset:24px 12px;background:#fff6e0eb;border:2px solid #58452d;border-radius:8px;color:#443221;box-shadow:inset 0 0 0 3px #b4a98b66}
+.otwieranie .paczka img{width:min(84px,24vw);height:auto;margin:0}.otwieranie .pak-nadruk small{font:800 10px/1 Rubik,RubikZ,sans-serif;color:inherit;letter-spacing:1.7px}.otwieranie .pak-nadruk b{font:800 12px Rubik,RubikZ,sans-serif;letter-spacing:1px}
+.otwieranie .pak-zgrzew{position:absolute;top:-3px;left:-3px;right:-3px;height:24px;border:3px solid #644f37;border-bottom:1px dashed #634b30;border-radius:8px 8px 0 0;background:repeating-linear-gradient(90deg,#fff4 0 2px,transparent 2px 6px),linear-gradient(100deg,#eee1bc,#cfb17a);transform-origin:10% 100%;z-index:3;box-shadow:0 2px 0 #2c231a44}
+.otwieranie .pak-listki{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 0,#fff5c3,transparent 75%);z-index:2;border-radius:8px}
+.otwieranie .paczka.trzes{animation:pakPotrzasnij .45s ease-in-out infinite}.otwieranie .paczka.peka{animation:pakOtwarty .75s ease-out both}.otwieranie .paczka.peka .pak-zgrzew{animation:pakOderwij .68s cubic-bezier(.15,.55,.3,1) both}.otwieranie .paczka.peka .pak-listki{animation:pakSwiatlo .75s ease-out both}
+.otwieranie .paczka.pak-legenda,.otwieranie .paczka.pak-diament{--pak-efekt:#fff4b1}.otwieranie .paczka.pak-diament{--pak-efekt:#d8f8ff}.otwieranie .paczka.peka .pak-listki{background:radial-gradient(circle at 50% 0,var(--pak-efekt,#fff8df),transparent 75%)}
+@keyframes pakPotrzasnij{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-4px)}}@keyframes pakOtwarty{30%{transform:scale(1.05) translateY(3px)}100%{transform:translateY(12px) scale(.93);opacity:.28}}@keyframes pakOderwij{0%{transform:none}65%{transform:translate(24px,-38px) rotate(24deg);opacity:1}100%{transform:translate(70px,-94px) rotate(39deg);opacity:0}}@keyframes pakSwiatlo{0%{opacity:0}40%{opacity:.8}100%{opacity:0}}
+.otwieranie .pak-opis{text-align:center;line-height:1.35}.otwieranie :is(button):focus-visible{outline:3px solid #f7d676;outline-offset:4px}
+@media (max-height:430px){.otwieranie{justify-content:safe start;padding-top:68px}.otwieranie .paczka{width:125px;height:145px}.otwieranie .pak-nadruk{inset:18px 8px}.otwieranie .paczka img{width:45px}}
+@media(prefers-reduced-motion:reduce){.otwieranie,.otwieranie *,.otwieranie *::before,.otwieranie *::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="naglowek.css?v=5"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 <link rel="stylesheet" href="kolekcja.css?v=1">
 </head>
@@ -153,9 +173,9 @@ details[open]>summary .strz{transform:rotate(90deg)}
     <div id="sekcje" style="display:flex;flex-direction:column;gap:12px"></div>
   </main>
 </div>
-<script src="wspolne.js?v=43"></script>
+<script src="wspolne.js?v=44"></script>
 <script src="polandball.js?v=9"></script>
-<script src="karty.js?v=41"></script>
+<script src="karty.js?v=42"></script>
 <script src="kolekcja.js?v=1"></script>
 <script>
 const {$}=ZP;
@@ -235,22 +255,31 @@ function rysujPaczki(){
     +(n?'<button class="klocek" id="otworz">Otwórz paczkę</button>':'')+'</div>';
   if(n)$("otworz").onclick=otworzPaczke;
 }
-// otwieranie paczki: potrząśnij, pęka, a potem pełna prezentacja karty
+// Opakowanie prezentuje wyłącznie rezultat istniejącej transakcji Karty.otworzPaczke().
 function otworzPaczke(){
-  const o=document.createElement("div");o.className="otwieranie";
-  o.innerHTML='<p>Stuknij paczkę!</p><div class="paczka gotowa">'+KULA_P+'</div><small>od 2 do 7 kart</small>';
-  document.body.appendChild(o);
-  const pk=o.querySelector(".paczka");let raz=false;
+  if(document.querySelector(".otwieranie[open],.pk[open]"))return;
+  const o=document.createElement("dialog"),powrot=document.activeElement;
+  o.className="otwieranie";o.setAttribute("aria-labelledby","pak-tytul");
+  o.innerHTML='<header class="pak-naglowek"><span>TWÓJ ALBUM</span><button type="button" class="pak-anuluj">Anuluj</button></header><p id="pak-tytul" aria-live="polite">Otwórz paczkę</p><button type="button" class="paczka gotowa" aria-label="Otwórz jedną paczkę"><span class="pak-nadruk"><small>POLSKI ATLAS</small>'+KULA_P+'<b>KARTY GMIN</b></span><i class="pak-zgrzew" aria-hidden="true"></i><i class="pak-listki" aria-hidden="true"></i></button><small class="pak-opis">Od 2 do 7 kart · stuknij opakowanie</small><button type="button" class="pak-skip" hidden>Pomiń animację ›</button>';
+  document.body.appendChild(o);o.showModal();
+  const pk=o.querySelector(".paczka"),cancel=o.querySelector(".pak-anuluj"),skip=o.querySelector(".pak-skip"),tytul=o.querySelector("#pak-tytul"),opis=o.querySelector(".pak-opis");
+  const bezRuchu=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let stan="gotowa",timer=0,l=null;
+  const zamknij=()=>{clearTimeout(timer);if(o.open)o.close();o.remove();if(powrot?.isConnected)powrot.focus();};
+  const odsłon=()=>{if(stan!=="rozerwanie")return;stan="koniec";zamknij();if(l?.length)Karty.prezentacja(l,()=>rysuj());else rysuj();};
+  cancel.onclick=()=>{if(stan==="gotowa")zamknij();};
+  o.addEventListener("cancel",e=>{e.preventDefault();if(stan==="gotowa")zamknij();else if(stan==="rozerwanie")odsłon();});
+  skip.onclick=odsłon;
   pk.onclick=async()=>{
-    if(raz)return;raz=true;pk.classList.remove("gotowa");pk.classList.add("trzes");o.querySelector("p").textContent="Otwieranie…";
-    if(navigator.vibrate)try{navigator.vibrate([20,30,20,30,60]);}catch(e){}
-    let l;try{l=await Karty.otworzPaczke();}catch(e){o.remove();ZP.komunikat("Nie udało się otworzyć paczki");return;}
-    if(l&&l.length){const kol=l[0]._kolorPaczki;pk.classList.add("pak-"+kol);o.querySelector("p").textContent=Karty.NAZWA_PACZKI[kol]+" paczka!";o.querySelector("small").textContent=l.length+" kart"+(l.length<5?"y":"")+" w środku";}
-    // lepsza paczka trzęsie się dłużej
-    const czas=l&&l.length?600+l.length*120:900;
-    setTimeout(()=>{pk.classList.remove("trzes");pk.classList.add("peka");},czas);
-    setTimeout(()=>{o.remove();if(l&&l.length)Karty.prezentacja(l,()=>rysuj());else rysuj();},czas+500);
+    if(stan!=="gotowa")return;stan="transakcja";pk.disabled=true;cancel.disabled=true;pk.classList.remove("gotowa");pk.classList.add("trzes");tytul.textContent="Otwieranie…";opis.textContent="Sprawdzam zawartość paczki";
+    if(!bezRuchu&&navigator.vibrate)try{navigator.vibrate([20,30,20]);}catch(e){}
+    try{l=await Karty.otworzPaczke();}catch(e){zamknij();ZP.komunikat("Nie udało się otworzyć paczki");return;}
+    if(!l?.length){zamknij();rysuj();return;}
+    const kol=l[0]._kolorPaczki;pk.classList.add("pak-"+kol);tytul.textContent=Karty.NAZWA_PACZKI[kol]+" paczka!";opis.textContent=l.length+" kart"+(l.length<5?"y":"")+" w środku";
+    stan="rozerwanie";cancel.hidden=true;skip.hidden=false;skip.focus();pk.classList.remove("trzes");pk.classList.add("peka");
+    if(bezRuchu)odsłon();else timer=setTimeout(odsłon,kol==="legenda"||kol==="diament"?1200:850);
   };
+  pk.focus();
 }
 function podglad(g,otwarta,st){
   const pp=st.postep[g.k]?st.postep[g.k].size:0;

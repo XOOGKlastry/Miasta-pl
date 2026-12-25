@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"/>
+<script src="telemetria.js?v=3"></script><script src="start.js?v=3"></script><script src="postep.js?v=3"></script><script src="przejscie.js?v=5"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Paszport odkrywcy · Polski Atlas: The Game</title>
+<meta name="description" content="16 pieczęci województw, które zdobywasz na planszy przygód Polskiego Atlasu."/>
+<meta name="theme-color" content="#FFF6E0"/>
+<link rel="icon" href="icon.svg?v=15" type="image/svg+xml"/><link rel="manifest" href="manifest.webmanifest"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plansza.css?v=7"><link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="plansza-zywa.css?v=1"><link rel="stylesheet" href="paszport.css?v=1">
+</head>
+<body class="ekran-paszport">
+<div class="wrap">
+ <header class="gora"><a href="./" id="paszport-wroc" class="klocek jasny" style="min-height:42px;padding:0 12px" aria-label="Wróć">‹</a><h1>Paszport odkrywcy<small>Pieczęcie województw</small></h1><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></header>
+ <main class="tresc">
+  <section class="paszport-okladka"><h2>Polska w 16 pieczęciach</h2><p>Ukończ 6 poziomów danej krainy, w tym stolicę regionu z co najmniej 2 gwiazdkami. Otrzymasz pieczęć z prawdziwym herbem województwa.</p></section>
+  <div class="paszport-sezony" role="group" aria-label="Wybierz paszport planszy"><button data-paszport-sezon="1" type="button" aria-pressed="true">Odkrywca</button><button data-paszport-sezon="2" type="button" aria-pressed="false">Szlak Mistrzów</button></div>
+  <div id="paszport-regiony"><p class="paszport-stopka">Wczytuję postęp planszy…</p></div>
+  <footer class="paszport-stopka"><p id="paszport-zrodlo-stan">Herby: Wikimedia Commons, domena publiczna.</p><button id="paszport-ponow" type="button" hidden>Wczytaj herby ponownie</button><p>W przypadku pieczęci zdobytych przed wprowadzeniem paszportu data może być nieznana. Pieczęcie mają charakter kolekcjonerski i nie zmieniają nagród gry.</p></footer>
+  <a class="klocek" href="./">Wróć na planszę</a>
+ </main>
+</div>
+<script src="saga.js?v=15"></script><script src="plansza-zywa.js?v=1"></script><script src="paszport.js?v=1"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});</script>
+</body>
+</html>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
-<script src="start.js?v=2"></script>
-<script src="postep.js?v=2"></script>
+<script src="start.js?v=3"></script>
+<script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Profil · Polski Atlas: The Game</title>
@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=6" />
+<link rel="stylesheet" href="plansza.css?v=7" />
 <link rel="stylesheet" href="plansza-formularze.css?v=2" />
 <style>
 /* Profil przewija własny naturalnej wysokości układ, a nie zwijane dzieci flex. */
@@ -138,8 +138,9 @@
 @media(max-width:350px){.ekran-profil .tresc{padding:10px 9px 22px}.ekran-profil .gracz{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:11px}.gracz .awatar{width:58px;height:58px;font-size:32px}.awatary{grid-template-columns:repeat(4,minmax(0,1fr))}.prof-stat b{font-size:15px}.prof-stat-list .prof-stat{grid-template-columns:25px minmax(0,1fr);column-gap:5px;padding-inline:4px}.prof-stat-list{padding-inline:4px}.prof-stat-list .ik{width:25px;height:25px}.prof-stat-list .prof-ico{width:18px;height:18px}.prof-stat-list b{font-size:14px}.prof-stat-label,.prof-stat-list .prof-stat-label{font-size:10px}.zetony{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 6px}.zetony .prof-pack,.prof-pack svg{width:40px}.zetony .klocek{padding:0 8px}}
 @media(prefers-reduced-motion:reduce){.prof-stat,.prof-guide *{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="naglowek.css?v=5"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="gablota.css?v=1">
 </head>
 <body class="ekran-profil z-menu">
 <div class="wrap">
@@ -156,6 +157,26 @@
       <div class="prof-guide"><button type="button" class="prof-ball" id="profBall" aria-label="Przywitaj maskotkę i zobacz jej minę">🇵🇱</button><p><b id="profPowitanie">Twoja przygoda z Polską</b><span id="profRada">Każda odpowiedź to kolejny krok!</span></p></div>
     </section>
 
+
+    <section class="gab-panel" aria-labelledby="gab-title">
+      <div class="gab-heading"><div><span class="gab-eyebrow">Twoja wizytówka</span><h2 id="gab-title">Gablota kart</h2></div><b class="gab-count" id="gab-count">…</b></div>
+      <p class="gab-desc">Pokaż do pięciu swoich ulubionych, naprawdę zdobytych kart. Wybór jest zapisany na tym urządzeniu.</p>
+      <div id="gab-cards" class="gab-cards"></div><p id="gab-empty" class="gab-empty">Wczytuję Twoje karty…</p>
+      <div class="gab-picker" id="gab-picker" hidden><label for="gab-szukaj">Znajdź kartę w swoim albumie</label><input id="gab-szukaj" type="search" maxlength="80" placeholder="Nazwa gminy lub województwa" autocomplete="off"><label for="gab-select">Wybierz kartę</label><select id="gab-select"></select><small class="gab-note" id="gab-picker-note"></small><button type="button" class="gab-act primary" id="gab-add" disabled>Dodaj do gabloty</button></div>
+      <p class="gab-status" id="gab-status" role="status" aria-live="polite"></p>
+      <div class="gab-shortcuts"><a class="gab-act" href="karty.html">Twój album ›</a><a class="gab-act" href="paszport.html">Paszport odkrywcy ›</a></div>
+    </section>
+    <section class="gab-panel" aria-labelledby="gab-atlas-title">
+      <div class="gab-heading"><div><span class="gab-eyebrow">Twoja podróż</span><h2 id="gab-atlas-title">Mapa postępu</h2></div></div>
+      <p class="gab-desc">Województwa nabierają kolorów wraz z ukończeniem poziomów. Nie oznacza to przejęcia terytorium w Podboju.</p>
+      <label for="gab-season">Plansza</label><select id="gab-season"><option value="1">Odkrywca</option></select>
+      <svg class="gab-map" id="gab-map" role="group" aria-label="Mapa województw według postępu planszy i zapisanych pomyłek" viewBox="0 0 500 340"></svg>
+      <div class="gab-map-legend"><span><i></i> Nie rozpoczęto</span><span><i class="started"></i> Rozpoczęto</span><span><i class="complete"></i> Ukończono</span><span><i class="weak"></i> Miejsca do powtórki</span></div>
+      <p id="gab-reg-status" class="gab-note" role="status">Wczytuję mapę…</p><div class="gab-regions"><label for="gab-region">Województwo</label><select id="gab-region"><option value="">Cała Polska</option></select><div id="gab-region-detail" class="gab-region-detail"></div></div>
+      <div id="gab-badges" class="gab-badges" aria-label="Twoje osiągnięcia"></div>
+      <h2>Do przećwiczenia</h2><p id="gab-weak-info" class="gab-note" role="status">Sprawdzam rzeczywiste zapisane pomyłki…</p><div class="gab-weak" id="gab-weak"></div>
+      <div class="gab-shortcuts"><a class="gab-act" href="statystyki.html">Mapa nauki ›</a><a class="gab-act primary" href="wyzwanie-znajomego.html">Zaproś znajomego ›</a></div><small class="gab-note">Granice z PRG · postęp i pomyłki z zapisów gry</small>
+    </section>
 
     <section class="prof-results" aria-labelledby="profWyniki"><div class="prof-title"><div class="naglowek" id="profWyniki">Twoje wyniki</div><a href="statystyki.html"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chart"/></svg>Statystyki</a></div><div class="kafle" id="kafle"></div></section>
 
@@ -229,8 +250,9 @@
 </div>
 <script src="instaluj.js?v=2"></script>
 <script src="online-config.js"></script><script src="online.js?v=12"></script><script src="konto.js"></script>
-<script src="polandball.js?v=9"></script><script src="wspolne.js?v=43"></script>
+<script src="polandball.js?v=9"></script><script src="wspolne.js?v=44"></script>
 <script src="naglowek.js?v=7"></script>
+<script src="topojson-client.min.js?v=17"></script><script src="saga.js?v=15"></script><script src="gablota-model.js?v=1"></script><script src="gablota.js?v=1"></script>
 <script>
 const {$,fmt}=ZP;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -335,7 +357,7 @@ function kafle(){
   const rysuj=([i,b,l,t],j)=>'<div class="prof-stat" data-kind="'+t+'" style="--stat-index:'+j+'"><span class="ik">'+profIkona(i)+'</span><b '+(b===null?'id="ileKart"':typeof b==="number"?'data-prof-licznik="'+b+'"':'')+'>'+ (b===null?"…":typeof b==="number"?fmt(b):esc(b))+'</b><span class="prof-stat-label">'+l+'</span></div>';
   $("kafle").innerHTML='<div class="pole prof-stat-grid" role="group" aria-label="Postęp zdobywania Polski">'+k.slice(0,3).map(rysuj).join("")+'</div><div class="pole prof-stat-list" role="group" aria-label="Rekordy i wyniki gier">'+k.slice(3).map((w,j)=>rysuj(w,j+3)).join("")+'</div>';
   $("kafle").querySelectorAll("[data-prof-licznik]").forEach(el=>profLicznik(el,+el.dataset.profLicznik));
-  ZP.modulKart().then(K=>K.zaladuj().then(()=>{if(K.migracja)K.migracja();const m=K.zdobyte().mam,n=m.size!=null?m.size:m.length,e=$("ileKart");if(e)profLicznik(e,n||0);profOvr(K);const liczba=K.liczbaPaczek?.();if(liczba>0)$("profPaczkaRada").textContent="Paczki do otwarcia w albumie: "+fmt(liczba)+". "+$("profPaczkaRada").textContent;})).catch(()=>{const e=$("ileKart");if(e)e.textContent="–";const w=$("profOvrWagi");if(w)w.innerHTML="<li>Nie udało się wczytać aktualnych wag. Sprawdź połączenie lub obliczenia bezpośrednio na karcie.</li>";});
+  ZP.modulKart().then(K=>K.zaladuj().then(()=>{if(K.migracja)K.migracja();const m=K.zdobyte().mam,n=m.size!=null?m.size:m.length,e=$("ileKart");if(e)profLicznik(e,n||0);window.Gablota?.cards(K,m);profOvr(K);const liczba=K.liczbaPaczek?.();if(liczba>0)$("profPaczkaRada").textContent="Paczki do otwarcia w albumie: "+fmt(liczba)+". "+$("profPaczkaRada").textContent;})).catch(()=>{const e=$("ileKart");if(e)e.textContent="–";window.Gablota?.cardsUnavailable();const w=$("profOvrWagi");if(w)w.innerHTML="<li>Nie udało się wczytać aktualnych wag. Sprawdź połączenie lub obliczenia bezpośrednio na karcie.</li>";});
 }
 
 // Podbój: krótki stan imperium (tylko dla graczy z rankingu)

@@ -1,0 +1,38 @@
+/* Akcenty animacji celowo małe, przy istniejących ilustracjach, pod polami gry. */
+.pz-zywa{position:absolute;inset:0;pointer-events:none;overflow:hidden;isolation:isolate;opacity:.9}
+.pz-ruch{position:absolute;display:block;transform:translate(-50%,-50%);pointer-events:none;animation-delay:var(--pz-delay,0s)!important}
+/* animacja nie rozpoczyna się przy wczytaniu ani poza rzeczywistym viewportem mapy */
+.malowany:not(.widac) .pz-zywa *,.malowany[data-tlo] .pz-zywa *,body.pz-board-hidden .pz-zywa *{animation-play-state:paused!important;visibility:hidden}
+.pz-latarnia{width:3.2%;aspect-ratio:1;border-radius:50%;background:#fffad4;box-shadow:0 0 8px 1px #fff3c260;animation:pz-lampa 6s ease-in-out infinite}
+/* Wąski snop światła od rzeczywistej latarni, kierowany nad otwartą taflą wody,
+   z krótkim wahnięciem kąta. Bez świecenia po przyciskach na ścieżce. */
+.pz-latarnia .pz-swiatlo{position:absolute;left:50%;top:50%;width:clamp(34px,16vw,100px);height:18px;transform-origin:0 50%;clip-path:polygon(0 44%,100% 0,100% 100%,0 56%);background:linear-gradient(90deg,rgba(255,247,205,.78),transparent);animation:pz-swiatlo 6s ease-in-out infinite;animation-delay:var(--pz-delay,0s)}
+@keyframes pz-lampa{0%,30%,100%{opacity:.08;box-shadow:0 0 4px 1px #fff3c235}47%{opacity:.85;box-shadow:0 0 15px 3px #fff3c290}62%{opacity:.14}}
+@keyframes pz-swiatlo{0%,100%{transform:translateY(-50%) rotate(194deg)}50%{transform:translateY(-50%) rotate(158deg)}}
+.pz-woda{width:11%;height:2.5%;display:grid;align-content:center;gap:4px}
+.pz-woda span{width:65%;height:1.6px;border-radius:100%;margin-left:auto;background:linear-gradient(90deg,transparent,#fffdeb,transparent);animation:pz-glint 5s ease-in-out infinite;animation-delay:var(--pz-delay,0s)}
+.pz-woda span:nth-child(2){width:85%;margin-left:15%;animation-delay:calc(var(--pz-delay,0s) - 1s)}.pz-woda span:nth-child(3){width:55%;animation-delay:calc(var(--pz-delay,0s) - 2s)}
+@keyframes pz-glint{0%,100%{opacity:.05;transform:translateX(-6%) scaleX(.7)}50%{opacity:.52;transform:translateX(10%) scaleX(1)}}
+.pz-mota{width:14%;height:6%}.pz-mota span{position:absolute;width:3px;height:3px;background:#ffe4a0;border-radius:50%;opacity:0;box-shadow:0 0 3px #f4e3b2cc;animation:pz-mote 8s linear infinite;animation-delay:var(--pz-delay,0s)}
+.pz-mota span:nth-child(2){left:30%;top:50%;animation-delay:calc(var(--pz-delay,0s) - 2.8s)}.pz-mota span:nth-child(3){left:50%;top:25%;animation-delay:calc(var(--pz-delay,0s) - 4.2s)}
+@keyframes pz-mote{0%,100%{transform:translate(-8px,8px);opacity:0}20%,70%{opacity:.62}87%{opacity:0;transform:translate(20px,-33px)}}
+.pz-dym{width:6%;height:4%;transform:translate(-50%,-95%)}.pz-dym span{position:absolute;bottom:0;left:40%;width:27%;aspect-ratio:1;background:#e6e5d8;border-radius:50%;opacity:0;filter:blur(2px);animation:pz-smoke 5.2s ease-out infinite;animation-delay:var(--pz-delay,0s)}
+.pz-dym span:nth-child(2){animation-delay:calc(var(--pz-delay,0s) - 1.8s)}.pz-dym span:nth-child(3){animation-delay:calc(var(--pz-delay,0s) - 3.5s)}
+@keyframes pz-smoke{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.24}100%{opacity:0;transform:translate(15px,-26px) scale(2.5)}}
+.pz-zagiel{width:4.7%;animation:pz-sail 14s ease-in-out infinite}.pz-zagiel svg,.pz-mewa svg{display:block;width:100%;height:auto}.pz-mewa{width:6%;animation:pz-bird 8s ease-in-out infinite}.pz-mewa svg{animation:pz-wings 1.7s ease-in-out infinite}
+@keyframes pz-sail{0%,100%{transform:translate(-120%,-50%) rotate(-2deg)}50%{transform:translate(120%,-64%) rotate(2deg)}}
+@keyframes pz-bird{0%,100%{transform:translate(-30%,-30%);opacity:.2}47%{transform:translate(260%,-85%);opacity:.8}}
+@keyframes pz-wings{50%{transform:scaleY(.75)}}
+.pz-board-ico{display:inline-block;width:1.18em;height:1.18em;vertical-align:-.22em;flex:none;pointer-events:none}
+.ekran-plansza .wezel .kolo .pz-board-ico{width:30px;height:30px}.ekran-plansza .wezel.boss .kolo .pz-board-ico{width:34px;height:34px}
+.ekran-plansza .wezel.zamkniety .pz-board-ico{opacity:.74;filter:grayscale(.85)}
+.ekran-plansza .gwiazdki .pz-board-ico{width:13px;height:13px}.ekran-plansza .rek .pz-board-ico{width:25px;height:25px}
+.ekran-plansza .baner .ile,.ekran-plansza .baner .gw{display:flex;align-items:center;gap:3px;white-space:nowrap;margin-left:auto}
+.ekran-plansza .baner.pa-kraina-zdobyta{border-color:#3e7952;box-shadow:0 3px 0 #315b3c}.ekran-plansza .baner.pa-kraina-zdobyta .ile,.ekran-plansza .baner.pa-kraina-zdobyta .gw{color:#286E43}
+.ekran-plansza .plansza-pasek .wyd{flex:1;margin-left:0}.ekran-plansza .plansza-pasek .pz-paszport-link{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#fff9e9;min-height:34px;border:2px solid var(--braz);border-radius:11px;padding:3px 5px;font:800 11px/1 Rubik,RubikZ,sans-serif;box-shadow:0 3px 0 var(--braz)}
+.ekran-plansza .pz-paszport-link .pz-board-ico{width:21px;height:21px}.ekran-plansza .pz-paszport-link .pz-paszport-nazwa{display:none}
+@media(min-width:650px){.ekran-plansza .pz-paszport-link .pz-paszport-nazwa{display:inline}}
+@media(max-width:350px){.ekran-plansza .plansza-pasek{gap:4px;padding-left:6px;padding-right:6px}.ekran-plansza .plansza-pasek button{padding:0 6px;font-size:10px}.ekran-plansza .pz-paszport-link{gap:2px!important;padding:3px!important}}
+.ekran-plansza :is(.wezel,.pz-paszport-link,.plansza-pasek button,.pa-map-dock a,.pa-map-dock button):focus-visible{outline:3px solid #fff9eb;outline-offset:3px;box-shadow:0 0 0 6px #286E43}
+@media(prefers-reduced-motion:no-preference){.ekran-plansza .pz-paszport-link,.ekran-plansza .plansza-pasek button{transition:transform .13s ease-out,box-shadow .13s ease-out}.ekran-plansza .pz-paszport-link:active,.ekran-plansza .plansza-pasek button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--braz)}}
+@media(prefers-reduced-motion:reduce){.pz-zywa{display:none!important}.ekran-plansza .pionek,.ekran-plansza .pz-paszport-link{transition:none!important}.ekran-plansza .wezel.teraz .kolo{animation:none!important}}

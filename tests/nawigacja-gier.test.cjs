@@ -30,7 +30,7 @@ test("Migawka katalogu dopuszcza tylko znany filtr i kafelek",()=>{
  assert.deepEqual(K.readView('{"mode":"favorite","query":"parki","key":"konturowka.html"}'),{mode:"favorite",query:"parki",key:"konturowka.html"});
  assert.deepEqual(K.readView('{"mode":"evil","query":13,"key":"https://evil.invalid"}'),{mode:"all",query:"",key:""});
  assert.equal(K.readView(JSON.stringify({query:"x".repeat(220)})).query.length,200);
- for(const p of N.ALL)assert.match(fs.readFileSync(p+".html","utf8"),/defer src="nawigacja-gier\.js\?v=1"/,p);
+ for(const p of N.ALL)assert.match(fs.readFileSync(p+".html","utf8"),/defer src="nawigacja-gier\.js\?v=2"/,p);
 });
 test("Rzeczywisty SW offline serwuje prawdziwy dokument z instalacji, zachowując adres trybu",async()=>{
  const events={},cached=new Map(),scope=app;let lastFetch=null,online=false;

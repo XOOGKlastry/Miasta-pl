@@ -251,7 +251,7 @@ function ksztaltZPodkladem(svg,feature,bb,W){
 }
 
 /* ---- poświata po odpowiedzi, fanfary i wiwaty po świetnym wyniku ---- */
-let poswiataT=null,poswiataOk=true,sesja={ok:0,wszystkie:0};
+let poswiataT=null,poswiataOk=true,sesja={ok:0,wszystkie:0,bledy:new Map()};
 function poswiata(ok){
   poswiataOk=poswiataOk&&ok;
   clearTimeout(poswiataT);
@@ -268,7 +268,7 @@ function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)
 document.addEventListener("pointerdown",()=>audio(),{once:true});
 function fanfary(){
   // konfetti
-  const c=document.createElement("canvas");c.id="zp-konfetti";document.body.appendChild(c);
+  const c=document.createElement("canvas");c.id="zp-konfetti";c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3100";(document.querySelector("dialog.pk[open]")||document.body).appendChild(c);
   const dpr=Math.min(2,window.devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;
   const g=c.getContext("2d");g.scale(dpr,dpr);
   const kol=["#F2C14E","#FFD86B","#5DCAA5","#E8F1EE","#DC1E35","#7FD8C6"];
@@ -276,7 +276,7 @@ function fanfary(){
     r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,k:kol[Math.floor(Math.random()*kol.length)]}));
   const t0=performance.now();
   (function klatka(t){
-    const dt=t-t0;g.clearRect(0,0,innerWidth,innerHeight);
+    if(!c.isConnected)return;const dt=t-t0;g.clearRect(0,0,innerWidth,innerHeight);
     cz.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
       g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=Math.max(0,1-dt/3200);g.fillStyle=p.k;g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore();});
     if(dt<3200)requestAnimationFrame(klatka);else c.remove();
@@ -320,20 +320,81 @@ function powrotGry(el){
   const a=document.createElement("a");a.className="zp-wroc";a.href="gry.html";a.textContent="Wróć do wyboru gry";
   const m=el.querySelector(".zp-domapy");if(m)m.before(a);else el.appendChild(a);
 }
+// Podsumowanie prezentacyjne: tylko zapisane odpowiedzi tej rundy, bez naliczania nagród.
+function zapamietajPomylke(runda,kind,id){
+  if(!((kind==="gmina"&&/^\d{6}[123]$/.test(id))||(kind==="powiat"&&/^\d{4}$/.test(id))))return;
+  const k=kind+":"+id,r=runda.bledy.get(k);runda.bledy.set(k,{kind,id:String(id),ile:(r?.ile||0)+1});
+}
+function powtorkaRundyLink(kind,id){return "powtorka.html?rodzaj="+kind+"&kod="+encodeURIComponent(id);}
+let RUND_TOPO=null;
+function topoDoRundy(){
+  if(window.topojson)return Promise.resolve();
+  if(!RUND_TOPO){RUND_TOPO=new Promise((ok,nie)=>{const sc=document.createElement("script");sc.src="topojson-client.min.js?v=17";sc.onload=ok;sc.onerror=()=>{sc.remove();nie(new Error("Brak granic"));};document.head.appendChild(sc);}).catch(e=>{RUND_TOPO=null;throw e;});}
+  return RUND_TOPO;
+}
+async function mapaPomylekRundy(runda){
+  const bledy=[...runda.bledy.values()];
+  const woj=await loadWoj();await topoDoRundy();
+  const p=bledy.some(b=>b.kind==="powiat")?await loadPowiaty():[],g=bledy.some(b=>b.kind==="gmina")?await loadGminy():[];
+  const jednostki=new Map([...p.map(u=>["powiat:"+u.k,u]),...g.map(u=>["gmina:"+u.k,u])]);
+  const trafione=bledy.map(b=>({...b,u:jednostki.get(b.kind+":"+b.id)})).filter(b=>b.u?.f?.geometry);
+  return {woj:woj.map(w=>w.f),trafione,nieznane:bledy.length-trafione.length};
+}
+function pokazPodsumowanieRundy(el,runda){
+  if(!el||runda.wszystkie<1)return;
+  el.querySelector(".zp-runda")?.remove();
+  const panel=document.createElement("section"),proc=Math.round(runda.ok/runda.wszystkie*100),ideal=runda.ok===runda.wszystkie;
+  panel.className="zp-runda";panel.setAttribute("aria-label","Podsumowanie zapisanych odpowiedzi");
+  const plik="<img src=\"kulka.svg\" alt=\"\" width=\"46\" height=\"46\">";
+  const m=window.PB?.svg?PB.svg(ideal?"delight":proc>=50?"proud":"thinking"):plik;
+  panel.innerHTML='<div class="zr-powitanie"><div class="zr-kulka" aria-hidden="true">'+m+'</div><div class="zr-tekst"><b>'+(ideal?"Komplet trafień!":proc>=70?"Świetna runda!":"Każda runda to krok naprzód")+'</b><small>Zapisane odpowiedzi: '+runda.ok+' poprawnych z '+runda.wszystkie+'</small></div><strong>'+proc+'%</strong></div><div class="zr-pasek" role="meter" aria-label="Udział poprawnych zapisanych odpowiedzi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+proc+'"><i style="width:'+proc+'%"></i></div>';
+  if(runda.bledy.size){
+    const d=document.createElement("details"),tytul=document.createElement("summary"),obszar=document.createElement("div");
+    d.className="zr-bledy";tytul.textContent="Mapa pomyłek z tej rundy · "+runda.bledy.size;obszar.className="zr-mapa";d.append(tytul,obszar);panel.append(d);
+    let laduje=false,gotowe=false;
+    d.addEventListener("toggle",async()=>{if(!d.open||laduje||gotowe)return;laduje=true;obszar.textContent="Wczytuję granice PRG…";try{
+      const {woj,trafione,nieznane}=await mapaPomylekRundy(runda);if(!panel.isConnected)return;
+      if(!trafione.length){obszar.textContent="Brak dopasowania zapisanych kodów do aktualnych granic.";gotowe=true;return;}
+      const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),P=projection(woj,360,7);
+      svg.setAttribute("viewBox","0 0 360 "+P.H.toFixed(1));svg.setAttribute("role","img");svg.setAttribute("aria-label","Mapa Polski z wyróżnionymi gminami i powiatami, w których zapisano pomyłki");
+      for(const f of woj){const path=document.createElementNS(ns,"path");path.setAttribute("class","zr-woj");path.setAttribute("d",P.path(f.geometry,.3));svg.append(path);}
+      // Wszystkie pierścienie i rzeczywiste kształty; zaznaczenia nie są wymyślonymi punktami.
+      for(const b of trafione){const path=document.createElementNS(ns,"path"),title=document.createElementNS(ns,"title");path.setAttribute("class","zr-pomylka");path.setAttribute("d",P.path(b.u.f.geometry,0));title.textContent=b.u.full||b.u.label||b.u.n;path.append(title);svg.append(path);}
+      const opis=document.createElement("small");opis.textContent="Czerwone kontury – pomyłki · granice PRG"+(nieznane?" · brak dopasowania: "+nieznane:"");
+      const lista=document.createElement("ul");for(const b of trafione){const li=document.createElement("li"),a=document.createElement("a");a.href=powtorkaRundyLink(b.kind,b.id);a.textContent=(b.u.full||b.u.label||b.u.n)+" · "+b.ile+" "+(b.ile===1?"pomyłka":b.ile<5?"pomyłki":"pomyłek")+" · 5 pytań ›";li.append(a);lista.append(li);}
+      obszar.replaceChildren(svg,opis,lista);gotowe=true;
+    }catch(e){if(panel.isConnected)obszar.textContent="Mapy nie wczytano. Zamknij i otwórz ponownie lub przejdź do statystyk.";}finally{laduje=false;}});
+  }
+  if(!ideal){const a=document.createElement("a");a.className="zr-statystyki";a.href="statystyki.html";a.textContent="Wszystkie pomyłki i powtórki ›";panel.append(a);}
+  // Najpierw właściwy wynik gry, potem krótki wgląd w naukę, dalej niezmienione akcje i wyniki.
+  const ref=el.querySelector(".btnrow,.rows,.zp-wroc,.zp-domapy");if(ref&&ref.parentNode===el)ref.before(panel);else el.append(panel);
+}
+// Gry z własnym wynikiem podają wyłącznie swój już obliczony rezultat; żadnych zapisów ani nagród.
+function pokazMigawkeWyniku(el,{ok,wszystkie,etykieta="Poprawne odpowiedzi",tytul="Koniec rundy"}={}){
+  if(!el||!Number.isSafeInteger(ok)||ok<0)return;
+  const pelny=Number.isSafeInteger(wszystkie)&&wszystkie>=ok&&wszystkie>0;
+  const proc=pelny?Math.round(ok/wszystkie*100):null;
+  el.querySelector(".zp-migawka")?.remove();const panel=document.createElement("section");panel.className="zp-migawka";panel.setAttribute("aria-label","Wynik rundy");
+  const mina=proc!==null?(proc>=90?"delight":proc>=50?"proud":"thinking"):(ok>0?"proud":"thinking");
+  panel.innerHTML='<div class="zm-kulka" aria-hidden="true">'+(window.PB?.svg?PB.svg(mina):'<img src="kulka.svg" alt="">')+'</div><div class="zm-opis"><b></b><small></small></div><strong class="zm-liczba"></strong>'+(pelny?'<div class="zm-pasek" role="meter" aria-label="Udział trafień" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+proc+'"><i style="width:'+proc+'%"></i></div>':'');
+  panel.querySelector(".zm-opis b").textContent=tytul;panel.querySelector(".zm-opis small").textContent=etykieta;panel.querySelector(".zm-liczba").textContent=String(ok)+(pelny?" / "+wszystkie:"");
+  const ref=el.querySelector("button,.klocek,.zp-domapy");if(ref?.parentNode===el)ref.before(panel);else el.append(panel);
+}
 function obserwujKoniec(){
-  const sprawdz=()=>{
-    const s=sesja;sesja={ok:0,wszystkie:0};
+  const sprawdz=el=>{
+    const s=sesja;sesja={ok:0,wszystkie:0,bledy:new Map()};
     if(POJ){setTimeout(koniecRundyPoj,500);return;} // pojedynek: kolej drugiego gracza albo wspólny wynik; karty dopiero po „Koniec”
     if(s.wszystkie>=3&&s.ok/s.wszystkie>=0.8)setTimeout(fanfary,250);
     // PolandBall podsumowuje rundę (nie komentuje pojedynczych odpowiedzi)
     if(window.PB&&s.wszystkie>=1){const q=s.ok/s.wszystkie;
       setTimeout(()=>PB.reakcja(q>=.5,q>=.9?"Świetna runda! "+s.ok+"/"+s.wszystkie:q>=.6?"Dobra robota! "+s.ok+"/"+s.wszystkie:q>=.4?"Nieźle! "+s.ok+"/"+s.wszystkie:"Następnym razem będzie lepiej!",3200,q>=.9?"delight":q>=.6?"proud":q>=.4?"thinking":"smutek"),900);}
+    pokazPodsumowanieRundy(el,s);
     kartyPoGrze();
   };
   ["summary","done","wynik","koniec"].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     let byl=el.classList.contains("hidden");
-    new MutationObserver(()=>{const teraz=el.classList.contains("hidden");if(byl&&!teraz){if(!el.querySelector(".zp-domapy"))linkMapy(el);powrotGry(el);sprawdz();}byl=teraz;}).observe(el,{attributes:true,attributeFilter:["class"]});
+    new MutationObserver(()=>{const teraz=el.classList.contains("hidden");if(byl&&!teraz){if(!el.querySelector(".zp-domapy"))linkMapy(el);powrotGry(el);sprawdz(el);}byl=teraz;}).observe(el,{attributes:true,attributeFilter:["class"]});
   });
 }
 // przycisk kolekcji kart w prawym górnym rogu każdej gry (z liczbą nowych kart)
@@ -356,7 +417,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=41";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=42";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
@@ -980,7 +1041,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 // maskotka PolandBall: ładowana na każdej stronie z grą, reaguje na odpowiedzi
 (function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=9";document.head.appendChild(s);})();
 function zapisz(kind,id,ok,cicho){
-  if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;seriaOdp(ok);pb("odpowiedz",ok,seria());}
+  if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;else zapamietajPomylke(sesja,kind,id);seriaOdp(ok);pb("odpowiedz",ok,seria());}
   if(ok&&kind!=="wymienianie"&&GMINNE.indexOf(kind)<0)punktyMonet(kind);
   const s=nauka(),k=kind+":"+id,r=s[k]||{ok:0,no:0};
   if(ok){r.ok++;if(GMINNE.includes(kind))lotNagrody(kind==="kontur"?"▣":"◈",1);}else r.no++;
@@ -1057,7 +1118,7 @@ async function loadGminy(){
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
   let a=h>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-window.ZP={$,pasekPelny,poPrzerwie,linkMapy,powrotGry,modulKart,ocenaGdzie,etykietyMiast,nagrodaDnia,IKONA_5050,jokery,dodajJoker,jokerCel,seria,zeton,kartyPoGrze,podkladWektorowy,centra,doCentrum,ustawObszar,encyklopedia,dopiszEncykl,poprawki,popRzeki,popHerby,zoomSvg,komunikat,mapaGdzie,fokus,kreatorGry,wObszarze,obszarNazwa,get OBSZAR(){return OBSZAR;},ksztaltZPodkladem,poswiata,fanfary,WOJ_KOD,loadPowiaty,loadGminy,pasek,odliczanie,poleWpisu,pasuje,lapacz,ZAKRESY,zakresy,zakresStan,wZakresie,zapisz,waga,opanowane,statystyki,losujNauka,wojSasiedzi,nauka,seeded,dayKey,FALLBACK,norm,shuffle,pick,fetchT,fmt,km,loadWoj,wojOf,loadCities,projection,fitViewport,registerSW,inRing};
+window.ZP={$,pokazMigawkeWyniku,pasekPelny,poPrzerwie,linkMapy,powrotGry,modulKart,ocenaGdzie,etykietyMiast,nagrodaDnia,IKONA_5050,jokery,dodajJoker,jokerCel,seria,zeton,kartyPoGrze,podkladWektorowy,centra,doCentrum,ustawObszar,encyklopedia,dopiszEncykl,poprawki,popRzeki,popHerby,zoomSvg,komunikat,mapaGdzie,fokus,kreatorGry,wObszarze,obszarNazwa,get OBSZAR(){return OBSZAR;},ksztaltZPodkladem,poswiata,fanfary,WOJ_KOD,loadPowiaty,loadGminy,pasek,odliczanie,poleWpisu,pasuje,lapacz,ZAKRESY,zakresy,zakresStan,wZakresie,zapisz,waga,opanowane,statystyki,losujNauka,wojSasiedzi,nauka,seeded,dayKey,FALLBACK,norm,shuffle,pick,fetchT,fmt,km,loadWoj,wojOf,loadCities,projection,fitViewport,registerSW,inRing};
 })();
 
 // Konfiguracja i kontrola kont po załadowaniu strony.

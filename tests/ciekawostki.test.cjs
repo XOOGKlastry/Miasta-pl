@@ -21,7 +21,7 @@ test('Każdy ekran gry ma układ na komputer, zapis postępu i wpis w pamięci o
     const s=fs.readFileSync(f+'.html','utf8');
     assert.match(s,/komputer\.css\?v=/,f);assert.match(s,/postep\.js\?v=/,f);assert.match(s,/<body[^>]*class="ekran-/,f);
   }
-  for(const p of ['postep.js?v=2','komputer.css?v=3','naglowek.css?v=5','start.js?v=2','fakty-karty.json','online.js?v=12'])assert.ok(sw.includes('./'+p),p);
+  for(const p of ['postep.js?v=3','komputer.css?v=3','naglowek.css?v=6','start.js?v=3','fakty-karty.json','online.js?v=12'])assert.ok(sw.includes('./'+p),p);
   const css=fs.readFileSync('komputer.css','utf8');
   assert.equal(css.slice(0,css.indexOf('@media')).includes('.wrap{'),false,'telefon bez zmian');
 });

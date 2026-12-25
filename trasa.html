@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
-<script src="start.js?v=2"></script>
-<script defer src="nawigacja-gier.js?v=1"></script>
-<script src="postep.js?v=2"></script>
+<script src="start.js?v=3"></script>
+<script defer src="nawigacja-gier.js?v=2"></script>
+<script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Trasa dnia · Polski Atlas: The Game</title>
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=6" />
+<link rel="stylesheet" href="plansza.css?v=7" />
 <link rel="stylesheet" href="plansza-formularze.css?v=2" />
 <style>
 .tresc>*{flex:none}
@@ -73,7 +73,7 @@
 .tr-legenda{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;font-weight:900;color:var(--braz-2);padding:4px 2px 0}
 .tr-legenda i{display:inline-block;width:11px;height:11px;border-radius:3px;border:2px solid var(--braz);vertical-align:-1px;margin-right:3px}
 </style>
-<link rel="stylesheet" href="naglowek.css?v=5"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 </head>
 <body class="ekran-trasa">
@@ -101,7 +101,7 @@
   </main>
 </div>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=43"></script>
+<script src="wspolne.js?v=44"></script>
 <script src="trasa-logika.js?v=2"></script>
 <script src="polandball.js?v=9"></script>
 <script>
@@ -226,6 +226,8 @@ function koniec(swiezy){
     +'<a class="klocek jasny" href="'+(TRENING?"gry.html":"codzienne.html")+'">'+(TRENING?"Wróć do wyboru gry":"Codzienne zagadki")+'</a></div>';
   ZP.linkMapy($("koniec").firstElementChild);
   $("koniec").hidden=false;
+  const probyWlasne=S.proby.filter(k=>PO.has(k)&&!(S.podp||[]).includes(k));
+  ZP.pokazMigawkeWyniku?.($("koniec").firstElementChild,{ok:probyWlasne.filter(k=>T.ocena(Z,k)==="tak").length,wszystkie:probyWlasne.length,etykieta:"Trafienia na najkrótszej trasie · bez podpowiedzi",tytul:"Twoje próby"});
   if($("udostepnij"))$("udostepnij").onclick=async()=>{try{if(navigator.share)await navigator.share({text:tekst});else{await navigator.clipboard.writeText(tekst);ZP.komunikat("Wynik skopiowany");}}catch(e){}};
   if(swiezy&&!TRENING){
     let st={};try{st=JSON.parse(localStorage.getItem("trasa-stat")||"{}");}catch(e){}
