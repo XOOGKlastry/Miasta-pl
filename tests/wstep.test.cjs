@@ -53,7 +53,7 @@ test('wagi przewodnika są odwzorowaniem aktualnego modelu OVR i pokrycia edycji
  assert.match(czytaj('karty.js'),/DANE.meta.szkoly_status/);
  assert.doesNotMatch(czytaj('karty.js'),/Szkoły publiczne: oczekiwanie/);
 });
-test('rzeczywisty handler wstępu: demonstracja zdobywania kart i zmiana grupy OVR, bez pokazu ulepszeń',async()=>{
+test('rzeczywisty handler wstępu: animowane otwieranie paczki i zmiana grupy OVR, bez pokazu ulepszeń',async()=>{
  let reduce=true,timerId=0;const timers=new Map(),nodes=new Map(),clicks={},calls=[],ctx={window:{},matchMedia:()=>({matches:reduce}),setTimeout,clearTimeout,document:{}};
  function n(sel){if(!nodes.has(sel)){const st=new Set();nodes.set(sel,{innerHTML:'',textContent:'',attrs:{},classList:{add(x){st.add(x)},contains(x){return st.has(x)},toggle(x,on){if(on===undefined)on=!st.has(x);on?st.add(x):st.delete(x);return on}},setAttribute(k,v){this.attrs[k]=v},focus(){},scrollTop:0});}return nodes.get(sel);}
  const demoButtons=['kontur','fragment','paczka'].map(s=>Object.assign(n('demo:'+s),{dataset:{demoKarty:s}}));
@@ -68,8 +68,8 @@ test('rzeczywisty handler wstępu: demonstracja zdobywania kart i zmiana grupy O
  vm.runInContext(czytaj('wstep.js'),ctx);
  ctx.window.Wstep.pokaz({od:4});assert.match(n('.ws-karta').innerHTML,/Karty gmin/);
  function click(sel,el={}){clicks.click({target:{closest:s=>s===sel?el:null}})}
- reduce=false;click('[data-demo-karty]',demoButtons[0]);assert.match(n('.ws-demo-opis').textContent,/od razu pełna karta/);assert.equal(demoButtons[0].attrs['aria-pressed'],'true');assert.equal(calls.at(-1),'proud');const run=ms=>{const [key,x]=[...timers].find(([,x])=>x.ms===ms);timers.delete(key);x.f()};run(850);assert.equal(calls.at(-1),'delight');run(1600);assert.equal(calls.at(-1),'blink');run(130);assert.equal(calls.at(-1),'delight');run(2100);assert.equal(calls.at(-1),'look-left');run(620);assert.equal(calls.at(-1),'delight');
- click('[data-demo-karty]',demoButtons[2]);assert.match(n('.ws-demo-opis').textContent,/25 żetonów/);assert.equal(calls.at(-1),'delight');
+ assert.match(n('.ws-karta').innerHTML,/zt-pack-stage/);assert.match(n('.ws-karta').innerHTML,/zt-seal/);assert.doesNotMatch(n('.ws-karta').innerHTML,/data-demo-karty/);
+ reduce=false;
  click('.ws-dalej');assert.match(n('.ws-karta').innerHTML,/Co znaczy OVR/);assert.match(n('.ws-wagi').innerHTML,/Dochód gminy z PIT\/os\./);
  click('[data-grupa-ovr]',groupButtons[1]);assert.match(n('.ws-wagi').innerHTML,/Lesistość/);assert.doesNotMatch(n('.ws-wagi').innerHTML,/Dochód gminy z PIT\/os\./);
  assert.doesNotMatch(n('.ws-karta').innerHTML,/data-demo-ulepsz|ws-upgrade|pełne ulepszenie|hologram/);
@@ -83,7 +83,7 @@ test('rzeczywisty handler wstępu: demonstracja zdobywania kart i zmiana grupy O
  click('.ws-wstecz');assert.match(n('.ws-karta').innerHTML,/Karty gmin/);assert.equal(n('.ws-step-count').textContent,'Etap 5 / 7');
  reduce=true;click('.ws-kula');assert.equal(timers.size,0);
  click('.ws-pom');assert.equal(timers.size,0);
- ctx.window.Wstep.start();assert.match(root.innerHTML,/OVR pokazuje ocenę gminy w grze/);assert.match(root.innerHTML,/PRÓBA TRENINGOWA/);assert.doesNotMatch(root.innerHTML,/ws-upgrade|data-demo-ulepsz|pełne ulepszenie|hologram/);
+ ctx.window.Wstep.start();assert.match(root.innerHTML,/OVR pokazuje ocenę gminy w grze/);assert.match(root.innerHTML,/ANIMOWANY POKAZ/);assert.doesNotMatch(root.innerHTML,/ws-upgrade|data-demo-ulepsz|pełne ulepszenie|hologram/);
 });
 
 test('Przewodnik ma naturalne mrugnięcie, dostępne wskazówki i więcej ruchów, bez animacji przy ograniczeniu ruchu',()=>{
