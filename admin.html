@@ -60,6 +60,7 @@
 /* zgłoszenia i ruch */
 .rp-karta{border:1px solid var(--line-2);border-radius:14px;background:var(--ink-2);padding:10px 12px;margin-bottom:8px;overflow-wrap:anywhere}
 .rp-karta h4{margin:0 0 4px;font-size:15px}
+.rp-karta a,.rp-tab a{color:var(--gold,#f2c14e)}
 .rp-karta small{display:block;color:var(--dim);font-size:12px;line-height:1.35}
 .rp-karta .rp-akcje{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .rp-karta .rp-akcje button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line-2);background:var(--ink);font-size:13px;font-weight:700}
@@ -748,17 +749,28 @@ const Raport=(()=>{
   async function wczytaj(dni){DANE=await rpc("admin_raport",{p_klucz:klucz(),p_dni:dni});DNI=dni;return DANE;}
   const kiedy=t=>new Date(t).toLocaleString("pl-PL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
   const GRY={dzien:"Wyzwanie dnia",turniej:"Własna gra",saga:"Plansza",walka:"Walka",podboj:"Podbój",mini:"Minigra",kostka:"Kostka"};
+  // atlas (polskiatlas.pl): błędy i oceny opowieści przychodzą tą samą drogą co pytania z gry; adres kroku składamy sami, a e-mail sprawdzamy
+  const ATLAS="https://xoogklastry.github.io/plots/";
+  const krok=(id,nr)=>ATLAS+"?opowiesc="+encodeURIComponent(id)+(nr?"&krok="+(+nr||1):"");
+  const akcje=x=>'<div class="rp-akcje">'+(x.status==="nowe"?'<button data-st="poprawione" data-id="'+x.id+'">✓ Poprawione</button><button data-st="odrzucone" data-id="'+x.id+'">✗ Odrzuć</button>':'<button data-st="nowe" data-id="'+x.id+'">↺ Przywróć</button>')+'</div>';
+  function kartaAtlasu(x){
+    const k=x.kontekst||{},em=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(k.email||"")?k.email:"";
+    return '<div class="rp-karta'+(x.status!=="nowe"?" zrobione":"")+'"><h4>'+esc(x.powod||"Zgłoszenie")+(x.status!=="nowe"?" · "+esc(x.status):"")+'</h4><small><b>'+esc(x.pytanie)+'</b></small>'+(x.uwagi?'<small>„'+esc(x.uwagi)+'”</small>':"")
+      +'<small>'+kiedy(x.kiedy)+(k.ekran?' · ekran '+esc(k.ekran):"")+(k.opowiesc?' · <a href="'+esc(krok(k.opowiesc,k.krok))+'" target="_blank" rel="noopener">Otwórz ten krok</a>':"")+(em?' · <a href="mailto:'+esc(em)+'?subject='+encodeURIComponent("Polski Atlas: "+(x.pytanie||""))+'">'+esc(em)+'</a>':"")+'</small>'+akcje(x)+'</div>';
+  }
   function rysujZgl(){
     const box=$("rzLista");if(!DANE){box.innerHTML="";return;}
     const f=$("rzFiltr").value,z=DANE.zgloszenia.filter(x=>f==="wszystkie"||x.status==="nowe");
     const nowe=DANE.zgloszenia.filter(x=>x.status==="nowe").length;
     document.querySelector('[data-z="zgloszenia"]').innerHTML="Zgłoszenia"+(nowe?'<span class="n">'+nowe+'</span>':"");
-    let h='<h3 class="rp-h">Błędy w pytaniach ('+z.length+')</h3>';
-    h+=z.length?z.map(x=>'<div class="rp-karta'+(x.status!=="nowe"?" zrobione":"")+'"><h4>'+esc(x.powod||"Zgłoszenie")+(x.status!=="nowe"?" · "+esc(x.status):"")+'</h4>'
+    const at=z.filter(x=>x.gra==="polskiatlas"),zg=z.filter(x=>x.gra!=="polskiatlas");
+    let h='<h3 class="rp-h">Opowieści w Polskim Atlasie ('+at.length+')</h3>'+(at.length?at.map(kartaAtlasu).join(""):'<p class="status">Brak zgłoszeń z atlasu.</p>');
+    h+='<h3 class="rp-h">Błędy w pytaniach ('+zg.length+')</h3>';
+    h+=zg.length?zg.map(x=>'<div class="rp-karta'+(x.status!=="nowe"?" zrobione":"")+'"><h4>'+esc(x.powod||"Zgłoszenie")+(x.status!=="nowe"?" · "+esc(x.status):"")+'</h4>'
       +'<small><b>'+esc(x.pytanie)+'</b></small><small>Odpowiedź w grze: '+esc(x.poprawna)+'</small>'+(x.uwagi?'<small>Uwagi: „'+esc(x.uwagi)+'”</small>':"")
       +'<small>'+esc(GRY[x.gra]||x.gra)+' · typ '+esc(x.typ)+' · '+kiedy(x.kiedy)+(x.nick?' · '+esc(x.nick):"")+'</small>'
       +(x.kontekst?'<pre>'+esc(JSON.stringify(x.kontekst))+'</pre>':"")
-      +'<div class="rp-akcje">'+(x.status==="nowe"?'<button data-st="poprawione" data-id="'+x.id+'">✓ Poprawione</button><button data-st="odrzucone" data-id="'+x.id+'">✗ Odrzuć</button>':'<button data-st="nowe" data-id="'+x.id+'">↺ Przywróć</button>')+'</div></div>').join("")
+      +akcje(x)+'</div>').join("")
       :'<p class="status">Brak zgłoszeń. 🎉</p>';
     const b=DANE.bledy||[];
     h+='<h3 class="rp-h">Błędy JavaScript z telefonów, '+DNI+' dni ('+b.length+')</h3>';
@@ -799,6 +811,12 @@ const Raport=(()=>{
     const st=lic(/^start:/,()=>true),kn=Object.fromEntries(lic(/^koniec:/,()=>true)),stN=Object.fromEntries(lic(/^start:/,nowyDzien)),knN=Object.fromEntries(lic(/^koniec:/,nowyDzien));
     h+='<h3 class="rp-h">Gry: ile rozpoczętych kończy się do końca</h3><table class="rp-tab"><tr><th>Gra</th><th>Start</th><th>Koniec</th><th>Kończy</th><th>Nowi: start → koniec</th></tr>'
       +(st.map(([n,v])=>'<tr><td>'+esc(GRY[n.split("-")[0]]?GRY[n.split("-")[0]]+(n.includes("-")?" "+n.split("-")[1]:""):n)+'</td><td>'+v+'</td><td>'+(kn[n]||0)+'</td><td>'+Math.round(100*(kn[n]||0)/v)+'%</td><td>'+(stN[n]||0)+' → '+(knN[n]||0)+'</td></tr>').join("")||'<tr><td colspan="5">Brak danych.</td></tr>')+'</table>';
+    // łapki i oceny opowieści w atlasie: pa.tak:opowieść:krok.tytuł, z minusem cofnięty głos; pa.ocena4:opowieść
+    const kr={},oc={};R.forEach(x=>{let m=/^pa\.(tak|nie)(-?):([a-z0-9-]+):(\d+)(?:\.(.*))?$/.exec(x.z);if(m){const k=m[3]+":"+m[4],w=kr[k]=kr[k]||{id:m[3],nr:+m[4],t:"",tak:0,nie:0};w[m[1]]+=m[2]?-x.n:x.n;w.t=m[5]||w.t;return;}
+      m=/^pa\.ocena([1-5])(-?):([a-z0-9-]+)$/.exec(x.z);if(m){const w=oc[m[3]]=oc[m[3]]||{n:0,s:0},n=m[2]?-x.n:x.n;w.n+=n;w.s+=n*m[1];}});
+    const kl=Object.values(kr).filter(w=>w.tak>0||w.nie>0).sort((a,b)=>b.nie-a.nie||b.tak-a.tak),ol=Object.entries(oc).filter(q=>q[1].n>0).sort((a,b)=>b[1].n-a[1].n),lk=(id,nr,t)=>'<a href="'+esc(krok(id,nr))+'" target="_blank" rel="noopener">'+esc(t)+'</a>';
+    h+='<h3 class="rp-h">Atlas: oceny opowieści</h3><table class="rp-tab"><tr><th>Opowieść</th><th>Średnia</th><th>Ocen</th></tr>'+(ol.map(([id,w])=>'<tr><td>'+lk(id,0,id)+'</td><td>'+(w.s/w.n).toFixed(1).replace(".",",")+'</td><td>'+w.n+'</td></tr>').join("")||'<tr><td colspan="3">Jeszcze brak ocen.</td></tr>')+'</table>'
+      +'<h3 class="rp-h">Atlas: łapki przy krokach</h3><table class="rp-tab"><tr><th>Krok</th><th>W górę</th><th>W dół</th></tr>'+(kl.slice(0,80).map(w=>'<tr><td>'+lk(w.id,w.nr,w.id+", krok "+w.nr+(w.t?" ("+w.t.replace(/-/g," ")+")":""))+'</td><td>'+Math.max(0,w.tak)+'</td><td>'+Math.max(0,w.nie)+'</td></tr>').join("")||'<tr><td colspan="3">Jeszcze brak łapek.</td></tr>')+'</table>';
     const str=lic(/^strona:/,()=>true),max2=str.length?str[0][1]:1;
     h+='<h3 class="rp-h">Strony (gracze dziennie, razem w '+DNI+' dni)</h3><table class="rp-tab"><tr><th>Strona</th><th>Wejścia</th></tr>'
       +str.map(([n,v])=>'<tr><td>'+esc(n)+'</td><td>'+v+'<span class="rp-pasek" style="width:'+Math.round(60*v/max2)+'px"></span></td></tr>').join("")+'</table>';
