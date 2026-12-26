@@ -388,11 +388,11 @@ window.Karty=(function(){
     const jednostka=ot?(mnp(g)?"Miasto na prawach powiatu":esc(g.typ))+(pelna?" · woj. "+esc(g.woj):"")+(mnp(g)?"":(pelna?"<br>":" · ")+esc(String(g.powiat).replace(/^powiat /,pelna?"powiat ":"pow. "))):"woj. "+esc(g.woj);
     return '<div class="kk-tozsamosc"><div class="kk-nazwa">'+(ot?nazwa.html:"???")+'</div><div class="kk-jedn">'+jednostka+'</div></div>';
   }
-  function stopkaKarty(g,tyl=false){
-    return '<div class="kk-rz"'+(tyl&&g.k==='1009032'?' data-nb="1"':'')+'><span>'+RZ[g.rz].toUpperCase()+'</span><span>#'+g.nr+'</span></div>';
+  function stopkaKarty(g,tyl=false,pokaz=false){
+    return '<div class="kk-rz"'+(tyl&&!pokaz&&g.k==='1009032'?' data-nb="1"':'')+'><span>'+RZ[g.rz].toUpperCase()+'</span><span>#'+g.nr+'</span></div>';
   }
-  function lewaKarty(g,h,ocena,bonus,ot,blind){
-    return '<div class="kk-lewa"><small class="kk-ocena-label">OVR</small><button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="OVR '+ocena+(!ot||blind?'':' – dlaczego taka ocena?')+'"'+(!ot||blind?' disabled':'')+'>'+ocena+'</button>'
+  function lewaKarty(g,h,ocena,bonus,ot,blind,pokaz=false){
+    return '<div class="kk-lewa"><small class="kk-ocena-label">OVR</small>'+(pokaz?'<span class="kk-ovr" aria-label="OVR '+ocena+'">'+ocena+'</span>':'<button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="OVR '+ocena+(!ot||blind?'':' – dlaczego taka ocena?')+'"'+(!ot||blind?' disabled':'')+'>'+ocena+'</button>')
       +(ot&&bonus?'<small class="kk-premia">+'+bonus+'</small>':'')
       +'<div class="kk-herb-pole">'+(h?'<img class="kk-herb" alt="Herb: '+esc(g.n)+'" loading="lazy" src="'+esc(h)+'" onerror="this.remove()">':'')+'</div></div>';
   }
@@ -420,12 +420,12 @@ window.Karty=(function(){
     const st=ot?'<div class="kk-stat-head">'+(pelna?'<span>Wskaźniki</span><span>Oceny</span>':'<span>Najważniejsze dane</span>')+'</div><div class="kk-st">'+rows.map(q=>statHTML(g,q,ot,o,oc,!pelna)).join("")+'</div>':
       '<div class="kk-mask"><span>Do zdobycia</span><b>'+Math.max(0,Number(o.postep)||0)+' / '+prog(g)+'</b><small>fragmentów</small></div>';
     const fakt=ot&&pelna&&!o.ukryj&&!o.rowna&&naglowekFaktu(g.k);
-    const kulka=ot&&!fakt&&!o.ukryj&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':"";
+    const kulka=ot&&!fakt&&!o.ukryj&&!o.pokaz&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':"";
     const ocena=ot&&g.ovr!=null?Math.min(99,g.ovr+u.bonus):"?";
     return '<div class="kk karta-atlas kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+(o.ukryj?' kk-blind':'')+'" data-k="'+g.k+'"'+(ot?' style="--kk-nazwa-max:'+nazwa.size+';--kk-nazwa-awaryjna:'+nazwa.fallback+'"':'')+(o.ukryj?' data-blind="true"':'')+'>'+
       (o.nowa?'<span class="kk-nowa">NOWA</span>':'')+'<span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
       +'<div class="kk-tresc">'+naglowekKarty(g)
-      +'<div class="kk-hero">'+lewaKarty(g,h,ocena,u.bonus,ot,o.ukryj)+'<div class="kk-mapka" data-m="'+g.k+'"></div>'+kulka+'</div>'
+      +'<div class="kk-hero">'+lewaKarty(g,h,ocena,u.bonus,ot,o.ukryj,o.pokaz)+'<div class="kk-mapka" data-m="'+g.k+'"></div>'+kulka+'</div>'
       +tozsamoscKarty(g,nazwa,ot,pelna)
       +st
       +(fakt?zachetaFaktu(g,fakt):'')
@@ -448,8 +448,9 @@ window.Karty=(function(){
       +(limit&&g.rekordy.length>limit?'<li class="wiecej">+ '+(g.rekordy.length-limit)+' w albumie</li>':'')+'</ul>';
   }
   // odwrót karty: postęp ulepszeń, pozostałe wskaźniki i pozostałe rekordy
-  function tyl(g){
-    const u=ulepszenie(g),m=mnp(g),nazwa=nazwaKarty(g.n),wstrz=wstrzymane(),h=herbSrc(g);
+  function tyl(g,o={}){
+    // Wstęp / demonstracja korzysta z realnych danych bazowych, nigdy z kolekcji gracza.
+    const u=o.rowna?{bonus:0,count:0,total:0,hits:0}:ulepszenie(g),m=mnp(g),nazwa=nazwaKarty(g.n),wstrz=wstrzymane(),h=herbSrc(g);
     const przod=new Set(statystykiFrontu(g).map(q=>q.k)),reszta=STATY.filter(s=>!przod.has(s.k)&&!wstrz.includes(s.k)&&!s.info);
     const oc=Object.fromEntries(Object.entries(g.oc||{}).map(([k,v])=>[k,Math.min(99,v+u.bonus)]));
     const rekordy=new Map();for(const r of g.rekordy||[])if(!rekordy.has(r.k))rekordy.set(r.k,r);
@@ -459,14 +460,14 @@ window.Karty=(function(){
     const fakt=naglowekFaktu(g.k);
     return '<div class="kk kk-pelna kk-odwrot karta-atlas-tyl r-'+g.rz+' karta-atlas" style="--kk-nazwa-max:'+nazwa.size+';--kk-nazwa-awaryjna:'+nazwa.fallback+'"><span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
       +'<div class="kk-tresc">'+naglowekKarty(g,true)
-      +'<div class="kk-hero">'+lewaKarty(g,h,ocenaOVR(g)??'?',u.bonus,true,false)
-      +'<div class="kk-o-blok kk-o-postep"><b>Ulepszenia karty</b>'+(m?'':pasek('Powiat',u.count,u.total))+pasek('Kontury',u.hits,40)
-      +'<p>Premia <strong>+'+u.bonus+'</strong>'+(u.bonus===5?' · hologram':' · przy +5 hologram')+'</p></div></div>'
+      +'<div class="kk-hero">' +lewaKarty(g,h,ocenaOVR(g,o.rowna)??'?',u.bonus,true,false,o.pokaz)
+      +(o.pokaz?'<div class="kk-mapka" data-m="'+g.k+'"></div>':'<div class="kk-o-blok kk-o-postep"><b>Ulepszenia karty</b>'+(m?'':pasek('Powiat',u.count,u.total))+pasek('Kontury',u.hits,40)
+      +'<p>Premia <strong>+'+u.bonus+'</strong>'+(u.bonus===5?' · hologram':' · przy +5 hologram')+'</p></div>')+'</div>'
       +tozsamoscKarty(g,nazwa,true,true)
       +'<div class="kk-stat-head"><span>Pozostałe wskaźniki</span><span>Oceny</span></div><div class="kk-st">'+reszta.map(s=>statHTML(g,{k:s.k,rekord:rekordy.get(s.k)},true,{},oc,false)).join('')+'</div>'
       +(pol?'<p class="kk-o-pol">'+pol+'</p>':'')
-      +(fakt?zachetaFaktu(g,fakt):'')
-      +stopkaKarty(g,true)+'</div></div>';
+      +(fakt&&!o.pokaz?zachetaFaktu(g,fakt):'')
+      +stopkaKarty(g,true,o.pokaz)+'</div></div>';
   }
 
   // Dwie strony są zwykłymi, osobnymi elementami dokumentu. Na Androidzie
@@ -474,7 +475,7 @@ window.Karty=(function(){
   function flipHTML(g,o={},enc=false){
     return '<div class="kk-flip'+(enc?' enc-flip':'')+'" data-strona="przod"'+(enc?' role="button" tabindex="0" aria-label="Odwróć kartę" aria-pressed="false"':'')+'>'
       +'<div class="kk-strona przod" aria-hidden="false">'+karta(g,o)+'</div>'
-      +'<div class="kk-strona tyl" hidden inert aria-hidden="true">'+tyl(g)+'</div></div>';
+      +'<div class="kk-strona tyl" hidden inert aria-hidden="true">'+tyl(g,o)+'</div></div>';
   }
   function ustawStroneKarty(root,odwrot=false){
     const front=root?.querySelector(".kk-strona.przod"),back=root?.querySelector(".kk-strona.tyl");

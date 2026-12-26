@@ -164,6 +164,8 @@ body.sezon2 .plansza-pasek{background:#55507a}
 
 </style>
 <link rel="stylesheet" href="podboj-pionki.css?v=1">
+<link rel="stylesheet" href="wstep-podboj-ekonomia.css?v=1">
+<link rel="stylesheet" href="wstep-paczka.css?v=1">
 <link rel="stylesheet" href="plansza-zywa.css?v=1"><link rel="stylesheet" href="paszport.css?v=1">
 </head>
 <body class="ekran-plansza z-menu">
@@ -196,12 +198,14 @@ body.sezon2 .plansza-pasek{background:#55507a}
 <script src="efekty.js?v=17"></script>
 <script src="instaluj.js?v=2"></script>
 <script src="konto.js"></script>
-<script src="saga.js?v=20"></script>
+<script src="saga.js?v=21"></script>
 <script src="pierwsze-kroki.js?v=4"></script>
 <script src="polandball.js?v=9"></script>
 <script src="podglad.js?v=1"></script>
 <script src="podboj-pionki.js?v=1"></script>
-<script src="wstep.js?v=16"></script>
+<script src="wstep-podboj-ekonomia.js?v=1"></script>
+<script src="wstep-paczka.js?v=1"></script>
+<script src="wstep.js?v=17"></script>
 <script src="krainy.js?v=5"></script>
 <script src="plansza-zywa.js?v=1"></script><script src="paszport.js?v=1"></script>
 <script>
@@ -507,7 +511,7 @@ fetch("woj-lekkie.json?v=1").then(r=>r.json()).then(gj=>{
 window.addEventListener("resize",()=>{clearTimeout(window._r);window._r=setTimeout(start,200);});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 </script>
-<script src="karty.js?v=47"></script>
+<script src="karty.js?v=48"></script>
 <script>setTimeout(()=>{Karty.liczbaNowych().then(n=>{const e=document.getElementById("kolNowe");if(e&&n>0){e.textContent=n>99?"99+":n;e.classList.remove("hidden");}}).catch(()=>{});},1500);</script>
 <script src="naglowek.js?v=8"></script>
 <script>

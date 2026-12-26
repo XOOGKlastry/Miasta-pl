@@ -65,10 +65,11 @@ test('rzeczywisty handler wstępu: animowane otwieranie paczki i zmiana grupy OV
  ctx.PB=ctx.window.PB={styl(){},svg:s=>{calls.push(s);return '<svg></svg>'}};
  // Stub only the data load, not the real screen/click handlers. No reward APIs are used.
  ctx.window.Karty={PROGI:{zwykla:3,srebro:4,zloto:5,diament:6,legenda:7},dane:()=>null,zaladuj:async()=>({g:[{grupa:'miasto',ludnosc:100},{grupa:'wies',ludnosc:20}],meta:{wstrzymane:['zadluzenie_na_mieszk']}})};
+ ctx.window.WstepPaczka={render:()=>'<section data-pack-preview></section>',mount(){}};
  vm.runInContext(czytaj('wstep.js'),ctx);
  ctx.window.Wstep.pokaz({od:4});assert.match(n('.ws-karta').innerHTML,/Karty gmin/);
  function click(sel,el={}){clicks.click({target:{closest:s=>s===sel?el:null}})}
- assert.match(n('.ws-karta').innerHTML,/zt-pack-stage/);assert.match(n('.ws-karta').innerHTML,/zt-seal/);assert.doesNotMatch(n('.ws-karta').innerHTML,/data-demo-karty/);
+ assert.match(n('.ws-karta').innerHTML,/data-pack-preview/);assert.doesNotMatch(n('.ws-karta').innerHTML,/data-demo-karty/);
  reduce=false;
  click('.ws-dalej');assert.match(n('.ws-karta').innerHTML,/Co znaczy OVR/);assert.match(n('.ws-wagi').innerHTML,/Dochód gminy z PIT\/os\./);
  click('[data-grupa-ovr]',groupButtons[1]);assert.match(n('.ws-wagi').innerHTML,/Lesistość/);assert.doesNotMatch(n('.ws-wagi').innerHTML,/Dochód gminy z PIT\/os\./);

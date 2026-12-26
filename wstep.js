@@ -209,10 +209,21 @@ window.Wstep=(function(){
 
 /* Zwiastuny: jeden kadr w danym momencie, bez klikania odpowiedzi i bez przeskoków układu. */
 #wstep .zt-deck{margin:12px 0 8px;min-width:0;text-align:left;background:#fffdf5;border:2px solid #735833;border-radius:16px;box-shadow:0 3px 0 #735833;overflow:hidden}
-#wstep .zt-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px;background:#efe5cc;border-bottom:1px solid #cbb99b}
-#wstep .zt-tabs:has(button:only-child){display:none}
-#wstep .zt-tabs button{min-height:42px;padding:5px 3px;background:#fff9e8;border:1.5px solid #876b42;border-radius:9px;font-size:12px;font-weight:800;line-height:1.12}
-#wstep .zt-tabs button[aria-pressed=true]{background:#f5c955;border-color:#594323;box-shadow:0 2px 0 #594323}
+#wstep .zt-sequence{padding:9px 12px 10px;background:#efe5cc;border-bottom:1px solid #cbb99b}
+#wstep .zt-sequence-info{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;color:#62513b;font-size:11px;font-weight:800}
+#wstep .zt-sequence-info b{font-size:12px;text-align:right}
+#wstep .zt-sequence-track{display:flex;gap:4px}
+#wstep .zt-sequence-track i{height:5px;border-radius:4px;flex:1;background:#cdbb98;position:relative;overflow:hidden}
+#wstep .zt-sequence-track i.zt-done{background:#709c5d}
+#wstep .zt-sequence-track i.zt-current::after{content:"";position:absolute;inset:0;background:#e6ad3e;transform-origin:left;animation:ztSequence var(--zt-ms,5600ms) linear both}
+#wstep .zt-paused .zt-sequence-track i::after{animation-play-state:paused!important}
+@keyframes ztSequence{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#wstep .zt-visual.zt-pack-live{pointer-events:auto;user-select:auto}
+#wstep .zt-compare-stack{position:relative;display:grid;place-items:center}
+#wstep .zt-compare-question,#wstep .zt-compare-value{grid-area:1/1}
+#wstep .zt-compare-value{animation:ztShow .3s 1.15s both}
+#wstep .zt-compare-question{animation:ztHide .18s 1.15s both}
+@keyframes ztHide{from{opacity:1}to{opacity:0;visibility:hidden}}
 #wstep .zt-frame{padding:10px 12px 8px}
 #wstep .zt-head{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-bottom:9px}
 #wstep .zt-head span{font-size:9px;letter-spacing:.08em;font-weight:900;color:#6b573c}
@@ -298,11 +309,11 @@ window.Wstep=(function(){
 #wstep .zt-card b{font-size:16px;color:#284937;white-space:nowrap}#wstep .zt-card small{font-size:8px;font-weight:900;letter-spacing:.03em;color:#5e4d32}
 #wstep .zt-pack-stage+.zt-feedback{animation-delay:2.5s}
 #wstep .zt-paused .zt-visual *,#wstep .zt-paused .zt-visual *::after{animation-play-state:paused!important}
-#wstep .zt-deck[data-trailer="map,area,plate,type,list,board"] .zt-frame{min-height:380px}
+#wstep .zt-deck[data-trailer-kind="games"] .zt-frame{min-height:380px}
 #wstep .zt-deck[data-trailer-key="list"] .zt-stage svg{max-height:105px}
-#wstep .zt-deck[data-trailer="capture,siege,bonk"] .zt-frame{min-height:365px}
-#wstep .zt-deck[data-trailer="challenge,wrong"] .zt-frame{min-height:241px}
-#wstep .zt-deck[data-trailer="challenge,shape,warm,route"] .zt-frame{min-height:320px}
+#wstep .zt-deck[data-trailer-kind="podboj"] .zt-frame{min-height:365px}
+#wstep .zt-deck[data-trailer-kind="intro"] .zt-frame{min-height:241px}
+#wstep .zt-deck[data-trailer-kind="day"] .zt-frame{min-height:320px}
 #wstep .zt-wrong{background:#f5c5b9;border-color:#a34a3b;animation:ztWrong 3.8s both}
 #wstep .zt-correct-after-error{animation:ztAnswer 3.8s .20s both}
 #wstep .zt-cross{margin-left:auto;font-size:19px;color:#a33c32;font-style:normal;font-weight:900;animation:ztShow .3s 1.15s both}
@@ -325,10 +336,11 @@ window.Wstep=(function(){
 @keyframes ztCard{from{opacity:0;transform:translateY(45px) scale(.65) rotate(-8deg)}80%{opacity:1;transform:translateY(-5px) scale(1.02)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){
  #wstep .zt-visual *,#wstep .zt-visual *::after{animation:none!important}
- #wstep .zt-pack,#wstep .zt-pointer,#wstep .zt-tap,#wstep .zt-capture-quiz{display:none}
+ #wstep .zt-sequence-track i.zt-current::after{animation:none!important;transform:none}
+ #wstep .zt-pack,#wstep .zt-pointer,#wstep .zt-tap,#wstep .zt-capture-quiz,#wstep .zt-compare-question{display:none}
  #wstep .zt-bonk-static{display:block}
 }
-@media(max-width:359px){#wstep .zt-frame{padding:8px}#wstep .zt-card{width:100px}#wstep .zt-tabs button{font-size:11px}#wstep .zt-pd-map svg{height:196px}}
+@media(max-width:359px){#wstep .zt-frame{padding:8px}#wstep .zt-card{width:100px}#wstep .zt-sequence-info b{font-size:11px}#wstep .zt-pd-map svg{height:196px}}
 
 /* Wprowadzenie: jeden układ książeczki podróżnika. Przewodnik zostaje przy graczu. */
 #wstep{box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#b4d59a 0%,#8cba79 54%,#76a568 100%);padding-inline:clamp(10px,3vw,26px);scroll-padding-top:145px}
@@ -486,9 +498,9 @@ window.Wstep=(function(){
  const photo=()=>'<div class="ws-live-stage ws-live-photo"><img loading="lazy" decoding="async" src="'+source.replace(/&/g,"&amp;")+'" alt="Przykładowy kadr ortofotomapy bez podpisów"><small>© GUGiK</small></div>';
  // Zwiastuny odtwarzają prawdziwe mechaniki, lecz nie są grami.
  // Wszystkie elementy sceny są pasywne; jedyne przyciski sterują odtwarzaniem.
- const PREVIEW_GAMES=["map","area","plate","type","list","board"];
+ const PREVIEW_GAMES=["map","area","plate","type","list","board","compare","true"];
  const PREVIEW_DAY=["challenge","shape","warm","route"];
- const PREVIEW_PODBOJ=["capture","siege","bonk"];
+ const PREVIEW_PODBOJ=["capture","bonk","siege",...(window.WstepPodbojEconomy?.keys||[])];
  const PD_TARGET="1609", PD_NEIGHBORS=["1601","1604","1605","1606","1607","1608","1610","1611","1661"];
  const pdBall=k=>'<svg viewBox="0 0 100 110" aria-hidden="true"><use href="podboj-pionki.svg?v=1#ball-'+k+'"/></svg>';
  const pointer='<span class="zt-pointer" aria-hidden="true"><svg viewBox="0 0 36 42"><path d="M5 2l26 22-13-1 6 13-7 4-6-14-7 10Z" fill="#fffdf3" stroke="#382918" stroke-width="2.5" stroke-linejoin="round"/></svg></span>';
@@ -511,6 +523,7 @@ window.Wstep=(function(){
     result="Powiat mikołowski";break;
    }
    case "plate":body=plate()+passiveChoices(d.opts,d.answer);result=d.explain;break;
+   case "compare":body='<div class="ws-live-compare"><div><b>Gdańsk</b><strong>'+DEMO_MAP.pop["2261"].toLocaleString("pl-PL")+'</strong><small>mieszkańców</small></div><div><b>Kraków</b><div class="zt-compare-stack"><strong class="zt-compare-question">?</strong><strong class="zt-compare-value">'+DEMO_MAP.pop["1261"].toLocaleString("pl-PL")+'</strong></div><small>mieszkańców</small></div></div>'+passiveChoices(d.opts,d.answer);result=d.explain;break;
    case "type":body=photo()+typed(d.answer);result=d.explain;break;
    case "list":{
     const names=DEMO_MAP.list.items.map(g=>g.n);
@@ -561,31 +574,43 @@ window.Wstep=(function(){
   if(key==="siege")return '<h3>Oblężenie!</h3>'+pdMapVisual(key)+'<div class="zt-siege-status"><b>🔥 Odcięty powiat</b><span>48 h na przerwanie oblężenia</span></div>';
   return '<h3>Wyższy wynik od rywala</h3><div class="zt-pd-labelbar"><b>7 : 5</b><span>Przejęcie powiatu</span></div>'+pdMapVisual(key);
  }
- const packScene=()=>'<h3>Otwórz paczkę kart</h3><div class="zt-pack-stage"><div class="zt-pack"><div class="zt-pack-print"><small>POLSKI ATLAS</small><img src="kulka.svg" alt=""><b>KARTY GMIN</b></div><i class="zt-seal"></i>'+pointer+'</div><div class="zt-pack-light"></div><div class="zt-pack-cards">'+[["Tychy","tychy"],["Katowice","katowice"]].map(([n,k],i)=>'<div class="zt-card" style="--i:'+i+'"><small>POLSKI ATLAS</small><img src="herby/'+k+'.webp" alt=""><b>'+n+'</b><small>KARTA GMINY</small></div>').join("")+'</div></div><div class="zt-feedback"><img src="kulka.svg" alt=""><span><b>2 karty!</b><small>Przykładowa zawartość zwykłej paczki</small></span><i>✓</i></div>';
- const trailerMeta=k=>POD_SCENES[k]||DEMO[k]||(k==="wrong"?{nav:"Błąd",game:"Błędna odpowiedź",desc:"Błąd zaznacza się na czerwono, a poprawna odpowiedź zostaje podświetlona."}:null)||(k==="pack"?{nav:"Paczka",game:"Karty gmin",desc:"Zwykła paczka zawiera 2 karty. Paczki zdobywasz jako nagrody lub za żetony."}:null);
+ const packScene=()=>window.WstepPaczka?.render()||'<h3>Karty gmin</h3><p class="ws-info">Podgląd rzeczywistych kart chwilowo niedostępny.</p>';
+ const trailerMeta=k=>POD_SCENES[k]||window.WstepPodbojEconomy?.meta?.[k]||DEMO[k]||(k==="wrong"?{nav:"Błąd",game:"Błędna odpowiedź",desc:"Błąd zaznacza się na czerwono, a poprawna odpowiedź zostaje podświetlona."}:null)||(k==="pack"?{nav:"Paczka",game:"Karty gmin",desc:"Przykładowe rzeczywiste karty z danymi gry. Obejrzyj awers i rewers. Pokaz nie dodaje kart do kolekcji."}:null);
+ const trailerDuration=k=>trailerMeta(k)?.ms||5600;
  function trailerPanel(k,link=false){
-  const d=trailerMeta(k);
-  return '<div class="zt-head"><span>ANIMOWANY POKAZ</span><strong>'+demoEsc(d.game)+'</strong></div><div class="zt-visual" inert aria-hidden="true">'+(POD_SCENES[k]?podScene(k):k==="pack"?packScene():demoOptions(k))+'</div><p class="zt-caption">'+demoEsc(d.desc||({map:"Wskaż położenie, zatwierdź i zobacz odległość.",area:"Stuknij właściwy obszar na mapie.",plate:"Wybierz odpowiedź. Zielone pole i maskotka potwierdzają trafienie.",type:"Wpisz nazwę i zatwierdź odpowiedź.",list:"Wymieniaj nazwy po kolei; mapa i lista pokazują postęp.",board:"Wybierz nazwę z tablicy, a poprawna odpowiedź zostanie skreślona."}[k]||d.help))+'</p>'+(link&&d.href?'<a class="zt-link" href="'+d.href+'">Zagraj →</a>':'');
+  const d=trailerMeta(k),pack=k==="pack";
+  const description=d.desc||({map:"Wskaż położenie, zatwierdź i zobacz odległość.",area:"Stuknij właściwy obszar na mapie.",plate:"Wybierz odpowiedź. Zielone pole i maskotka potwierdzają trafienie.",type:"Wpisz nazwę i zatwierdź odpowiedź.",list:"Wymieniaj nazwy po kolei; mapa i lista pokazują postęp.",board:"Wybierz nazwę z tablicy, a poprawna odpowiedź zostanie skreślona.",compare:"Porównaj dwie rzeczywiste wartości.",true:"Oceń prawdziwość stwierdzenia."}[k]||d.help);
+  const scene=pack?packScene():POD_SCENES[k]?podScene(k):window.WstepPodbojEconomy?.meta?.[k]?window.WstepPodbojEconomy.render(k,DEMO_MAP.list):demoOptions(k);
+  return '<div class="zt-head"><span>ANIMOWANY POKAZ</span><strong>'+demoEsc(d.game)+'</strong></div><div class="zt-visual'+(pack?' zt-pack-live"':'" inert aria-hidden="true"')+'>'+scene+'</div><p class="zt-caption">'+demoEsc(description)+'</p>'+(link&&d.href?'<a class="zt-link" href="'+d.href+'">Zagraj →</a>':'');
  }
- function trailerDeck(ids,link=false){
-  return '<section class="zt-deck" data-trailer="'+ids.join(",")+'" data-trailer-key="'+ids[0]+'" data-trailer-link="'+Number(link)+'"><div class="zt-tabs" aria-label="Scenki demonstracyjne">'+ids.map((k,i)=>'<button type="button" data-zt-mode="'+k+'" aria-pressed="'+(i===0)+'">'+demoEsc(trailerMeta(k).nav)+'</button>').join("")+'</div><div class="zt-frame">'+trailerPanel(ids[0],link)+'</div><div class="zt-controls"><span>Pokaz · bez zapisu i nagród</span><button type="button" data-zt-replay aria-label="Powtórz animację">↻</button><button type="button" data-zt-pause aria-label="Wstrzymaj automatyczne scenki" aria-pressed="false">Ⅱ</button></div></section>';
+ function trailerProgress(ids,key){
+  const i=ids.indexOf(key),d=trailerMeta(key),duration=trailerDuration(key);
+  return '<div class="zt-sequence-info"><span>Scenka '+(i+1)+' z '+ids.length+'</span><b>'+demoEsc(d.game)+'</b></div><div class="zt-sequence-track" role="progressbar" aria-label="Kolejne scenki" aria-valuemin="0" aria-valuemax="'+ids.length+'" aria-valuenow="'+(i+1)+'">'+ids.map((_,n)=>'<i'+(n<i?' class="zt-done"':n===i?' class="zt-current" style="--zt-ms:'+duration+'ms"':'')+'></i>').join("")+'</div>';
  }
- const gry=(n,link)=>trailerDeck(PREVIEW_GAMES,link);
- const codz=link=>trailerDeck(PREVIEW_DAY,link);
+ function trailerDeck(ids,link=false,kind=""){
+  const pack=ids[0]==="pack";
+  return '<section class="zt-deck" data-trailer="'+ids.join(",")+'" data-trailer-key="'+ids[0]+'" data-trailer-link="'+Number(link)+'" data-trailer-kind="'+kind+'">'+(!pack?'<div class="zt-sequence">'+trailerProgress(ids,ids[0])+'</div>':'')+'<div class="zt-frame">'+trailerPanel(ids[0],link)+'</div><div class="zt-controls"><span>Pokaz · bez zapisu i nagród</span><button type="button" data-zt-replay aria-label="Powtórz pokaz od początku">↻</button>'+(!pack?'<button type="button" data-zt-pause aria-label="Wstrzymaj automatyczne scenki" aria-pressed="false">Ⅱ</button><button type="button" data-zt-next aria-label="Następna scenka" hidden>→</button>':'')+'</div></section>';
+ }
+ const gry=(n,link)=>trailerDeck(PREVIEW_GAMES,link,"games");
+ const codz=link=>trailerDeck(PREVIEW_DAY,link,"day");
  const CODZ_TXT='<p>Cztery nowe zagadki każdego dnia. Zobacz, jak wyglądają odpowiedzi i podpowiedzi.</p>';
  function mapaPodboju(link=true){
-  return trailerDeck(PREVIEW_PODBOJ)+'<p class="ws-info">Prawdziwe granice 380 powiatów. Pokaz mechaniki, bez wpływu na terytoria.</p>'+(link?'<a class="ws-pd-open" href="podboj.html">Przejdź do Podboju Polski →</a>':'');
+  return trailerDeck(PREVIEW_PODBOJ,false,"podboj")+'<p class="ws-info">Prawdziwe granice 380 powiatów. Pokaz mechaniki, bez wpływu na terytoria.</p>'+(link?'<a class="ws-pd-open" href="podboj.html">Przejdź do Podboju Polski →</a>':'');
  }
- const PODBOJ='<ol class="ws-kroki"><li><div><b>8 pytań, 20 sekund na każde.</b> 5 dobrych odpowiedzi wystarczy do zdobycia wolnego powiatu.</div></li><li><div><b>8/8 to twierdza.</b> Zwykły atak nie odbierze twierdzy. Do odbicia zwykłego powiatu trzeba pokonać wynik jego obrony.</div></li><li><div><b>Oblężenie:</b> 48 godzin na ponowne połączenie odciętego terytorium.</div></li></ol>';
- // Jeden zegar na ekran, bez naliczania nagród lub zapisu. Nie odtwarzamy poza ekranem.
+ const PODBOJ='<ol class="ws-kroki"><li><div><b>8 pytań, 20 sekund na każde.</b> 5 dobrych odpowiedzi wystarczy do zdobycia wolnego powiatu.</div></li><li><div><b>8/8 to twierdza.</b> Zwykły atak nie odbierze twierdzy. Do odbicia zwykłego powiatu trzeba pokonać wynik jego obrony.</div></li><li><div><b>Oblężenie:</b> 48 godzin na ponowne połączenie odciętego terytorium.</div></li><li><div><b>Skarbiec:</b> zdobyte powiaty dają monety co godzinę. Monety służą m.in. do kupowania dodatkowych ataków, tarcz i przenoszenia stolicy.</div></li></ol>';
+ // Jeden zegar na ekran. Sekwencja odtwarza się samoczynnie i zawsze w jednej kolejności.
+ // Odtwarzanie zatrzymujemy poza ekranem i podczas pauzy. Pack jest wyjątkiem:
+ // po odsłonięciu karty pozostają do obejrzenia; wyłącznie powtórka otwiera ponownie.
  let trailerTimer=null;
  const reduced=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false;
  const trailerVisible=deck=>{const r=deck.getBoundingClientRect?.();return !document.hidden&&(!r||r.bottom>100&&r.top<(window.innerHeight||800)-70);};
  function selectTrailer(deck,key){
-  if(!deck.dataset.trailer.split(",").includes(key))return;
+  const keys=deck.dataset.trailer.split(",");
+  if(!keys.includes(key))return;
   deck.dataset.trailerKey=key;deck.querySelector(".zt-frame").innerHTML=trailerPanel(key,deck.dataset.trailerLink==="1");
-  deck.querySelectorAll("[data-zt-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ztMode===key)));
-  deck._ztStart=Date.now();deck._ztVisible=true;
+  const progress=deck.querySelector(".zt-sequence");if(progress)progress.innerHTML=trailerProgress(keys,key);
+  deck._ztStart=Date.now();deck._ztFrozenAt=null;deck._ztInitialized=true;
+  if(key==="pack")window.WstepPaczka?.mount(deck);
  }
  function stopTrailers(){if(trailerTimer!==null){window.clearInterval?.(trailerTimer);trailerTimer=null;}}
  function startTrailers(){
@@ -593,26 +618,37 @@ window.Wstep=(function(){
   const update=()=>{
    if(!box)return;
    for(const deck of box.querySelectorAll("[data-trailer]")){
-    const pause=deck.querySelector("[data-zt-pause]"),rm=reduced(),visible=trailerVisible(deck);
+    const pause=deck.querySelector("[data-zt-pause]"),next=deck.querySelector("[data-zt-next]"),rm=reduced(),visible=trailerVisible(deck),key=deck.dataset.trailerKey;
     if(pause)pause.hidden=rm;
-    deck.classList.toggle("zt-paused",!visible||deck.dataset.paused==="1"||rm);
-    if(!visible||rm||deck.dataset.paused==="1"){deck._ztVisible=false;continue;}
-    const keys=deck.dataset.trailer.split(","),key=deck.dataset.trailerKey;
-    if(!deck._ztVisible){selectTrailer(deck,key);continue;}
-    if(Date.now()-(deck._ztStart||0)>=5600){selectTrailer(deck,keys[(keys.indexOf(key)+1)%keys.length]);}
+    if(next)next.hidden=!rm;
+    const frozen=!visible||deck.dataset.paused==="1"||rm;
+    deck.classList.toggle("zt-paused",frozen);
+    if(key==="pack"){
+     if(visible&&!deck._ztInitialized){deck._ztInitialized=true;window.WstepPaczka?.mount(deck);}
+     continue;
+    }
+    const keys=deck.dataset.trailer.split(",");
+    if(!deck._ztInitialized){
+      if(visible){selectTrailer(deck,key);}else continue;
+    }
+    if(frozen){if(deck._ztFrozenAt==null)deck._ztFrozenAt=Date.now();continue;}
+    if(deck._ztFrozenAt!=null){deck._ztStart+=Date.now()-deck._ztFrozenAt;deck._ztFrozenAt=null;}
+    if(Date.now()-deck._ztStart>=trailerDuration(key))selectTrailer(deck,keys[(keys.indexOf(key)+1)%keys.length]);
    }
   };
-  update();trailerTimer=window.setInterval(update,350);
+  update();trailerTimer=window.setInterval(update,200);
  }
  function trailerClick(e){
-  const btn=e.target.closest("[data-zt-mode],[data-zt-replay],[data-zt-pause]");if(!btn)return false;
+  const btn=e.target.closest("[data-zt-replay],[data-zt-pause],[data-zt-next]");if(!btn)return false;
   const deck=btn.closest("[data-trailer]");if(!deck)return false;
   if(btn.hasAttribute("data-zt-pause")){
    const p=deck.dataset.paused!=="1";deck.dataset.paused=p?"1":"0";deck.classList.toggle("zt-paused",p);btn.setAttribute("aria-pressed",String(p));btn.setAttribute("aria-label",p?"Wznów automatyczne scenki":"Wstrzymaj automatyczne scenki");btn.textContent=p?"▶":"Ⅱ";
-   if(!p)selectTrailer(deck,deck.dataset.trailerKey);
+   if(p){deck._ztFrozenAt=Date.now();}
+   else if(deck._ztFrozenAt!=null){deck._ztStart+=Date.now()-deck._ztFrozenAt;deck._ztFrozenAt=null;}
   }else{
+   const keys=deck.dataset.trailer.split(","),next=btn.hasAttribute("data-zt-next"),key=next?keys[(keys.indexOf(deck.dataset.trailerKey)+1)%keys.length]:keys[0];
    if(deck.dataset.paused==="1"){deck.dataset.paused="0";deck.classList.remove("zt-paused");const p=deck.querySelector("[data-zt-pause]");if(p){p.setAttribute("aria-pressed","false");p.setAttribute("aria-label","Wstrzymaj automatyczne scenki");p.textContent="Ⅱ";}}
-   selectTrailer(deck,btn.dataset.ztMode||deck.dataset.trailerKey);
+   selectTrailer(deck,key);
   }
   return true;
  }
@@ -631,7 +667,7 @@ window.Wstep=(function(){
   ["Pierwszy krok","Cześć! Zobacz, jak wygląda dobra odpowiedź."],
   ["Rodzaje gier","Każdy sposób odpowiadania to inna zabawa!"],
   ["Codziennie coś nowego","Cztery zagadki dziennie. Sprawdź, która najbardziej Ci pasuje."],
-  ["Podbój Polski","Zobacz zdobycie, oblężenie i starcie pionków!"],
+  ["Podbój Polski","Zobacz, jak zdobywasz powiaty, bronisz ich i zarządzasz skarbcem!"],
   ["Twój album","Kontury, fragmenty, paczki… Zbuduj własną kolekcję."],
   ["Ocena OVR","Zobacz, z czego składa się ocena karty."],
   ["Gotowi do gry","Wiesz już, gdzie co jest. Ruszamy w Polskę?"]
@@ -707,8 +743,8 @@ window.Wstep=(function(){
  function wybierzGrupe(g){if(!["miasto","wies"].includes(g))return;grupaOvr=g;box.querySelectorAll("[data-grupa-ovr]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.grupaOvr===g)));guideText(g==="wies"?"Wieś ma własne wagi. Zobacz, co się liczy.":"Miasta porównujemy tylko z miastami.");kula(g==="wies"?"curious":"thinking","nod");aktualizujWagi();}
 
  const EKRANY=[
-  ()=>{kula("curious","double");return '<h1 tabindex="-1">Sprawdź swoją wiedzę</h1><p>Tak wygląda poprawna odpowiedź w grze.</p>'+trailerDeck(["challenge","wrong"]);},
-  ()=>{kula("delight","hop");return '<h1 tabindex="-1">Jakie są gry</h1><p>Wskaż, zaznacz, wybierz, wpisz, wymień lub skreśl na tablicy. Obejrzyj krótkie animacje.</p>'+gry(6);},
+  ()=>{kula("curious","double");return '<h1 tabindex="-1">Sprawdź swoją wiedzę</h1><p>Tak wygląda poprawna odpowiedź w grze.</p>'+trailerDeck(["challenge","wrong"],false,"intro");},
+  ()=>{kula("delight","hop");return '<h1 tabindex="-1">Jakie są gry</h1><p>Krótkie scenki pokazują po kolei różne sposoby odpowiadania. Nie musisz nic klikać.</p>'+gry(6);},
   ()=>{kula("wink","double");return '<h1 tabindex="-1">Codzienne</h1>'+CODZ_TXT+codz(false);},
   ()=>{kula("proud","peek");return '<h1 tabindex="-1">Podbój Polski</h1><p>Osobny tryb: gra z innymi graczami o 380 powiatów.</p>'+mapaPodboju()+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details>';},
   ()=>{kula("proud");return kartyWstep();},
