@@ -352,16 +352,52 @@ window.Karty=(function(){
     return [...new Set(lista.filter(dozwolone))].slice(0,mini?2:8).map(k=>({k,rekord:rekordy.get(k),wyroznik:k===wyroznik}));
   }
   function statTitle(s){return s.k==="pit_na_mieszk"?"Dochód gminy z PIT na mieszkańca (nie pensja)":s.n;}
+  // Barwa oznacza mocną/słabą ocenę bazową względem tej samej grupy, nigdy samą
+  // surową liczbę ani premię. Krzywa Model.curve: 85 i 50 to okolice 5% skrajów.
+  // Regionalne i krajowe podium również może wyróżniać pole. Powierzchnia jest neutralna.
+  function skrajStat(g,s,q){
+    const base=g.oc?.[s.k],gr=g.grupa||Model.grupa(g),kr=Model.kier(s,gr);
+    if(!Number.isFinite(g[s.k])||!Number.isFinite(base)||s.info||s.k==="powierzchnia"||!["r","o"].includes(kr)||wstrzymane().includes(s.k))return null;
+    if(base>=85)return {kl:"kk-skraj-plus",znak:"▲ Atut",opis:"Wysoka ocena bazowa "+base+" (85–94), w swojej grupie"};
+    if(base<=50)return {kl:"kk-skraj-minus",znak:"▼ Słabość",opis:"Niska ocena bazowa "+base+" (40–50), w swojej grupie"};
+    if(q.rekord){
+      const z=znakRekordu(q.rekord,g);if(z==="neutral")return null;
+      return z==="plus"?{kl:"kk-skraj-plus",znak:"▲ Atut",opis:"Korzystny rekord w Polsce lub województwie według zasad gry"}
+        :{kl:"kk-skraj-minus",znak:"▼ Słabość",opis:"Niekorzystny rekord w Polsce lub województwie według zasad gry"};
+    }
+    return null;
+  }
   function statHTML(g,q,ot,o,oc,mini){
     const s=statNaKarcie(q.k),kr=typeof s.t==="object"?Model.kier(s,g.grupa||Model.grupa(g)):null,show=ot&&o.ukryj!==s.k;
     const raw=show?wartosc(g,s.k):"",pkt=show&&oc[s.k]!=null?oc[s.k]:"?";
     const rekord=q.rekord?((q.rekord.dir==="min"?"↓ ":"↑ ")+q.rekord.miejsce+". "+(q.rekord.scope==="pl"?"w Polsce":"w woj.")):"";
-    const title=statTitle(s)+(kr?" · "+(kr==="o"?"Na wsi mniej = lepiej":"W mieście więcej = lepiej"):"")+(show?" · "+raw:"")+(rekord?" · "+(q.rekord.opis||rekord):"");
-    const classes=[kr?"kier-"+(kr==="o"?"dol":"gora"):"",q.wyroznik?"kk-wyroznienie":""].filter(Boolean).join(" ");
+    // Tryb w ciemno: brak nowych oznaczeń na całej karcie, również niejawnych.
+    const skraj=show&&!o.ukryj?skrajStat(g,s,q):null;
+    const title=statTitle(s)+(kr?" · "+(kr==="o"?"Na wsi mniej = lepiej":"W mieście więcej = lepiej"):"")+(show?" · "+raw:"")+(rekord?" · "+(q.rekord.opis||rekord):"")+(skraj?" · "+skraj.opis:"");
+    const classes=[kr?"kier-"+(kr==="o"?"dol":"gora"):"",q.wyroznik?"kk-wyroznienie":"",skraj?.kl].filter(Boolean).join(" ");
     return '<span data-k="'+s.k+'"'+(classes?' class="'+classes+'"':'')+' title="'+esc(title)+'">'
       +(!mini?IK_STAT(s.k):'')+'<em>'+(!mini&&kr?'<u>'+(kr==="o"?"▼":"▲")+'</u>':'')+esc(ETYKIETY[s.k]||s.n)+'</em>'
       +(!mini?'<b>'+pkt+'</b>':'')+'<i>'+esc(raw)+'</i>'
-      +(rekord&&!mini?'<small class="kk-rekord-znak">'+esc(rekord)+'</small>':'')+'</span>';
+      +(skraj||rekord&&!mini?'<small class="kk-rekord-znak"'+(skraj?' aria-label="'+esc(skraj.opis+(rekord&&!mini?", "+rekord:""))+'"':'')+'>'+(skraj?'<mark>'+skraj.znak+'</mark>':'')+(rekord&&!mini?'<strong>'+esc(rekord)+'</strong>':'')+'</small>':'')+'</span>';
+  }
+  function naglowekKarty(g,tyl=false){
+    const typ=mnp(g)?"MNP":TYP[g.typ]||"GM";
+    return '<div class="kk-top"><span>POLSKI ATLAS</span><span>'+(tyl?'REWERS · ':'')+esc(WS[g.woj]||"")+' · '+typ+'</span></div>';
+  }
+  function tozsamoscKarty(g,nazwa,ot,pelna){
+    const jednostka=ot?(mnp(g)?"Miasto na prawach powiatu":esc(g.typ))+(pelna?" · woj. "+esc(g.woj):"")+(mnp(g)?"":(pelna?"<br>":" · ")+esc(String(g.powiat).replace(/^powiat /,pelna?"powiat ":"pow. "))):"woj. "+esc(g.woj);
+    return '<div class="kk-tozsamosc"><div class="kk-nazwa">'+(ot?nazwa.html:"???")+'</div><div class="kk-jedn">'+jednostka+'</div></div>';
+  }
+  function stopkaKarty(g,tyl=false){
+    return '<div class="kk-rz"'+(tyl&&g.k==='1009032'?' data-nb="1"':'')+'><span>'+RZ[g.rz].toUpperCase()+'</span><span>#'+g.nr+'</span></div>';
+  }
+  function lewaKarty(g,h,ocena,bonus,ot,blind){
+    return '<div class="kk-lewa"><small class="kk-ocena-label">OVR</small><button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="OVR '+ocena+(!ot||blind?'':' – dlaczego taka ocena?')+'"'+(!ot||blind?' disabled':'')+'>'+ocena+'</button>'
+      +(ot&&bonus?'<small class="kk-premia">+'+bonus+'</small>':'')
+      +'<div class="kk-herb-pole">'+(h?'<img class="kk-herb" alt="Herb: '+esc(g.n)+'" loading="lazy" src="'+esc(h)+'" onerror="this.remove()">':'')+'</div></div>';
+  }
+  function zachetaFaktu(g,fakt){
+    return '<button type="button" class="kk-wst" data-c="'+g.k+'" aria-label="Czy wiesz, że… '+esc(fakt)+'? Odkryj ciekawostkę">'+KULA+'<span class="kk-wst-tekst"><small>CZY WIESZ, ŻE…</small><strong>'+esc(fakt)+'</strong><em>Odkryj ciekawostkę</em></span><i aria-hidden="true">›</i></button>';
   }
   // Szerokości glifów w 1/1000 em: Barlow Condensed 800 (Google Fonts v13)
   // oraz bezpieczne maksimum Rubik 800 / Liberation Sans Bold na czas ładowania fontu.
@@ -385,18 +421,15 @@ window.Karty=(function(){
       '<div class="kk-mask"><span>Do zdobycia</span><b>'+Math.max(0,Number(o.postep)||0)+' / '+prog(g)+'</b><small>fragmentów</small></div>';
     const fakt=ot&&pelna&&!o.ukryj&&!o.rowna&&naglowekFaktu(g.k);
     const kulka=ot&&!fakt&&!o.ukryj&&CIEK[g.k]?'<button type="button" class="kk-pb" data-c="'+g.k+'" aria-label="Ciekawostki">'+KULA+'</button>':"";
-    const typ=mnp(g)?"MNP":TYP[g.typ]||"GM",ocena=ot&&g.ovr!=null?Math.min(99,g.ovr+u.bonus):"?";
-    const jednostka=ot?(mnp(g)?"Miasto na prawach powiatu":esc(g.typ))+(pelna?" · woj. "+esc(g.woj):"")+(mnp(g)?"":(pelna?"<br>":" · ")+esc(String(g.powiat).replace(/^powiat /,pelna?"powiat ":"pow. "))):"woj. "+esc(g.woj);
+    const ocena=ot&&g.ovr!=null?Math.min(99,g.ovr+u.bonus):"?";
     return '<div class="kk karta-atlas kk-'+(pelna?"pelna":"mini")+' r-'+g.rz+(u.bonus===5?' holograficzna':'')+(ot?"":" zablokowana")+(o.ukryj?' kk-blind':'')+'" data-k="'+g.k+'"'+(ot?' style="--kk-nazwa-max:'+nazwa.size+';--kk-nazwa-awaryjna:'+nazwa.fallback+'"':'')+(o.ukryj?' data-blind="true"':'')+'>'+
       (o.nowa?'<span class="kk-nowa">NOWA</span>':'')+'<span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
-      +'<div class="kk-tresc"><div class="kk-top"><span>POLSKI ATLAS</span><span>'+esc(WS[g.woj]||"")+' · '+typ+'</span></div>'
-      +'<div class="kk-hero"><div class="kk-lewa"><small class="kk-ocena-label">OVR</small><button type="button" class="kk-ovr" data-ovr="'+g.k+'" aria-label="OVR '+ocena+(!ot||o.ukryj?'':' – dlaczego taka ocena?')+'"'+(!ot||o.ukryj?' disabled':'')+'>'+ocena+'</button>'
-      +(ot&&u.bonus?'<small class="kk-premia">+'+u.bonus+'</small>':'')
-      +'<div class="kk-herb-pole">'+(h?'<img class="kk-herb" alt="Herb: '+esc(g.n)+'" loading="lazy" src="'+esc(h)+'" onerror="this.remove()">':'')+'</div></div><div class="kk-mapka" data-m="'+g.k+'"></div>'+kulka+'</div>'
-      +'<div class="kk-tozsamosc"><div class="kk-nazwa">'+(ot?nazwa.html:"???")+'</div><div class="kk-jedn">'+jednostka+'</div></div>'
+      +'<div class="kk-tresc">'+naglowekKarty(g)
+      +'<div class="kk-hero">'+lewaKarty(g,h,ocena,u.bonus,ot,o.ukryj)+'<div class="kk-mapka" data-m="'+g.k+'"></div>'+kulka+'</div>'
+      +tozsamoscKarty(g,nazwa,ot,pelna)
       +st
-      +(fakt?'<button type="button" class="kk-wst" data-c="'+g.k+'" aria-label="Ciekawostka: '+esc(fakt)+'">'+KULA+'<span>'+esc(fakt)+'</span></button>':'')
-      +(pelna&&ot&&!o.ukryj&&!o.bezSzczegolow?szczegoly(g,u,o):'')+'<div class="kk-rz"><span>'+RZ[g.rz].toUpperCase()+'</span><span>#'+g.nr+'</span></div></div></div>';
+      +(fakt?zachetaFaktu(g,fakt):'')
+      +(pelna&&ot&&!o.ukryj&&!o.bezSzczegolow?szczegoly(g,u,o):'')+stopkaKarty(g)+'</div></div>';
   }
   // rekord dobry (zielony), zły (czerwony) albo neutralny (złoty)
   function znakRekordu(r,g){
@@ -416,20 +449,24 @@ window.Karty=(function(){
   }
   // odwrót karty: postęp ulepszeń, pozostałe wskaźniki i pozostałe rekordy
   function tyl(g){
-    const u=ulepszenie(g),m=+g.k.slice(2,4)>=61,wstrz=(DANE.meta&&DANE.meta.wstrzymane)||[];
-    const przod=new Set(statystykiFrontu(g).map(q=>q.k)),nazwa=nazwaKarty(g.n);
-    const reszta=STATY.filter(s=>!przod.has(s.k)&&!wstrz.includes(s.k)&&!s.info);
+    const u=ulepszenie(g),m=mnp(g),nazwa=nazwaKarty(g.n),wstrz=wstrzymane(),h=herbSrc(g);
+    const przod=new Set(statystykiFrontu(g).map(q=>q.k)),reszta=STATY.filter(s=>!przod.has(s.k)&&!wstrz.includes(s.k)&&!s.info);
+    const oc=Object.fromEntries(Object.entries(g.oc||{}).map(([k,v])=>[k,Math.min(99,v+u.bonus)]));
+    const rekordy=new Map();for(const r of g.rekordy||[])if(!rekordy.has(r.k))rekordy.set(r.k,r);
     const pasek=(n,v,mx)=>'<label><span>'+n+'</span><i><b style="width:'+Math.round(100*Math.min(v,mx)/Math.max(1,mx))+'%"></b></i><em>'+Math.min(v,mx)+'/'+mx+'</em></label>';
     const pol=(g.pozycjaWoj?'#'+g.pozycjaWoj+' w woj. '+esc(g.woj.replace(/ie$/,'im')):'')
       +(g.stolicaWoj?(g.pozycjaWoj?' · ':'')+'stolica województwa':g.odleglosc_stolica!=null?(g.pozycjaWoj?' · ':'')+(g.odleglosc_stolica<1?'stolica województwa':liczba(g.odleglosc_stolica,0)+' km do: '+esc(g.najblizsza_stolica)):'');
-    return '<div class="kk kk-pelna kk-odwrot karta-atlas-tyl r-'+g.rz+'" style="--kk-nazwa-max:'+nazwa.size+';--kk-nazwa-awaryjna:'+nazwa.fallback+'"><span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
-      +'<div class="kk-o-gora"><span class="kk-o-ovr">'+(ocenaOVR(g)??'?')+'</span><span class="kk-o-nazwa">'+nazwa.html+'</span></div>'
-      +'<div class="kk-o-blok"><b>Ulepszenia</b>'+(m?'':pasek('Powiat',u.count,u.total))+pasek('Kontury',u.hits,40)
-      +'<p>Premia <strong>+'+u.bonus+'</strong>'+(u.bonus===5?' · hologram':' · przy +5 hologram')+'</p></div>'
-      +'<div class="kk-o-blok"><b>Pozostałe dane</b><div class="kk-o-st">'+reszta.map(s=>'<span data-k="'+s.k+'" title="'+esc(statTitle(s))+'">'+IK_STAT(s.k)+'<em>'+esc(ETYKIETY[s.k]||s.n)+'</em><strong>'+(g.oc&&g.oc[s.k]!=null?Math.min(99,g.oc[s.k]+u.bonus):'–')+'</strong><i>'+esc(wartosc(g,s.k))+'</i></span>').join('')+'</div></div>'
-      +(herbSrc(g)?'<div class="kk-o-herb"><img alt="Herb: '+esc(g.n)+'" onerror="this.parentNode.remove()" src="'+herbSrc(g)+'"></div>':'')
+    const fakt=naglowekFaktu(g.k);
+    return '<div class="kk kk-pelna kk-odwrot karta-atlas-tyl r-'+g.rz+' karta-atlas" style="--kk-nazwa-max:'+nazwa.size+';--kk-nazwa-awaryjna:'+nazwa.fallback+'"><span class="kk-ramka"></span><span class="kk-polysk" aria-hidden="true"></span>'
+      +'<div class="kk-tresc">'+naglowekKarty(g,true)
+      +'<div class="kk-hero">'+lewaKarty(g,h,ocenaOVR(g)??'?',u.bonus,true,false)
+      +'<div class="kk-o-blok kk-o-postep"><b>Ulepszenia karty</b>'+(m?'':pasek('Powiat',u.count,u.total))+pasek('Kontury',u.hits,40)
+      +'<p>Premia <strong>+'+u.bonus+'</strong>'+(u.bonus===5?' · hologram':' · przy +5 hologram')+'</p></div></div>'
+      +tozsamoscKarty(g,nazwa,true,true)
+      +'<div class="kk-stat-head"><span>Pozostałe wskaźniki</span><span>Oceny</span></div><div class="kk-st">'+reszta.map(s=>statHTML(g,{k:s.k,rekord:rekordy.get(s.k)},true,{},oc,false)).join('')+'</div>'
       +(pol?'<p class="kk-o-pol">'+pol+'</p>':'')
-      +'<div class="kk-rz"'+(g.k==='1009032'?' data-nb="1"':'')+'>'+RZ[g.rz].toUpperCase()+' · #'+g.nr+'</div></div>';
+      +(fakt?zachetaFaktu(g,fakt):'')
+      +stopkaKarty(g,true)+'</div></div>';
   }
 
   // Dwie strony są zwykłymi, osobnymi elementami dokumentu. Na Androidzie
@@ -866,6 +903,33 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
 .kk.karta-atlas-tyl .kk-o-pol{color:var(--ink)!important}
 .kk.karta-atlas-tyl .kk-rz{text-align:center}
 .kk.karta-atlas:not(.holograficzna)::after,.kk.karta-atlas-tyl::after{display:none}
+
+/* Skrajne oceny: obwódka i łagodne podświetlenie, plus/minus opisane słowem. */
+.kk.karta-atlas .kk-st>span.kk-skraj-plus{--skraj:#287b47;--skraj-tlo:#e5f4e8;--skraj-swiatlo:#63be8059;--skraj-tekst:#15592d}
+.kk.karta-atlas .kk-st>span.kk-skraj-minus{--skraj:#b33942;--skraj-tlo:#f9e3e3;--skraj-swiatlo:#e7757559;--skraj-tekst:#8b2230}
+.kk.karta-atlas .kk-st>span:is(.kk-skraj-plus,.kk-skraj-minus){border-color:var(--skraj);background:var(--skraj-tlo);box-shadow:inset 0 0 1.8cqw var(--skraj-swiatlo),0 0 .85cqw var(--skraj-swiatlo);color:var(--ink)}
+.kk.karta-atlas .kk-st>span:is(.kk-skraj-plus,.kk-skraj-minus)>b{background:var(--skraj-tekst);color:#fff;border-color:var(--skraj);box-shadow:0 0 1.5cqw var(--skraj-swiatlo)}
+.kk.karta-atlas .kk-rekord-znak{display:flex;justify-content:space-between;align-items:center;gap:.45cqw;flex-wrap:wrap;text-align:left;line-height:1.15}
+.kk.karta-atlas .kk-rekord-znak strong{font:inherit;margin-left:auto}
+.kk.karta-atlas .kk-rekord-znak mark{display:inline-block;background:transparent;color:var(--skraj-tekst);font:800 max(8px,2.95cqw)/1.15 Rubik,RubikZ,sans-serif;white-space:nowrap;letter-spacing:0}
+/* Oba boki mają ten sam układ i kolorystykę. Rewers zastępuje mapkę postępem,
+   zamiast dublować mapę i obciążać telefon drugą instancją kafelków. */
+.kk.kk-odwrot.karta-atlas-tyl{display:block;height:auto;padding:0}
+.kk.karta-atlas-tyl .kk-o-postep{position:relative;min-width:0;min-height:0;gap:1.6cqw;padding:2.5cqw 2.6cqw;justify-content:center;box-sizing:border-box;overflow:hidden;border:1px solid var(--foil-dark);border-radius:2.45cqw;color:var(--plate)}
+.kk.karta-atlas-tyl .kk-o-postep>b{font-size:4.7cqw;letter-spacing:.05cqw;opacity:1}
+.kk.karta-atlas-tyl .kk-o-postep label{grid-template-columns:16cqw minmax(0,1fr) 9cqw;gap:1cqw;font-size:3.75cqw;color:var(--ink)}
+.kk.karta-atlas-tyl .kk-o-postep label i{height:2.8cqw}
+.kk.karta-atlas-tyl .kk-o-postep p{font-size:3.7cqw!important;line-height:1.2}
+.kk.karta-atlas-tyl .kk-rz{display:flex;justify-content:space-between;align-items:center}
+.kk.karta-atlas-tyl .kk-o-pol{font-size:3.35cqw!important;font-weight:650;line-height:1.2;padding:.7cqw}
+.kk.karta-atlas .kk-wst{display:flex;align-items:center;gap:2.3cqw;padding:2.2cqw;min-height:12.5cqw;border:1px solid var(--foil-dark);border-radius:2.4cqw;background:linear-gradient(120deg,var(--tile),var(--stock));color:var(--plate);box-shadow:inset 0 1px 0 #fff8,0 .5cqw 0 var(--foil-mid);text-align:left}
+.kk.karta-atlas .kk-wst svg{width:9cqw;height:9cqw;flex:none}
+.kk.karta-atlas .kk-wst .kk-wst-tekst{display:grid;min-width:0;flex:1;gap:.65cqw;overflow:visible}
+.kk.karta-atlas .kk-wst-tekst small{font:800 max(8px,2.9cqw)/1.05 Rubik,RubikZ,sans-serif;letter-spacing:.16cqw}
+.kk.karta-atlas .kk-wst-tekst strong{font:800 max(10px,4cqw)/1.14 Rubik,RubikZ,sans-serif;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;color:var(--ink)}
+.kk.karta-atlas .kk-wst-tekst em{font:700 max(9px,3.2cqw)/1.1 Rubik,RubikZ,sans-serif;font-style:normal;text-decoration:underline;text-underline-offset:.4cqw}
+.kk.karta-atlas .kk-wst>i{display:grid;place-items:center;flex:none;font:800 7cqw/1 Rubik,RubikZ,sans-serif;background:var(--plate);color:var(--plate-text);border-radius:50%;width:7.3cqw;height:7.3cqw}
+.kk.karta-atlas .kk-wst:hover,.kk.karta-atlas .kk-wst:focus-visible{outline:2px solid var(--plate);outline-offset:1px}
 
 /* Wspólna bariera nawet przy starym HTML z pamięci: jedna strona, bez lustra i bez absolutnego nakładania. */
 .kk-flip{height:auto!important;perspective:none!important;transform:none!important;animation:none!important}

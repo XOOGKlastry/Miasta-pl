@@ -193,3 +193,54 @@ test('Kolekcjonerski rant i tablica nazwy: pięć różnych materiałów, bez in
  assert.match(f,/karta-atlas kk-pelna r-zloto/);assert.match(b,/karta-atlas-tyl r-zloto/);
  assert.equal(keys(f).length,8);
 });
+test('Skrajne oceny: prawdziwe rangi bazowe, kierunki i rekordy; brak barw dla powierzchni i braków danych',async()=>{
+ const {K,M,D}=await load();
+ let plus=0,minus=0,neutral=0,bezrobocie=0,wsie=0;
+ for(const g of D.g){
+   const f=K.karta(g,{tryb:'pelna',rowna:true}),b=K.tyl(g),mini=K.karta(g,{rowna:true});
+   const all=[...rows(f),...rows(b),...rows(mini)];
+   for(const r of all){
+     const score=g.oc[r.key],s=M.STATY.find(x=>x.k===r.key),rekord=g.rekordy.find(x=>x.k===r.key);
+     let expected=null;
+     if(r.key!=='powierzchnia'&&Number.isFinite(score)&&Number.isFinite(g[r.key])){
+       if(score>=85)expected='plus';
+       else if(score<=50)expected='minus';
+       else if(rekord)expected=(rekord.dir==='max')!==(M.kier(s,g.grupa)==='o')?'plus':'minus';
+     }
+     if(expected){
+       assert.match(r.html,new RegExp('kk-skraj-'+expected),g.n+': '+r.key);
+       assert.match(r.html,expected==='plus'?/▲ Atut/:/▼ Słabość/);
+       if(expected==='plus')plus++;else minus++;
+       if(r.key==='bezrobocie_proc'&&score>=85&&g.bezrobocie_proc<=3)bezrobocie++;
+       if(r.key==='gestosc'&&g.grupa==='wies'&&score>=85)wsie++;
+     }else{
+       assert.doesNotMatch(r.html,/kk-skraj-(plus|minus)/,g.n+': '+r.key);neutral++;
+     }
+   }
+ }
+ assert.ok(plus>1000&&minus>1000&&neutral>10000);assert.ok(bezrobocie>0&&wsie>0);
+});
+test('Karta w ciemno nie przekazuje wskazówek przez wygląd ani podpis nowych oznaczeń',async()=>{
+ const {K,D}=await load();
+ for(const g of D.g.filter(g=>g.ovr!=null).slice(0,40)){
+   for(const k of ['ludnosc','bezrobocie_proc','lesistosc_proc']){
+     const f=K.karta(g,{tryb:'pelna',ukryj:k,rowna:true,bezSzczegolow:true});
+     assert.doesNotMatch(f,/kk-skraj-|Wysoka ocena bazowa|Niska ocena bazowa|▲ Atut|▼ Słabość|Odkryj ciekawostkę/);
+   }
+ }
+});
+test('Obie strony tej samej karty mają wspólne elementy i prawdziwą zachętę otwierającą ciekawostkę',async()=>{
+ const {K,D}=await load();
+ const g=D.g.find(g=>g.n==='Katowice');assert.ok(g);
+ const f=K.karta(g,{tryb:'pelna',bezSzczegolow:true}),b=K.tyl(g);
+ for(const html of [f,b]){
+   for(const cl of ['kk-top','kk-hero','kk-lewa','kk-nazwa','kk-tozsamosc','kk-st','kk-rz','kk-ovr'])assert.ok(html.includes('class="'+cl+'"'),cl);
+   assert.match(html,/class="kk-wst" data-c="2469011"/);
+   assert.match(html,/CZY WIESZ, ŻE…/);assert.match(html,/Odkryj ciekawostkę/);
+   assert.match(html,/class="kk-herb"/);assert.match(html,/#2463|#\d+/);
+ }
+ assert.match(b,/REWERS/);assert.match(b,/Ulepszenia karty/);assert.doesNotMatch(b,/class="kk-mapka"/);
+ const s=fs.readFileSync('karty.js','utf8');
+ assert.match(s,/\.kk-pb,\.kk-wst,\.kk-fakt/);
+ assert.match(s,/ciekawostki\(b.dataset.c\)/);
+});
