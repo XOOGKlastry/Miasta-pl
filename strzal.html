@@ -63,12 +63,13 @@
 .start h2,.koniec h2{font-family:Bungee,BungeeZ,sans-serif;font-weight:400;font-size:28px;margin:0}
 .start p,.koniec p{margin:0;font-weight:700;color:var(--braz-2)}
 </style>
-<link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
+<script defer src="naglowek.js?v=8"></script>
 </head>
 <body class="ekran-strzal">
 <div class="wrap">
-  <header class="gora"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Szybki strzał<small>prawda czy fałsz, 60 sekund</small></h1><!--ng--><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a><span class="zp-jk" title="Podpowiedzi 50/50"><svg class="ik5050" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><b>0</b></span><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true">🪙</span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg></a><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg></a><!--/ng--></header><script>ZPStart.naglowek()</script>
+  <header class="gora pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b>0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg></a></div><!--/pa-global--><div class="pa-context-row"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Szybki strzał<small>prawda czy fałsz, 60 sekund</small></h1><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
   <main class="tresc">
     <div class="licznik" style="font-size:11px"><span>Punkty<b id="pkt">0</b></span><span style="background:#D4F2CF">Dobrze<b id="dobre">0</b></span><span style="background:#FFD3CC">Źle<b id="zle">0</b></span><span>Seria<b id="seria">0</b></span><span>Rekord<b id="rek">0</b></span></div>
     <div class="czas" id="czas"><i id="czasI" style="width:100%"></i></div>
@@ -80,7 +81,7 @@
 <script src="tablice-powiaty.js"></script>
 <script src="efekty.js?v=17"></script>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=49"></script>
+<script src="wspolne.js?v=50"></script>
 <script>
 const {$,shuffle,pick,fmt}=ZP;
 const CZAS=60;

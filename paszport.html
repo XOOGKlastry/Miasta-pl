@@ -10,13 +10,14 @@
 <link rel="icon" href="icon.svg?v=15" type="image/svg+xml"/><link rel="manifest" href="manifest.webmanifest"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=7"><link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="plansza.css?v=7"><link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="komputer.css?v=3">
 <link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="plansza-zywa.css?v=1"><link rel="stylesheet" href="paszport.css?v=1">
+<script defer src="naglowek.js?v=8"></script>
 </head>
 <body class="ekran-paszport">
 <div class="wrap">
- <header class="gora"><a href="./" id="paszport-wroc" class="klocek jasny" style="min-height:42px;padding:0 12px" aria-label="Wróć">‹</a><h1>Paszport odkrywcy<small>Pieczęcie województw</small></h1><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></header>
+ <header class="gora pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b>0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg></a></div><!--/pa-global--><div class="pa-context-row"><a href="./" id="paszport-wroc" class="klocek jasny" style="min-height:42px;padding:0 12px" aria-label="Wróć">‹</a><h1>Paszport odkrywcy<small>Pieczęcie województw</small></h1><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
  <main class="tresc">
   <section class="paszport-okladka"><h2>Polska w 16 pieczęciach</h2><p>Ukończ 6 poziomów danej krainy, w tym stolicę regionu z co najmniej 2 gwiazdkami. Otrzymasz pieczęć z prawdziwym herbem województwa.</p></section>
   <div class="paszport-sezony" role="group" aria-label="Wybierz paszport planszy"><button data-paszport-sezon="1" type="button" aria-pressed="true">Odkrywca</button><button data-paszport-sezon="2" type="button" aria-pressed="false">Szlak Mistrzów</button></div>

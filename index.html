@@ -147,35 +147,12 @@ body.sezon2 .separator{background:linear-gradient(#55507a,#67618f 40%,#55507a)}
 body.sezon2 .plansza-pasek{background:#55507a}
 </style>
 <link rel="stylesheet" href="malowana-plansza.css?v=4">
-<link rel="stylesheet" href="naglowek.css?v=6"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
+<link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 <style>
-/* One visual hierarchy on the board: mark and actions above independent counters. */
-.ekran-plansza .pa-board-header .pa-brand{min-width:0}
-.ekran-plansza .pa-board-header .pa-game-wordmark{display:block;width:100%;max-width:210px;height:auto;max-height:42px;object-fit:contain;object-position:left center}
-.ekran-plansza .pa-board-header .pa-brand small{margin-top:4px;line-height:1.2}
-.pa-board-header .pa-board-metrics{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
-.pa-board-header .pa-board-metrics>.zeton{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-height:28px;padding:3px 7px;border:1.5px solid #5B4830;box-shadow:none;background:#FFFDF5;font:800 12px/1 Rubik,RubikZ,sans-serif}
-.pa-board-header .pa-board-metrics>.zp-mon{margin:0;height:auto;min-height:28px;gap:4px;padding:3px 7px;border-width:1.5px;box-shadow:none}
-.pa-board-header .pa-board-metrics .pa-stat-icon,.pa-board-header .pa-board-metrics .ik5050{width:18px;height:18px;flex:none}
-.pa-board-header :is(.zp-ng.puchar,.kolekcja) .pa-stat-icon{width:25px;height:25px}
+/* Dock nawigacyjny planszy: niezależny od wspólnego nagłówka. */
 .pa-map-dock{display:contents}
-@media(min-width:1000px){
-  .pa-board-header .pa-board-metrics{flex:none}
-  .pa-board-header .pa-board-metrics>.zeton{font-size:14px;min-height:31px;padding:5px 9px}
-}
 @media(max-width:999px){
-  .ekran-plansza .pa-board-header{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;grid-template-areas:"brand rank album" "metrics metrics metrics";gap:6px 8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;align-items:center}
-  /* The wordmark already contains the mascot; the standalone app icon is redundant on a narrow board. */
-  .ekran-plansza .pa-board-header>.pa-app-icon{display:none}
-  .ekran-plansza .pa-board-header .pa-brand{grid-area:brand;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;overflow:hidden}
-  .ekran-plansza .pa-board-header .pa-game-wordmark{object-position:center;width:100%;max-width:205px;max-height:none}
-  .ekran-plansza .pa-board-header .pa-brand small{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,3vw,12px);margin-top:4px}
-  .ekran-plansza .pa-board-header>.zp-ng.puchar{grid-area:rank;justify-self:center;width:39px;height:39px;margin:0}
-  .ekran-plansza .pa-board-header>.kolekcja{grid-area:album;justify-self:center;width:39px;height:39px;margin:0}
-  .ekran-plansza .pa-board-header>.zp-mapa{display:none}
-  .pa-board-header .pa-board-metrics{grid-area:metrics;justify-content:space-between;gap:5px;min-width:0}
-  .pa-board-header .pa-board-metrics>.zeton,.pa-board-header .pa-board-metrics>.zp-mon{min-width:0;flex:0 1 auto;max-width:100%;overflow:hidden}
   /* Put daily status and dice in a short toolbar, not over the next region on the map. */
   .pa-map-dock{display:flex;flex:none;min-width:0;align-items:center;gap:8px;padding:5px 9px 7px;background:#5D8956;border-top:1.5px solid #5B4830;z-index:6}
   .pa-map-dock .dzis-btn{position:static;min-width:0;max-width:none;flex:1;min-height:42px;padding:5px 9px;white-space:normal;line-height:1.2;box-shadow:0 2px 0 #5B4830;text-align:left;border-radius:11px;font-size:12px}
@@ -184,18 +161,14 @@ body.sezon2 .plansza-pasek{background:#55507a}
   .pa-map-dock .kostka-btn svg{width:28px;height:28px;flex:none}
   .pa-map-dock .kostka-btn span{position:static;transform:none;white-space:normal;font:800 10px/1.1 Rubik,RubikZ,sans-serif;color:#3A2A14;text-shadow:none}
 }
-@media(max-width:340px){.ekran-plansza .pa-board-header{grid-template-columns:minmax(0,1fr) 36px 36px;padding-left:8px;padding-right:8px;gap:6px}.ekran-plansza .pa-board-header>:is(.zp-ng.puchar,.kolekcja){width:35px;height:35px}.pa-board-header .pa-board-metrics>.zeton,.pa-board-header .pa-board-metrics>.zp-mon{padding:3px 5px;font-size:11px}}
+
 </style>
 <link rel="stylesheet" href="podboj-pionki.css?v=1">
 <link rel="stylesheet" href="plansza-zywa.css?v=1"><link rel="stylesheet" href="paszport.css?v=1">
 </head>
 <body class="ekran-plansza z-menu">
 <div class="wrap">
-  <header class="gora pa-board-header">
-    <img class="pa-app-icon" src="icon.svg?v=15" alt="" width="36" height="36" style="border-radius:10px;border:3px solid var(--braz)">
-    <h1 class="pa-brand"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><small id="kraina">Plansza przygód</small></h1>
-    <div class="pa-board-metrics" aria-label="Twoje wyniki"><span class="zeton"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#star"/></svg><span id="sumaGw">0</span></span><span class="zeton" title="Seria dni"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#flame"/></svg><span id="seria">0</span></span><span class="zeton" title="Podpowiedzi 50/50" style="gap:3px"><svg class="ik5050" width="18" height="18" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="c5050"><circle cx="20" cy="20" r="17"/></clipPath></defs><g clip-path="url(#c5050)"><path d="M0 0H40L0 40Z" fill="#F5B82E"/><path d="M40 0V40H0Z" fill="#FFF6E0"/></g><path d="M8 32L32 8" stroke="#3A2A14" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3A2A14" stroke-width="3"/><text x="14.5" y="19" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text><text x="25.5" y="31" text-anchor="middle" style="font:900 10.5px Rubik,RubikZ,Arial,sans-serif;fill:#3A2A14">50</text></svg><span id="jokery">0</span></span><button type="button" class="zp-mon" hidden><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#coin"/></svg><b class="mon-pel"></b><b class="mon-kr"></b></button></div>
-  <!--ng--><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a><a class="zp-ng puchar" href="ranking.html" aria-label="Ranking" title="Ranking"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#trophy"/></svg></a><!--/ng--><a class="kolekcja" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg><span class="znacz hidden" id="kolNowe">0</span></a></header><script>ZPStart.naglowek()</script>
+  <header class="gora pa-board-header pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b id="jokery">0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg><span class="znacz hidden" id="kolNowe">0</span></a></div><!--/pa-global--><div class="pa-context-row"><h1 id="kraina">Plansza przygód</h1><div class="pa-board-metrics" aria-label="Twoje wyniki"><span class="zeton"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#star"/></svg><span id="sumaGw">0</span></span><span class="zeton" title="Seria dni"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#flame"/></svg><span id="seria">0</span></span></div><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
   <div class="instaluj hidden" id="instaluj"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span><b>Zainstaluj grę</b><small>ikona na ekranie, pełny ekran, działa bez internetu</small></span><button class="klocek" id="instBtn">Zainstaluj</button><button class="zamknij" id="instX" aria-label="Zamknij">✕</button></div>
   <div class="plansza-pasek" id="planszaPasek"></div>
   <div class="mapa" id="mapa"><div class="plotno" id="plotno"></div></div>
@@ -228,7 +201,7 @@ body.sezon2 .plansza-pasek{background:#55507a}
 <script src="polandball.js?v=9"></script>
 <script src="podglad.js?v=1"></script>
 <script src="podboj-pionki.js?v=1"></script>
-<script src="wstep.js?v=14"></script>
+<script src="wstep.js?v=15"></script>
 <script src="krainy.js?v=5"></script>
 <script src="plansza-zywa.js?v=1"></script><script src="paszport.js?v=1"></script>
 <script>
@@ -536,7 +509,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 </script>
 <script src="karty.js?v=47"></script>
 <script>setTimeout(()=>{Karty.liczbaNowych().then(n=>{const e=document.getElementById("kolNowe");if(e&&n>0){e.textContent=n>99?"99+":n;e.classList.remove("hidden");}}).catch(()=>{});},1500);</script>
-<script src="naglowek.js?v=7"></script>
+<script src="naglowek.js?v=8"></script>
 <script>
 // panel obok planszy widać tylko na komputerze, więc telefon niczego tu nie pobiera
 if(matchMedia("(min-width:1000px)").matches)(async()=>{

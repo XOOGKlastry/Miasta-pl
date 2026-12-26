@@ -171,3 +171,56 @@ body.z-menu :is(.zp-ng,.zp-kol,.zp-jk,.zp-mon,.kafel b,.postep b){font-variant-n
 .pa-start-status img{flex:none}.pa-start-status b,.pa-start-status small{display:block}.pa-start-status b{font-size:15px}.pa-start-status small{font-size:11px;color:#62513b;margin-top:3px}
 @media (prefers-reduced-motion:no-preference){.pa-start-status img{animation:paStartWait 1.6s ease-in-out infinite}@keyframes paStartWait{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}}
 @media (prefers-reduced-motion:reduce){body.z-menu :is(.zp-ng,.zp-kol,.zp-mon,.klocek,.przelacznik button,.rzadkosci button),html.plansza body :is(.zp-ng,.zp-kol,.zp-mon,.klocek){transition:none!important}}
+
+/* Jedyny stały nagłówek gry, także w ekranach z własnym licznikiem rundy.
+   W pierwszym wierszu wyłącznie marka, 50/50 i album; zawartość kontekstowa
+   ma osobny, niski wiersz, dzięki czemu nic nie zmienia położenia między zakładkami. */
+body header.pa-common-header{display:flex;flex-direction:column;align-items:stretch;justify-content:center;flex:none;gap:0;min-width:0;min-height:0;box-sizing:border-box;background:#FFF8E7;color:#3A2A14;border:0;border-bottom:2px solid #5B4830;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 4px) 12px 3px;box-shadow:none}
+body header.pa-common-header .pa-global-row{display:grid;grid-template-columns:minmax(0,1fr) max-content 44px;align-items:center;gap:8px;min-width:0;min-height:52px;padding:3px 0 5px}
+body header.pa-common-header .pa-game-wordmark{display:block;width:100%;max-width:250px;min-width:0;height:auto;max-height:46px;object-fit:contain;object-position:left center}
+body header.pa-common-header .pa-global-row>.zp-jk{display:flex;align-items:center;justify-content:center;gap:4px;min-width:64px;width:auto;height:44px;margin:0;padding:0 6px;border:2px solid #5B4830;border-radius:11px;background:#FFFDF5;color:#3A2A14;box-shadow:0 2px 0 #5B4830;cursor:pointer;font:800 14px/1 Rubik,RubikZ,sans-serif}
+body header.pa-common-header .pa-global-row>.zp-jk b{min-width:1ch;max-width:6ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+body header.pa-common-header .pa-global-row>.zp-kol{display:grid;place-items:center;width:44px;height:44px;min-width:44px;margin:0;border:2px solid #5B4830;border-radius:11px;background:#F5B82E;color:#3A2A14;box-shadow:0 2px 0 #5B4830}
+body header.pa-common-header .pa-global-row>.zp-kol[aria-current=page]{background:#E3EDDA;outline:2px solid #286E43;outline-offset:-4px}
+body header.pa-common-header .pa-global-row :is(.zp-jk,.zp-kol) svg{width:24px;height:24px;flex:none}
+body header.pa-common-header .pa-global-row :is(.zp-jk,.zp-kol):active{transform:translateY(2px);box-shadow:none}
+body header.pa-common-header .pa-global-row .znacz{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 4px;border:2px solid #3A2A14;border-radius:999px;background:#B43D34;color:#fff;text-align:center;font:800 10px/16px Rubik,RubikZ,sans-serif}
+body header.pa-common-header .pa-context-row{display:flex;align-items:center;gap:7px;min-height:32px;min-width:0;padding:4px 0 1px;border-top:1px solid #E5D8B9;color:#3A2A14}
+body header.pa-common-header .pa-context-row>h1{flex:1;min-width:0;margin:0;font:400 clamp(11px,3.8vw,15px)/1.13 Bungee,BungeeZ,Rubik,RubikZ,sans-serif;overflow:visible;text-overflow:clip;white-space:normal;text-wrap:pretty;overflow-wrap:normal;color:#3A2A14}
+body header.pa-common-header .pa-context-row>h1 small{display:block;margin:2px 0 0;font:600 10.5px/1.2 Rubik,RubikZ,sans-serif;color:#65563F;white-space:normal}
+body header.pa-common-header .pa-context-row .round{display:block;color:#65563F;font:700 11px/1.2 Rubik,RubikZ,sans-serif;max-width:40%;white-space:normal;text-align:right}
+body header.pa-common-header .pa-context-row>.back,body header.pa-common-header .pa-context-row>a.klocek{min-height:32px!important;width:32px;min-width:32px;height:32px;font-size:20px;padding:0!important;flex:none;border-radius:8px}
+body header.pa-common-header .pa-context-row>img{width:28px;height:28px;flex:none}
+body header.pa-common-header .pa-context-row>.zp-mon{height:30px;margin:0;box-shadow:none;border-width:1.5px}
+body header.pa-common-header .pa-board-metrics{display:flex;align-items:center;gap:5px;min-width:0;flex:none}
+body header.pa-common-header .pa-board-metrics>.zeton{display:flex;align-items:center;gap:3px;margin:0;padding:3px 6px;min-height:24px;white-space:nowrap;border:1.5px solid #5B4830;box-shadow:none;background:#FFFDF5;font:800 11px/1 Rubik,RubikZ,sans-serif}
+body header.pa-common-header .pa-board-metrics .pa-stat-icon{width:16px;height:16px}
+body header.pa-common-header #kraina{font:800 clamp(10px,3.1vw,13px)/1.2 Rubik,RubikZ,sans-serif;white-space:normal}
+nav.dol a[data-n=znajomi]{position:relative}
+nav.dol a[data-n=znajomi] .zp-wiad{position:absolute;right:4px;top:0;min-width:18px;height:18px;border-radius:999px;padding:0 3px;background:#B43D34;border:1.5px solid #3A2A14;color:#fff;text-align:center;font:800 10px/15px Rubik,RubikZ,sans-serif}
+@media(max-width:999px){
+  body header.pa-common-header .pa-context-row>.zp-mon{display:none!important}
+  body header.pa-common-header .pa-context-row>.zp-mapa{display:none}
+  /* Safe-area is already reserved by .app's old box; replace that outer margin consistently. */
+  body .app>header.pa-common-header{margin:calc(-1*(env(safe-area-inset-top,0px) + 8px)) calc(-1*(env(safe-area-inset-right,0px) + 12px)) 0 calc(-1*(env(safe-area-inset-left,0px) + 12px))}
+}
+@media(max-width:359px){
+  body header.pa-common-header{padding-left:8px;padding-right:8px}
+  body header.pa-common-header .pa-global-row{gap:6px;grid-template-columns:minmax(0,1fr) max-content 42px}
+  body header.pa-common-header .pa-global-row>.zp-kol{width:42px;min-width:42px}
+  body header.pa-common-header .pa-global-row>.zp-jk{min-width:60px;padding:0 4px;gap:2px}
+  body header.pa-common-header .pa-board-metrics{gap:3px}
+  body header.pa-common-header .pa-board-metrics>.zeton{padding:3px 4px}
+}
+@media(min-width:1000px){
+  body header.pa-common-header{padding:6px 24px}
+  body .app>header.pa-common-header{margin:0;border:2px solid #5B4830;border-radius:12px}
+  body header.pa-common-header .pa-context-row>.zp-mapa{display:flex;margin-left:auto;height:32px;padding:0 8px;font-size:11px;border-radius:8px;box-shadow:none}
+  body header.pa-common-header .pa-context-row>.zp-mapa img{width:22px;height:22px}
+  body header.pa-common-header .pa-context-row>h1{font-size:15px}
+}
+/* Tablice zachowują własny przełącznik trybu, serię i przycisk powrotu. */
+body.ekran-tablice header.pa-common-header .pa-context-row.header{padding:4px 0 0;gap:5px}
+body.ekran-tablice header.pa-common-header .pa-context-row .header-brand{min-width:0;flex:1}
+body.ekran-tablice header.pa-common-header .pa-context-row .header-title{font-size:12px;line-height:1.15;white-space:normal}
+body.ekran-tablice header.pa-common-header .pa-context-row .header-sub{font-size:9px;letter-spacing:0}

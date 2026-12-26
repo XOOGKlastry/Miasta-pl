@@ -1,26 +1,18 @@
-/* Przyciski w prawym górnym rogu: monety z Podboju (sklepik z podpowiedziami), puchar (ranking) i kolekcja kart.
-   Same przyciski są gotowe w HTML każdego ekranu (wygląd: naglowek.css), a ten plik wpisuje liczby i obsługuje kliknięcia.
-   dodaj() buduje je tylko tam, gdzie ich zabraknie. */
+/* Stała belka gry. HTML zawiera wspólną markę, kolekcję i licznik 50/50;
+   skrypt jedynie podpina sklep oraz aktualizuje saldo / odznakę Znajomych. */
 (function(){
-  const PUCHAR='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#FFF6E0"/><path d="M7 5H4c0 3 1.2 5 3.2 5.4M17 5h3c0 3-1.2 5-3.2 5.4"/><path d="M10 14.5h4l.6 3.5H9.4z" fill="#FFF6E0"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#E84A3C"/><path d="M10.2 6.5l1.8-1 1.8 1-.4 2h-2.8z" fill="#F5B82E" stroke-width="1.4"/></svg>';
-  const KARTY='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="11" height="16" rx="2" fill="#B9E3FF" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="16" rx="2" fill="#FFF6E0" transform="rotate(8 15 12)"/></svg>';
   function dodaj(){
-    const h=document.querySelector("body header");if(!h||h.querySelector(".zp-ng.puchar"))return;
-    const tu=/ranking\.html/.test(location.pathname),album=/karty\.html/.test(location.pathname);
-    const p=document.createElement("a");p.className="zp-ng puchar";p.href="ranking.html";p.setAttribute("aria-label","Ranking");p.title="Ranking";p.innerHTML=PUCHAR;
-    if(tu)p.setAttribute("aria-current","page");
-    // kolekcja: istniejący przycisk (plansza, gry) albo nowy
-    let k=h.querySelector(".kolekcja,.zp-kol");
-    if(!k&&!album){k=document.createElement("a");k.className="zp-ng";k.href="karty.html";k.setAttribute("aria-label","Kolekcja kart");k.title="Kolekcja kart";k.innerHTML=KARTY;h.appendChild(k);}
-    if(k)h.insertBefore(p,k);else h.appendChild(p);
+    // Starszy cache może jeszcze mieć duplikat rankingu; nowy HTML go nie zawiera.
+    document.querySelectorAll("body header .zp-ng.puchar").forEach(a=>a.remove());
+    przypnijSklep();
   }
-  // czerwona kropka z liczbą nieprzeczytanych wiadomości i wyzwań na pucharze
+  // Dzięki temu jeden odnośnik Znajomi obejmuje ranking i skrzynkę wiadomości.
   function odznaka(n){
-    const p=document.querySelector(".zp-ng.puchar");if(!p)return;
-    let b=p.querySelector(".zp-wiad");
-    if(!n){if(b)b.remove();p.setAttribute("aria-label","Ranking");return;}
+    const p=document.querySelector('nav.dol a[data-n="znajomi"]');if(!p)return;
+    n=Math.max(0,Number(n)||0);let b=p.querySelector(".zp-wiad");
+    if(!n){if(b)b.remove();p.setAttribute("aria-label","Znajomi");p.href="ranking.html";return;}
     if(!b){b=document.createElement("span");b.className="zp-wiad";p.appendChild(b);}
-    b.textContent=n>9?"9+":n;p.setAttribute("aria-label","Ranking, nowe wiadomości: "+n);
+    b.textContent=n>9?"9+":n;p.setAttribute("aria-label","Znajomi, nowe wiadomości: "+n);
     p.href="ranking.html?wiadomosci";
   }
   // wspólne wywołanie funkcji bazy jako ten gracz (urządzenie albo konto)
@@ -137,10 +129,19 @@
       else{c.classList.remove("wzrost");void c.offsetWidth;c.classList.add("wzrost");}
     }
     c.dataset.m=ile;
-    // licznik podpowiedzi też otwiera sklep
-    const jk=[...h.querySelectorAll(".zp-jk")];const j=document.getElementById("jokery");if(j&&j.parentNode)jk.push(j.parentNode);
-    jk.forEach(x=>{if(x.dataset.sklep)return;x.dataset.sklep="1";x.style.cursor="pointer";x.setAttribute("role","button");x.tabIndex=0;
-      x.title="Podpowiedzi 50/50 · stuknij, żeby dokupić";x.addEventListener("click",sklep);x.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sklep();}});});
+  }
+  // Przycisk otwiera skarbiec także przed odczytem salda i dla gościa.
+  function przypnijSklep(){
+    const h=document.querySelector("body header");if(!h)return;
+    h.querySelectorAll(".zp-mon").forEach(c=>c.onclick=sklep);
+    const jk=new Set(h.querySelectorAll(".zp-jk"));const j=document.getElementById("jokery");if(j&&j.parentNode)jk.add(j.parentNode);
+    jk.forEach(x=>{
+      if(x.dataset.sklep)return;x.dataset.sklep="1";
+      x.title="Podpowiedzi 50/50 · stuknij, żeby otworzyć skarbiec";x.addEventListener("click",sklep);
+      // Przyciski natywne mają już poprawne kliknięcie klawiaturą.
+      if(x.tagName!=="BUTTON"){x.style.cursor="pointer";x.setAttribute("role","button");x.tabIndex=0;
+        x.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sklep();}});}
+    });
   }
   function ustawSaldo(d){
     if(!d||typeof d!=="object"){return;}
@@ -201,7 +202,8 @@
     rysuj();
     pobierzSaldo(true).then(()=>{if(document.body.contains(okno))rysuj();});
   }
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)pobierzSaldo();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){pobierzSaldo();if(window.ZPStart)ZPStart.naglowek();}});
+  window.addEventListener("storage",e=>{if(e.key==="jokery"&&window.ZPStart)ZPStart.naglowek();});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)pingWalki();});
   window.ZPNaglowek={dodaj,odznaka,pingWalki,saldo,sklep,pobierzSaldo};
   const start=()=>{dodaj();pobierzSaldo();setTimeout(sprawdzWiadomosci,1500);setTimeout(pingWalki,800);};

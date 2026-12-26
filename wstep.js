@@ -93,7 +93,7 @@ window.Wstep=(function(){
 @keyframes wsKarta{0%{transform:translateY(12px) rotateY(-70deg);opacity:.2}70%{transform:translateY(-5px) rotate(3deg)}100%{transform:none;opacity:1}}
 #wstep .ws-demo-znak{font-size:24px;flex:none;font-weight:900}
 #wstep .ws-demo-wybierz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 4px}
-#wstep .ws-demo-wybierz button,#wstep .ws-grupa button,#wstep .ws-ulepsz{min-height:44px;background:white;border:2px solid #3A2A14;border-radius:10px;font-size:12px;font-weight:800;line-height:1.2;padding:7px 4px}
+#wstep .ws-demo-wybierz button,#wstep .ws-grupa button{min-height:44px;background:white;border:2px solid #3A2A14;border-radius:10px;font-size:12px;font-weight:800;line-height:1.2;padding:7px 4px}
 #wstep .ws-demo-wybierz button[aria-pressed=true],#wstep .ws-grupa button[aria-pressed=true]{background:#F5B82E;box-shadow:0 2px 0 #3A2A14}
 #wstep .ws-demo-wybierz button span{display:block;font-size:20px;margin-bottom:3px}
 #wstep .ws-demo-opis{min-height:38px;margin-top:8px!important;font-size:13px!important;font-weight:700!important}
@@ -113,11 +113,6 @@ window.Wstep=(function(){
 #wstep .ws-waga .ws-waga-tor i{display:block;height:100%;width:var(--w);background:#528D52;border-radius:4px;transform-origin:left;animation:wsWaga .4s ease-out both}
 #wstep .ws-waga.wstrzymana{background:#F3E6C4}#wstep .ws-waga.wstrzymana .ws-waga-tor i{background:#BCA887}
 @keyframes wsWaga{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#wstep .ws-upgrade{display:grid;grid-template-columns:1fr auto 1fr;gap:7px;align-items:center;margin:10px 0;padding:10px;background:#F3E6C4;border:2px solid #3A2A14;border-radius:13px}
-#wstep .ws-upgrade small,#wstep .ws-upgrade b{display:block}#wstep .ws-upgrade b{font:400 26px Bungee,BungeeZ,Rubik,sans-serif}#wstep .ws-upgrade small{font-size:11px}
-#wstep .ws-upgrade .ws-up-bonus{font-weight:900;color:#287343}
-#wstep .ws-ulepsz{grid-column:1/-1;background:#F5B82E;font-size:14px}
-#wstep .ws-upgrade.ws-up-on .ws-up-now{animation:wsKarta .45s ease-out both;color:#287343}
 #wstep .st-karty .ws-demo-karta{margin:auto}
 #wstep .st-karty .ws-demo-scena{min-height:100px;margin:10px 0;display:flex;justify-content:center;align-items:center;gap:14px}
 #wstep .st-karty .ws-demo-karta{height:104px;width:85px}
@@ -194,6 +189,42 @@ window.Wstep=(function(){
 #wstep .ws-pd-geo .counties{fill:none;stroke:#b0a081;stroke-width:.7}
 #wstep .ws-pd-geo figcaption{font-size:11.5px;font-weight:750;text-align:center;color:#3a2a14}
 #wstep .ws-pd-open{display:grid;place-items:center;min-height:46px;font-weight:900;background:#f5b82e;border:2px solid #3a2a14;border-radius:11px;box-shadow:0 3px 0 #3a2a14;text-decoration:none;padding:8px;margin:8px 0}
+#wstep .ws-pd-training{border:2px solid #735833;border-radius:15px;overflow:hidden;background:#fffdf5;min-width:0;margin:13px 0}
+#wstep .ws-pd-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;padding:10px 12px;background:#dcebc8;border-bottom:1px solid #b9c9a7;font-size:12px;font-weight:900;text-align:left}
+#wstep .ws-pd-top small{font-size:10px;color:#41583d}
+#wstep .ws-pd-body{display:grid;min-width:0;gap:10px;padding:12px;text-align:center}
+#wstep .ws-pd-body h3{margin:0;font-size:18px;line-height:1.28;text-wrap:balance}
+#wstep .ws-pd-question{font-weight:850}
+#wstep .ws-pd-body .ws-pd-geo{margin:0;background:#e3edd8;border-color:#bac8aa;padding:6px}
+#wstep .ws-pd-body .ws-pd-geo svg{max-height:210px}
+#wstep .ws-pd-geo .pd-region{fill:#fff6e0;stroke:#98845d;stroke-width:1.5;stroke-linejoin:round}
+#wstep .ws-pd-geo .pd-mark{fill:#f4c754;stroke:#7b511a;stroke-width:3}
+#wstep .ws-pd-geo [data-pd-action=pick]{cursor:pointer}
+#wstep .ws-pd-geo .pd-owned{fill:#73a965;stroke:#285a3e;stroke-width:4;animation:wsPdCapture .65s ease-out both}
+#wstep .ws-pd-geo .pd-neighbor{fill:#dcebd2;stroke:#396b5d;stroke-width:2.4;stroke-dasharray:6 3}
+@keyframes wsPdCapture{from{fill:#fff6e0}to{fill:#73a965}}
+#wstep .ws-pd-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin-top:3px;font-size:11px;font-weight:850}
+#wstep .ws-pd-primary{min-height:48px;padding:8px 10px;background:#f5c955;border:2px solid #735833;border-radius:11px;box-shadow:0 2px 0 #735833;font-weight:900;line-height:1.25}
+#wstep .ws-pd-score{display:grid;gap:5px;text-align:center}
+#wstep .ws-pd-score>b{font:400 19px Bungee,BungeeZ,Rubik,sans-serif}
+#wstep .ws-pd-segments{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#wstep .ws-pd-segments i{display:grid;place-items:center;min-height:23px;border:1px solid #b8a886;border-radius:5px;background:#f2ecdc;color:#695a46;font:800 12px Rubik,RubikZ,sans-serif}
+#wstep .ws-pd-segments .hit{background:#d5edcb;color:#275b3d;border-color:#54864e}#wstep .ws-pd-segments .miss{background:#f8d7ce;color:#8e382f;border-color:#ae6c5a}
+#wstep .ws-pd-options button:disabled{opacity:1;cursor:default}
+#wstep .ws-pd-options .pd-good{background:#d5edcb;border-color:#54864e}#wstep .ws-pd-options .pd-bad{background:#f8d7ce;border-color:#ae6c5a}
+#wstep .ws-pd-feedback{font-size:13px;font-weight:750;line-height:1.4;background:#f1ecd9;padding:9px;border-radius:9px;text-align:left}
+#wstep .ws-pd-target{display:flex;align-items:center;gap:9px;text-align:left;background:#e7ecd9;border-radius:10px;padding:8px}
+#wstep .ws-pd-target svg{width:53px;height:53px;flex:none}
+#wstep .ws-pd-target b,#wstep .ws-pd-target small{display:block}
+#wstep .ws-pd-target small{font-size:11px;line-height:1.3}
+#wstep .ws-pd-result{display:grid;gap:7px;justify-items:center;border-radius:11px;padding:9px;background:#f1ecd9}
+#wstep .ws-pd-result.pd-success{background:#dcebc8}
+#wstep .ws-pd-result p{font-size:13px}
+#wstep .ws-pd-result .ws-pd-score{width:100%}
+#wstep .ws-pd-result-ball svg{width:60px;height:64px}
+#wstep .pd-success .ws-pd-result-ball{animation:wsPdBall .65s cubic-bezier(.2,.8,.25,1.3) both}
+@keyframes wsPdBall{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+#wstep .ws-pd-training+.st-zas{margin-bottom:8px}
 #wstep [data-dl-warmmatches][hidden]{display:none}#wstep .ws-live-county{fill:none;stroke:#ae9e7d;stroke-width:.62;stroke-linejoin:round}
 #wstep .ws-live-roads{fill:none;stroke:#d57335;stroke-width:.72;stroke-linejoin:round;opacity:.7}
 #wstep .ws-live-keys{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -259,7 +290,7 @@ window.Wstep=(function(){
 #wstep .ws-live-top strong{font-size:13px}
 #wstep .ws-live-body{gap:10px;padding:12px}
 #wstep .ws-live-stage{background:#e3edd8;border-color:#bac8aa}
-#wstep .ws-demo,#wstep .ws-upgrade{background:#f1ecd9;border-color:#c9b993}
+#wstep .ws-demo{background:#f1ecd9;border-color:#c9b993}
 #wstep .ws-demo-karta{background:#fffcf0}
 #wstep .ws-rzad>div,#wstep .ws-waga{border-color:#e0d5bb}
 #wstep .ws-menu div{background:#f1ecd9}
@@ -510,11 +541,69 @@ window.Wstep=(function(){
   return false;
  }
  function dlSubmit(e){const f=e.target.closest("[data-dl-form]");if(!f)return;e.preventDefault();const inp=f.querySelector("input");dlTyped(f.closest("[data-live]"),inp.value);inp.value="";inp.focus({preventScroll:true});}
- // Realne granice, nie stan rozgrywek. Żadnych sztucznych właścicieli, monet, ataków ani prób zwycięstwa.
+ // Prawdziwe granice i dane tych samych gier. Trening jest odrębnym, lokalnym
+ // scenariuszem, bez konta, RPC, zapisu postępu, monet ani nagród.
  const PD_CHOICES=[["pl","Polska"],["fr","Francja"],["cz","Czechy"],["de","Niemcy"],["se","Szwecja"],["ah","Austro-Węgry"]];
  const pdBall=k=>'<svg viewBox="0 0 100 110" aria-hidden="true"><use href="podboj-pionki.svg?v=1#ball-'+k+'"/></svg>';
+ const PD_TARGET="1609", PD_NEIGHBORS=["1601","1604","1605","1606","1607","1608","1610","1611","1661"];
+ // Przykładowe pytania z rzeczywistych danych o powiecie opolskim i okolicy:
+ // ten sam typ tablicy, sąsiedztwa, konturu i położenia miejscowości co w Podboju.
+ // Fakty sprawdzają testy z powiaty.topojson, powiaty-lekkie.json, baza.json oraz tablice-powiaty.js.
+ const PD_ROUNDS=[
+  {t:"t",plate:"OPO",q:"Do którego powiatu należy ten kod tablicy?",opts:["powiat oleski","powiat opolski","powiat krapkowicki","powiat strzelecki"],answer:"powiat opolski",why:"OPO to powiat opolski."},
+  {t:"s",pair:["1661","1609"],q:"Czy miasto Opole graniczy z powiatem opolskim?",opts:["Tak","Nie"],answer:"Tak",why:"Opole, miasto na prawach powiatu, graniczy z powiatem opolskim."},
+  {t:"k",county:"1611",q:"Który powiat zaznaczono na mapie?",opts:["powiat opolski","powiat nyski","powiat strzelecki","powiat oleski"],answer:"powiat strzelecki",why:"To powiat strzelecki, sąsiad powiatu opolskiego."},
+  {t:"p",gmina:"1609083",q:"W którym powiecie leży Ozimek?",opts:["powiat oleski","powiat opolski","powiat strzelecki","powiat kluczborski"],answer:"powiat opolski",why:"Gmina Ozimek należy do powiatu opolskiego."},
+  {t:"s",pair:["1661","1611"],q:"Czy miasto Opole graniczy z powiatem strzeleckim?",opts:["Tak","Nie"],answer:"Nie",why:"Pomiędzy nimi leży powiat opolski."},
+  {t:"t",plate:"OKR",q:"Rozpoznaj kod tablicy sąsiedniego powiatu.",opts:["powiat opolski","powiat kluczborski","powiat krapkowicki","powiat strzelecki"],answer:"powiat krapkowicki",why:"OKR to powiat krapkowicki."},
+  {t:"p",gmina:"1609073",q:"W którym powiecie leży Niemodlin?",opts:["powiat brzeski","powiat nyski","powiat oleski","powiat opolski"],answer:"powiat opolski",why:"Gmina Niemodlin należy do powiatu opolskiego."},
+  {t:"k",county:"1601",q:"Który sąsiad powiatu opolskiego jest zaznaczony?",opts:["powiat brzeski","powiat strzelecki","powiat głubczycki","powiat oleski"],answer:"powiat brzeski",why:"To powiat brzeski, sąsiad powiatu opolskiego."}
+ ];
+ const PD_SESSIONS=new WeakMap();
+ const pdInitial=()=>({stage:"pick",i:0,answers:[]});
+ const pdOutcome=answers=>({score:answers.filter(Boolean).length,complete:answers.length===PD_ROUNDS.length,won:answers.length===PD_ROUNDS.length&&answers.filter(Boolean).length>=5,fortress:answers.length===PD_ROUNDS.length&&answers.every(Boolean)});
+ function pdProgress(st){
+  return '<div class="ws-pd-score" aria-label="Poprawne odpowiedzi: '+pdOutcome(st.answers).score+' z 8"><b>'+pdOutcome(st.answers).score+' / 8</b><div class="ws-pd-segments">'+PD_ROUNDS.map((_,i)=>'<i class="'+(i<st.answers.length?(st.answers[i]?"hit":"miss"):"")+'" aria-hidden="true">'+(i<st.answers.length?(st.answers[i]?"✓":"×"):i+1)+'</i>').join("")+'</div></div>';
+ }
+ function pdMap(st,highlight=null){
+  const a=DEMO_MAP.list,o=pdOutcome(st.answers),picked=!highlight&&st.stage==="pick",acquired=!highlight&&o.won;
+  return '<figure class="ws-pd-geo"><svg viewBox="0 0 '+a.W+' '+a.H+'" role="img" aria-label="'+(highlight?"Fragment województwa opolskiego, zaznaczony jeden powiat":acquired?"Próbny zdobyty powiat opolski i jego sąsiedzi":"Granice województwa opolskiego w treningu")+'">'+a.items.map(g=>{
+   const target=g.k===PD_TARGET,cls=highlight?(g.k===highlight?"pd-mark":""):acquired?(target?"pd-owned":PD_NEIGHBORS.includes(g.k)?"pd-neighbor":""):target&&st.stage!=="done"?"pd-mark":"";
+   return '<path class="pd-region '+cls+'" d="'+g.d+'"'+(picked&&target?' data-pd-action="pick" data-pd-target="'+PD_TARGET+'"':'')+'/>';
+  }).join("")+'</svg><figcaption>Granice PRG · © GUGiK'+(highlight?'':' · mapa treningowa, nie aktualny stan gry')+'</figcaption>'+(acquired?'<div class="ws-pd-legend"><span>✓ Zdobyty w treningu</span><span>⤏ Sąsiad – kolejny cel</span></div>':picked?'<div class="ws-pd-legend"><span>▣ Zaznaczony cel: powiat opolski</span></div>':'')+'</figure>';
+ }
+ function pdBody(st){
+  if(st.stage==="pick")return '<h3>1. Wybierz wolny powiat</h3>'+pdMap(st)+'<button type="button" class="ws-pd-primary" data-pd-action="pick" data-pd-target="'+PD_TARGET+'">Wybierz powiat opolski</button><div class="ws-live-help">Pierwszy wolny powiat wybierasz dowolnie. Tutaj mamy jeden przygotowany scenariusz.</div>';
+  if(st.stage==="ready")return '<h3>2. Przygotuj atak</h3><div class="ws-pd-target">'+pdBall("pl")+'<div><b>powiat opolski</b><small>Wolny · potrzeba 5 z 8 dobrych odpowiedzi</small></div></div>'+pdProgress(st)+'<p class="ws-live-help">W grze masz 20 sekund na pytanie. Tu bez stresu: trening bez limitu czasu.</p><button type="button" class="ws-pd-primary" data-pd-action="start">Zacznij 8 pytań →</button>';
+  if(st.stage==="done"){
+   const o=pdOutcome(st.answers),title=o.fortress?"🏰 Twierdza w treningu!":o.won?"✓ Powiat zdobyty w treningu!":"Nie udało się zdobyć powiatu";
+   return '<div class="ws-pd-result '+(o.won?"pd-success":"pd-failed")+'"><span class="ws-pd-result-ball">'+pdBall("pl")+'</span><h3 tabindex="-1" data-pd-heading>'+title+'</h3>'+pdProgress(st)+'<p role="status">'+(o.won?'Obrona: '+o.score+' / 8. '+(o.fortress?'Zwykły atak nie odbierze twierdzy; zostaje pojedynek.':'Rywal musi zdobyć wynik lepszy od Twojego.'):'Potrzeba co najmniej 5 poprawnych odpowiedzi. Spróbuj ponownie.')+'</p></div>'+pdMap(st)+(o.won?'<p class="ws-live-help">Kolejny powiat musi mieć wspólną granicę z Twoim. Obrysowane sąsiednie powiaty to następne możliwe cele w tym scenariuszu.</p>':'')+'<button type="button" class="ws-pd-primary" data-pd-action="replay">Powtórz trening</button><a class="ws-pd-open" href="podboj.html">Przejdź do prawdziwego Podboju →</a>';
+  }
+  const r=PD_ROUNDS[st.i],answered=st.answers.length>st.i;
+  return '<h3 tabindex="-1" data-pd-heading>Pytanie '+(st.i+1)+' z 8</h3>'+pdProgress(st)+'<h3 class="ws-pd-question">'+r.q+'</h3>'+(r.plate?'<div class="ws-live-stage"><div class="ws-live-plate" aria-label="Kod tablicy '+r.plate+'"><small>✦<span>PL</span></small><b>'+r.plate+'</b></div></div>':r.county?pdMap(st,r.county):'')+
+   '<div class="ws-live-options ws-pd-options">'+r.opts.map((v,i)=>'<button type="button" data-pd-action="answer" data-pd-answer="'+i+'"'+(answered?' disabled'+(v===r.answer?' class="pd-good"':i===st.chosen?' class="pd-bad"':''):'')+'><span aria-hidden="true">'+String.fromCharCode(65+i)+'.</span> '+demoEsc(v)+'</button>').join("")+'</div>'+
+   (answered?'<div class="ws-pd-feedback" role="status">'+(st.answers[st.i]?"✓ Dobrze! ":"× Nie tym razem. ")+r.why+'</div><button type="button" class="ws-pd-primary" data-pd-action="next">'+(st.i===7?"Zobacz wynik":"Następne pytanie →")+'</button>':'');
+ }
+ function pdClick(e){
+  const button=e.target.closest("[data-pd-action]");if(!button)return false;
+  const deck=button.closest("[data-pd-training]");if(!deck||button.disabled)return true;
+  let st=PD_SESSIONS.get(deck);if(!st){st=pdInitial();PD_SESSIONS.set(deck,st);}
+  const act=button.dataset.pdAction;let focus="[data-pd-heading]";
+  if(act==="pick"&&st.stage==="pick"&&button.dataset.pdTarget===PD_TARGET){st.stage="ready";focus="[data-pd-action=start]";guideText("Wolny powiat zdobędziesz od pięciu dobrych odpowiedzi.");kula("curious","nod");}
+  else if(act==="start"&&st.stage==="ready"){st.stage="quiz";}
+  else if(act==="answer"&&st.stage==="quiz"&&st.answers.length===st.i){
+   const r=PD_ROUNDS[st.i],i=Number(button.dataset.pdAnswer);if(!Number.isInteger(i)||i<0||i>=r.opts.length)return true;
+   st.chosen=i;const ok=r.opts[i]===r.answer;st.answers.push(ok);focus="[data-pd-action=next]";
+   guideText(ok?"Dobra odpowiedź!":"Jedna pomyłka nie kończy próby.",ok?"good":"retry");kula(ok?"proud":"thinking",ok?"hop":"tilt");
+  }else if(act==="next"&&st.stage==="quiz"&&st.answers.length===st.i+1){
+   if(st.i===PD_ROUNDS.length-1){st.stage="done";const o=pdOutcome(st.answers);guideText(o.won?"Tak właśnie zdobywa się powiat!":"Jeszcze jedna próba!",o.won?"good":"retry");kula(o.won?"delight":"thinking",o.won?"double":"nod");}else{st.i++;st.chosen=null;}
+  }else if(act==="replay"&&st.stage==="done"){st=pdInitial();PD_SESSIONS.set(deck,st);focus="button[data-pd-action=pick]";guideText("Zaczynamy od wolnego powiatu.");kula("curious");}
+  else return true;
+  const body=deck.querySelector("[data-pd-body]");if(body){body.innerHTML=pdBody(st);body.querySelector(focus)?.focus({preventScroll:true});}
+  return true;
+ }
  function mapaPodboju(link=true){
-  return '<figure class="ws-pd-geo"><svg viewBox="0 0 '+DEMO_MAP.W+' '+DEMO_MAP.H+'" role="img" aria-label="Granice wszystkich powiatów, nie stan gry"><path class="land" d="'+DEMO_MAP.regions+'"/><path class="counties" d="'+DEMO_MAP.counties+'"/></svg><figcaption>Granice 380 powiatów · PRG<br>Mapa geograficzna, nie aktualny stan gry.</figcaption></figure><p class="ws-info"><b>Pionka wybierzesz w grze.</b> Oto sześć prawdziwych skórek spośród dostępnych. Wygląd nie zmienia siły ani zasad.</p><div class="ws-pd-choice" aria-label="Dostępne wyglądy pionków">'+PD_CHOICES.map(([k,n])=>'<figure>'+pdBall(k)+'<figcaption>'+n+'</figcaption></figure>').join("")+'</div>'+(link?'<a class="ws-pd-open" href="podboj.html">Przejdź do Podboju Polski →</a>':'');
+  return '<section class="ws-pd-training" data-pd-training aria-label="Trening Podboju Polski"><div class="ws-pd-top"><span>PRÓBA TRENINGOWA</span><small>Bez punktów, monet i zapisu</small></div><div class="ws-pd-body" data-pd-body>'+pdBody(pdInitial())+'</div></section><details class="st-zas"><summary>Jakimi pionkami można grać?</summary><p class="ws-info"><b>Pionka wybierzesz w grze.</b> Wygląd nie zmienia siły ani zasad.</p><div class="ws-pd-choice" aria-label="Dostępne wyglądy pionków">'+PD_CHOICES.map(([k,n])=>'<figure>'+pdBall(k)+'<figcaption>'+n+'</figcaption></figure>').join("")+'</div></details><p class="ws-info">Granice 380 powiatów w pełnej grze. Tu: prawdziwy fragment Polski i osiem przykładowych pytań.</p>'+(link?'<a class="ws-pd-open" href="podboj.html">Przejdź do Podboju Polski →</a>':'');
  }
  const PODBOJ='<ol class="ws-kroki"><li><div><b>Stuknij powiat</b> na mapie Polski. Dostaniesz 8 pytań o ten powiat i okolice, 20 sekund na każde.</div></li>'
   +'<li><div><b>5 dobrych odpowiedzi</b> i wolny powiat jest Twój. Kolejne muszą graniczyć z Twoimi.</div></li>'
@@ -537,9 +626,9 @@ window.Wstep=(function(){
   ["Pierwszy krok","Cześć! Zacznijmy od jednego pytania."],
   ["Rodzaje gier","Wybierz, jak chcesz odpowiadać. Każdy sposób to inna zabawa!"],
   ["Codziennie coś nowego","Cztery zagadki dziennie. Sprawdź, która najbardziej Ci pasuje."],
-  ["Podbój Polski","Wybierz pionek w grze i ruszaj po powiaty!"],
+  ["Podbój Polski","Wybierz powiat i rozwiąż osiem pytań. Zobacz, jak działa Podbój!"],
   ["Twój album","Kontury, fragmenty, paczki… Zbuduj własną kolekcję."],
-  ["Ocena OVR","Zobacz, z czego składa się ocena karty. Wypróbuj ulepszenie!"],
+  ["Ocena OVR","Zobacz, z czego składa się ocena karty."],
   ["Gotowi do gry","Wiesz już, gdzie co jest. Ruszamy w Polskę?"]
  ];
  const guideText=(line,tone="")=>{const el=box?.querySelector(".ws-guide-line, .st-dymek");if(el&&line){el.textContent=line;el.setAttribute("data-tone",tone);}};
@@ -621,13 +710,7 @@ window.Wstep=(function(){
  function ovrWstep(){return '<h1 tabindex="-1">Co znaczy OVR?</h1><p>OVR to ocena w grze na podstawie danych GUS, a nie urzędowa ocena gminy. Miasta (także MNP i miejsko-wiejskie) i wsie mają osobne rankingi.</p>'
   +'<div class="ws-grupa" aria-label="Wybierz grupę gmin"><button type="button" data-grupa-ovr="miasto" aria-pressed="'+(grupaOvr==="miasto")+'">🏙️ Miasta</button><button type="button" data-grupa-ovr="wies" aria-pressed="'+(grupaOvr==="wies")+'">🌳 Wsie</button></div><div class="ws-wagi" aria-label="Wskaźniki i wagi OVR"></div><p class="ws-info ws-ovr-status" role="status"></p>'
   +'<p class="ws-info">Każdy wskaźnik dostaje 40–94 za pozycję w grupie. Waga 2× oznacza dwukrotny udział w średniej, nie +2 OVR. Średnia ważona ocen trafia do rankingu 40–94: to bazowe OVR. Brak aktywnego wskaźnika w pojedynczej gminie otrzymuje neutralne 65; do bazowego OVR potrzeba danych dla co najmniej 75% aktywnych wag. PIT/os. oznacza dochód gminy z PIT na mieszkańca, nie wynagrodzenie. Powierzchnia, odległość do stolicy, wodociągi i kanalizacja nie liczą się do OVR.</p>'
-  +'<div class="ws-upgrade"><div><small>OVR bazowe</small><b>'+PRZYKLAD+'</b></div><div class="ws-up-bonus">+0</div><div><small>Twoja karta</small><b class="ws-up-now">'+PRZYKLAD+'</b></div><button class="ws-ulepsz" type="button" data-demo-ulepsz>✨ Pokaż pełne ulepszenie</button></div>'
-  +'<p class="ws-info">+1 za każde 10 poprawnych konturów tej gminy (do +4) i +1 za zebranie wszystkich gmin swojego powiatu (nie dotyczy MNP). Premia zwiększa OVR i oceny wskaźników, maksymalnie do 99. Pełne +5 daje hologram. Przykład nie przyznaje bonusu.</p><details class="st-zas"><summary>⚔️ OVR w Karcie w ciemno</summary><p class="ws-info">Wygrywa wyższa ocena wylosowanego wskaźnika. Przy równej ocenie rozstrzyga OVR. W trybie równym nie ma premii kolekcji. Opcja rekordów daje +5 tylko do ocen rekordowych wskaźników (limit 99), nie do OVR.</p></details>';}
- function pokazUlepszenie(){
-  const p=q(".ws-upgrade");if(!p)return;const on=!p.classList.contains("ws-up-on");
-  p.classList.toggle("ws-up-on",on);q(".ws-up-now").textContent=String(on?Math.min(99,PRZYKLAD+5):PRZYKLAD);q(".ws-up-bonus").textContent=on?"+5":" +0";
-  q("[data-demo-ulepsz]").textContent=on?"↺ Cofnij pokaz":"✨ Pokaż pełne ulepszenie";guideText(on?"Maksymalne ulepszenie: +5!":"Wracamy do oceny bazowej.",on?"good":"");kula(on?"delight":"thinking",on?"roll":"nod");
- }
+  +'<details class="st-zas"><summary>⚔️ OVR w Karcie w ciemno</summary><p class="ws-info">Wygrywa wyższa ocena wylosowanego wskaźnika. Przy równej ocenie rozstrzyga OVR.</p></details>';}
  function wybierzGrupe(g){if(!["miasto","wies"].includes(g))return;grupaOvr=g;box.querySelectorAll("[data-grupa-ovr]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.grupaOvr===g)));guideText(g==="wies"?"Wieś ma własne wagi. Zobacz, co się liczy.":"Miasta porównujemy tylko z miastami.");kula(g==="wies"?"curious":"thinking","nod");aktualizujWagi();}
 
  const EKRANY=[
@@ -674,9 +757,9 @@ window.Wstep=(function(){
   box.addEventListener("submit",dlSubmit);
   box.addEventListener("click",e=>{
    if(e.target.closest(".ws-kula")){tapKula();return;}
-   if(dlClick(e))return;
+   if(dlClick(e)||pdClick(e))return;
    const m=e.target.closest("[data-m]"),demo=e.target.closest("[data-demo-karty]"),gr=e.target.closest("[data-grupa-ovr]");
-   if(demo)pokazDemo(demo.dataset.demoKarty);else if(gr)wybierzGrupe(gr.dataset.grupaOvr);else if(e.target.closest("[data-demo-ulepsz]"))pokazUlepszenie();else if(m)odpowiedz(m);else if(e.target.closest(".ws-pom"))zamknij();
+   if(demo)pokazDemo(demo.dataset.demoKarty);else if(gr)wybierzGrupe(gr.dataset.grupaOvr);else if(m)odpowiedz(m);else if(e.target.closest(".ws-pom"))zamknij();
    else if(e.target.closest(".ws-wstecz")&&nr>0)ekran(nr-1);
    else if(e.target.closest(".ws-dalej")&&!q(".ws-dalej").disabled)nr===EKRANY.length-1?zamknij():ekran(nr+1);
   });
@@ -692,7 +775,7 @@ window.Wstep=(function(){
    +'<button type="button" class="ws-dalej st-graj" data-graj>Graj dalej</button>'
    +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Wybierz sposób odpowiadania i spróbuj na prawdziwym zadaniu.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry</a></section>'
    +'<section class="st-pole st-cdz"><h2>Codzienne</h2>'+CODZ_TXT+codz(true)+'<a class="st-wiecej" href="codzienne.html">Wszystkie zagadki dnia</a></section>'
-   +'<section class="st-pole st-karty"><h2>Karty gmin</h2><p>Rozpoznaj kontur, zbieraj fragmenty i paczki. Poznaj OVR z danych GUS i ulepszaj zdobytą kolekcję.</p><div class="ws-demo-scena" aria-hidden="true">'+demoKarta("🏘️",PRZYKLAD)+'<span class="ws-demo-znak">+5 →</span>'+demoKarta("✨",PRZYKLAD+5)+'</div><p class="ws-info">Przykład: pełne ulepszenie daje +5 (limit 99).</p><a class="st-wiecej" href="karty.html">Otwórz album</a><button type="button" class="st-wiecej" data-karty-jak>Jak działają karty i OVR?</button></section>'
+   +'<section class="st-pole st-karty"><h2>Karty gmin</h2><p>Rozpoznaj kontur, zbieraj fragmenty i paczki. Poznaj OVR z danych GUS i zbieraj gminy z całej Polski.</p><div class="ws-demo-scena" aria-hidden="true">'+demoKarta("🏘️",PRZYKLAD)+'</div><p class="ws-info">OVR pokazuje ocenę gminy w grze. Rzadkość karty zależy od rekordów.</p><a class="st-wiecej" href="karty.html">Otwórz album</a><button type="button" class="st-wiecej" data-karty-jak>Jak działają karty i OVR?</button></section>'
    +'<section class="st-pole st-pd"><span class="st-nowy">Nowy tryb</span><h2>Podbój Polski</h2><p>Zdobywaj powiaty na mapie i broń ich przed innymi graczami.</p>'+mapaPodboju(false)+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details><a class="ws-dalej" href="podboj.html">Graj w Podbój</a></section>'
    +'<section class="st-pole"><h2>Gdzie co jest</h2>'+MENU()+'</section>'
    +'<button type="button" class="st-jak" data-jak>Jak grać, od początku</button></div>';
@@ -700,12 +783,12 @@ window.Wstep=(function(){
   box.addEventListener("submit",dlSubmit);
   box.addEventListener("click",e=>{
    if(e.target.closest(".ws-kula")){tapKula();return;}
-   if(dlClick(e))return;
+   if(dlClick(e)||pdClick(e))return;
    if(e.target.closest(".ws-pom,[data-graj]"))zamknij();
    else if(e.target.closest("[data-karty-jak]")){zamknij();pokaz({od:4,koniec:"Wracam do gry"});}
    else if(e.target.closest("[data-jak]")){zamknij();pokaz({koniec:"Wracam do gry"});}
   });
   q("[data-graj]").focus({preventScroll:true});
  }
- return {pokaz,start,wagiModel,demoNorm,demoDist,demoDeck};
+ return {pokaz,start,wagiModel,demoNorm,demoDist,demoDeck,pdOutcome,pdRounds:PD_ROUNDS,pdNeighbors:PD_NEIGHBORS};
 })();
