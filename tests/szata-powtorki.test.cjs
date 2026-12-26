@@ -13,7 +13,7 @@ test("Nowe barwy: czytelny papier, żółty przycisk, sukces i błąd; nie zmien
 });
 test("Nowe wersje arkuszy i maskotki w offline oraz na ekranach, z osobną stroną powtórki",()=>{
  const sw=read("sw.js");
- for(const p of ["plansza.css?v=7","wspolne.css?v=29","komputer.css?v=3","naglowek.css?v=6","polandball.js?v=9","wspolne.js?v=47","powtorka.html","powtorka-model.js?v=1","powtorka.css?v=1","powtorka.js?v=1","gminy.topojson?v=17"])assert.ok(sw.includes('"./'+p+'"'),p);
+ for(const p of ["plansza.css?v=7","wspolne.css?v=29","komputer.css?v=3","naglowek.css?v=6","polandball.js?v=9","wspolne.js?v=48","powtorka.html","powtorka-model.js?v=1","powtorka.css?v=1","powtorka.js?v=1","gminy.topojson?v=17"])assert.ok(sw.includes('"./'+p+'"'),p);
  const p=read("powtorka.html");
  assert.match(p,/id="pow-top"/);assert.match(p,/wspolne\.css\?v=29/);assert.match(p,/naglowek\.css\?v=6/);
  assert.match(read("powtorka.js"),/PB\.odpowiedz\(r\.trafione,visualStreak\)/);

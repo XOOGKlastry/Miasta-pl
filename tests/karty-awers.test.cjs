@@ -175,3 +175,21 @@ test('Rzeczywista funkcja podglądu albumu: Katowice, obie strony i zamknięcie,
   node.onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(closed,1);assert.equal(restored,1);assert.equal(node.isConnected,false);
   assert.deepEqual([...local],before);
 });
+test('Kolekcjonerski rant i tablica nazwy: pięć różnych materiałów, bez ingerencji w zasady i lustrzane strony',async()=>{
+ const {K,D}=await load(),css=fs.readFileSync('karty.js','utf8');
+ const style=css.slice(css.indexOf('/* Kolekcja: drukowana karta'),css.indexOf('/* Wspólna bariera'));
+ const palette=new Set(['#29483d']);
+ for(const r of ['srebro','zloto','diament','legenda']){
+   const rule=style.match(new RegExp('\\.kk\\.karta-atlas\\.r-'+r+',\\.kk\\.karta-atlas-tyl\\.r-'+r+'\\{[^}]*--plate:(#[0-9a-f]{6})'));
+   assert.ok(rule,r);palette.add(rule[1]);
+ }
+ assert.equal(palette.size,5);
+ assert.match(style,/padding-box,linear-gradient\(/);
+ assert.match(style,/\.kk\.karta-atlas \.kk-tozsamosc\{[^}]*var\(--plate\)/);
+ assert.match(style,/\.kk\.karta-atlas \.kk-pb\{position:absolute;top:auto;bottom:/);
+ assert.doesNotMatch(style,/rotateY|preserve-3d|backface-visibility/);
+ const g=D.g.find(g=>g.n==='Katowice');assert.ok(g);
+ const f=K.karta(g,{tryb:'pelna',rowna:true}),b=K.tyl(g);
+ assert.match(f,/karta-atlas kk-pelna r-zloto/);assert.match(b,/karta-atlas-tyl r-zloto/);
+ assert.equal(keys(f).length,8);
+});
