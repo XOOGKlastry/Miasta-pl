@@ -51,7 +51,7 @@ function srodowisko(){
   const setTimeout=f=>(timers.set(++nr,f),nr);
   const c={window:wn,document:doc,console,setTimeout,clearTimeout:i=>timers.delete(i),setInterval:setTimeout,clearInterval:i=>timers.delete(i),requestAnimationFrame:f=>(rafs.set(++nr,f),nr),cancelAnimationFrame:i=>rafs.delete(i),MutationObserver:MO,matchMedia:()=>({matches:false})};
   vm.runInNewContext(src,c);
-  return {PB:wn.PB,make,doc,El,ev,winEv,runTimers,flush,mutacje:arr=>mutacje?.(arr)};
+  return {PB:wn.PB,wn,make,doc,El,ev,winEv,runTimers,flush,mutacje:arr=>mutacje?.(arr)};
 }
 
 test("24 miny, pięć dotychczasowych aliasów, bez licznika i z niezmienioną flagą",()=>{
@@ -196,4 +196,17 @@ test("reakcje wyniku poruszają kulą i cieniem, korzystają z tych samych oczu 
   assert.match(src,/data-reakcja="ok"[^\n]*pbCienNagrody/);
   assert.match(src,/prefers-reduced-motion:reduce[^\n]+data-reakcja/);
   assert.match(src,/ustawMine\(kula,m\)/);
+});
+
+// Tylko własny pionek i przewodnik korzystają z lokalnego stroju; odświeżenie nie resetuje oczu.
+test("strój gracza od neutralnego NPC, podgląd od stałej preferencji, zegar wyśrodkowany",()=>{
+ const {PB,wn,doc,winEv}=srodowisko();let selected={hat:"cap",glasses:"round",medal:"medal"};
+ wn.Wardrobe={selection:()=>selected,svg:o=>Object.entries(o).filter(x=>x[1]).map(([k,v])=>'<g data-fixture="'+k+'-'+v+'"/>').join("")};
+ assert.doesNotMatch(PB.svg("zwykla"),/pb-stroj|data-fixture/);
+ const current=PB.gracz("happy");assert.match(current,/data-pb-gracz="1"/);assert.match(current,/hat-cap/);assert.match(current,/glasses-round/);assert.match(current,/medal-medal/);
+ const preview=PB.gracz("smutek",{hat:"crown",glasses:"",medal:""});assert.match(preview,/hat-crown/);assert.doesNotMatch(preview,/data-pb-gracz|glasses-round|medal-medal/);
+ const timer=PB.zegarSrc();assert.equal(timer,PB.zegarSrc());const image=decodeURIComponent(timer.split(",")[1]);assert.match(image,/viewBox="-3 -2 88 88"/);assert.match(image,/hat-cap/);assert.doesNotMatch(image,/pb-cien/);
+ const overlay={innerHTML:""},img={getAttribute:()=>""};doc.querySelectorAll=q=>q.startsWith("img")?[img]:[overlay];
+ selected={hat:"",glasses:"",medal:"medal"};winEv.get("storage")({key:"atlas-gablota-v1"});assert.doesNotMatch(overlay.innerHTML,/hat-cap/);assert.match(overlay.innerHTML,/medal-medal/);assert.match(decodeURIComponent(img.src),/medal-medal/);
+ selected={hat:"",glasses:"",medal:""};assert.equal(PB.zegarSrc(),"kulka.svg");
 });

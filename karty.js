@@ -1103,7 +1103,7 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
       w.className="pk r-"+g.rz;
       const wo=WOJ&&WOJ[g.woj]?WOJ[g.woj]:"";
       let iskry="";if(!bezRuchu)for(let n=0;n<(pelne?12:5);n++)iskry+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;animation-duration:'+(3+Math.random()*4).toFixed(1)+'s;animation-delay:'+(-Math.random()*6).toFixed(1)+'s"></i>';
-      w.innerHTML='<div class="pk-iskry" aria-hidden="true">'+iskry+'</div><div class="pk-kula" aria-hidden="true">'+(window.PB?PB.svg("zwykla"):'<img src="kulka.svg" alt="">')+ '</div><div class="pk-blysk" aria-hidden="true"></div>'
+      w.innerHTML='<div class="pk-iskry" aria-hidden="true">'+iskry+'</div><div class="pk-kula" aria-hidden="true">'+(window.PB?(PB.gracz||PB.svg)("zwykla"):'<img src="kulka.svg" alt="">')+ '</div><div class="pk-blysk" aria-hidden="true"></div>'
         +'<div class="pk-head"><span class="pk-licznik">'+(g._paczka?"Z PACZKI":"NOWA KARTA")+(wiele?" "+(i+1)+" / "+karty.length:"")+(g._duplikat?" · JUŻ MASZ +"+DUPLIKAT+" ŻETONY":"")+(g._joker?" · +1 PODPOWIEDŹ 50/50":"")+'</span><button type="button" class="pk-pomin">'+(wiele?"Pokaż wszystkie ›":"Pomiń animację ›")+'</button></div>'
         +'<div class="pk-krok k1" aria-hidden="true"><small>WOJEWÓDZTWO</small>'+wo+'<b>'+esc(g.woj)+'</b></div>'
         +'<div class="pk-krok k2" aria-hidden="true"><small>'+(mnp(g)?"MIASTO NA PRAWACH POWIATU":esc(g.typ.toUpperCase()))+'</small><b>'+(mnp(g)?"MNP":TYP[g.typ]||"GM")+'</b><small style="letter-spacing:2px">'+esc(g.powiat)+'</small></div>'

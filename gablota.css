@@ -26,3 +26,12 @@
 @media(prefers-reduced-motion:reduce){.gab-showcase *,.gab-preview *{animation:none!important;transition:none!important}}
 .gab-fakt-preview{display:flex;align-items:center;gap:1.6cqw;min-height:12.5cqw;padding:2cqw;border:1px solid var(--foil-dark);border-radius:2.4cqw;background:var(--tile);color:var(--plate);font:700 max(10px,4cqw)/1.2 Rubik,RubikZ,sans-serif;text-decoration:none}.gab-fakt-preview svg{width:8cqw;height:8cqw;flex:none}.gab-fakt-preview>i{margin-left:auto;font-style:normal}.gab-fakt-preview .kk-wst-tekst{display:grid;min-width:0;gap:.65cqw}.gab-fakt-preview .kk-wst-tekst small{font-size:max(8px,2.9cqw)}.gab-fakt-preview .kk-wst-tekst em{font-size:max(9px,3.2cqw);font-style:normal;text-decoration:underline}
 .gab-stage[data-paused=true] *{animation-play-state:paused!important}
+/* Szafa: kategorie zawsze na ekranie, niezależne sloty, bez poziomego przewijania. */
+.gab-outfit-summary:empty{display:none!important}.gab-hero .gab-outfit-summary{margin-top:5px;font-size:10px}
+.gab-slot-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #d5c6a9;border-radius:10px;background:#e5dcc6}
+.gab-slot-tab{display:grid;place-items:center;min-height:44px;min-width:0;padding:4px 2px;background:#fff9e9;border:1px solid #b1a17f;border-radius:7px;color:#604c30;font:750 11px/1.22 Rubik,RubikZ,sans-serif;cursor:pointer}
+.gab-slot-tab[aria-pressed=true]{background:#eebd4c;color:#362a17;border-color:#956a24;box-shadow:0 2px 0 #956a24}
+.gab-slot-heading{display:flex;justify-content:space-between;align-items:center;color:#604c30;padding:3px 1px;font:700 12px/1.3 Rubik,sans-serif}
+.gab-slot-heading span{font-size:11px;background:#e5ecd4;border:1px solid #aebd8d;border-radius:99px;color:#315b38;padding:3px 7px}
+.gab-outfit-list{grid-template-columns:repeat(3,minmax(0,1fr))}.gab-outfit{min-height:116px}.gab-outfit small{font-size:10px}.gab-outfit-ball,.gab-outfit-ball>.pb-kula,.gab-outfit-ball>img{width:63px!important;height:69px!important}
+@media(max-width:350px){.gab-outfit-list{grid-template-columns:repeat(2,minmax(0,1fr))}.gab-slot-tab{font-size:10px}.gab-outfit{min-height:114px}}

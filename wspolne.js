@@ -113,7 +113,7 @@ function kulkaCzasu(box,akcja,w=1,z=0){
 #tbar.zp-kulka-czasu>i,#czas.zp-kulka-czasu>i{position:absolute;top:10px;left:0;height:8px;border-radius:6px;background:#F4BF46;transform-origin:0 50%}
 #tbar.zp-kulka-czasu.malo>i,#czas.zp-kulka-czasu.malo>i{background:#B43D34}
 #tbar.zp-kulka-czasu.stop>i,#czas.zp-kulka-czasu.stop>i{background:#5B4830}
-.zp-kulka-tor{position:absolute;inset:0;pointer-events:none;transform:translateX(100%)}
+.zp-kulka-tor{position:absolute;left:100%;top:0;width:0;height:28px;pointer-events:none}
 .zp-kulka-tor img{position:absolute;display:block;width:28px;height:28px;max-width:none;left:-14px;top:0;object-fit:contain;filter:drop-shadow(0 2px 1px #2b1d0e35);transform-origin:50% 50%}
 @media(prefers-reduced-motion:reduce){.zp-kulka-tor img{transform:none!important}}
 `;
@@ -121,10 +121,11 @@ function kulkaCzasu(box,akcja,w=1,z=0){
       }
       const tor=document.createElement("span"),img=document.createElement("img");
       tor.className="zp-kulka-tor";tor.setAttribute("aria-hidden","true");
-      img.src="kulka.svg";img.alt="";img.width=28;img.height=28;img.draggable=false;
+      img.src=window.PB?.zegarSrc?.()||"kulka.svg";img.setAttribute("data-pb-gracz-img","1");img.alt="";img.width=28;img.height=28;img.draggable=false;
       tor.appendChild(img);box.appendChild(tor);box.classList.add("zp-kulka-czasu");
       k=box._kulkaCzasu={tor,img,ruch:null,obrot:null};
     }
+    if(akcja==="reset"){const src=window.PB?.zegarSrc?.()||"kulka.svg";if(k.img.src!==src&&k.img.getAttribute?.("src")!==src)k.img.src=src;}
     const anuluj=()=>{k.ruch?.cancel();k.obrot?.cancel();k.ruch=k.obrot=null;};
     if(akcja==="pauza"){k.ruch?.pause();k.obrot?.pause();return;}
     if(akcja==="stop"){
@@ -132,12 +133,13 @@ function kulkaCzasu(box,akcja,w=1,z=0){
     }
     anuluj();
     // Trzy pełne obroty w trakcie rundy, tak jak w zwiastunie.
-    const pozycja=f=>"translateX("+(f*100)+"%)",kat=f=>"rotate("+(-1080*(1-f))+"deg)";
+    // Punkt kotwiczenia o zerowej szerokości nie powiększa przewijanego obszaru strony.
+    const pozycja=f=>(f*100)+"%",kat=f=>"rotate("+(-1080*(1-f))+"deg)";
     const f=Math.max(0,Math.min(1,w)),bezRuchu=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    k.tor.style.transform=pozycja(f);k.img.style.transform=bezRuchu?"none":kat(f);
+    k.tor.style.left=pozycja(f);k.img.style.transform=bezRuchu?"none":kat(f);
     if(akcja==="reset"||akcja==="klatka"||!k.tor.animate)return;
     const opcje={duration:Math.max(1,z.w),delay:Math.max(0,z.ms-z.w),fill:"both",easing:"linear"};
-    k.ruch=k.tor.animate([{transform:pozycja(f)},{transform:pozycja(0)}],opcje);
+    k.ruch=k.tor.animate([{left:pozycja(f)},{left:pozycja(0)}],opcje);
     if(!bezRuchu)k.obrot=k.img.animate([{transform:kat(f)},{transform:kat(0)}],opcje);
   }catch(e){if(!pbBlad){pbBlad=true;console.warn("Maskotka: ",e);}}
 }
@@ -407,7 +409,7 @@ function pokazPodsumowanieRundy(el,runda){
   const panel=document.createElement("section"),proc=Math.round(runda.ok/runda.wszystkie*100),ideal=runda.ok===runda.wszystkie;
   panel.className="zp-runda";panel.setAttribute("aria-label","Podsumowanie zapisanych odpowiedzi");
   const plik="<img src=\"kulka.svg\" alt=\"\" width=\"46\" height=\"46\">";
-  const m=window.PB?.svg?PB.svg(proc>=70?"delight":proc>=50?"curious":"thinking"):plik;
+  const m=window.PB?.gracz?PB.gracz(proc>=70?"delight":proc>=50?"curious":"thinking"):plik;
   panel.dataset.wynik=ideal?"ideal":proc>=70?"dobry":"trening";
   panel.innerHTML='<div class="zr-powitanie"><div class="zr-kulka" aria-hidden="true">'+m+'</div><div class="zr-tekst"><b>'+(ideal?"Komplet trafień!":proc>=70?"Świetna runda!":"Każda runda to krok naprzód")+'</b><small>Zapisane odpowiedzi: '+runda.ok+' poprawnych z '+runda.wszystkie+'</small></div><strong>'+proc+'%</strong></div><div class="zr-pasek" role="meter" aria-label="Udział poprawnych zapisanych odpowiedzi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+proc+'"><i style="width:'+proc+'%"></i></div><div class="zr-kafelki"><div class="zr-ok"><b>'+runda.ok+'</b><small>Trafienia</small></div><div class="zr-no"><b>'+(runda.wszystkie-runda.ok)+'</b><small>Pomyłki</small></div><div class="zr-seria"><b>'+(runda.rekordSerii??0)+'</b><small>Najlepsza seria</small></div></div>';
   const miejsca=miejscaRundy(runda);
@@ -442,7 +444,7 @@ function pokazMigawkeWyniku(el,{ok,wszystkie,etykieta="Poprawne odpowiedzi",tytu
   const proc=pelny?Math.round(ok/wszystkie*100):null;
   el.querySelector(".zp-migawka")?.remove();const panel=document.createElement("section");panel.className="zp-migawka";panel.setAttribute("aria-label","Wynik rundy");
   const mina=proc!==null?(proc>=80?"delight":proc>=50?"curious":"thinking"):(ok>0?"proud":"thinking");
-  panel.innerHTML='<div class="zm-kulka" aria-hidden="true">'+(window.PB?.svg?PB.svg(mina):'<img src="kulka.svg" alt="">')+'</div><div class="zm-opis"><b></b><small></small></div><strong class="zm-liczba"></strong>'+(pelny?'<div class="zm-pasek" role="meter" aria-label="Udział trafień" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+proc+'"><i style="width:'+proc+'%"></i></div>':'');
+  panel.innerHTML='<div class="zm-kulka" aria-hidden="true">'+(window.PB?.gracz?PB.gracz(mina):'<img src="kulka.svg" alt="">')+'</div><div class="zm-opis"><b></b><small></small></div><strong class="zm-liczba"></strong>'+(pelny?'<div class="zm-pasek" role="meter" aria-label="Udział trafień" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+proc+'"><i style="width:'+proc+'%"></i></div>':'');
   panel.querySelector(".zm-opis b").textContent=tytul;panel.querySelector(".zm-opis small").textContent=etykieta;panel.querySelector(".zm-liczba").textContent=String(ok)+(pelny?" / "+wszystkie:"");
   const ref=el.querySelector("button,.klocek,.zp-domapy");if(ref?.parentNode===el)ref.before(panel);else el.append(panel);
 }
@@ -494,7 +496,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=49";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=50";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
@@ -1116,7 +1118,7 @@ function obserwujJoker(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",obserwujJoker);else setTimeout(obserwujJoker,0);
 // maskotka PolandBall: ładowana na każdej stronie z grą, reaguje na odpowiedzi
-(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=10";document.head.appendChild(s);})();
+(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=11";document.head.appendChild(s);})();
 function zapisz(kind,id,ok,cicho){
   if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok){sesja.ok++;sesja.seria++;sesja.rekordSerii=Math.max(sesja.rekordSerii,sesja.seria);zapamietajMiejsce(sesja.trafienia,kind,id);}else{sesja.seria=0;zapamietajPomylke(sesja,kind,id);}seriaOdp(ok);pb("odpowiedz",ok,seria());}
   if(ok&&kind!=="wymienianie"&&GMINNE.indexOf(kind)<0)punktyMonet(kind);

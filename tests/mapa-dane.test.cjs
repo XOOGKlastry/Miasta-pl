@@ -52,7 +52,8 @@ test('Maskotka ma źrenice w każdej minie, a wszystkie rysunki kulki mają oczy
   for(const m of ['zwykla','radosc','smutek','zdziwienie','mrugniecie',undefined])assert.match(c.window.PB.svg(m),/fill="#1D140A"/,String(m));
   for(const p of ['icon.svg','kulka.svg','przejscie.js'])assert.match(fs.readFileSync(p,'utf8'),/#1D140A/,p);
   for(const p of ['karty.html','memory.html'])assert.match(fs.readFileSync(p,'utf8'),/src="kulka.svg"/,p);
-  assert.match(fs.readFileSync('karty.js','utf8'),/PB\.svg\("zwykla"\)/);
+  assert.match(fs.readFileSync('karty.js','utf8'),/\(PB\.gracz\|\|PB\.svg\)\("zwykla"\)/);
+  assert.match(c.window.PB.gracz("zwykla"),/fill="#1D140A"/);
 });
 test('Pojedynek na jednym telefonie oddaje kolej drugiemu graczowi',()=>{
   // to wywołanie raz już zniknęło i pojedynek kończył się po pierwszym graczu

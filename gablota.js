@@ -1,36 +1,52 @@
 /* Gablota na profilu. Korzysta z modułu kart załadowanego już przez profil. */
 (function(){
  'use strict';
- const M=window.GablotaModel,S=window.Saga,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+ const M=window.GablotaModel,W=window.Wardrobe,S=window.Saga,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
  const make=(tag,cls,t)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(t!==undefined)a.textContent=t;return a;};
  const ico=k=>{const x=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');x.setAttribute('viewBox','0 0 24 24');x.setAttribute('aria-hidden','true');u.setAttribute('href','stat-icons.svg?v=1#'+k);x.append(u);return x;};
- let K=null,by=new Map(),owned=new Set(),favorites=[],who='',earned=[],prefs={trophies:[],cosmetic:'plain'},geoPromise=null,regions=[],boundaries=[],weak=[],weakReady=false,weakError=false,weakLoaded=false,powiaty=[],selected='',season=1;
+ let K=null,by=new Map(),owned=new Set(),favorites=[],who='',earned=[],prefs={trophies:[],wardrobe:W.empty()},activeSlot='hat',geoPromise=null,regions=[],boundaries=[],weak=[],weakReady=false,weakError=false,weakLoaded=false,powiaty=[],selected='',season=1;
  function storageKey(){const p=window.Konto?.profil?.();return typeof p?.id==='string'&&p.id?p.id:'';}
  function saved(){try{return localStorage.getItem(M.KEY);}catch(_){return null;}}
  // Zapis tylko jednego klucza preferencji (ten sam co dawne ulubione karty).
  function persist(cards,next){
    if(!who||storageKey()!==who){$('gab-status').textContent='Profil zmienił się. Odśwież stronę przed zapisaniem.';return false;}
-   try{localStorage.setItem(M.KEY,JSON.stringify({owner:who,cards,trophies:next.trophies,cosmetic:next.cosmetic}));return true;}catch(_){$('gab-status').textContent='Nie udało się zapisać ustawienia na tym urządzeniu.';return false;}
+   try{localStorage.setItem(M.KEY,JSON.stringify({owner:who,cards,trophies:next.trophies,wardrobe:next.wardrobe}));return true;}catch(_){$('gab-status').textContent='Nie udało się zapisać ustawienia na tym urządzeniu.';return false;}
  }
  function setFavorites(ids){const next=M.clean(ids,owned,by);if(!persist(next,prefs))return false;favorites=next;return true;}
  function setDisplay(next){const checked=M.preferences(JSON.stringify({owner:who,...next}),who,earned);if(!persist(favorites,checked))return false;prefs=checked;return true;}
  function readLocal(k,fallback){try{return JSON.parse(localStorage.getItem(k)||'null')??fallback;}catch(_){return fallback;}}
- const ART={
-  scarf:'<g stroke="#2b1d0e" stroke-width="1.7" stroke-linejoin="round"><path d="M13 57q28 10 56-3l-2 8q-28 12-51 2z" fill="#316e52"/><path d="M56 62l8 3 2 15-9-2-2-13" fill="#316e52"/><path d="M57 74l9 2" stroke="#e9c65e"/></g>',
-  cap:'<g stroke="#2b1d0e" stroke-width="1.8" stroke-linejoin="round"><path d="M15 17Q18 0 42 0Q62 0 67 15L65 22Q39 15 15 22Z" fill="#659651"/><path d="M15 19Q41 14 67 18L77 21Q57 30 33 23Z" fill="#376741"/><path d="M38 5q-5 5-6 12" stroke="#a4bc78" fill="none"/></g>',
-  hat:'<g stroke="#2b1d0e" stroke-width="1.8" stroke-linejoin="round"><path d="M22 18l4-16q2-4 9-2l8 3 7-3q7-2 9 2l4 15Z" fill="#d5b681"/><path d="M23 13q20 4 38-1l2 5-41 4z" fill="#80573b"/><path d="M5 19q12-6 18-3 21 5 38 0 7-2 17 2-1 9-17 10H24Q9 28 5 19Z" fill="#e9cc93"/></g>',
-  medal:'<g stroke="#2b1d0e" stroke-width="1.6" stroke-linejoin="round"><path d="M32 54l8 9 8-9 4 4-9 12-3-3-3 3-9-12z" fill="#3e6ba2"/><circle cx="40" cy="69" r="8" fill="#e5b043"/><path d="M40 64l1.5 3 3.3.4-2.4 2.4.5 3.1-2.9-1.6-2.9 1.6.5-3.1-2.4-2.4 3.3-.4z" fill="#fff1ae" stroke="none"/></g>',
-  crown:'<g stroke="#2b1d0e" stroke-width="1.8" stroke-linejoin="round"><path d="M18 1l14 8 9-13L50 9 64 1l-4 21q-20-4-38 0z" fill="#f2c14e"/><path d="M23 16q17-4 37 0l-1 5q-17-4-36 0z" fill="#dca339"/><path d="M41 6l5 4-5 4-5-4z" fill="#b94a36"/></g>'
- };
- function ball(el,cosmetic){
+ function ball(el,outfit){
    el.replaceChildren();if(!window.PB?.svg){const img=make('img');img.src='kulka.svg';img.alt='';el.append(img);return;}
-   PB.styl?.();el.innerHTML=PB.svg('delight');const svg=el.querySelector('svg.pb-kula'),body=svg?.querySelector('.pb-cialo');
-   if(body&&Object.hasOwn(ART,cosmetic)){body.insertAdjacentHTML('beforeend',ART[cosmetic]);svg.setAttribute('viewBox','-1 -8 84 96');}
+   PB.styl?.();el.innerHTML=PB.gracz?PB.gracz('delight',outfit):PB.svg('delight');
+   // Przy starym pliku PB w przeglądarce zachowaj działający podgląd.
+   if(!PB.gracz)el.querySelector('.pb-cialo')?.insertAdjacentHTML('beforeend',W.svg(outfit));
+ }
+ function renderWardrobe(){
+   const options=W.available(earned),chosen=W.clean(prefs.wardrobe),selected=W.SLOTS.map(slot=>options.find(x=>x.id===chosen[slot])).filter(Boolean);
+   $('gab-outfit-name').textContent=selected.length===1?selected[0].name:selected.length?'Twój zestaw · '+selected.length+'/3':'Klasyk';
+   $('gab-outfit-info').textContent=options.filter(x=>x.unlocked).length+' / '+options.length+' dostępnych ozdób';
+   $('gab-outfit-summary').textContent=selected.length>1?selected.map(c=>c.name).join(' · '):'';
+   ball($('gab-stage'),chosen);
+   const tabs=$('gab-slot-tabs');tabs.replaceChildren();
+   for(const slot of W.SLOTS){
+     const t=make('button','gab-slot-tab',W.SLOT_NAMES[slot]);t.type='button';t.dataset.slot=slot;t.setAttribute('aria-pressed',String(slot===activeSlot));t.onclick=()=>{activeSlot=slot;renderWardrobe();tabs.querySelector('[data-slot="'+slot+'"]')?.focus();};tabs.append(t);
+   }
+   $('gab-slot-title').textContent=W.SLOT_NAMES[activeSlot];
+   $('gab-slot-count').textContent=options.filter(c=>c.slot===activeSlot&&c.unlocked).length+' / '+options.filter(c=>c.slot===activeSlot).length;
+   const grid=$('gab-outfit-list');grid.setAttribute('aria-label',W.SLOT_NAMES[activeSlot]);grid.replaceChildren();
+   const clearNames={hat:'Bez nakrycia',glasses:'Bez okularów',medal:'Bez dodatków'};
+   for(const c of [{id:'',slot:activeSlot,name:clearNames[activeSlot],unlocked:true},...options.filter(x=>x.slot===activeSlot)]){
+     const b=make('button','gab-outfit'),preview=make('span','gab-outfit-ball'),is=chosen[c.slot]===c.id;
+     b.type='button';b.dataset.outfit=c.id;b.disabled=!c.unlocked;b.setAttribute('aria-pressed',String(is));
+     b.setAttribute('aria-label',c.name+' · '+(c.unlocked?(is?'wybrana':'dostępna'):c.condition));
+     preview.setAttribute('aria-hidden','true');const next={...chosen,[c.slot]:c.id};ball(preview,next);
+     b.append(preview,make('b','',c.name),make('small','',c.unlocked?(is?'Wybrana':'Dostępna'):'🔒 '+c.condition));
+     if(c.unlocked)b.onclick=()=>{if(setDisplay({...prefs,wardrobe:next})){renderWardrobe();[...grid.children].find(x=>x.dataset.outfit===c.id)?.focus();$('gab-status').textContent='Zapisano wygląd maskotki na planszy i w grach.';window.dispatchEvent(new Event('wardrobechange'));}};
+     grid.append(b);
+   }
  }
  function renderShowcase(){
-   const outfits=M.cosmetics(earned),chosen=outfits.find(x=>x.id===prefs.cosmetic)||outfits[0],grid=$('gab-outfit-list');
-   $('gab-outfit-name').textContent=chosen.name;$('gab-outfit-info').textContent=outfits.filter(x=>x.unlocked).length+' / '+outfits.length+' dostępnych ozdób';ball($('gab-stage'),chosen.id);
-   grid.replaceChildren();for(const c of outfits){const b=make('button','gab-outfit'),preview=make('span','gab-outfit-ball');b.type='button';b.dataset.outfit=c.id;b.disabled=!c.unlocked;b.setAttribute('aria-pressed',String(c.id===chosen.id));b.setAttribute('aria-label',c.name+' · '+(c.unlocked?'dostępna':c.condition));preview.setAttribute('aria-hidden','true');ball(preview,c.id);b.append(preview,make('b','',c.name),make('small','',c.unlocked?(c.id===chosen.id?'Wybrana':'Dostępna'):c.condition));if(c.unlocked)b.onclick=()=>{if(setDisplay({...prefs,cosmetic:c.id})){renderShowcase();grid.querySelector('[data-outfit="'+c.id+'"]')?.focus();$('gab-status').textContent='Zapisano wygląd maskotki.';}};grid.append(b);}
+   renderWardrobe();
    const shelf=$('gab-trophies');shelf.replaceChildren();for(const id of prefs.trophies){const t=earned.find(x=>x.id===id);if(!t)continue;const tile=make('article','gab-trophy '+t.tone);const emblem=make('span','gab-medal');emblem.append(ico(t.icon));tile.append(emblem,make('b','',t.name),make('small','',t.detail));shelf.append(tile);}
    $('gab-trophy-empty').hidden=!!prefs.trophies.length;$('gab-trophy-empty').textContent=earned.length?'Wybierz trofea, które chcesz wystawić.':'Tu pojawią się Twoje pierwsze osiągnięcia.';
    const list=$('gab-trophy-list');list.replaceChildren();for(const t of earned){const is=prefs.trophies.includes(t.id),btn=make('button','gab-trophy-option'),label=make('span','');btn.type='button';btn.dataset.trophy=t.id;btn.setAttribute('aria-pressed',String(is));btn.disabled=!is&&prefs.trophies.length>=M.MAX_TROPHIES;label.append(make('b','',t.name),make('small','',t.detail));btn.append(ico(t.icon),label,make('span','gab-trophy-choice',is?'Usuń':'+'));btn.onclick=()=>{const next=is?prefs.trophies.filter(x=>x!==t.id):prefs.trophies.concat(t.id);if(setDisplay({...prefs,trophies:next})){renderShowcase();[...list.children].find(x=>x.dataset.trophy===t.id)?.focus();$('gab-status').textContent=is?'Zdjęto trofeum z półki.':'Dodano trofeum do gabloty.';}};list.append(btn);}

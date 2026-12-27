@@ -134,7 +134,7 @@
       div.append(element("b","",g.round.label+" · "+g.round.start+" → "+g.round.finish),element("strong","",g.ok+" / "+g.n+" punktów"),element("small","",[g.round.start,...g.round.order,g.round.finish].join(" → ")),sourceLink(g.round));
       return div;
     }));
-    if(window.PB?.svg)$("pd-finish-ball").innerHTML=PB.svg(s.percent>=80?"delight":"proud");
+    if(window.PB?.gracz)$("pd-finish-ball").innerHTML=PB.gracz(s.percent>=80?"delight":"proud");
     $("pd-finish-title").focus({preventScroll:true});
   }
   $("pd-go").onclick=start;

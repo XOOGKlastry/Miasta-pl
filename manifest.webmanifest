@@ -4,6 +4,7 @@
   "description": "Gry geograficzne o Polsce: z lotu ptaka, mapa, herby, tablice, kluby, rzeki i granice. Grasz sam albo ze znajomymi.",
   "start_url": "./index.html",
   "scope": "./",
+  "display_override": ["fullscreen", "standalone"],
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#7DB36B",

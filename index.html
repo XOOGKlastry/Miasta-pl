@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+<script src="wardrobe.js?v=1"></script>
 <link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
@@ -197,11 +198,11 @@ body.sezon2 .plansza-pasek{background:#55507a}
 </nav>
 </div>
 <script src="efekty.js?v=17"></script>
-<script src="instaluj.js?v=2"></script>
+<script src="instaluj.js?v=3"></script>
 <script src="konto.js"></script>
-<script src="saga.js?v=22"></script>
+<script src="saga.js?v=23"></script>
 <script src="pierwsze-kroki.js?v=4"></script>
-<script src="polandball.js?v=10"></script>
+<script src="polandball.js?v=11"></script>
 <script src="podglad.js?v=1"></script>
 <script src="podboj-pionki.js?v=1"></script>
 <script src="wstep-podboj-ekonomia.js?v=1"></script>
@@ -277,7 +278,7 @@ function rysujMalowana(W,uk,pl){
     // gwiazdki zawsze widoczne (puste też), żeby zakryć gwiazdki narysowane na ilustracji
     h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" aria-label="Poziom '+(n+1)+': '+poz.nazwa+', '+(otw?(g||0)+' z 3 gwiazdek':'zablokowany')+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px"><span class="kolo">'+tresc+'</span><span class="gwiazdki">'+gwiazdkiHtml(g)+'</span></button>';
   });
-  h+='<div class="pionek" id="pionek">'+(window.PB?PB.svg("zwykla"):"")+'</div>';
+  h+='<div class="pionek" id="pionek">'+(window.PB?(PB.gracz||PB.svg)("zwykla"):"")+'</div>';
   pl.innerHTML=h;
   pl.querySelectorAll(".wezel").forEach(b=>b.onclick=e=>{if(window.Efekty)Efekty.fala(e.clientX,e.clientY);setTimeout(()=>arkusz(+b.dataset.n),120);});
   wczytujTla(pl);
@@ -332,7 +333,7 @@ function rysuj(){
     h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" aria-label="Poziom '+(n+1)+': '+poz.nazwa+', '+(otw?(g||0)+' z 3 gwiazdek':'zablokowany')+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px"><span class="kolo">'+tresc+'</span>'+(otw&&n!==biez||g?'<span class="gwiazdki">'+gwiazdkiHtml(g)+'</span>':'')+'</button>';
   });
   // pionkiem jest PolandBall
-  h+='<div class="pionek" id="pionek">'+(window.PB?PB.svg("zwykla"):"")+'</div>';
+  h+='<div class="pionek" id="pionek">'+(window.PB?(PB.gracz||PB.svg)("zwykla"):"")+'</div>';
   pl.innerHTML=h;
   pl.querySelectorAll(".wezel").forEach(b=>b.onclick=e=>{if(window.Efekty)Efekty.fala(e.clientX,e.clientY);setTimeout(()=>arkusz(+b.dataset.n),120);});
   return pts;
@@ -387,10 +388,10 @@ $("kostkaBtn").onclick=kostka;
 // zaproszenie do instalacji: pokazujemy, dopóki gra nie jest zainstalowana i gracz go nie zamknął
 // (decyzja zapada przed narysowaniem ekranu; jeśli telefon zgłosi możliwość instalacji później, pasek pojawi się przy następnym wejściu)
 function pokazInstaluj(){const ukryte=localStorage.getItem("instaluj-ukryj")==="1"||localStorage.getItem("zainstalowana")==="1";
-  const mozna=Instaluj.mozna()||(!Instaluj.zainstalowana()&&localStorage.getItem("instaluj-mozna")==="1");$("instaluj").classList.toggle("hidden",ukryte||!mozna);}
+  const mozna=Instaluj.mozna()||(!Instaluj.widokAplikacji()&&localStorage.getItem("instaluj-mozna")==="1");$("instaluj").classList.toggle("hidden",ukryte||!mozna);}
 pokazInstaluj();
 Instaluj.naZmiane(()=>{if(Instaluj.mozna())localStorage.setItem("instaluj-mozna","1");else localStorage.removeItem("instaluj-mozna");
-  if(localStorage.getItem("zainstalowana")==="1")$("instaluj").classList.add("hidden");});
+  pokazInstaluj();});
 $("instBtn").onclick=async()=>{const ok=await Instaluj.zainstaluj();if(ok)localStorage.setItem("zainstalowana","1");pokazInstaluj();};
 $("instX").onclick=()=>{localStorage.setItem("instaluj-ukryj","1");pokazInstaluj();};
 // stan dnia i pasek u góry
@@ -512,7 +513,7 @@ fetch("woj-lekkie.json?v=1").then(r=>r.json()).then(gj=>{
 window.addEventListener("resize",()=>{clearTimeout(window._r);window._r=setTimeout(start,200);});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 </script>
-<script src="karty.js?v=49"></script>
+<script src="karty.js?v=50"></script>
 <script>setTimeout(()=>{Karty.liczbaNowych().then(n=>{const e=document.getElementById("kolNowe");if(e&&n>0){e.textContent=n>99?"99+":n;e.classList.remove("hidden");}}).catch(()=>{});},1500);</script>
 <script src="naglowek.js?v=8"></script>
 <script>

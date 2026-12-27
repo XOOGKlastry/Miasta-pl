@@ -1,6 +1,6 @@
 /* Tylko odczyt prawdziwego postępu planszy/nauki. Ulubione karty to prywatna
    preferencja urządzenia, nie nowa waluta ani zapis w grze. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.GablotaModel=api;})(typeof window==='undefined'?globalThis:window,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./wardrobe.js'):root.Wardrobe);if(typeof module==='object'&&module.exports)module.exports=api;else root.GablotaModel=api;})(typeof window==='undefined'?globalThis:window,function(W){
  'use strict';
  const MAX=5,KEY='atlas-gablota-v1',MAX_TROPHIES=3;
  const gmina=x=>typeof x==='string'&&/^\d{6}[123]$/.test(x),powiat=x=>typeof x==='string'&&/^\d{4}$/.test(x);
@@ -27,14 +27,6 @@
  }
  // Nagrody wystawowe są wyłącznie widokiem istniejących zapisów. Bez dopisywania
  // osiągnięć, żetonów, kart ani zmian reguł. Po utracie dowodu znikają z wyboru.
- const COSMETICS=[
-  {id:'plain',name:'Klasyk',condition:'Dostępny od początku',trophy:null},
-  {id:'scarf',name:'Szalik kolekcjonera',condition:'Zdobądź pierwszą kartę gminy',trophy:'card-1'},
-  {id:'cap',name:'Czapka odkrywcy',condition:'Ukończ jedną krainę',trophy:'region-1'},
-  {id:'hat',name:'Kapelusz podróżnika',condition:'Zdobądź 100 trafień',trophy:'hits-100'},
-  {id:'medal',name:'Medal kolekcjonera',condition:'Zdobądź odznakę rekordzistek',trophy:'badge'},
-  {id:'crown',name:'Korona atlasu',condition:'Ukończ wszystkie krainy pierwszej planszy',trophy:'region-all'}
- ];
  function trophies({owned,known,regions=[],xp=0,streak=0,chain=0,badges,validWoj=[]}={}){
   const cards=owned&&known?[...owned].filter(k=>gmina(k)&&known.has(k)).map(k=>known.get(k)):null;
   const done=regions.filter(r=>r.status==='complete').length,out=[];
@@ -54,11 +46,10 @@
   for(const [id,r] of b)add('set:'+id,'Rekordzistki · '+r.woj,'Edycja '+String(r.rok).replace(/^edycja /,''),'trophy','gold');
   return out;
  }
- function cosmetics(earned){const ids=new Set(earned.map(x=>x.id));return COSMETICS.map(c=>({...c,unlocked:c.id==='plain'||(c.trophy==='badge'?earned.some(x=>x.id.startsWith('set:')):ids.has(c.trophy))}));}
  function preferences(raw,owner,earned){let v;try{v=JSON.parse(raw||'null');}catch(_){}if(!owner||v?.owner!==owner)v={};
-  const ids=new Set(earned.map(x=>x.id)),list=cosmetics(earned);
+  const ids=new Set(earned.map(x=>x.id));
   return {trophies:Array.isArray(v.trophies)?[...new Set(v.trophies.filter(k=>ids.has(k)))].slice(0,MAX_TROPHIES):earned.slice(0,MAX_TROPHIES).map(x=>x.id),
-   cosmetic:list.some(c=>c.id===v.cosmetic&&c.unlocked)?v.cosmetic:'plain'};
+   wardrobe:W.validate(W.fromSaved(v,owner),earned)};
  }
- return {MAX,KEY,MAX_TROPHIES,clean,favorite,buildRegions,weak,count,trophies,cosmetics,preferences};
+ return {MAX,KEY,MAX_TROPHIES,clean,favorite,buildRegions,weak,count,trophies,preferences};
 });

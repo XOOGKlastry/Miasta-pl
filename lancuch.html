@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+<script defer src="instaluj.js?v=3"></script>
+<script src="wardrobe.js?v=1"></script>
 <link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
@@ -72,7 +74,7 @@
   <header class="gora pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b>0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg></a></div><!--/pa-global--><div class="pa-context-row"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Łańcuch gmin<small>gmina na ostatnią literę</small></h1><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
   <main class="tresc" id="tresc">
     <section id="start">
-      <div data-pb="Ułóż najdłuższy łańcuch gmin! Każda zaczyna się na ostatnią literę poprzedniej."></div>
+      <div data-pb-gracz data-pb="Ułóż najdłuższy łańcuch gmin! Każda zaczyna się na ostatnią literę poprzedniej."></div>
       
       <section class="pole lc-zasady" style="padding:12px 14px;margin-top:12px">
         <h2>Zasady</h2>
@@ -96,9 +98,9 @@
     <section id="koniec" hidden></section>
   </main>
 </div>
-<script src="polandball.js?v=10"></script>
-<script src="wspolne.js?v=53"></script>
-<script src="saga.js?v=22"></script><script src="poziom.js?v=3"></script>
+<script src="polandball.js?v=11"></script>
+<script src="wspolne.js?v=54"></script>
+<script src="saga.js?v=23"></script><script src="poziom.js?v=3"></script>
 <script>
 const {$,norm}=ZP;
 // poziom planszy (lancuch.html?poziom=N): krótszy czas, start w gminie tej krainy, gwiazdki za ogniwa

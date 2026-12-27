@@ -1,5 +1,6 @@
 /* PolandBall: maskotka gry. Bez zależności, działa na każdej stronie.
-   PB.svg(mina)              – sama kulka: "zwykla", "radosc", "smutek", "zdziwienie", "mrugniecie"
+   PB.gracz(mina, stroj?)    – postać gracza z jego lokalnie zapisanym strojem (opcjonalny podgląd)
+   PB.svg(mina)              – neutralna maskotka / NPC, bez stroju: "zwykla", "radosc", "smutek", "zdziwienie", "mrugniecie"
    PB.dymek(el, tekst, opcje) – kulka z dymkiem w podanym miejscu (opcje.mina, opcje.strona "lewa"/"prawa")
    PB.reakcja(ok)            – krótka reakcja podsumowania rundy
    PB.odpowiedz(ok, seria)  – żywa mina w pasku gry; PB.zegar(box, ms, calosc) / PB.zegarStop(box)
@@ -43,9 +44,9 @@ window.PB=(function(){
     return '<g class="pb-oczy" transform="translate(41 40) scale(.67) translate(-81 -44.65)"><g class="pb-eye-motion'+(stan==="neutral"?' pb-eye-idle':'')+'">'+MINY[stan]+'</g></g>';
   }
   // Prawdziwe koło, bez rozciągania w jajko podczas animacji.
-  function svg(mina){
+  function rysujSvg(mina,ubior="",aktualny=false){
     const i=++nr;
-    return '<svg class="pb-kula" viewBox="0 0 82 88" aria-hidden="true">'
+    return '<svg class="pb-kula" viewBox="0 0 82 88" aria-hidden="true"'+(aktualny?' data-pb-gracz="1"':'')+'>'
       +'<defs><clipPath id="pbk'+i+'"><circle cx="41" cy="42" r="33"/></clipPath>'
       +'<radialGradient id="pbb'+i+'" cx=".28" cy=".2" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fffdf6"/><stop offset="1" stop-color="#d5c9b3"/></radialGradient>'
       +'<radialGradient id="pbc'+i+'" cx=".32" cy=".15" r=".88"><stop offset="0" stop-color="#ff7566"/><stop offset=".46" stop-color="#e44b43"/><stop offset="1" stop-color="#aa2428"/></radialGradient></defs>'
@@ -54,7 +55,30 @@ window.PB=(function(){
       +'<rect y="42" width="82" height="42" fill="url(#pbc'+i+')"/>'
       +'<ellipse cx="27" cy="23" rx="9" ry="4.5" transform="rotate(-31 27 23)" fill="#fff" opacity=".64"/><path d="M19 58Q41 76 63 58" fill="none" stroke="#79171b" stroke-width="2.6" stroke-linecap="round" opacity=".13"/></g>'
       +'<circle class="pb-obrys" cx="41" cy="42" r="33" fill="none" stroke="#2B1D0E" stroke-width="2.4"/>'
-      +'<g transform="translate(0 -5)">'+oczy(mina||"zwykla")+'</g></g></svg>';
+      +'<g transform="translate(0 -5)">'+oczy(mina||"zwykla")+'</g>'+(aktualny||ubior?'<g class="pb-stroj" aria-hidden="true" pointer-events="none">'+ubior+'</g>':'')+'</g></svg>';
+  }
+  // Zależność od garderoby wyłącznie w jawnie oznaczonych postaciach gracza.
+  // NPC, logo i demonstracje pozostają kanoniczne i nie ujawniają preferencji gracza.
+  function svg(mina){return rysujSvg(mina);}
+  function wyborStroju(){try{return window.Wardrobe?.selection?.()||{};}catch(e){return {};}}
+  function stroj(wybor){try{return window.Wardrobe?.svg?.(wybor===undefined?wyborStroju():wybor)||"";}catch(e){return "";}}
+  function gracz(mina,wybor){return rysujSvg(mina,stroj(wybor),wybor===undefined);}
+  let imgStroj="",imgSrc="kulka.svg";
+  function zegarSrc(){
+    const wybor=wyborStroju(),ubior=stroj(wybor);
+    if(!ubior||!Object.values(wybor).some(Boolean)){imgStroj="";imgSrc="kulka.svg";return imgSrc;}
+    if(ubior===imgStroj)return imgSrc;
+    imgStroj=ubior;
+    // Koło ma środek dokładnie 41,42. Kwadrat obejmuje czapkę, a obrót jest wokół środka kuli,
+    // nie całego wydłużonego w pionie rysunku. Zegar zachowuje dotychczasowe 28 px i położenie.
+    const rys=rysujSvg("zwykla",ubior).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
+       .replace('viewBox="0 0 82 88"','viewBox="-3 -2 88 88"').replace(/<ellipse class="pb-cien"[^>]+\/>/,"");
+    imgSrc="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(rys);return imgSrc;
+  }
+  function odswiezStroj(){
+    const ubior=stroj();
+    document.querySelectorAll('.pb-kula[data-pb-gracz] .pb-stroj').forEach(e=>{if(e.innerHTML!==ubior)e.innerHTML=ubior;});
+    document.querySelectorAll('img[data-pb-gracz-img]').forEach(e=>{const src=zegarSrc();if(e.getAttribute('src')!==src)e.src=src;});
   }
   // Wymiana tylko oczu: nie restartuje animacji ciała, cienia ani identyfikatorów gradientów.
   function ustawMine(svg,mina){
@@ -114,7 +138,7 @@ window.PB=(function(){
   function dymek(el,tekst,o){
     styl();o=o||{};
     clearInterval(el._pbPisanie);
-    el.innerHTML='<div class="pb'+(o.strona==="prawa"?" prawa":"")+'">'+svg(o.mina)+(tekst?'<div class="pb-dymek">'+tekst+'</div>':'')+'</div>';
+    el.innerHTML='<div class="pb'+(o.strona==="prawa"?" prawa":"")+'">'+(o.gracz?gracz(o.mina):svg(o.mina))+(tekst?'<div class="pb-dymek">'+tekst+'</div>':'')+'</div>';
     const d=el.querySelector(".pb-dymek");
     if(d&&!/</.test(tekst)&&tekst.length<140&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
       const pelny=tekst,reszta=document.createElement("span");reszta.style.opacity="0";d.textContent="";const ile=document.createTextNode("");d.append(ile,reszta);let i=0;reszta.textContent=pelny;
@@ -130,7 +154,7 @@ window.PB=(function(){
     styl();
     if(!el){el=document.createElement("div");el.className="pb-reakcja";document.body.appendChild(el);}
     const l=ok?DOBRZE:ZLE;
-    dymek(el,tekst||l[Math.floor(Math.random()*l.length)],{mina:mina||(ok?"radosc":"smutek")});
+    dymek(el,tekst||l[Math.floor(Math.random()*l.length)],{mina:mina||(ok?"radosc":"smutek"),gracz:true});
     requestAnimationFrame(()=>el.classList.add("widac"));
     clearTimeout(t);t=setTimeout(()=>el.classList.remove("widac"),ms||1800);
   }
@@ -176,7 +200,7 @@ window.PB=(function(){
     przewodnik.dataset.mina=m;
     // Zachowaj kulę i gradient podczas zmiany spojrzenia, animuj tylko oczy.
     const kula=przewodnik.querySelector?.(".pb-kula");
-    if(!kula||!ustawMine(kula,m))przewodnik.innerHTML=svg(m);
+    if(!kula||!ustawMine(kula,m))przewodnik.innerHTML=gracz(m);
     ostatniaMina=m;
   }
   function pokazPrzewodnika(){
@@ -268,10 +292,13 @@ window.PB=(function(){
     window.addEventListener("pageshow",startPrzewodnika,{once:true});
   }
   // elementy z atrybutem data-pb="tekst" dostają kulkę z dymkiem automatycznie
-  function auto(){document.querySelectorAll("[data-pb]").forEach(e=>{if(!e.dataset.pbZrob){e.dataset.pbZrob=1;dymek(e,e.dataset.pb,{mina:e.dataset.pbMina,strona:e.dataset.pbStrona});}});}
-  const inicjuj=()=>{auto();startPrzewodnika();};
+  function auto(){document.querySelectorAll("[data-pb]").forEach(e=>{if(!e.dataset.pbZrob){e.dataset.pbZrob=1;dymek(e,e.dataset.pb,{mina:e.dataset.pbMina,strona:e.dataset.pbStrona,gracz:e.dataset.pbGracz!==undefined});}});}
+  const inicjuj=()=>{auto();startPrzewodnika();odswiezStroj();};
+  window.addEventListener?.("storage",e=>{if(e.key===null||e.key==="atlas-gablota-v1"||e.key==="profil-v1")odswiezStroj();});
+  window.addEventListener?.("wardrobechange",odswiezStroj);
+  window.addEventListener?.("pageshow",odswiezStroj);
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",inicjuj);else setTimeout(inicjuj,0);
   // zmiana tekstu maskotki już po narysowaniu (np. gdy strona policzy stan dnia)
-  function powiedz(el,tekst,mina){if(!el)return;el.dataset.pbZrob=1;dymek(el,tekst,{mina:mina||el.dataset.pbMina,strona:el.dataset.pbStrona});}
-  return {svg,ustawMine,dymek,reakcja,styl,auto,powiedz,odpowiedz,zegar,zegarStop,minaWyniku,minaZegara,kierunek};
+  function powiedz(el,tekst,mina){if(!el)return;el.dataset.pbZrob=1;dymek(el,tekst,{mina:mina||el.dataset.pbMina,strona:el.dataset.pbStrona,gracz:el.dataset.pbGracz!==undefined});}
+  return {svg,gracz,zegarSrc,odswiezStroj,ustawMine,dymek,reakcja,styl,auto,powiedz,odpowiedz,zegar,zegarStop,minaWyniku,minaZegara,kierunek};
 })();
