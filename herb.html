@@ -7,7 +7,7 @@
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=3"></script>
-<script defer src="nawigacja-gier.js?v=3"></script>
+<script defer src="nawigacja-gier.js?v=4"></script>
 <script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -43,7 +43,7 @@
 </style>
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
-<script defer src="naglowek.js?v=8"></script>
+<script defer src="naglowek.js?v=9"></script>
 </head>
 <body class="ekran-herb">
 <div class="app">
@@ -257,7 +257,6 @@ $("startBtn").onclick=startGame;
 document.addEventListener("keydown",e=>{
   if(!game||e.target.tagName==="INPUT")return;
   if(/^[1-4]$/.test(e.key)&&!game.answered){const b=$("answers").children[+e.key-1];if(b)b.click();}
-  if(e.key==="Enter"&&game.answered&&$("nextBtn"))$("nextBtn").click();
 });
 
 ZP.kreatorGry({klucz:"herb",kroki:["pojedynek","obszar","wielkosc",{pole:"rtime",tytul:"Ile czasu na herb?",domyslny:"15",opcje:[{v:"8",t:"8 s",opis:"dla szybkich",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#lightning"/></svg></div>'},{v:"15",t:"15 s",opis:"w sam raz",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#clock"/></svg></div>'},{v:"0",t:"Bez limitu",opis:"na spokojnie",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#coffee"/></svg></div>'}]},"rundy"]});

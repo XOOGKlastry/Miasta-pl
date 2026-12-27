@@ -5,6 +5,18 @@
     // Starszy cache może jeszcze mieć duplikat rankingu; nowy HTML go nie zawiera.
     document.querySelectorAll("body header .zp-ng.puchar").forEach(a=>a.remove());
     przypnijSklep();
+    odznakaDnia();
+  }
+  // Odznaka zadania dnia na zakładce Codzienne; tylko gdy dzisiejsza runda nie jest ukończona.
+  function odznakaDnia(){
+    const a=document.querySelector('nav.dol a[data-n="codzienne"]');if(!a)return;
+    const d=new Date(),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    let wykonane=false;try{wykonane=!!JSON.parse(localStorage.getItem("dzis-"+k)||"null")?.done;}catch(e){}
+    const dostepne=!a.classList.contains("pk-zamk")&&(!window.PK||window.PK.odkryte("codzienne"));
+    let b=a.querySelector(".zp-dzien");
+    if(wykonane||!dostepne){if(b)b.remove();a.setAttribute("aria-label","Codzienne");return;}
+    if(!b){b=document.createElement("span");b.className="zp-dzien";b.setAttribute("aria-hidden","true");b.textContent="!";a.appendChild(b);}
+    a.setAttribute("aria-label","Codzienne · Wyzwanie dnia czeka");
   }
   // Dzięki temu jeden odnośnik Znajomi obejmuje ranking i skrzynkę wiadomości.
   function odznaka(n){
@@ -202,9 +214,11 @@
     rysuj();
     pobierzSaldo(true).then(()=>{if(document.body.contains(okno))rysuj();});
   }
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){pobierzSaldo();if(window.ZPStart)ZPStart.naglowek();}});
-  window.addEventListener("storage",e=>{if(e.key==="jokery"&&window.ZPStart)ZPStart.naglowek();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){odznakaDnia();pobierzSaldo();if(window.ZPStart)ZPStart.naglowek();}});
+  window.addEventListener("storage",e=>{if(e.key==="jokery"&&window.ZPStart)ZPStart.naglowek();if(!e.key||e.key.startsWith("dzis-")||e.key==="saga-v1")odznakaDnia();});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)pingWalki();});
+  window.addEventListener("pageshow",odznakaDnia);
+  if(document.querySelector('nav.dol a[data-n="codzienne"]'))setInterval(()=>{if(!document.hidden)odznakaDnia();},60000);
   window.ZPNaglowek={dodaj,odznaka,pingWalki,saldo,sklep,pobierzSaldo};
   const start=()=>{dodaj();pobierzSaldo();setTimeout(sprawdzWiadomosci,1500);setTimeout(pingWalki,800);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();

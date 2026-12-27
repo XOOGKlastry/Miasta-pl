@@ -18,7 +18,7 @@ test("Jedna statyczna belka marki i zasobów we wszystkich ekranach gracza",()=>
    assert.match(h,/class="zp-kol" href="karty\.html"/);
    assert.match(h,/pa-context-row/);
    assert.match(s,/<\/header><script>ZPStart.naglowek\(\)<\/script>/);
-   assert.match(s,/naglowek\.js\?v=8/);
+   assert.match(s,/naglowek\.js\?v=9/);
    assert.match(s,/naglowek\.css\?v=7/);
  }
  assert.match(read("index.html"),/id="jokery"/);
@@ -31,8 +31,8 @@ test("Jedna statyczna belka marki i zasobów we wszystkich ekranach gracza",()=>
  for(const p of ["index.html","codzienne.html","gry.html","ranking.html","profil.html","podboj.html"])
    assert.match(read(p),/<a href="ranking\.html"[^>]*data-n="znajomi"/);
  assert.match(read("sw.js"),/naglowek\.css\?v=7/);
- assert.match(read("sw.js"),/naglowek\.js\?v=8/);
- assert.match(read("wspolne.js"),/naglowek\.js\?v=8/);
+ assert.match(read("sw.js"),/naglowek\.js\?v=9/);
+ assert.match(read("wspolne.js"),/naglowek\.js\?v=9/);
 });
 test("Odznaka wiadomości na Znajomych, 50/50 otwiera skarbiec bez salda i bez podwójnego zdarzenia",()=>{
  let badge=null,rankRemoved=0,labels={};

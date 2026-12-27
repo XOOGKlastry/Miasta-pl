@@ -535,7 +535,7 @@ window.Karty=(function(){
     const g=DANE.PO_K[k];if(!g)return;
     const w=k.slice(0,2),przed=document.activeElement;
     const d=document.createElement("div");d.className="kk-ciek";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Ciekawostki: "+g.n);
-    d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><span class="kk-ciek-kula">'+KULA+'</span><div><b>CIEKAWOSTKI</b><small>'+esc(g.n)+'</small></div><button type="button" aria-label="Zamknij">✕</button></div><ol></ol><a class="kk-ciek-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/?q='+k+'&tab=przeglad">Więcej o gminie na polskiatlas.pl ›</a></div>';
+    d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><span class="kk-ciek-kula">'+KULA+'</span><div><b>CIEKAWOSTKI</b><small>'+esc(g.n)+'</small></div><button type="button" aria-label="Zamknij">✕</button></div><ol></ol><a class="kk-ciek-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/?q='+k+'&tab=przeglad"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26"> Więcej o gminie na polskiatlas.pl ›</a></div>';
     const lista=l=>{d.querySelector("ol").innerHTML=l.map(x=>'<li>'+(x.n?'<b>'+esc(x.n)+'</b>':'')+'<p>'+esc(x.t)+'</p>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.etykieta||"Zobacz")+' ›</a>':'')+'</li>').join("");};
     const moje=CIEK[k]||[];lista(moje.length?moje:[{t:FAKTY[k]?"Wczytuję…":"Nie ma jeszcze ciekawostki o tej gminie."}]);
     if(FAKTY[k])(FAKTY_WOJ[w]=FAKTY_WOJ[w]||fetch("fakty/"+w+".json").then(r=>{if(!r.ok)throw Error();return r.json();})).then(f=>lista(moje.concat(f[k]||[])))
@@ -657,7 +657,7 @@ window.Karty=(function(){
 .kk-ciek ol{margin:12px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
 .kk-ciek li{font-weight:700;line-height:1.4}.kk-ciek li::marker{font-family:Bungee,BungeeZ,sans-serif;color:#E84A3C}
 .kk-ciek li p{margin:0}.kk-ciek li b{display:block;font-weight:900}.kk-ciek li p{font-weight:500}
-.kk-ciek-mapa{display:block;margin-top:16px;padding:12px 0 2px;border-top:3px dashed rgba(58,42,20,.35);color:inherit;font-weight:900;text-decoration:underline}
+.kk-ciek-mapa .ik-mapa{vertical-align:middle;margin-right:4px}.kk-ciek-mapa{display:block;margin-top:16px;padding:12px 0 2px;border-top:3px dashed rgba(58,42,20,.35);color:inherit;font-weight:900;text-decoration:underline}
 .kk-ciek li a{display:inline-flex;margin-top:6px;min-height:38px;align-items:center;padding:0 14px;border-radius:10px;border:3px solid #3A2A14;box-shadow:0 3px 0 #3A2A14;background:#F5B82E;color:#3A2A14;text-decoration:none;font-weight:900}
 .kk-rekordy{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 .kk-rekordy li{display:flex;align-items:flex-start;gap:7px;padding:5px 9px;border-radius:10px;border:2px solid;font:800 12.5px/1.3 Rubik,RubikZ,sans-serif}

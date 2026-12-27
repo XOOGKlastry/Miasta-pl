@@ -16,7 +16,8 @@
   if(page==="wyzwanie"){
    if(mode==="walka"){def="ranking";allowed=new Set(["ranking"]);}
    else if(mode==="podboj"){def="podboj";allowed=new Set(["podboj"]);}
-   else if(mode==="saga"||mode==="kostka"){def="index";allowed=new Set(["index"]);}
+   else if(mode==="saga"){def="index";allowed=new Set(["index"]);}
+   else if(mode==="kostka"){def="gry";allowed=new Set(["gry","index"]);}
    else if(mode==="mini"||mode==="turniej"){def="gry";allowed=new Set(["gry"]);}
    else{def="codzienne";allowed=new Set(["codzienne","index"]);}
   }else if(page==="cieplo"){def="codzienne";allowed=new Set(["gry","codzienne","index"]);}
@@ -33,10 +34,34 @@
   const labels={gry:"Wróć do listy gier",codzienne:"Wróć do codziennych zagadek",index:"Wróć na planszę",profil:"Wróć do profilu",ranking:"Wróć do rankingu",podboj:"Wróć do Podboju"};
   return {key,origin:target,href:target==="gry"?(restore?"gry.html?powrot=1":"gry.html"):target==="index"?"./":target+".html",label:labels[target],restore};
  }
+ // Enter nie zgaduje odpowiedzi. Każdy identyfikator oznacza istniejący,
+ // jawnie odsłonięty przycisk po rozstrzygnięciu pytania (okBtn: wybrany punkt).
+ const NEXT=[".feedback:not(.hidden) > #nextBtn","#feedback:not(.hidden) #nextBtn","#kt-pyt #kt-dalej",
+  "#pow-next","#wz-next","#pd-feedback #pd-next","body.ekran-tablice #btnNext.show",
+  "body.ekran-karta-w-ciemno #next","body.ekran-gdzie #okBtn"];
+ function visible(el){
+  return !!el&&!el.closest("[hidden],.hidden,[inert],[aria-hidden=true]")&&el.getClientRects().length>0&&
+   getComputedStyle(el).visibility!=="hidden";
+ }
+ function enter(e,d){
+  if(e.key!=="Enter"||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return false;
+  const target=e.target;
+  if(target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox]'))return false;
+  if([...d.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]')].some(visible))return false;
+  const next=NEXT.map(sel=>d.querySelector(sel)).find(el=>visible(el)&&!el.disabled&&el.getAttribute("aria-disabled")!=="true"&&!/wyślij/i.test(el.textContent));
+  if(!next)return false;
+  // Pozostaw natywne zachowanie aktywnych linków i innych kontrolek, np. encyklopedii.
+  const native=target?.closest?.('button:not(:disabled),a[href],summary,[role=button]');
+  if(native&&native!==next&&visible(native))return false;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!e.repeat)next.click();
+  return true;
+ }
  function init(){
   const d=glob.document;let previous=null;try{previous=JSON.parse(glob.sessionStorage.getItem(STORE)||"null");}catch(e){}
   const route=resolve(glob.location.href,d.referrer,previous);if(!route)return;
   try{glob.sessionStorage.setItem(STORE,JSON.stringify({key:route.key,origin:route.origin,restore:route.restore}));}catch(e){}
+  d.addEventListener("keydown",e=>enter(e,d),true);
   const header=d.querySelector("header"),a=header?.querySelector('a[aria-label="Wróć do listy gier"],a[aria-label="Wróć"][href="gry.html"],a#wroc');
   function set(){if(a){a.setAttribute("href",route.href);a.setAttribute("aria-label",route.label);a.title=route.label;}}
   set();
@@ -48,5 +73,5 @@
    if(link&&(link.classList.contains("zp-wroc")||/^Wróć do (?:wyboru gry|listy gier)/.test(link.textContent.trim())))link.setAttribute("href",route.href);
   },true);
  }
- if(typeof module!=="undefined")module.exports={resolve,ownPage,ALL};else if(glob.document)init();
+ if(typeof module!=="undefined")module.exports={resolve,ownPage,ALL,enter};else if(glob.document)init();
 })(typeof window!=="undefined"?window:globalThis);

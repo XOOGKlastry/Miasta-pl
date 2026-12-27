@@ -26,7 +26,7 @@ test("ulubione i ostatnie zachowują rozróżnienie wariantów, filtrują złe i
 });
 test("katalog działa offline i zachowuje nawigację oraz dostępne kontrolki",()=>{
  const html=fs.readFileSync("gry.html","utf8"),js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8"),sw=fs.readFileSync("sw.js","utf8");
- for(const asset of ["gry-katalog.js?v=7","gry-katalog.css?v=4"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
+ for(const asset of ["gry-katalog.js?v=8","gry-katalog.css?v=5"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
  assert.match(js,/cell\.append\(a\)/);assert.match(js,/cell\.append\(button\)/);assert.match(html,/role="status" aria-live="polite"/);
  assert.match(js,/state\.recent\).*recentGrid\.append\(r\.cell\)/);assert.match(css,/\.katalog-gwiazda\{[^}]*width:44px;height:44px/);
  assert.match(css,/\.siatka\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -50,4 +50,21 @@ test("Animacja ograniczona do widocznych kafelków, pauza zakładki i ruch ogran
  const js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8");
  assert.match(js,/new IntersectionObserver/);assert.match(js,/e\.isIntersecting/);assert.match(js,/root:main/);assert.match(js,/visibilitychange/);
  assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);assert.match(css,/infinite paused/);assert.match(css,/\.tresc:not\(\.mk-pauza\) \.miniatura-kafla\.mk-widoczna/);assert.match(css,/animation-play-state:running/);
+});
+
+test("Podbój ma osobną najwyższą kartę, a podróże są przed pozostałymi kategoriami",()=>{
+ const h=fs.readFileSync("gry.html","utf8");
+ assert.match(h,/trening-skrot[\s\S]*?href="podboj.html"[\s\S]*?class="naglowek">Podróże<\/div>[\s\S]*?href="podroz.html"[\s\S]*?class="naglowek">Mapa i miasta/);
+ assert.equal([...h.matchAll(/href="podboj.html"/g)].length,1);assert.equal([...h.matchAll(/href="podroz.html"/g)].length,1);
+});
+test("Tablica pokazuje wyróżnik i 12 gwiazd UE, bez przykładowego numeru",()=>{
+ const s=K.miniatura("tablice.html");
+ assert.match(s,/>ST<\/text>/);assert.match(s,/>PO<\/text>/);assert.doesNotMatch(s,/>[^<]*12345/);
+ assert.equal([...s.matchAll(/fill="#ffda40"/g)].length,24);assert.match(s,/>PL<\/text>/);assert.match(s,/fill="#003399"/);
+});
+test("Rzut kostką korzysta z realnych kategorii Saga i zamyka przerwany rzut",()=>{
+ const h=fs.readFileSync("gry.html","utf8"),js=fs.readFileSync("gry-katalog.js","utf8");
+ assert.match(h,/data-pb="W co dziś gramy\?"[\s\S]*?id="katalog-rzut"/);
+ assert.match(h,/saga.js\?v=24/);assert.match(js,/glob.Saga\?\.KOSTKA/);assert.match(js,/wyzwanie.html\?tryb=kostka&kat=/);
+ assert.match(js,/dialog.addEventListener\("close",\(\)=>\{clearTimeout\(timer\)/);
 });

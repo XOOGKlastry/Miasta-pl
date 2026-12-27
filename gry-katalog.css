@@ -89,3 +89,31 @@ body.ekran-gry #katalog-gier .katalog-wiedza a.gra b{overflow-wrap:normal;word-b
  @keyframes mkSkresl{0%,22%,100%{opacity:0}38%,88%{opacity:1}}
  @keyframes mkRysuj{0%,15%{stroke-dashoffset:140}65%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:140}}
 }
+
+/* Pierwszy wybór pod flagą mapy; brak duplikatu w siatkach. */
+.katalog-powitanie{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.katalog-powitanie>[data-pb]{min-width:0;flex:1}
+.katalog-kostka{display:flex;align-items:center;gap:6px;flex:none;padding:6px 9px;border:2px solid var(--pz-kreska);border-radius:11px;background:#fff8e7;box-shadow:0 3px 0 var(--pz-cien);font:800 12px/1.1 Rubik,RubikZ,sans-serif;color:var(--braz)}
+.katalog-kostka svg{width:32px;height:32px;flex:none}
+.katalog-kostka span{max-width:60px;text-align:left}
+body.ekran-gry #katalog-gier>.katalog-glowna{margin-top:12px}
+body.ekran-gry #katalog-gier>.katalog-glowna>a.pole{display:flex;flex-direction:row;align-items:center;gap:9px;padding:8px 45px 8px 8px;background:#eff3d4;border-color:#415d39}
+body.ekran-gry #katalog-gier>.katalog-glowna .miniatura-kafla{width:clamp(82px,25vw,132px);height:auto;flex:none}
+body.ekran-gry #katalog-gier>.katalog-glowna .katalog-tekst{padding:3px 0}
+body.ekran-gry #katalog-gier>.katalog-glowna .katalog-tekst b{font-size:clamp(16px,4.6vw,22px)}
+body.ekran-gry #katalog-gier>.katalog-glowna .katalog-graj{display:none}
+body.ekran-gry #katalog-gier>.katalog-glowna .katalog-gwiazda{bottom:50%;transform:translateY(50%);right:4px}
+.katalog-rzut-dialog{box-sizing:border-box;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:3px solid #554429;border-radius:20px;background:#fff8e7;padding:15px;color:#3a2a14;box-shadow:0 6px 0 #594427;font-family:Rubik,RubikZ,sans-serif}
+.katalog-rzut-dialog::backdrop{background:#281f15a0}
+.katalog-rzut-dialog header{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:19px}
+.rzut-zamknij{border:2px solid #ab946e;border-radius:10px;width:44px;height:44px;font-size:28px;background:#fff8e7}
+.rzut-scena{display:grid;place-items:center;min-height:180px;perspective:520px;overflow:hidden}
+.rzut-kostka{width:112px;height:112px;position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.8,.18,1)}
+.rzut-sciana{box-sizing:border-box;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:5px;border:3px solid #4d3920;border-radius:14px;background:#f6c44e;font-size:16px;font-weight:800;backface-visibility:hidden}
+.rzut-sciana svg{width:43px;height:43px}
+.rzut-wynik{text-align:center;font-size:24px;font-weight:800;margin:3px 0 12px}
+.rzut-graj,.rzut-ponow{display:block;width:100%;padding:10px 12px;min-height:44px;text-align:center;border-radius:10px;font-weight:800;margin:8px 0}
+.rzut-graj{background:#f6c44e;text-decoration:none;color:#3a2a14}
+.katalog-rzut-dialog [hidden]{display:none!important}
+@media(max-width:359px){.katalog-kostka{gap:4px;padding:4px}.katalog-kostka svg{width:28px;height:28px}.katalog-kostka span{max-width:53px;font-size:11px}.katalog-powitanie .pb{gap:5px}.katalog-powitanie .pb-kula{width:36px;height:auto}.katalog-powitanie .pb-dymek{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.rzut-kostka{transition:none}}

@@ -7,7 +7,7 @@
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=3"></script>
-<script defer src="nawigacja-gier.js?v=3"></script>
+<script defer src="nawigacja-gier.js?v=4"></script>
 <script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -41,6 +41,9 @@ svg path{fill-rule:evenodd}
 .duel.duzy{flex:1;justify-content:center;gap:10px}
 .duel.duzy .one{font-size:clamp(28px,9vw,42px)}
 .duel.duzy .vs{font-size:15px}
+/* Po odpowiedzi nazwy stanowią podpis mapy, zamiast zabierać jej połowę ekranu. */
+@media(max-width:999px){.duel:not(.duzy){flex-direction:row;justify-content:center;flex-wrap:wrap;gap:4px 8px}.duel:not(.duzy) .one{font-size:clamp(15px,4.2vw,22px);overflow-wrap:normal}.duel:not(.duzy) .vs{font-size:11px}}
+.ekran-sasiedzi .stage{min-height:180px}
 .duel .vs{font-size:13px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
 .stage{flex:1;min-height:150px;position:relative;border-radius:var(--r);background:var(--ink-2);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
 #map{position:absolute;inset:0;width:100%;height:100%}
@@ -61,7 +64,7 @@ svg path{fill-rule:evenodd}
 </style>
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
-<script defer src="naglowek.js?v=8"></script>
+<script defer src="naglowek.js?v=9"></script>
 </head>
 <body class="ekran-sasiedzi">
 <div class="app">
@@ -130,7 +133,7 @@ Promise.all([ZP.loadPowiaty(),ZP.loadWoj(),ZP.wojSasiedzi()]).then(([pw,woj,wnb]
     const k=kod[w.name];let b=[1e9,1e9,-1e9,-1e9];
     w.rings.forEach(r=>r.forEach(([x,y])=>{if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y;}));
     return {f:w.f,k,city:false,nb:wnb[k]||[],woj:w.name,bb:b,lon:(b[0]+b[2])/2,lat:(b[1]+b[3])/2,
-      full:"woj. "+w.name,short:w.name};
+      full:"woj. "+w.name,short:w.name,label:w.name};
   });
   WOJ.forEach(w=>BYW[w.k]=w);
   $("datastate").textContent=POW.length+" powiatów i "+WOJ.length+" województw";
@@ -176,22 +179,36 @@ function next(){
   [...$("choice").children].forEach(b=>b.disabled=false);
 }
 function drawPair(q){
-  const view=[q.a,q.b,...q.a.nb.map(k=>BYK[k])].filter(Boolean);
-  const P=ZP.projection(view.map(p=>p.f),500,26);
-  const vb=[P.lon(-40),P.lat(P.H+40),P.lon(540),P.lat(-40)];
-  let s="",t="";
+  $("duel").classList.remove("duzy");$("stage").classList.remove("hidden");
+  const svg=$("map");svg.classList.remove("hidden");$("veil").classList.add("hidden");
+  // Dopasowanie dokładnie do obu zaznaczonych granic, z jednakową skalą
+  // osi X/Y. Sąsiedni powiat jest tylko kontekstem, nie powiększa kadru.
+  const W=svg.clientWidth,H=svg.clientHeight;
+  if(!W||!H)return;
+  const pad=Math.min(32,Math.max(14,Math.min(W,H)*.07));
+  const pair=[q.a.f,q.b.f],P0=ZP.projection(pair,W,pad);
+  const factor=Math.min(1,(H-2*pad)/Math.max(1,P0.H-2*pad));
+  const P=ZP.projection(pair,2*pad+(W-2*pad)*factor,pad);
+  const x0=(P.W-W)/2,y0=(P.H-H)/2;
+  const vb=[P.lon(x0),P.lat(y0+H),P.lon(x0+W),P.lat(y0)];
+  let s="",t="",highlight="",labels="";
+  const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   SET.forEach(p=>{
     if(p.bb[2]<vb[0]||p.bb[0]>vb[2]||p.bb[3]<vb[1]||p.bb[1]>vb[3])return;
     const rola=p===q.a?"a":p===q.b?"b":"";
-    s+='<path class="'+rola+'" d="'+P.path(p.f.geometry)+'"/>';
+    const path='<path class="'+rola+'" d="'+P.path(p.f.geometry)+'"/>';
     const x=P.x(p.lon),y=P.y(p.lat);
-    if(x<-20||x>520||y<-10||y>P.H+10)return;
-    t+='<text class="'+(rola?"glowny":"tlo")+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'">'+p.short+'</text>';
+    if(rola){highlight+=path;labels+='<text class="glowny" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'">'+esc(p.short)+'</text>';return;}
+    s+=path;
+    if(x<x0+15||x>x0+W-15||y<y0+12||y>y0+H-12)return;
+    // Przy małym kadrze mniej podpisów tła, aby nie przykrywały wyniku.
+    if(W<600&&Math.min(Math.hypot(x-P.x(q.a.lon),y-P.y(q.a.lat)),Math.hypot(x-P.x(q.b.lon),y-P.y(q.b.lat)))<65)return;
+    t+='<text class="tlo" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'">'+esc(p.short)+'</text>';
   });
-  const svg=$("map");svg.setAttribute("viewBox","0 0 500 "+P.H.toFixed(0));svg.innerHTML=s+t;
-  $("duel").classList.remove("duzy");$("stage").classList.remove("hidden");
-  svg.classList.remove("hidden");$("veil").classList.add("hidden");
+  svg.setAttribute("viewBox",[x0,y0,W,H].join(" "));svg.innerHTML=s+highlight+t+labels;
 }
+/* Kadr przelicza się po zmianie kolumny, wyniku, rozmiaru okna i orientacji. */
+if(window.ResizeObserver)new ResizeObserver(()=>{if(game?.answered&&game.qs[game.i]&&!$("stage").classList.contains("hidden"))drawPair(game.qs[game.i]);}).observe($("stage"));
 function answer(tak){
   if(!game||game.answered)return;game.answered=true;
   const q=game.qs[game.i],ok=tak===q.ok;
@@ -209,7 +226,7 @@ function answer(tak){
   ZP.dopiszEncykl(fb,$("tryb").value==="w"?{w:q.a.k,nazwa:q.a.full}:{p:q.a.k,nazwa:q.a.full});
   ZP.dopiszEncykl(fb,$("tryb").value==="w"?{w:q.b.k,nazwa:q.b.full}:{p:q.b.k,nazwa:q.b.full});
   $("nextBtn").textContent=game.i+1>=game.qs.length?"Wynik":"Dalej";$("nextBtn").onclick=next;
-  $("choice").classList.add("hidden");fb.classList.remove("hidden");
+  $("choice").classList.add("hidden");fb.classList.remove("hidden");drawPair(q);
 }
 $("takBtn").onclick=()=>answer(true);
 $("nieBtn").onclick=()=>answer(false);
@@ -241,7 +258,6 @@ document.addEventListener("keydown",e=>{
   if(!game||e.target.tagName==="INPUT")return;
   if(!game.answered&&(e.key==="t"||e.key==="ArrowLeft"))answer(true);
   if(!game.answered&&(e.key==="n"||e.key==="ArrowRight"))answer(false);
-  if(e.key==="Enter"&&game.answered&&$("nextBtn"))$("nextBtn").click();
 });
 ZP.kreatorGry({klucz:"sasiedzi",kroki:["pojedynek",{pole:"tryb",tytul:"Co porównujemy?",domyslny:"p",opcje:[{v:"p",t:"Powiaty",opis:"trudniej",ilu:'<svg viewBox="0 0 100 92" class="kr-pl kr-podzial"><path d="M10 20 H90 V80 H10 Z"/><path class="g" d="M36 20 V80 M64 20 V80 M10 50 H90"/></svg>'},{v:"w",t:"Województwa",opis:"łatwiej",ilu:'<svg viewBox="0 0 100 92" class="kr-pl kr-podzial"><path d="M10 20 H90 V80 H10 Z"/><path class="g" d="M50 20 V80"/></svg>'}]},"obszar","rundy"]});
 ZP.fitViewport();ZP.registerSW();

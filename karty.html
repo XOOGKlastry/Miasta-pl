@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plansza.css?v=7" />
+<link rel="stylesheet" href="plansza.css?v=8" />
 <style>
 /* album w stylu planszy: zielone sukno, kremowe pola, brązowe obrysy, żółte akcenty */
 .tresc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 12px 28px;display:flex;flex-direction:column;gap:12px}
@@ -181,7 +181,7 @@ details[open]>summary .strz{transform:rotate(90deg)}
 </div>
 <script src="wspolne.js?v=55"></script>
 <script src="polandball.js?v=11"></script>
-<script src="karty.js?v=51"></script>
+<script src="karty.js?v=52"></script>
 <script src="kolekcja.js?v=1"></script>
 <script>
 const {$}=ZP;
@@ -326,6 +326,6 @@ window.addEventListener("pageshow",e=>{if(D&&e.persisted)rysuj();});
 window.addEventListener("storage",e=>{if(D&&(!e.key||e.key==="nauka-v1"||e.key.startsWith("karty-")))kolekcja?.update(Karty.zdobyte());});
 ZP.fitViewport&&ZP.fitViewport();ZP.registerSW();
 </script>
-<script src="naglowek.js?v=8"></script>
+<script src="naglowek.js?v=9"></script>
 </body>
 </html>

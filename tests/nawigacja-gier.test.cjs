@@ -8,7 +8,9 @@ test("Katalog wraca do zapisanego widoku, a tryby dzienne, plansza i podbój nie
  }
  assert.equal(N.resolve(u("cieplo.html"),u("codzienne.html")).href,"codzienne.html");
  assert.equal(N.resolve(u("wyzwanie.html?tryb=saga"),u("index.html")).href,"./");
- assert.equal(N.resolve(u("wyzwanie.html?tryb=kostka")).href,"./");
+ assert.equal(N.resolve(u("wyzwanie.html?tryb=kostka")).href,"gry.html");
+ assert.equal(N.resolve(u("wyzwanie.html?tryb=kostka&kat=mapa"),u("gry.html")).href,"gry.html?powrot=1");
+ assert.equal(N.resolve(u("wyzwanie.html?tryb=kostka"),u("index.html")).href,"./");
  assert.equal(N.resolve(u("wyzwanie.html"),u("codzienne.html")).href,"codzienne.html");
  assert.equal(N.resolve(u("wyzwanie.html?tryb=podboj"),u("gry.html")).href,"podboj.html");
  assert.equal(N.resolve(u("wyzwanie.html?tryb=walka")).href,"ranking.html");
@@ -32,7 +34,7 @@ test("Migawka katalogu dopuszcza tylko znany filtr i kafelek",()=>{
  assert.deepEqual(K.readView('{"mode":"favorite","query":"parki","key":"konturowka.html"}'),{mode:"favorite",query:"parki",key:"konturowka.html"});
  assert.deepEqual(K.readView('{"mode":"evil","query":13,"key":"https://evil.invalid"}'),{mode:"all",query:"",key:""});
  assert.equal(K.readView(JSON.stringify({query:"x".repeat(220)})).query.length,200);
- for(const p of N.ALL)assert.match(fs.readFileSync(p+".html","utf8"),/defer src="nawigacja-gier\.js\?v=3"/,p);
+ for(const p of N.ALL)assert.match(fs.readFileSync(p+".html","utf8"),p==="wyzwanie"?/defer src="nawigacja-gier\.js\?v=4"/:/defer src="nawigacja-gier\.js\?v=4"/,p);
 });
 test("Rzeczywisty SW offline serwuje prawdziwy dokument z instalacji, zachowując adres trybu",async()=>{
  const events={},cached=new Map(),scope=app;let lastFetch=null,online=false;
@@ -50,4 +52,25 @@ test("Rzeczywisty SW offline serwuje prawdziwy dokument z instalacji, zachowują
  assert.equal((await nav("nieistniejacy.html?x=1"))[0].body,"index.html");
  assert.equal((await nav("ksztalt.html?rodzaj=g","cors"))[0].error,true);
  online=true;const [hit]=await nav("trasa.html?trening=991");assert.equal(lastFetch,u("trasa.html?trening=991"));assert.equal(hit.body,lastFetch);
+});
+test("Enter przechodzi dokładnie raz po odpowiedzi, ale nie wybiera odpowiedzi za gracza",()=>{
+ const old=global.getComputedStyle;global.getComputedStyle=()=>({visibility:"visible"});
+ try{
+  let clicks=0,prevented=0,stopped=0,eligible=true,dialog=false,native=null,editable=false;
+  const next={disabled:false,textContent:"Dalej",getAttribute:()=>null,getClientRects:()=>eligible?[{}]:[],closest:()=>null,click:()=>clicks++};
+  const d={querySelector:s=>s.includes("#nextBtn")&&eligible?next:null,querySelectorAll:()=>dialog?[next]:[]};
+  const target={closest:s=>s.includes("input,textarea")?(editable?{}:null):native};
+  const press=(overrides={})=>N.enter({key:"Enter",target,preventDefault:()=>prevented++,stopImmediatePropagation:()=>stopped++,...overrides},d);
+  eligible=false;assert.equal(press(),false);assert.equal(clicks,0);
+  eligible=true;assert.equal(press(),true);assert.equal(clicks,1);
+  assert.equal(press({repeat:true}),true);assert.equal(clicks,1);
+  assert.equal(press({isComposing:true}),false);assert.equal(press({metaKey:true}),false);
+  editable=true;assert.equal(press(),false);editable=false;
+  dialog=true;assert.equal(press(),false);dialog=false;
+  native={...next};assert.equal(press(),false);native=null;
+  next.disabled=true;assert.equal(press(),false);next.disabled=false;
+  next.textContent="Zakończ i wyślij wyzwanie";assert.equal(press(),false);
+  next.textContent="Wynik";native=next;assert.equal(press(),true);assert.equal(clicks,2);
+  assert.equal(prevented,3);assert.equal(stopped,3);
+ }finally{if(old)global.getComputedStyle=old;else delete global.getComputedStyle;}
 });

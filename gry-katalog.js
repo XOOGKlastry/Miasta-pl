@@ -63,7 +63,8 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
   const y=lot?-41:-49;
   return `<svg x="3" y="3" width="94" height="46" viewBox="0 0 94 46" overflow="hidden"><image href="podglad/${src}.webp" x="-1" y="${y}" width="96" height="177.2" preserveAspectRatio="none"/></svg>`+rect(3,3,94,46,'none',5)+bar(etykieta,true);
  };
- const tablica=(txt)=>rect(9,11,82,28,'#fffdf3',4)+`<path d="M13 13h12v24H13q-2 0-2-2V15q0-2 2-2" fill="#1c4d96"/>`+t(18,23,'PL',5,'white','text-anchor="middle"')+t(56,29,txt,15,KRESKA,'text-anchor="middle"');
+ const euStars=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,x=18+3.45*Math.sin(a),y=20-3.45*Math.cos(a);return '<path d="M0 -.85 .25 -.25 .9 -.25 .4 .15 .55 .8 0 .4 -.55 .8 -.4 .15 -.9 -.25 -.25 -.25Z" fill="#ffda40" transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+')"/>';}).join("");
+ const tablica=(txt)=>rect(9,11,82,28,'#fffdfb',4)+`<path d="M13 13h12v24H13q-2 0-2-2V15q0-2 2-2" fill="#003399"/>`+euStars+t(18,32,'PL',6,'white','text-anchor="middle"')+t(57,30,txt,19,'#171717','text-anchor="middle"');
  const karta=(x,y,n,val)=>grupa(rect(x,y,30,43,'#f5e2a8',4)+t(x+15,y+12,val,11,ZIELEN,'text-anchor="middle"')+rect(x+5,y+18,20,12,'#d7e8d0',2)+t(x+15,y+38,n,6,KRESKA,'text-anchor="middle"'));
  const trasa=()=>`<path d="M15 22v35" stroke="#9db38b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M15 22v35" stroke="${NIEB}" stroke-width="3" stroke-linecap="round" stroke-dasharray="140" fill="none" class="mk-rysuj"/>${[[22,'Gdańsk'],[39,'Toruń'],[56,'Łódź']].map(([y,n])=>`<circle cx="15" cy="${y}" r="4.5" fill="${ZLOT}" stroke="${KRESKA}" stroke-width="1.5"/>${t(26,y+3,n,8)}`).join('')}`;
  const miniatury={
@@ -72,7 +73,7 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
   'zdjecie.html':()=>foto('zdjecie','Nazwa miasta…',true),
   'miasto.html':()=>foto('miasto','Nazwa miasta…'),
   'miasta.html':()=>rect(7,7,86,9,'#d7e8c2',4)+`<rect x="7" y="7" width="86" height="9" rx="4" fill="${ZLOT}" class="mk-czas"/>`+pole(8,22,82,'Warszawa')+pole(8,37,82,'Kraków')+grupa(pole(8,52,82,'Łódź'),'mk-dopisz')+ok(84,58),
-  'tablice.html':()=>grupa(tablica('ST 12345'),'mk-zmiana-a')+grupa(tablica('PO 12345'),'mk-zmiana-b')+pole(6,48,42,'Tychy','mk-wybor mk-pierwszy')+pole(52,48,42,'Poznań','mk-wybor mk-pozniej'),
+  'tablice.html':()=>grupa(tablica('ST'),'mk-zmiana-a')+grupa(tablica('PO'),'mk-zmiana-b')+pole(6,48,42,'Tychy','mk-wybor mk-pierwszy')+pole(52,48,42,'Poznań','mk-wybor mk-pozniej'),
   'kluby.html':()=>rect(30,5,40,38,'#f8f6e8')+img(35,8,30,32,'kluby/gks-tychy.webp')+pole(6,48,42,'Tychy','mk-wybor')+pole(52,48,42,'Opole')+ok(85,10),
   'herb.html':()=>rect(30,4,40,40,'#f3eddb')+grupa(img(35,8,30,32,'herby/tychy.webp'),'mk-herb-a')+grupa(img(35,8,30,32,'herby/katowice.webp'),'mk-herb-b')+pole(6,48,42,'Tychy','mk-wybor mk-pierwszy')+pole(52,48,42,'Katowice','mk-wybor mk-pozniej'),
   'konturowka.html':()=>rect(4,4,58,43,'#e3edd6')+grupa(obszary(MAPA_WOJ)+`<path d="${WISLA_MAP}" stroke="${NIEB}" stroke-width="3.6" fill="none" class="mk-skresl"/>`,'','transform="translate(4 4) scale(.62)"')+rect(5,50,90,16,'#406648')+t(13,61,'Wisła',8,'#fff')+t(57,61,'Odra',8,'#fff')+`<path d="M12 57h24" stroke="${ZLOT}" stroke-width="2" stroke-linecap="round" class="mk-skresl"/>`+ok(84,21),
@@ -111,6 +112,33 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
   return norm(q).trim().split(/\s+/).every(t=>hay.includes(t));
  }
  function readView(s){let o={};try{o=JSON.parse(s||"{}")||{};}catch(e){}return {mode:["all","favorite","recent"].includes(o.mode)?o.mode:"all",query:typeof o.query==="string"?o.query.slice(0,200):"",key:typeof o.key==="string"&&Object.hasOwn(GRY,o.key)?o.key:""};}
+ // Prawdziwy rzut wybiera jedną z sześciu kategorii z istniejącego silnika Saga.
+ // Dialog po zamknięciu nie zostawia timeoutu ani operacji na odpiętym DOM.
+ function setupDice(main,remember){
+  const button=main.querySelector("#katalog-rzut"),categories=glob.Saga?.KOSTKA;
+  if(!button||categories?.length!==6)return;
+  const dialog=document.createElement("dialog");dialog.className="katalog-rzut-dialog";dialog.setAttribute("aria-label","Losuj kategorię gry");
+  const rotations=["rotateY(0deg)","rotateY(-90deg)","rotateY(-180deg)","rotateY(90deg)","rotateX(-90deg)","rotateX(90deg)"];
+  const faces=["translateZ(56px)","rotateY(90deg) translateZ(56px)","rotateY(180deg) translateZ(56px)","rotateY(-90deg) translateZ(56px)","rotateX(90deg) translateZ(56px)","rotateX(-90deg) translateZ(56px)"];
+  const icons=['<path d="M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17M16 5v17"/>','<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 17 6-6 4 4 4-6 5 8"/>','<path d="M4 3h16v10c0 6-8 9-8 9s-8-3-8-9zM8 11l3 3 5-6"/>','<path d="m3 9 5-6 7 3 6-2 1 11-7 7-5-5-7 2zM8 3l2 14M15 6v16"/>','<path d="M4 20v-6h4v6M10 20V9h4v11M16 20V3h4v17"/>','<path d="M3 4c18 0 6 8 18 8M3 12c18 0 6 8 18 8"/>'];
+  dialog.innerHTML='<header><b>Rzuć kostką</b><button type="button" class="rzut-zamknij" aria-label="Zamknij">×</button></header><div class="rzut-scena" aria-hidden="true"><div class="rzut-kostka">'+categories.map((k,i)=>'<div class="rzut-sciana" style="transform:'+faces[i]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[i]+'</svg><span>'+k.nazwa+'</span></div>').join("")+'</div></div><p class="rzut-wynik" role="status" aria-live="polite"></p><a class="pole rzut-graj" hidden>Graj</a><button type="button" class="pole rzut-ponow" hidden>Rzuć jeszcze raz</button>';
+  document.body.append(dialog);
+  const cube=dialog.querySelector(".rzut-kostka"),result=dialog.querySelector(".rzut-wynik"),play=dialog.querySelector(".rzut-graj"),again=dialog.querySelector(".rzut-ponow");
+  let timer=0;
+  function roll(){
+   clearTimeout(timer);
+   const i=Math.floor(Math.random()*categories.length),k=categories[i],reduce=glob.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   play.hidden=again.hidden=true;result.textContent="Rzucam…";
+   cube.style.transition="none";cube.style.transform="none";void cube.offsetWidth;cube.style.transition="";
+   cube.style.transform=(reduce?"":"rotateX(720deg) rotateY(1080deg) ")+rotations[i];
+   const finish=()=>{if(!dialog.open)return;result.textContent=k.nazwa+"!";play.href="wyzwanie.html?tryb=kostka&kat="+encodeURIComponent(k.id);play.textContent="Graj: "+k.nazwa;play.hidden=again.hidden=false;};
+   if(reduce)finish();else timer=setTimeout(finish,1450);
+  }
+  button.hidden=false;button.addEventListener("click",()=>{dialog.showModal();roll();});
+  again.addEventListener("click",roll);dialog.querySelector(".rzut-zamknij").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",()=>{clearTimeout(timer);button.focus();});
+  play.addEventListener("click",remember);
+ }
  function init(){
   const main=document.querySelector("#katalog-gier"),panel=main?.querySelector(".katalog-panel");if(!panel)return;
   const recentGrid=main.querySelector(".katalog-ostatnie");
@@ -129,7 +157,7 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
    const key=a.getAttribute("href");if(!Object.hasOwn(GRY,key))return null;
    const title=a.querySelector("b"),name=title?.textContent.trim();if(!name)return null;
    // Osobny przycisk poza linkiem: kliknięcie gwiazdki nigdy nie uruchamia gry.
-   const mark=document.createComment("kafel "+key),cell=document.createElement("div");cell.className="katalog-kafel";a.before(mark,cell);cell.append(a);
+   const mark=document.createComment("kafel "+key),cell=document.createElement("div");cell.className="katalog-kafel";if(key==="podboj.html")cell.classList.add("katalog-glowna");a.before(mark,cell);cell.append(a);
    const mini=miniatura(key),stara=a.querySelector(":scope > .ico,:scope > svg");
    if(mini&&stara){const podglad=document.createElement("span");podglad.className="miniatura-kafla";podglad.setAttribute("aria-hidden","true");podglad.innerHTML=mini;stara.replaceWith(podglad);obserwator?.observe(podglad);}
    const staryTekst=title.parentElement!==a?title.parentElement:null;
@@ -151,7 +179,7 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
     const rr=[...el.querySelectorAll("a[href]")].map(a=>add(a,group?.category||"")).filter(Boolean);
     if(group&&rr.length){group.rows.push(...rr);group.blocks.push({el,rows:rr});}
    }else if(el.matches("a.pole")){
-    const rr=add(el,group?.category||"Własna gra");
+    const rr=add(el,el.dataset.kategoria||group?.category||"Własna gra");
     if(rr&&group)group.rows.push(rr);
    }
   }
@@ -177,7 +205,7 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
   empty.querySelector("button").addEventListener("click",()=>{input.value="";change("all");input.focus();});
   // back/forward cache może przywrócić kartę po otwarciu gry
   glob.addEventListener("pageshow",()=>{try{const v=localStorage.getItem(KEY);if(v!==null)state=read(v);}catch(e){}rows.forEach(setStar);render();});
-  panel.hidden=false;if(view){input.value=view.query;change(view.mode);const row=rows.find(r=>r.key===view.key&&!r.cell.hidden);if(row){
+  setupDice(main,()=>saveView(""));panel.hidden=false;if(view){input.value=view.query;change(view.mode);const row=rows.find(r=>r.key===view.key&&!r.cell.hidden);if(row){
     // start.js odsłania główną część dopiero po DOMContentLoaded; wcześniej focus nie działa.
     const root=document.documentElement,focus=()=>requestAnimationFrame(()=>{
      if(row.cell.hidden||!row.cell.isConnected||!["BODY","HTML"].includes(document.activeElement?.tagName))return;
