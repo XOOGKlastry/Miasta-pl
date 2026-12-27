@@ -47,58 +47,43 @@ test("profil: OVR korzysta z aktualnych wag, kierunków, wstrzymań i pokrycia",
   assert.match(status,/Zadłużenie gminy/);assert.match(status,/Firmy na 1000 os\./);assert.match(status,/Szkoły w aktywnej edycji/);
 });
 test("profil: zachowane wejścia, progres, album i bezpośrednia nawigacja do statystyk",()=>{
-  for(const id of ["awatar","awatary","nick","poziom","pasek","doNast","profPoziomPasek","kafle","kiZet","kiPasek","profPaczkaPasek","metody","motyw","usun"])assert.ok(html.includes('id="'+id+'"'),id);
+  for(const id of ["awatar","profBall","gab-outfits","nick","poziom","pasek","doNast","profPoziomPasek","kafle","kiZet","kiPasek","profPaczkaPasek","metody","motyw","usun"])assert.ok(html.includes('id="'+id+'"'),id);
   assert.match(html,/href="statystyki\.html"/);assert.match(html,/href="karty\.html"/);assert.match(html,/src="polandball\.js\?v=11"/);
   assert.match(html,/K\.migracja\(\)/);assert.match(html,/K\.zdobyte\(\)\.mam/);assert.match(html,/z%25/);
 });
 
-test("profil: maskotka mruga po chwili, wraca do miny i reaguje na dotknięcia",()=>{
+test("profil: maskotka mruga po chwili, wraca do miny i zachowuje reakcje",()=>{
  const {c,$,messages}=env(),timers=new Map();let i=0;
  c.window.setTimeout=(f,ms)=>{timers.set(++i,{f,ms});return i};
  c.window.clearTimeout=k=>timers.delete(k);
  const run=ms=>{const [key,x]=[...timers].find(([,x])=>x.ms===ms);timers.delete(key);x.f()};
  c.profMascot({xp:9,doNastepnego:23});const el=$("profBall");assert.equal(messages.at(-1),"proud");
  run(3100);assert.equal(messages.at(-1),"blink");run(145);assert.equal(messages.at(-1),"proud");
- const start=messages.length;for(let n=0;n<12;n++)el.onclick();assert.equal(new Set(messages.slice(start)).size,12);
+ const start=messages.length;for(const m of ["happy","delight","laugh","curious"])c.profMascot({xp:9,doNastepnego:23},m);assert.equal(new Set(messages.slice(start)).size,4);
  assert.equal(timers.size,1,"poprzednie mrugnięcie nie trwa równolegle");
- c.window.matchMedia=()=>({matches:true});el.onclick();assert.equal(timers.size,0,"systemowe ograniczenie ruchu zatrzymuje timer");
+ c.window.matchMedia=()=>({matches:true});c.profMascot({xp:9,doNastepnego:23},"radosc");assert.equal(timers.size,0,"systemowe ograniczenie ruchu zatrzymuje timer");
 });
 
-test("profil: mobilny naturalny układ przewijania nie kurczy wizytówki i zawiera wybór awatara wewnątrz niej",()=>{
+test("profil: mobilny układ i jedna maskotka otwierająca szafę",()=>{
  const css=html.slice(html.indexOf("<style>"),html.indexOf("</style>"));
  assert.match(css,/\.ekran-profil \.tresc\{display:block;min-height:0;overflow-y:auto;overflow-x:hidden\}/);
  assert.match(css,/\.ekran-profil \.kolumny\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
- assert.match(css,/\.ekran-profil \.prof-col>\*\{flex:none;min-width:0\}/);
- assert.doesNotMatch(css,/display:contents/);
- assert.match(css,/@media\(max-width:350px\)\{[^\n]*\.awatary\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}/);
+ assert.match(css,/\.ekran-profil \.prof-col>\*\{flex:none;min-width:0\}/);assert.doesNotMatch(css,/display:contents/);
  const hero=html.slice(html.indexOf('<section class="pole gracz"'),html.indexOf('<section class="prof-results"'));
- assert.match(hero,/id="awatar".*aria-controls="awatary"/);
- assert.match(hero,/id="awatary" hidden/);
- assert.match(hero,/id="profBall"/);assert.match(hero,/id="profPoziomPasek"/);
- assert.ok(hero.indexOf('id="awatary"')<hero.indexOf('</section>'),"picker is part of hero");
+ assert.match(hero,/id="awatar"[^>]*aria-controls="gab-outfits"/);
+ assert.match(hero,/id="profBall"/);assert.match(hero,/id="profPoziomPasek"/);assert.doesNotMatch(hero,/id="awatary"|data-awatar=/);
 });
-
-test("profil: wybór awatara, stan aria, zamknięcie i zachowanie istniejącej wartości w Konto",()=>{
- const start=html.indexOf("const PROF_AWATARY="),stop=html.indexOf('$("nick").onchange=');
- const {c,$}=env();
- const akt={awatar:"🐺",nick:"Odkrywca",utworzono:"2026-10-01"}, zapisy=[];
- const wybierz={dataset:{awatar:"1"}}, zamknij={};
- $("awatary").hidden=true;$("awatary").querySelector=()=>zamknij;$("awatary").querySelectorAll=()=>[wybierz];
- $("awatary").addEventListener=(n,f)=>{$("awatary").keydown=f;};
- $("awatar").focus=o=>{$("awatar").focused=o.preventScroll;};
- c.Konto={profil:()=>akt,poziom:()=>({xp:9,poziom:2,postep:.04,doNastepnego:23}),AWATARY:["🐺","🦊"],ustaw:v=>{Object.assign(akt,v);zapisy.push(v);}};
- c.mojNick=()=>akt.nick;c.wRankingu=()=>false;$("pasek").style={};
- vm.runInContext(html.slice(start,stop),c);
- c.gracz();assert.match($("awatary").innerHTML,/aria-label="Awatar: wilk" aria-pressed="true"><svg[^>]*><use href="stat-icons\.svg\?v=1#avatar-wolf"/);assert.match($("awatar").innerHTML,/#avatar-wolf/);
- $("awatar").onclick();assert.equal($("awatary").hidden,false);assert.equal($("awatar").attrs["aria-expanded"],"true");
- wybierz.onclick();assert.equal(akt.awatar,"🦊");assert.match($("awatar").innerHTML,/#avatar-fox/);assert.equal(zapisy.length,1);assert.equal($("awatary").hidden,true);assert.equal($("awatar").attrs["aria-expanded"],"false");assert.equal($("awatar").focused,true);
- $("awatar").onclick();let prevented=false;$("awatary").keydown({key:"Escape",preventDefault(){prevented=true;}});
- assert.equal(prevented,true);assert.equal($("awatary").hidden,true);assert.equal(zapisy.length,1);
- $("awatar").onclick();zamknij.onclick();assert.equal($("awatary").hidden,true);
+test("profil: klik maskotki otwiera tę samą garderobę bez zmiany dawnych danych",()=>{
+ const start=html.indexOf("const profIkona="),stop=html.indexOf('$("nick").onchange=');
+ const {c,$}=env();const akt={awatar:"🐺",nick:"Odkrywca",utworzono:"2026-10-01"},zapisy=[];
+ c.Konto={profil:()=>akt,poziom:()=>({xp:9,poziom:2,postep:.04,doNastepnego:23}),ustaw:v=>{Object.assign(akt,v);zapisy.push(v);}};
+ c.mojNick=()=>akt.nick;c.wRankingu=()=>false;$("pasek").style={};$("gab-outfits").hidden=true;$("gab-outfit-edit").click=()=>{$("gab-outfits").hidden=false;};$("gab-outfit-edit").scrollIntoView=()=>{$("gab-outfit-edit").scrolled=true;};
+ vm.runInContext(html.slice(start,stop),c);c.gracz();assert.equal($("nick").value,"Odkrywca");$("awatar").onclick();
+ assert.equal($("gab-outfits").hidden,false);assert.equal($("gab-outfit-edit").scrolled,true);assert.equal(akt.awatar,"🐺");assert.equal(zapisy.length,0);
 });
 
 test("profil: wszystkie dziewięć rzeczywistych statystyk, wektorowa hierarchia 3 + 6 i karty w albumie",async()=>{
- const {c,$}=env(),sourceIkony=html.slice(html.indexOf("const profIkona="),html.indexOf("function profWybor("));
+ const {c,$}=env(),sourceIkony=html.slice(html.indexOf("const profIkona="),html.indexOf("function profOtworzSzafe("));
  vm.runInContext(sourceIkony,c);
  const dane={"dzis-seria":{n:3},"szostka-stat":{gry:4,wygrane:3},"cieplo-stat":{gry:2,suma:5},"saga-v1":{gw:{a:1,b:2}},"ciemno-ranking":{w:4,r:2,p:1}};
  c.Konto={poziom:()=>({xp:47})};c.czytaj=(k,d)=>dane[k]||d;
@@ -114,7 +99,7 @@ test("profil: wszystkie dziewięć rzeczywistych statystyk, wektorowa hierarchia
 
 // Browser check on the real entry point, enabled on machines with Playwright/Chromium.
 // PZ_PROFILE_BROWSER=1 PZ_PROFILE_URL=http://127.0.0.1:8765/profil.html node --test tests/profil-ui.test.cjs
-test("profil: 320px i niski telefon, otwarta siatka nie ucina wizytówki (Chromium)",{skip:process.env.PZ_PROFILE_BROWSER!=="1"},async()=>{
+test("profil: 320px i niski telefon, jedna maskotka otwiera garderobę (Chromium)",{skip:process.env.PZ_PROFILE_BROWSER!=="1"},async()=>{
  const {chromium}=require("playwright"),browser=await chromium.launch({headless:true,...(process.env.PZ_CHROMIUM?{executablePath:process.env.PZ_CHROMIUM}:{})});
  try{
  for(const [width,height] of [[320,480],[390,844]]){
@@ -123,17 +108,12 @@ test("profil: 320px i niski telefon, otwarta siatka nie ucina wizytówki (Chromi
    const page=await ctx.newPage(),url=process.env.PZ_PROFILE_URL||"http://127.0.0.1:8765/profil.html",origin=new URL(url).origin;
    await page.route("**/*",r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await ctx.addInitScript(()=>{localStorage.setItem("profil-v1",JSON.stringify({nick:"Odkrywca",awatar:"🐺",utworzono:"2026-10-01",id:"lokalny-profil-test"}));localStorage.setItem("nauka-v1",JSON.stringify({"kontur:2477011":{ok:33}}));});
-   await page.goto(url);await page.locator("#awatar").waitFor({state:"visible"});
-   const hero=page.locator(".gracz"),before=await hero.boundingBox(),awatar=await page.locator("#awatar").boundingBox();
-   assert.ok(before.height>=145);assert.ok(awatar.height>=44);
-   await page.locator("#awatar").click();await page.locator("#awatary").waitFor({state:"visible"});
-   const after=await hero.boundingBox(),awatarAfter=await page.locator("#awatar").boundingBox();
-   assert.ok(after.height>before.height+70,"hero expands instead of shrinking");
-   assert.equal(Math.round(awatarAfter.height),Math.round(awatar.height));
-   assert.ok(await hero.evaluate(e=>e.scrollHeight<=e.clientHeight+1),"hero content fits its box");
-   assert.ok(await page.locator(".tresc").evaluate(e=>e.scrollHeight>e.clientHeight&&e.scrollWidth<=e.clientWidth+1),"vertical scroll only");
-   await page.locator("#awatary button[data-awatar]").first().click();assert.equal(await page.locator("#awatar").getAttribute("aria-expanded"),"false");
-   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("profil-v1")).awatar),"🦊");
+   await page.goto(url);await page.locator("#gab-outfit-edit:enabled").waitFor();await page.locator("#awatar").waitFor({state:"visible"});
+   const hero=page.locator(".gracz"),before=await hero.boundingBox(),awatar=await page.locator("#awatar").boundingBox();assert.ok(before.height>=100);assert.ok(awatar.height>=44);
+   await page.locator("#awatar").click();await page.locator("#gab-outfits").waitFor({state:"visible"});assert.equal(await page.locator("#awatary").count(),0);
+   await page.locator('[data-outfit="beanie"]').click();assert.equal(await page.locator('#awatar [data-item="beanie"]').count(),1);
+   assert.ok(await hero.evaluate(e=>e.scrollHeight<=e.clientHeight+1));assert.ok(await page.locator(".tresc").evaluate(e=>e.scrollHeight>e.clientHeight&&e.scrollWidth<=e.clientWidth+1));
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("profil-v1")).awatar),"🐺");
    assert.equal(await page.locator(".prof-stat").count(),9);
    await page.locator("#usun").scrollIntoViewIfNeeded();
    assert.ok(await page.locator("#usun").isVisible());

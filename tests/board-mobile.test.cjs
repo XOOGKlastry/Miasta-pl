@@ -14,12 +14,12 @@ test("Plansza: marka, nawigacja, osobny wiersz liczników i bezkolizyjny dock",(
  assert.match(h,/\.pa-map-dock \.kostka-btn span\{position:static/);
  assert.match(h,/<div class="pa-map-dock">\s*<a class="dzis-btn"[\s\S]*?<button class="kostka-btn"/);
 });
-test("Jeden własny zestaw ikon statystyk i 12 awatarów bez zmiany zapisanych wartości",()=>{
+test("Jeden własny zestaw ikon statystyk i Polandball zamiast wyboru zwierząt",()=>{
  const sprite=read("stat-icons.svg"),profile=read("profil.html"),konto=read("konto.js");
  const ids=[...sprite.matchAll(/<symbol id="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);
  for(const id of ["target","flame","star","cards","chain","duel","trophy","city","thermometer","chart","map","book","settings","person","progress","rank","lock","back","chevron","check","close","coin","edit"])assert.ok(ids.includes(id),id);
  assert.equal(ids.filter(i=>i.startsWith("avatar-")).length,12);
- assert.match(konto,/AWATARY=\["🦊","🐻","🦉","🐺","🦌","🐗","🦅","🐿️","🦫","🐸","🦔","🐝"\]/);
- assert.match(profile,/Konto\.ustaw\(\{awatar:a\}\)/);
+ assert.doesNotMatch(konto,/AWATARY|awatar:.*Math\.random/);
+ assert.doesNotMatch(profile,/Konto\.ustaw\(\{awatar:|data-awatar=/);assert.match(profile,/aria-controls="gab-outfits"/);
  assert.match(read("sw.js"),/stat-icons\.svg\?v=1/);
 });

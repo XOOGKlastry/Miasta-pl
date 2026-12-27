@@ -38,11 +38,11 @@
 .prof-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ekran-profil .pole{border-width:2px;box-shadow:0 3px 0 var(--pz-cien);border-radius:14px}
 .ekran-profil .tresc [hidden]{display:none!important}
-/* Wizytówka z wyborem awatara wewnątrz: otwarcie rozszerza kartę, nigdy nie zakrywa gracza. */
+/* Wizytówka: jedna spersonalizowana maskotka, edycja wyłącznie w szafie. */
 .ekran-profil .gracz{position:relative;display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px 12px;align-items:center;padding:13px;background:var(--krem);min-width:0;overflow:visible}
 .gracz .awatar{width:66px;height:66px;border-radius:20px;background:#F7D77D;border:2px solid var(--pz-kreska);box-shadow:0 3px 0 var(--pz-cien);display:grid;place-items:center;font-size:36px;position:relative;padding:0}
 .gracz .awatar .prof-avatar-edit{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;padding:3px;border-radius:50%;background:#fffaf0;border:2px solid var(--pz-kreska)}
-.gracz .awatar .prof-avatar-svg,.awatary button .prof-avatar-svg{display:block;width:78%;height:78%;max-width:48px;max-height:48px}.awatary button .prof-avatar-svg{max-width:36px;max-height:36px}
+.gracz .awatar .prof-ball{display:grid;place-items:center;width:90%;height:90%;min-width:0}.gracz .awatar .pb-kula,.gracz .awatar .prof-ball>img{display:block;width:100%;height:100%;max-width:59px;max-height:62px;overflow:visible}.gracz .awatar:focus-visible{outline:3px solid #286E43;outline-offset:3px}
 .ekran-profil .gracz .nick{display:flex;flex-direction:row;align-items:center;gap:4px;border-bottom:1px dashed #bda987}
 .ekran-profil .gracz .nick input{border:none!important;background:transparent!important;padding:2px 0!important;min-height:44px!important;font:700 clamp(16px,5vw,19px) Rubik,RubikZ,sans-serif!important;min-width:0}
 .gracz .nick input::placeholder{color:#7b6d50}.gracz .nick span{font-size:15px;opacity:.65}
@@ -52,15 +52,7 @@
 .poziom small{font-size:11px;font-weight:700;color:var(--braz-2);text-align:right}
 .poziom i{grid-column:1/-1;grid-row:2;height:13px;border:2px solid var(--pz-kreska);border-radius:9px;background:#e6dbc4;overflow:hidden}
 .poziom i span{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#29854D,#70B45F);box-shadow:inset 0 -2px 0 #205d37;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.awatary{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:10px 8px 12px;background:#f1e7cd;border:1px solid #c8b594;border-radius:12px;min-width:0}
-.awatary .prof-wybor{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--braz-2)}
-.awatary button:not(.prof-zamknij){aspect-ratio:1;min-width:0;min-height:38px;border:2px solid var(--pz-kreska);border-radius:11px;background:#fffaf0;box-shadow:0 2px 0 var(--pz-cien);font-size:24px;padding:0;display:grid;place-items:center}
-.awatary button.akt{background:var(--zolt);border-color:#286E43;box-shadow:0 2px 0 #286E43}
-.awatary .prof-zamknij{width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:var(--braz-2);border-radius:9px}
-.prof-zamknij .prof-ico{width:19px;height:19px}
 .prof-guide{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:5px 9px;background:#e8efd9;border:1px solid #b0b99a;border-radius:11px;min-width:0}
-.prof-guide .prof-ball{display:grid;place-items:center;flex:none;width:50px;height:53px;border:0;padding:0;background:none;cursor:pointer;transition:transform .18s}.prof-guide .prof-ball:active{transform:scale(.94)}.prof-guide .prof-ball:focus-visible{outline:2px solid #286E43;outline-offset:3px;border-radius:12px}
-.prof-guide .pb-kula{width:50px;height:53px}
 .prof-guide p{font-size:12px;font-weight:500;line-height:1.35;color:#3a4c32}
 .prof-guide p b{display:block;color:#2D583C;font-size:13px;margin-bottom:2px}
 /* Trzy główne liczby w jednej karcie, pozostałe sześć jako spokojny, zwarty blok. */
@@ -135,8 +127,7 @@
 .ekran-profil .tresc .info{font-size:12px;padding:0 10px 12px;overflow-wrap:anywhere}
 .stopka{text-align:center;font-size:12px;font-weight:700;color:var(--krem);text-shadow:0 1px 0 var(--braz)}
 @media(min-width:1000px){.ekran-profil .kolumny{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.ekran-profil .kolumny>.prof-col{gap:14px;margin:0}.ekran-profil .gracz{padding:18px}.prof-stat{min-height:110px}.prof-stat-list .prof-stat{min-height:68px}}
-@media(max-width:410px){.awatary{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:350px){.ekran-profil .tresc{padding:10px 9px 22px}.ekran-profil .gracz{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:11px}.gracz .awatar{width:58px;height:58px;font-size:32px}.awatary{grid-template-columns:repeat(4,minmax(0,1fr))}.prof-stat b{font-size:15px}.prof-stat-list .prof-stat{grid-template-columns:25px minmax(0,1fr);column-gap:5px;padding-inline:4px}.prof-stat-list{padding-inline:4px}.prof-stat-list .ik{width:25px;height:25px}.prof-stat-list .prof-ico{width:18px;height:18px}.prof-stat-list b{font-size:14px}.prof-stat-label,.prof-stat-list .prof-stat-label{font-size:10px}.zetony{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 6px}.zetony .prof-pack,.prof-pack svg{width:40px}.zetony .klocek{padding:0 8px}}
+@media(max-width:350px){.ekran-profil .tresc{padding:10px 9px 22px}.ekran-profil .gracz{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:11px}.gracz .awatar{width:58px;height:58px;font-size:32px}.prof-stat b{font-size:15px}.prof-stat-list .prof-stat{grid-template-columns:25px minmax(0,1fr);column-gap:5px;padding-inline:4px}.prof-stat-list{padding-inline:4px}.prof-stat-list .ik{width:25px;height:25px}.prof-stat-list .prof-ico{width:18px;height:18px}.prof-stat-list b{font-size:14px}.prof-stat-label,.prof-stat-list .prof-stat-label{font-size:10px}.zetony{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 6px}.zetony .prof-pack,.prof-pack svg{width:40px}.zetony .klocek{padding:0 8px}}
 @media(prefers-reduced-motion:reduce){.prof-stat,.prof-guide *{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
@@ -148,14 +139,13 @@
   <header class="gora pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b>0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg></a></div><!--/pa-global--><div class="pa-context-row"><img id="ikonaProfil" src="icon.svg?v=15" alt="" width="36" height="36" style="border-radius:10px;border:3px solid var(--braz)"><h1>Profil<small>Twój gracz i ustawienia</small></h1><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
   <main class="tresc"><div class="kolumny"><div class="prof-col">
     <section class="pole gracz" aria-label="Twój gracz">
-      <button class="awatar" id="awatar" type="button" aria-label="Zmień awatar" aria-expanded="false" aria-controls="awatary"></button>
+      <button class="awatar" id="awatar" type="button" aria-label="Zmień wygląd Polandballa" aria-controls="gab-outfits" title="Otwórz szafę"><span class="prof-ball" id="profBall" aria-hidden="true"><img src="kulka.svg" alt=""></span><svg class="prof-ico prof-avatar-edit" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#edit"/></svg></button>
       <div style="min-width:0">
         <label class="nick" aria-label="Twój pseudonim"><input id="nick" maxlength="24" placeholder="Twój pseudonim" autocomplete="nickname" /><span aria-hidden="true">✎</span></label>
         <small class="od" id="od"></small>
       </div>
-      <div class="awatary" id="awatary" hidden role="group" aria-label="Wybierz awatar"></div>
       <div class="poziom"><b id="poziom"></b><i role="progressbar" aria-label="Postęp do kolejnego poziomu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="profPoziomPasek"><span id="pasek"></span></i><small id="doNast"></small></div>
-      <div class="prof-guide"><button type="button" class="prof-ball" id="profBall" aria-label="Przywitaj maskotkę i zobacz jej minę">🇵🇱</button><p><b id="profPowitanie">Twoja przygoda z Polską</b><span id="profRada">Każda odpowiedź to kolejny krok!</span></p></div>
+      <div class="prof-guide"><p><b id="profPowitanie">Twoja przygoda z Polską</b><span id="profRada">Każda odpowiedź to kolejny krok!</span></p></div>
     </section>
 
 
@@ -269,30 +259,26 @@ const wRankingu=()=>window.Online&&Online.enabled()&&Online.dolaczony();
 // jeden pseudonim: ten z rankingu (gdy gracz dołączył), inaczej lokalny z profilu
 const mojNick=()=>(wRankingu()&&Online.profilLokalny().nick)||Konto.profil().nick||"";
 
-const PROF_AWATARY={"🦊":["fox","lis"],"🐻":["bear","niedźwiedź"],"🦉":["owl","sowa"],"🐺":["wolf","wilk"],"🦌":["deer","jeleń"],"🐗":["boar","dzik"],"🦅":["eagle","orzeł"],"🐿":["squirrel","wiewiórka"],"🦫":["beaver","bóbr"],"🐸":["frog","żaba"],"🦔":["hedgehog","jeż"],"🐝":["bee","pszczoła"]};
-const profAwatarInfo=a=>PROF_AWATARY[String(a||"").replace(/️/g,"")];
-const profAwatar=a=>{const info=profAwatarInfo(a);return info?'<svg class="prof-avatar-svg" aria-hidden="true" viewBox="0 0 48 48"><use href="stat-icons.svg?v=1#avatar-'+info[0]+'"/></svg>':esc(a);};
-const profAwatarNazwa=a=>profAwatarInfo(a)?.[1]||String(a||"");
 const profIkona=(id,klasa="prof-ico")=>'<svg class="'+klasa+'" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#'+id+'"/></svg>';
-function profWybor(pokaz,powrot=false){
-  const lista=$("awatary"),przycisk=$("awatar");
-  lista.hidden=!pokaz;przycisk.setAttribute("aria-expanded",String(pokaz));
-  if(powrot)przycisk.focus?.({preventScroll:true});
+function profOtworzSzafe(){
+  const panel=$("gab-outfits"),przycisk=$("gab-outfit-edit");
+  if(panel.hidden&&!przycisk.disabled)przycisk.click();
+  else if(panel.hidden&&przycisk.disabled){
+    // Karty mogą być jeszcze wczytywane. Nie blokuj nawigacji; otwórz, gdy szafa będzie gotowa.
+    if(window.MutationObserver){const obs=new MutationObserver(()=>{if(!przycisk.disabled){obs.disconnect();if(panel.hidden)przycisk.click();}});obs.observe(przycisk,{attributes:true,attributeFilter:["disabled"]});setTimeout(()=>obs.disconnect(),2000);}
+  }
+  przycisk.scrollIntoView({block:"center",behavior:"instant"});
 }
 function gracz(){
   const pr=Konto.profil(),poz=Konto.poziom();
-  $("awatar").innerHTML=profAwatar(pr.awatar)+profIkona("edit","prof-avatar-edit");$("awatar").setAttribute("aria-label","Zmień awatar: "+profAwatarNazwa(pr.awatar));$("nick").value=mojNick();
+  $("nick").value=mojNick();
   $("od").textContent="Gracz od "+new Date(pr.utworzono).toLocaleDateString("pl-PL")+(wRankingu()?" · w rankingu":" · gość");
   const procent=Math.max(0,Math.min(100,Math.round(100*poz.postep)));
   $("poziom").textContent="Poziom "+poz.poziom;$("pasek").style.width=procent+"%";$("profPoziomPasek").setAttribute("aria-valuenow",procent);
   $("doNast").textContent=fmt(poz.doNastepnego)+" do poz. "+(poz.poziom+1);
   profMascot(poz);
-  $("awatary").innerHTML='<div class="prof-wybor">Wybierz swój awatar<button class="prof-zamknij" type="button" aria-label="Zamknij wybór awatara">'+profIkona("close")+'</button></div>'+Konto.AWATARY.map((a,i)=>'<button type="button" data-awatar="'+i+'" class="'+(a===pr.awatar?"akt":"")+'" aria-label="Awatar: '+esc(profAwatarNazwa(a))+'" aria-pressed="'+String(a===pr.awatar)+'">'+profAwatar(a)+'</button>').join("");
-  $("awatary").querySelector(".prof-zamknij").onclick=()=>profWybor(false,true);
-  $("awatary").querySelectorAll("[data-awatar]").forEach(b=>b.onclick=()=>{const a=Konto.AWATARY[+b.dataset.awatar];if(!a)return;Konto.ustaw({awatar:a});gracz();profMascot(poz,"radosc");profWybor(false,true);});
 }
-$("awatar").onclick=()=>profWybor($("awatary").hidden);
-$("awatary").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();profWybor(false,true);}});
+$("awatar").onclick=()=>{profMascot(Konto.poziom(),"radosc");profOtworzSzafe();};
 $("nick").onchange=async()=>{
   const n=$("nick").value.trim().slice(0,24);if(!n)return gracz();
   Konto.ustaw({nick:n});
@@ -312,7 +298,6 @@ function profMascot(poz,mina){
   if(window.PB){
     PB.styl();const domyslna=poz.xp&&poz.doNastepnego<=5?"delight":poz.xp?"proud":"curious",aktualna=mina||domyslna;
     ball.innerHTML=(PB.gracz||PB.svg)(aktualna);
-    ball.onclick=()=>{const miny=["wink","happy","delight","laugh","curious","thinking","look-left","look-right","touched","relieved","proud","skeptical"];const i=(ball._mina||0)%miny.length;ball._mina=i+1;profMascot(poz,miny[i]);};
     // Mruganie także przy czekaniu; nie zapętla ruchu po schowaniu karty i szanuje ograniczenie animacji.
     if(window.clearTimeout)window.clearTimeout(ball._mrugTimer);
     const token=ball._mrugToken=(ball._mrugToken||0)+1;
