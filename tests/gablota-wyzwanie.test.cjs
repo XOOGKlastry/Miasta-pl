@@ -42,7 +42,7 @@ test('Mapa faktycznych osiągnięć używa progów Sagi, nie samego posiadania g
 });
 test('Nowy ekran i moduły są wpisane do offline; powrót do katalogu zachowuje filtry',()=>{
  const sw=read('sw.js'),N=require('../nawigacja-gier.js'),K=require('../gry-katalog.js'),u=p=>new URL(p,'https://xoogklastry.github.io/Miasta-pl/').href;
- for(const f of ['wyzwanie-znajomego.html','wyzwanie-znajomego-model.js?v=1','wyzwanie-znajomego.js?v=1','wyzwanie-znajomego.css?v=1','gablota.js?v=3','gablota-model.js?v=3','gablota.css?v=3','wardrobe.js?v=1'])assert.ok(sw.includes('./'+f),f);
+ for(const f of ['wyzwanie-znajomego.html','wyzwanie-znajomego-model.js?v=1','wyzwanie-znajomego.js?v=1','wyzwanie-znajomego.css?v=1','gablota.js?v=4','gablota-model.js?v=4','gablota.css?v=3','wardrobe.js?v=1'])assert.ok(sw.includes('./'+f),f);
  assert.match(sw,/QUERY_PAGES=\[.+"wyzwanie-znajomego\.html"/);assert.ok(K.GRY['wyzwanie-znajomego.html']);assert.equal(Object.keys(K.GRY).length,29);
  assert.equal(N.resolve(u('wyzwanie-znajomego.html'),u('gry.html')).href,'gry.html?powrot=1');assert.equal(N.resolve(u('wyzwanie-znajomego.html'),u('profil.html')).href,'profil.html');assert.equal(N.resolve(u('wyzwanie-znajomego.html?gmina=2477011'),'https://xoogklastry.github.io/plots/').href,'gry.html');
 });

@@ -24,3 +24,10 @@ test('Odczyt w grach jest lekki i nie tworzy profilu ani zapisów; izolacja wła
  const r=()=>JSON.parse(JSON.stringify(ctx.window.Wardrobe.selection()));
  assert.deepEqual(r(),{hat:'beanie',glasses:'round',medal:'rosette'});entries['profil-v1']=JSON.stringify({id:'other'});assert.deepEqual(r(),W.empty());delete entries['profil-v1'];assert.deepEqual(r(),W.empty());assert.equal(writes,0);
 });
+
+test('Przy niedostępnym albumie zmiana jednej startowej ozdoby nie usuwa kart, trofeów i pozostałych ozdób',()=>{
+ const old={owner:'me',cards:['2477011','2469011'],trophies:['card-1'],wardrobe:{hat:'crown',glasses:'gold',medal:'scarf'}};const raw=JSON.stringify(old);
+ const next=M.starterWardrobe(raw,'me','glasses','round');assert.deepEqual(next,{...old,wardrobe:{hat:'crown',glasses:'round',medal:'scarf'}});
+ assert.equal(M.starterWardrobe(raw,'me','glasses','gold'),null);assert.equal(M.starterWardrobe(raw,'me','hat','round'),null);assert.deepEqual(M.starterWardrobe(raw,'me','medal','').wardrobe,{hat:'crown',glasses:'gold',medal:''});
+ assert.deepEqual(M.starterWardrobe(raw,'new','hat','beanie'),{owner:'new',wardrobe:{hat:'beanie',glasses:'',medal:''}});
+});

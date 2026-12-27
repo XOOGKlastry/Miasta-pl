@@ -63,13 +63,13 @@ window.Instaluj=(function(){
     const row=document.querySelector("header.pa-common-header .pa-context-row");if(!row)return;
     let b=row.querySelector(".pa-pelny-ekran");
     // Nie polegamy na samym standalone: na Androidzie może istnieć pasek systemowy albo podgląd PWA.
-    const visible=pelny()||(!display("fullscreen")&&mozePelny());
+    const visible=pelny()||!display("fullscreen");
     if(!visible){if(b)b.remove();return;}
     if(!b){b=document.createElement("button");b.type="button";b.className="pa-pelny-ekran";
       b.style.cssText="flex:0 0 34px;width:34px;height:34px;min-width:34px;padding:4px;display:grid;place-items:center;box-sizing:border-box;border:2px solid #5B4830;border-radius:8px;color:#3A2A14;background:#FFF6E0;cursor:pointer;touch-action:manipulation";
       b.addEventListener("click",()=>przelaczPelnyEkran());row.appendChild(b);
     }
-    const label=pelny()?"Wyjdź z pełnego ekranu":"Włącz pełny ekran";b.title=label;b.setAttribute("aria-label",label);
+    const label=pelny()?"Wyjdź z pełnego ekranu":mozePelny()?"Włącz pełny ekran":"Jak grać na pełnym ekranie";b.title=label;b.setAttribute("aria-label",label);
     b.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="'+(pelny()?"M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5":"M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5")+'"/></svg>';
   }
   naZmiane(headerPelny);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",headerPelny,{once:true});else headerPelny();

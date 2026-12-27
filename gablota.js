@@ -4,7 +4,7 @@
  const M=window.GablotaModel,W=window.Wardrobe,S=window.Saga,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
  const make=(tag,cls,t)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(t!==undefined)a.textContent=t;return a;};
  const ico=k=>{const x=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');x.setAttribute('viewBox','0 0 24 24');x.setAttribute('aria-hidden','true');u.setAttribute('href','stat-icons.svg?v=1#'+k);x.append(u);return x;};
- let K=null,by=new Map(),owned=new Set(),favorites=[],who='',earned=[],prefs={trophies:[],wardrobe:W.empty()},activeSlot='hat',geoPromise=null,regions=[],boundaries=[],weak=[],weakReady=false,weakError=false,weakLoaded=false,powiaty=[],selected='',season=1;
+ let K=null,by=new Map(),owned=new Set(),favorites=[],who='',albumReady=false,albumFailed=false,earned=[],prefs={trophies:[],wardrobe:W.empty()},activeSlot='hat',geoPromise=null,regions=[],boundaries=[],weak=[],weakReady=false,weakError=false,weakLoaded=false,powiaty=[],selected='',season=1;
  function storageKey(){const p=window.Konto?.profil?.();return typeof p?.id==='string'&&p.id?p.id:'';}
  function saved(){try{return localStorage.getItem(M.KEY);}catch(_){return null;}}
  // Zapis tylko jednego klucza preferencji (ten sam co dawne ulubione karty).
@@ -14,6 +14,13 @@
  }
  function setFavorites(ids){const next=M.clean(ids,owned,by);if(!persist(next,prefs))return false;favorites=next;return true;}
  function setDisplay(next){const checked=M.preferences(JSON.stringify({owner:who,...next}),who,earned);if(!persist(favorites,checked))return false;prefs=checked;return true;}
+ function setWardrobe(slot,id){
+   if(albumReady)return setDisplay({...prefs,wardrobe:{...prefs.wardrobe,[slot]:id}});
+   if(!who||storageKey()!==who){$('gab-status').textContent='Profil zmienił się. Odśwież stronę przed zapisaniem.';return false;}
+   const next=M.starterWardrobe(saved(),who,slot,id);if(!next)return false;
+   try{localStorage.setItem(M.KEY,JSON.stringify(next));prefs.wardrobe=next.wardrobe;return true;}catch(_){$('gab-status').textContent='Nie udało się zapisać ustawienia na tym urządzeniu.';return false;}
+ }
+ function initStarter(){who=storageKey();prefs.wardrobe=W.fromSaved(saved(),who);renderWardrobe();$('gab-outfit-edit').disabled=!who;}
  function readLocal(k,fallback){try{return JSON.parse(localStorage.getItem(k)||'null')??fallback;}catch(_){return fallback;}}
  function ball(el,outfit){
    el.replaceChildren();if(!window.PB?.svg){const img=make('img');img.src='kulka.svg';img.alt='';el.append(img);return;}
@@ -24,7 +31,7 @@
  function renderWardrobe(){
    const options=W.available(earned),chosen=W.clean(prefs.wardrobe),selected=W.SLOTS.map(slot=>options.find(x=>x.id===chosen[slot])).filter(Boolean);
    $('gab-outfit-name').textContent=selected.length===1?selected[0].name:selected.length?'Twój zestaw · '+selected.length+'/3':'Klasyk';
-   $('gab-outfit-info').textContent=options.filter(x=>x.unlocked).length+' / '+options.length+' dostępnych ozdób';
+   $('gab-outfit-info').textContent=options.filter(x=>x.unlocked).length+' / '+options.length+' dostępnych ozdób'+(!albumReady?(albumFailed?' · album niedostępny':' · sprawdzanie osiągnięć'):'');
    $('gab-outfit-summary').textContent=selected.length>1?selected.map(c=>c.name).join(' · '):'';
    ball($('gab-stage'),chosen);
    const tabs=$('gab-slot-tabs');tabs.replaceChildren();
@@ -40,8 +47,8 @@
      b.type='button';b.dataset.outfit=c.id;b.disabled=!c.unlocked;b.setAttribute('aria-pressed',String(is));
      b.setAttribute('aria-label',c.name+' · '+(c.unlocked?(is?'wybrana':'dostępna'):c.condition));
      preview.setAttribute('aria-hidden','true');const next={...chosen,[c.slot]:c.id};ball(preview,next);
-     b.append(preview,make('b','',c.name),make('small','',c.unlocked?(is?'Wybrana':'Dostępna'):'🔒 '+c.condition));
-     if(c.unlocked)b.onclick=()=>{if(setDisplay({...prefs,wardrobe:next})){renderWardrobe();[...grid.children].find(x=>x.dataset.outfit===c.id)?.focus();$('gab-status').textContent='Zapisano wygląd maskotki na planszy i w grach.';window.dispatchEvent(new Event('wardrobechange'));}};
+     b.append(preview,make('b','',c.name),make('small','',c.unlocked?(is?'Wybrana':'Dostępna'):is&&!albumReady?'Założona · do sprawdzenia':'🔒 '+c.condition));
+     if(c.unlocked)b.onclick=()=>{if(setWardrobe(c.slot,c.id)){renderWardrobe();[...grid.children].find(x=>x.dataset.outfit===c.id)?.focus();$('gab-status').textContent='Zapisano wygląd maskotki na planszy i w grach.';window.dispatchEvent(new Event('wardrobechange'));}};
      grid.append(b);
    }
  }
@@ -57,7 +64,7 @@
    let badges=null;try{badges=K.odznaki?.();}catch(_){}
    const p=window.Konto?.poziom?.()||{};
    earned=M.trophies({owned,known:by,regions:S?M.buildRegions(S,1):[],xp:p.xp,streak:readLocal('dzis-seria',{}).n,chain:readLocal('lancuch-rekord',0),badges,validWoj:S?.SWIATY?.map(w=>w.woj)});
-   prefs=M.preferences(saved(),who,earned);renderShowcase();$('gab-outfit-edit').disabled=false;
+   albumReady=true;albumFailed=false;prefs=M.preferences(saved(),who,earned);renderShowcase();$('gab-outfit-edit').disabled=false;
  }
  function drawCardMap(svg,f){if(!f?.geometry||!svg.isConnected)return;const p=ZP.projection([f],90,5),path=document.createElementNS(NS,'path');svg.setAttribute('viewBox','0 0 90 '+p.H.toFixed(1));svg.setAttribute('role','img');svg.setAttribute('aria-label','Kontur gminy');path.setAttribute('d',p.path(f.geometry,.1));path.setAttribute('fill','currentColor');path.setAttribute('fill-rule','evenodd');svg.replaceChildren(path);}
  function previewCard(g,anchor){
@@ -97,7 +104,7 @@
  function cards(k,ids){
    K=k;by=new Map(k.dane().g.map(g=>[g.k,g]));owned=new Set([...ids].filter(x=>by.has(x)));who=storageKey();favorites=M.favorite(saved(),who,owned,by);initShowcase();renderCards();updateWeak();badges();
  }
- function cardsUnavailable(){ $('gab-count').textContent='–';$('gab-empty').textContent='Nie udało się wczytać albumu. Odśwież profil, aby spróbować ponownie.';$('gab-empty').hidden=false;$('gab-picker').hidden=true;$('gab-trophy-empty').textContent='Osiągnięcia i ozdoby pojawią się po wczytaniu albumu.';$('gab-outfit-edit').disabled=true;$('gab-trophy-edit').disabled=true;weakError=true;updateWeak();badges(); }
+ function cardsUnavailable(){ albumFailed=true; $('gab-count').textContent='–';$('gab-empty').textContent='Nie udało się wczytać albumu. Odśwież profil, aby spróbować ponownie.';$('gab-empty').hidden=false;$('gab-picker').hidden=true;$('gab-trophy-empty').textContent='Trofea i dodatkowe ozdoby pojawią się po wczytaniu albumu. Ozdoby startowe są dostępne.';if(!albumReady)initStarter();$('gab-trophy-edit').disabled=true;weakError=true;updateWeak();badges(); }
  function badges(){
    const b=$('gab-badges');b.replaceChildren();const all=S?.SWIATY?.length||16,done=regions.filter(x=>x.status==='complete').length,stars=regions.reduce((a,r)=>a+r.stars,0);
    const vals=[['map',S?done+'/'+all:'–','Ukończone krainy'],['star',S?stars+'/'+(S.ILE*3):'–','Gwiazdki planszy'],['cards',K?String(owned.size):'–','Zdobyte karty']];for(const [id,value,label] of vals){const cell=make('span','gab-badge');cell.append(ico(id),make('b','',value),make('small','',label));b.append(cell);}
@@ -130,7 +137,7 @@
    for(const r of entries.slice(0,3)){const a=make('a'),span=make('span');a.href='powtorka.html?rodzaj='+r.kind+'&kod='+r.id;span.append(make('b','',weakName(r)),make('small','',r.no+' pomyłek · '+r.ok+' trafień'));a.append(span,make('em','','5 pytań ›'));out.append(a);}
  }
  if(window.IntersectionObserver){const stage=$('gab-stage');try{new IntersectionObserver(es=>{for(const e of es)e.target.dataset.paused=String(!e.isIntersecting);}).observe(stage);}catch(_){}}
- $('gab-outfit-edit').disabled=true;$('gab-trophy-edit').disabled=true;$('gab-outfit-edit').onclick=()=>togglePanel($('gab-outfit-edit'),$('gab-outfits'));$('gab-trophy-edit').onclick=()=>togglePanel($('gab-trophy-edit'),$('gab-trophy-options'));
+ initStarter();$('gab-trophy-edit').disabled=true;$('gab-outfit-edit').onclick=()=>togglePanel($('gab-outfit-edit'),$('gab-outfits'));$('gab-trophy-edit').onclick=()=>togglePanel($('gab-trophy-edit'),$('gab-trophy-options'));
  $('gab-szukaj').addEventListener('input',renderPicker);$('gab-select').addEventListener('change',()=>{$('gab-add').disabled=!$('gab-select').value;});$('gab-add').onclick=()=>{const id=$('gab-select').value;if(!owned.has(id)||favorites.includes(id)||favorites.length>=M.MAX)return;if(setFavorites([...favorites,id])){$('gab-szukaj').value='';renderCards();$('gab-status').textContent='Dodano do gabloty.';if(!$('gab-picker').hidden)$('gab-szukaj').focus();else $('gab-cards').querySelector('a')?.focus();}};
  $('gab-season').onchange=()=>{season=+$('gab-season').value===2&&S.ukonczona(1)?2:1;$('gab-season').value=String(season);renderRegions();};$('gab-region').onchange=()=>{selected=$('gab-region').value;renderMap(false);renderWeak();};
  if(S){if(S.ukonczona(1)){const x=make('option','','Szlak Mistrzów');x.value='2';$('gab-season').append(x);}renderRegions();}

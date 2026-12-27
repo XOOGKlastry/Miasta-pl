@@ -55,6 +55,6 @@ test('Instalacja: gra ma własny identyfikator i tylko ikony PNG',()=>{
   assert.equal(m.id,undefined);assert.equal(m.start_url,'./index.html');
   assert.ok(m.icons.every(i=>i.type==='image/png'));assert.ok(m.icons.some(i=>i.purpose==='maskable'));
   const sw=fs.readFileSync('sw.js','utf8');
-  for(const f of ['index.html','profil.html','logowanie.html'])assert.match(fs.readFileSync(f,'utf8'),/instaluj\.js\?v=3"/,f);
-  assert.ok(sw.includes('./instaluj.js?v=3'));
+  for(const f of ['index.html','profil.html','logowanie.html'])assert.match(fs.readFileSync(f,'utf8'),/instaluj\.js\?v=4"/,f);
+  assert.ok(sw.includes('./instaluj.js?v=4'));
 });

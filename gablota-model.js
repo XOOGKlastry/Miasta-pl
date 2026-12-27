@@ -51,5 +51,15 @@
   return {trophies:Array.isArray(v.trophies)?[...new Set(v.trophies.filter(k=>ids.has(k)))].slice(0,MAX_TROPHIES):earned.slice(0,MAX_TROPHIES).map(x=>x.id),
    wardrobe:W.validate(W.fromSaved(v,owner),earned)};
  }
- return {MAX,KEY,MAX_TROPHIES,clean,favorite,buildRegions,weak,count,trophies,preferences};
+ // Gdy album jeszcze się ładuje lub jest niedostępny, pozwól zmienić tylko startową
+ // ozdobę/zdjąć ozdobę z jednego slotu. Nie unieważniaj zapisanych trofeów i kart.
+ function starterWardrobe(raw,owner,slot,id){
+  if(typeof owner!=='string'||!owner||!W.SLOTS.includes(slot))return null;
+  if(id!==''&&!W.available([]).some(c=>c.id===id&&c.slot===slot&&c.unlocked))return null;
+  let old;try{old=JSON.parse(raw||'null');}catch(_){}
+  if(old?.owner!==owner)old={owner};
+  const wardrobe=W.fromSaved(old,owner);wardrobe[slot]=id;
+  return {...old,owner,wardrobe:W.clean(wardrobe)};
+ }
+ return {MAX,KEY,MAX_TROPHIES,clean,favorite,buildRegions,weak,count,trophies,preferences,starterWardrobe};
 });

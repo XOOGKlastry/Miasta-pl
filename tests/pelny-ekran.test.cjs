@@ -5,3 +5,11 @@ test('Odróżnia aktualne okno i historię instalacji',()=>{let x=setup();assert
 test('Pełny ekran nie próbuje automatycznie wejść; akcja włącza, wyłącza i nie oznacza instalacji',async()=>{const x=setup();assert.equal(x.calls.enter,0);assert.equal(await x.api.przelaczPelnyEkran(),true);assert.equal(x.calls.enter,1);assert.equal(x.api.pelny(),true);assert.equal(x.api.informacjaPelny().tytul,'Wyjdź z pełnego ekranu');assert.equal(x.api.zainstalowana(),false);assert.equal(await x.api.przelaczPelnyEkran(),true);assert.equal(x.calls.exit,1);assert.equal(x.api.pelny(),false);});
 test('Odrzucony lub niedostępny fullscreen wyświetla uczciwą pomoc',async()=>{for(const opts of [{deny:true},{support:false}]){const x=setup(opts);assert.equal(await x.api.przelaczPelnyEkran(),false);assert.equal(x.calls.dialogs,1);assert.equal(x.api.pelny(),false);}});
 test('Manifest preferuje fullscreen bez zmiany tożsamości i zakresu gry',()=>{const m=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));assert.deepEqual(m.display_override,['fullscreen','standalone']);assert.equal(m.display,'standalone');assert.equal(m.start_url,'./index.html');assert.equal(m.scope,'./');assert.ok(!m.id);});
+
+test('Przeglądarka bez API nadal dostaje przycisk pomocy w nagłówku',async()=>{
+ for(const mode of ['browser','standalone']){const x=setup({mode,support:false});let b=null;
+  const row={querySelector:()=>b,appendChild:n=>{b=n;}};
+  x.doc.querySelector=()=>row;x.doc.createElement=()=>({style:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,f){this[k]=f;},remove(){}});
+  x.events.DOMContentLoaded();assert.ok(b);assert.equal(b.attrs['aria-label'],'Jak grać na pełnym ekranie');await b.click();assert.equal(x.calls.dialogs,1);assert.equal(x.calls.enter,0);
+ }
+});
