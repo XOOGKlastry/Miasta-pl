@@ -58,7 +58,7 @@
   if(id!==''&&!W.available([]).some(c=>c.id===id&&c.slot===slot&&c.unlocked))return null;
   let old;try{old=JSON.parse(raw||'null');}catch(_){}
   if(old?.owner!==owner)old={owner};
-  const wardrobe=W.fromSaved(old,owner);wardrobe[slot]=id;
+  const wardrobe=W.choose(W.fromSaved(old,owner),slot,id);
   return {...old,owner,wardrobe:W.clean(wardrobe)};
  }
  return {MAX,KEY,MAX_TROPHIES,clean,favorite,buildRegions,weak,count,trophies,preferences,starterWardrobe};

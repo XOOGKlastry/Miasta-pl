@@ -2,8 +2,8 @@
    Frakcje SVG w kanonicznym układzie PB: viewBox 0 0 82 88, środek 41,42. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.Wardrobe=api;})(typeof window==='undefined'?globalThis:window,function(root){
  'use strict';
- const KEY='atlas-gablota-v1',SLOTS=['hat','glasses','medal'];
- const SLOT_NAMES={hat:'Nakrycia głowy',glasses:'Okulary',medal:'Ordery i dodatki'};
+ const KEY='atlas-gablota-v1',SLOTS=['hat','hair','glasses','medal'];
+ const SLOT_NAMES={hat:'Nakrycia głowy',hair:'Fryzury',glasses:'Okulary',medal:'Ordery i dodatki'};
  const C=[
   ['hat','beanie','Czapka zimowa',null,'Dostępna od początku'],
   ['hat','beret','Beret artysty',null,'Dostępny od początku'],
@@ -13,6 +13,14 @@
   ['hat','helmet','Kask terenowy','card-25','Zdobądź 25 kart gmin'],
   ['hat','graduate','Biret geografa','card-100','Zdobądź 100 kart gmin'],
   ['hat','crown','Korona atlasu','region-all','Ukończ wszystkie krainy pierwszej planszy'],
+  ['hair','tuft','Kosmyk spryciarza',null,'Dostępny od początku'],
+  ['hair','fringe','Grzywka',null,'Dostępna od początku'],
+  ['hair','curls','Rude loki',null,'Dostępne od początku'],
+  ['hair','sidepart','Przedziałek gentlemana','hits-100','Zdobądź 100 trafień'],
+  ['hair','mohawk','Irokez podróżnika','region-1','Ukończ jedną krainę'],
+  ['hair','bob','Krótka czupryna','card-1','Zdobądź pierwszą kartę gminy'],
+  ['hair','puff','Kędziorek','chain-10','Rekord 10 gmin w łańcuchu'],
+  ['hair','braid','Warkocz odkrywcy','card-25','Zdobądź 25 kart gmin'],
   ['glasses','round','Okrągłe okulary',null,'Dostępne od początku'],
   ['glasses','square','Brązowe oprawki',null,'Dostępne od początku'],
   ['glasses','monocle','Monokl kartografa','card-1','Zdobądź pierwszą kartę gminy'],
@@ -30,8 +38,13 @@
   ['medal','star','Gwiazda atlasu','region-all','Ukończ wszystkie krainy pierwszej planszy']
  ].map(([slot,id,name,trophy,condition])=>Object.freeze({slot,id,name,trophy,condition}));
  const catalog=Object.freeze(C),byId=new Map(C.map(c=>[c.id,c]));
- const empty=()=>({hat:'',glasses:'',medal:''});
+ const empty=()=>({hat:'',hair:'',glasses:'',medal:''});
  function clean(input){const out=empty();for(const slot of SLOTS){const v=input?.[slot];if(typeof v==='string'&&byId.get(v)?.slot===slot)out[slot]=v;}return out;}
+ // Wybranie fryzury zdejmuje nakrycie; nakrycie chowa, ale nie usuwa zapamiętanej fryzury.
+ function choose(input,slot,id){const out=clean(input);if(!SLOTS.includes(slot)||!(id===''||byId.get(id)?.slot===slot))return out;out[slot]=id;if(slot==='hair'&&id)out.hat='';return out;}
+ // Do publicznego profilu trafiają wyłącznie identyfikatory widocznego stroju, bez właściciela, zdjęcia czy HTML.
+ function publicSnapshot(input=selection()){const out=clean(input);if(out.hat)out.hair='';return {v:1,...out};}
+ function publicRead(stats){const a=stats?.avatar;if(!a||typeof a!=='object'||Array.isArray(a)||a.v!==1)return null;return clean(a);}
  function available(earned=[]){const ids=new Set((Array.isArray(earned)?earned:[]).map(x=>x?.id).filter(x=>typeof x==='string'));return C.map(c=>({...c,unlocked:!c.trophy||(c.trophy==='badge'?[...ids].some(id=>id.startsWith('set:')):ids.has(c.trophy))}));}
  function validate(input,earned){const out=clean(input),enabled=new Set(available(earned).filter(c=>c.unlocked).map(c=>c.id));for(const slot of SLOTS)if(!enabled.has(out[slot]))out[slot]='';return out;}
  function fromSaved(raw,owner){
@@ -58,6 +71,14 @@
   helmet:grp('<path d="M15 19Q17 5 31 4q14-5 26 1 9 4 11 14z" fill="#edb337"/><path d="M32 4l-3 15m22-15 3 15M14 19h55l4 5H10z" fill="#e8a52a"/><path d="M38 4h7v15h-7z" fill="#f6d174"/>'),
   graduate:grp('<path d="M24 13h34v10q-17 4-34 0z" fill="#334d57"/><path d="M7 10L41 1l34 9-34 10z" fill="#405e70"/><path d="M42 10l27 2v12" fill="none" stroke="#e9b23c"/><path d="M66 24h6v4h-6z" fill="#e9b23c"/>'),
   crown:grp('<path d="M18 3l14 7 9-9 9 9 14-7-4 19q-20-4-38 0z" fill="#f2c14e"/><path d="M23 16q17-4 37 0l-1 5q-17-4-36 0z" fill="#dca339"/><path d="M41 7l5 4-5 4-5-4z" fill="#b94a36"/>'),
+  tuft:grp('<path d="M32 13Q26 6 22 5q13-4 20 4Q45 0 52 2L49 10q8-2 12 3-10 2-17 5l-8-2z" fill="#8a5434"/><path d="M38 10l5 4M48 9l-3 5" fill="none" stroke="#c58b58" stroke-width="1"/>'),
+  fringe:grp('<path d="M15 22Q20 4 41 5 61 5 68 19l-16-5-7 12-7-8-12 8 2-11z" fill="#704638"/><path d="M21 19q7-11 20-11M47 8q10 2 17 10" fill="none" stroke="#b97e5d" stroke-width="1.2"/>'),
+  curls:grp('<path d="M17 22q-5-3-1-8-2-7 7-8 3-7 11-2 5-7 12-2 5-3 8 2 8-2 12 5 7 0 5 8 4 4-2 8l-7-6q-5 3-10-1-5 5-10 0-5 5-10 0-5 3-8-1z" fill="#b76138"/><path d="M24 10q-4 2-2 6m14-8q-5 3-2 7m13-9q6 3 2 8m11-3q4 2 1 5" fill="none" stroke="#df9257" stroke-width="1.25"/>'),
+  sidepart:grp('<path d="M16 21Q19 2 46 5q18 1 22 16l-12-5-8-5-13 9-9-3z" fill="#4c3933"/><path d="M22 17q10-8 22-10M26 19q10-6 17-11M49 8q9 2 15 9" stroke="#a88b70" fill="none" stroke-width="1"/>'),
+  mohawk:grp('<path d="M33 15L30 5l8 3 3-8 6 8 8-4-1 13q-11 5-21-2z" fill="#4a8d83"/><path d="M39 9l2 5m5-4 2 5" stroke="#b1dbb8" stroke-width="1.2" fill="none"/>'),
+  bob:grp('<path d="M12 25Q13 7 31 5q26-7 39 15l1 20-9 4 2-23-8-8-9 10-10-6-10 6-4-7-4 12 2 17-8-4z" fill="#d5a55a"/><path d="M18 22q3-10 15-14M55 8q9 5 12 16M17 29l2 11M66 31l-2 10" stroke="#f1d18c" fill="none" stroke-width="1.1"/>'),
+  puff:grp('<path d="M18 24q-6-7 0-14-2-7 8-8 6-4 12 0 9-5 15 1 10-1 11 7 9 2 6 10l-8 4-6-5-7 5-10-5-7 5-7-5z" fill="#563d39"/><path d="M23 13q3-7 9-7m5 7q4-6 9-6m7 4q6-3 10 5" stroke="#a9846e" fill="none" stroke-width="1.25"/>'),
+  braid:grp('<path d="M16 23Q18 5 40 4q23-2 29 18l-11-3-7-7-8 11-9-6-8 6-3-7z" fill="#9d5940"/><path d="M62 20q11 6 8 15 8 7 2 16 6 7-1 14 4 7-3 13-9-7-5-14-7-7-2-15-6-8 0-15-5-8 1-14z" fill="#ad6a48"/><path d="M64 34l5 4m-6 9 8 4m-7 9 7 4" fill="none" stroke="#e9a874" stroke-width="1.4"/><path d="M63 69l10 0v5H63z" fill="#477d6b"/>'),
   round:grp('<path d="M20 35l-5-2m24 3q4-3 8-1m14-3 6-2" fill="none"/><circle cx="30.6" cy="36.2" r="8.8" fill="#edf6fa" fill-opacity=".09"/><circle cx="50.8" cy="33.5" r="8.8" fill="#edf6fa" fill-opacity=".09"/>',1.8),
   square:grp('<path d="M17 34l5 1m17 0 5-1m17-2 6-2" fill="none"/><rect x="21" y="28" width="18" height="17" rx="3" fill="none" transform="rotate(-7 30 36)"/><rect x="42" y="25.4" width="18" height="17" rx="3" fill="none" transform="rotate(-7 51 34)"/>',2.2),
   monocle:grp('<circle cx="50.8" cy="33.5" r="9" fill="none" stroke="#946c22" stroke-width="2.2"/><path d="M58 39q6 8 2 18" fill="none" stroke="#a77c28" stroke-width="1.2"/><circle cx="60" cy="57" r="1.4" fill="#d4ab46"/>'),
@@ -75,7 +96,7 @@
   star:grp('<path d="M41 54l4.7 8.7 10.1 1.4-7.3 7.1 1.6 9.8-9.1-4.7-9.1 4.7 1.6-9.8-7.3-7.1 10.1-1.4z" fill="#e4b943"/><circle cx="41" cy="69" r="6.5" fill="#a94b38"/><path d="M41 64v10m-5-5h10" stroke="#fff3b8" stroke-width="1.8"/>',1.4)
  };
  function svg(input=selection()){
-  const out=clean(input);return SLOTS.map(slot=>out[slot]?'<g class="pb-wardrobe" data-slot="'+slot+'" data-item="'+out[slot]+'">'+ART[out[slot]]+'</g>':'').join('');
+  const out=clean(input);return SLOTS.map(slot=>out[slot]&&!(slot==='hair'&&out.hat)?'<g class="pb-wardrobe" data-slot="'+slot+'" data-item="'+out[slot]+'">'+ART[out[slot]]+'</g>':'').join('');
  }
- return Object.freeze({KEY,SLOTS:Object.freeze(SLOTS),SLOT_NAMES:Object.freeze(SLOT_NAMES),catalog,empty,clean,available,validate,fromSaved,selection,svg});
+ return Object.freeze({KEY,SLOTS:Object.freeze(SLOTS),SLOT_NAMES:Object.freeze(SLOT_NAMES),catalog,empty,clean,choose,available,validate,fromSaved,selection,publicSnapshot,publicRead,svg});
 });

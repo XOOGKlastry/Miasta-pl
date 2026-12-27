@@ -14,7 +14,7 @@
  }
  function setDisplay(next){const checked=M.preferences(JSON.stringify({owner:who,...next}),who,earned);if(!persist(checked))return false;prefs=checked;return true;}
  function setWardrobe(slot,id){
-   if(albumReady)return setDisplay({...prefs,wardrobe:{...prefs.wardrobe,[slot]:id}});
+   if(albumReady)return setDisplay({...prefs,wardrobe:W.choose(prefs.wardrobe,slot,id)});
    if(!who||storageKey()!==who){$('gab-status').textContent='Profil zmienił się. Odśwież stronę przed zapisaniem.';return false;}
    const next=M.starterWardrobe(saved(),who,slot,id);if(!next)return false;
    try{localStorage.setItem(M.KEY,JSON.stringify(next));prefs.wardrobe=next.wardrobe;return true;}catch(_){$('gab-status').textContent='Nie udało się zapisać ustawienia na tym urządzeniu.';return false;}
@@ -29,9 +29,9 @@
  }
  function renderWardrobe(){
    const options=W.available(earned),chosen=W.clean(prefs.wardrobe),selected=W.SLOTS.map(slot=>options.find(x=>x.id===chosen[slot])).filter(Boolean);
-   $('gab-outfit-name').textContent=selected.length===1?selected[0].name:selected.length?'Twój zestaw · '+selected.length+'/3':'Klasyk';
+   $('gab-outfit-name').textContent=selected.length===1?selected[0].name:selected.length?'Twój zestaw · '+selected.length+'/'+W.SLOTS.length:'Klasyk';
    $('gab-outfit-info').textContent=options.filter(x=>x.unlocked).length+' / '+options.length+' dostępnych ozdób'+(!albumReady?(albumFailed?' · album niedostępny':' · sprawdzanie osiągnięć'):'');
-   $('gab-outfit-summary').textContent=selected.length>1?selected.map(c=>c.name).join(' · '):'';
+   $('gab-outfit-summary').textContent=selected.length>1?selected.map(c=>c.name+(c.slot==='hair'&&chosen.hat?' (pod nakryciem)':'')).join(' · '):'';
    ball($('gab-stage'),chosen);
    const tabs=$('gab-slot-tabs');tabs.replaceChildren();
    for(const slot of W.SLOTS){
@@ -40,16 +40,30 @@
    $('gab-slot-title').textContent=W.SLOT_NAMES[activeSlot];
    $('gab-slot-count').textContent=options.filter(c=>c.slot===activeSlot&&c.unlocked).length+' / '+options.filter(c=>c.slot===activeSlot).length;
    const grid=$('gab-outfit-list');grid.setAttribute('aria-label',W.SLOT_NAMES[activeSlot]);grid.replaceChildren();
-   const clearNames={hat:'Bez nakrycia',glasses:'Bez okularów',medal:'Bez dodatków'};
+   const clearNames={hat:'Bez nakrycia',hair:'Bez fryzury',glasses:'Bez okularów',medal:'Bez dodatków'};
    for(const c of [{id:'',slot:activeSlot,name:clearNames[activeSlot],unlocked:true},...options.filter(x=>x.slot===activeSlot)]){
      const b=make('button','gab-outfit'),preview=make('span','gab-outfit-ball'),is=chosen[c.slot]===c.id;
      b.type='button';b.dataset.outfit=c.id;b.disabled=!c.unlocked;b.setAttribute('aria-pressed',String(is));
      b.setAttribute('aria-label',c.name+' · '+(c.unlocked?(is?'wybrana':'dostępna'):c.condition));
-     preview.setAttribute('aria-hidden','true');const next={...chosen,[c.slot]:c.id};ball(preview,next);
+     preview.setAttribute('aria-hidden','true');const next=W.choose(chosen,c.slot,c.id);if(c.slot==='hair')next.hat='';ball(preview,next);
      b.append(preview,make('b','',c.name),make('small','',c.unlocked?(is?'Wybrana':'Dostępna'):is&&!albumReady?'Założona · do sprawdzenia':'🔒 '+c.condition));
-     if(c.unlocked)b.onclick=()=>{if(setWardrobe(c.slot,c.id)){renderWardrobe();[...grid.children].find(x=>x.dataset.outfit===c.id)?.focus();$('gab-status').textContent='Zapisano wygląd maskotki na planszy i w grach.';window.dispatchEvent(new Event('wardrobechange'));}};
+     if(c.unlocked)b.onclick=()=>{if(setWardrobe(c.slot,c.id)){renderWardrobe();[...grid.children].find(x=>x.dataset.outfit===c.id)?.focus();$('gab-status').textContent='Zapisano wygląd maskotki na planszy i w grach.';window.dispatchEvent(new Event('wardrobechange'));zglosWyglad();}};
      grid.append(b);
    }
+ }
+ // Publikacja tej samej, już zapisanej preferencji tylko gdy gracz sam włączył
+ // udostępnianie awatara w rankingu. Ogranicz częstość zmian (gość: limit 5 s).
+ let awatarTimer=0;
+ function zglosWyglad(){
+   clearTimeout(awatarTimer);const pr=window.Online?.profilLokalny?.();
+   if(!pr?.nick||pr.visible===false||!window.Online?.avatarAllowed?.()||!window.Online?.enabled?.())return;
+   $('gab-status').textContent='Zapisano wygląd · odświeżanie publicznego awatara…';
+   const owner=who,shareOwner=Online.avatarOwner();awatarTimer=setTimeout(async()=>{
+     if(storageKey()!==owner)return;const aktualny=window.Online?.profilLokalny?.();
+     if(!aktualny?.nick||aktualny.visible===false||!Online.avatarAllowed(shareOwner))return;
+     try{await Online.odswiezProfil();$('gab-status').textContent='Zapisano wygląd · znajomi zobaczą go po odświeżeniu rankingu.';}
+     catch(_){$('gab-status').textContent='Wygląd zapisany lokalnie. Otwórz Znajomych, by odświeżyć publiczny awatar.';}
+   },6000);
  }
  function renderShowcase(){
    renderWardrobe();

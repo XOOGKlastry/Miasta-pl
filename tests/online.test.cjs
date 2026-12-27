@@ -37,3 +37,12 @@ test('Kody pionków w kliencie są dokładnie dozwolonymi kodami bazy',()=>{
  assert.match(sql,/s\.token_hash = encode\(extensions\.digest\(p_token, 'sha256'\), 'hex'\)/);
  assert.match(sql,/select distinct p\.owner from public\.conq_powiaty p where p\.owner is not null/);
 });
+
+test('Publiczne kosmetyki przechodzą przez istniejący stats JSONB tylko za zgodą i bez danych lokalnego profilu',async()=>{
+ const db=new Map(),calls=[];const id='11111111-2222-4333-8444-555555555555';const localStorage={getItem:k=>db.get(k)||null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)};
+ const c={window:{ONLINE_CONFIG:{url:'https://test.supabase.co',key:'fixture-anon'},localStorage},localStorage,Karty:{zaladuj:async()=>{},migracja:()=>{},dane:()=>({PO_K:{},g:[]}),zdobyte:()=>({mam:new Set()}),KOLEJ:[],odznaki:()=>({})},fetch:async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});return {ok:true,json:async()=>id}},Date,console};
+ vm.createContext(c);vm.runInContext(fs.readFileSync('wardrobe.js','utf8'),c);vm.runInContext(fs.readFileSync('online.js','utf8'),c);const api=c.window.Online;
+ db.set('ranking-urzadzenie',JSON.stringify({id,sekret:'fixture-secret-that-is-never-sent-to-real-server'}));db.set('profil-v1',JSON.stringify({id:'local-owner',email:'private-fixture'}));db.set('atlas-gablota-v1',JSON.stringify({owner:'local-owner',wardrobe:{hair:'curls',glasses:'round',medal:'rosette',hat:'',html:'<script>'},cards:['secret-code']}));
+ db.set('ranking-profile',JSON.stringify({nick:'Fixture',visible:true,avatar:true,avatarOwner:'device:'+id}));await api.publishGuest('Fixture',true,true);const st=calls.at(-1).body.p_stats;assert.equal(st.avatar.hair,'curls');assert.deepEqual(st.avatar,{v:1,hat:'',hair:'curls',glasses:'round',medal:'rosette'});assert.doesNotMatch(JSON.stringify(st),/local-owner|secret-code|private-fixture|script/);
+ db.set('online-session',JSON.stringify({user:{id:'other-account'},access_token:'fixture-token',expires_at:Date.now()+3600000}));assert.equal(api.avatarAllowed(),false);await api.publish('Fixture',true,true);assert.equal(calls.at(-1).body.p_stats.avatar,undefined);db.delete('online-session');await api.publishGuest('Fixture',false,true);assert.equal(calls.at(-1).body.p_stats.avatar,undefined);db.set('ranking-profile',JSON.stringify({nick:'Fixture',visible:true,avatar:false}));await api.publishGuest('Fixture',true,true);assert.equal(calls.at(-1).body.p_stats.avatar,undefined);
+});

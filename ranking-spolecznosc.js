@@ -6,7 +6,7 @@
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const liczba=n=>Number(n||0).toLocaleString('pl-PL');
  const status=$('status'),rows=$('rows');
- let mode='points',sequence=0,watek=null,odswiezanie=null;
+ let mode='points',sequence=0,watek=null,odswiezanie=null,sheetEpoch=0;
 
  /* ---------- tabela rankingu ---------- */
  async function load(){
@@ -23,20 +23,20 @@
    const ja=Online.ja();
    for(const r of data){
     const tr=document.createElement('tr'),ty=r.public_id&&r.public_id===ja;
-    [r.place,r.nickname,liczba(r.value)].forEach((val,i)=>{const td=document.createElement('td');td.textContent=val;if(i===0&&medal(r.place)&&window.PAIkony)window.PAIkony.ustaw(td,medal(r.place),'','Miejsce '+r.place);if(i===1&&ty){const b=document.createElement('span');b.className='ty';b.textContent='Ty';td.append(' ',b);}tr.append(td);});
+    [r.place,r.nickname,liczba(r.value)].forEach((val,i)=>{const td=document.createElement('td');td.textContent=val;if(i===0&&medal(r.place)&&window.PAIkony)window.PAIkony.ustaw(td,medal(r.place),'','Miejsce '+r.place);if(i===1){td.innerHTML='<span class="rank-person">'+awatar(r.public_id,r.nickname)+'<span class="rank-name">'+esc(r.nickname)+(ty?' <span class="ty">Ty</span>':'')+'</span></span>';}tr.append(td);});
     if(r.place<=3)tr.classList.add('podium');
     if(ty)tr.classList.add('moj');
     if(r.public_id){tr.dataset.id=r.public_id;tr.classList.add('klik');tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label','Miejsce '+r.place+' · Profil gracza '+r.nickname);
      const otworz=()=>pokazProfil(r.public_id,r.nickname);tr.onclick=otworz;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();otworz();}};}
     rows.append(tr);
    }
-   kropkiOnline();
+   obserwujAvatary(rows);kropkiOnline();
   }catch(e){if(id===sequence)status.textContent=/fetch|network|sieć/i.test(e.message)?'Brak połączenia z rankingiem. Sprawdź internet i spróbuj ponownie.':e.message;}
  }
  // zielona kropka przy graczach, którzy są teraz w grze (można ich wyzwać na żywo)
  async function kropkiOnline(){
   try{const l=await Online.walka.online(),on=new Set((l||[]).map(x=>x.public_id||x));
-   rows.querySelectorAll('tr').forEach(tr=>{const id=tr.dataset.id;const td=tr.children[1];if(!td||!id)return;const b=td.querySelector('.online');if(on.has(id)&&!b)td.insertAdjacentHTML('afterbegin','<i class="online" title="W grze teraz"></i>');if(!on.has(id)&&b)b.remove();});
+   rows.querySelectorAll('tr').forEach(tr=>{const id=tr.dataset.id;const td=tr.children[1];if(!td||!id)return;const b=td.querySelector('.online');if(on.has(id)&&!b)(td.querySelector('.rank-person')||td).insertAdjacentHTML('beforeend','<i class="online" title="W grze teraz"></i>');if(!on.has(id)&&b)b.remove();});
   }catch(e){}
  }
  setInterval(()=>{if(!document.hidden)kropkiOnline();},30000);
@@ -45,9 +45,12 @@
  $('publish').onsubmit=async e=>{
   e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
   try{
-   const nick=$('nick').value,visible=$('visible').checked,dm=$('dm').checked;
-   localStorage.setItem('ranking-profile',JSON.stringify({nick,visible,dm}));
-   const s=await Online.session();if(s)await Online.publish(nick,visible,dm);else await Online.publishGuest(nick,visible,dm);
+   const nick=$('nick').value,visible=$('visible').checked,dm=$('dm').checked,avatar=visible&&$('avatar').checked;
+   const s=await Online.session();if(!s)Online.urzadzenie();
+   const avatarOwner=Online.avatarOwner(s);
+   localStorage.setItem('ranking-profile',JSON.stringify({nick,visible,dm,avatar:avatar&&!!avatarOwner,avatarOwner}));
+   if(s)await Online.publish(nick,visible,dm);else await Online.publishGuest(nick,visible,dm);
+   const id=publicID(Online.ja());avCache.delete(id);avRevision.set(id,(avRevision.get(id)||0)+1);
    await load();status.textContent=visible?'Profil zapisany w rankingu.':'Wynik zapisany prywatnie.';
    $('skrzynka').hidden=false;
   }catch(e){status.textContent=e.message;}finally{b.disabled=false;}
@@ -55,19 +58,52 @@
 
  /* ---------- arkusz (profil, skrzynka, rozmowa) ---------- */
  const ark=$('arkusz'),tresc=$('ark-tresc');
- function otworzArkusz(html){tresc.innerHTML=html;ark.hidden=false;document.body.classList.add('arkusz-otwarty');requestAnimationFrame(()=>ark.classList.add('widac'));}
- function zamknij(){clearInterval(odswiezanie);odswiezanie=null;watek=null;ark.classList.remove('widac');document.body.classList.remove('arkusz-otwarty');setTimeout(()=>{if(!ark.classList.contains('widac'))ark.hidden=true;},250);licznikNieprzeczytanych();}
+ function otworzArkusz(html){const epoch=++sheetEpoch;tresc.innerHTML=html;ark.hidden=false;document.body.classList.add('arkusz-otwarty');requestAnimationFrame(()=>ark.classList.add('widac'));obserwujAvatary(tresc);return epoch;}
+ function zamknij(){sheetEpoch++;awatarObserwator.get(tresc)?.disconnect();clearInterval(odswiezanie);odswiezanie=null;watek=null;ark.classList.remove('widac');document.body.classList.remove('arkusz-otwarty');setTimeout(()=>{if(!ark.classList.contains('widac'))ark.hidden=true;},250);licznikNieprzeczytanych();}
  ark.addEventListener('click',e=>{if(e.target.closest('[data-zamknij]'))zamknij();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ark.hidden)zamknij();});
 
  const KOLORY=['#E84A3C','#2E86DE','#27AE60','#8E5CC9','#F08A2C','#16A085','#C0392B','#D35400'];
- function awatar(id,nick){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return '<span class="awatar" style="--a:'+KOLORY[h%KOLORY.length]+'">'+esc(String(nick||'?').trim().charAt(0).toUpperCase())+'</span>';}
+ const avCache=new Map(),avQueue=new Set(),avActive=new Set(),avRevision=new Map(),awatarObserwator=new Map(),AV_TTL=60000;
+ const publicID=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)?id.toLowerCase():'';
+ const avatarZProfilu=(id,p)=>id&&p&&publicID(p.public_id)===id?(window.Wardrobe?.publicRead?.(p.stats)||null):null;
+ const czytajAwatar=id=>{const hit=avCache.get(id);return hit&&Date.now()-hit.t<AV_TTL?hit.outfit:undefined;};
+ function obrazAwatara(outfit){return outfit&&window.PB?.gracz?PB.gracz('zwykla',outfit):'<img src="kulka.svg" alt="">';}
+ function zapamietajAwatar(id,outfit){
+  if(!id)return;avCache.set(id,{outfit,t:Date.now()});
+  // Modyfikujemy wyłącznie miejsca nadal przypisane do tego samego public_id.
+  document.querySelectorAll('[data-avatar-id="'+id+'"]').forEach(el=>{el.innerHTML=obrazAwatara(outfit);delete el.dataset.avatarPending;el.title=outfit?'Udostępniony wygląd maskotki':'Klasyczna maskotka · brak udostępnionego wyglądu';});
+ }
+ function awatar(id,nick,outfit){
+  id=publicID(id);let h=0;for(const c of String(id||nick||''))h=(h*31+c.charCodeAt(0))>>>0;
+  const known=outfit===undefined?czytajAwatar(id):outfit,wait=!!id&&known===undefined;
+  return '<span class="awatar rank-avatar" style="--a:'+KOLORY[h%KOLORY.length]+'" aria-hidden="true"'+(id?' data-avatar-id="'+id+'"':'')+(wait?' data-avatar-pending="1"':'')+' title="'+(known?'Udostępniony wygląd maskotki':'Klasyczna maskotka · brak udostępnionego wyglądu')+'">'+obrazAwatara(known)+'</span>';
+ }
+ // Obecna baza już zwraca statystyki tylko publicznego profilu. Nie odpytujemy
+ // od razu 100 graczy, jedynie wiersze zbliżające się do ekranu, maks. 3 równolegle.
+ function kolejkaAwatarow(){
+  while(avActive.size<3&&avQueue.size){const id=avQueue.values().next().value;avQueue.delete(id);
+   if(!document.querySelector('[data-avatar-id="'+id+'"][data-avatar-pending]'))continue;
+   const cached=czytajAwatar(id);if(cached!==undefined){zapamietajAwatar(id,cached);continue;}
+   const rev=avRevision.get(id)||0;avActive.add(id);Online.profil(id).then(p=>{if((avRevision.get(id)||0)===rev)zapamietajAwatar(id,avatarZProfilu(id,p));}).catch(()=>{if((avRevision.get(id)||0)===rev)zapamietajAwatar(id,null);}).finally(()=>{avActive.delete(id);if((avRevision.get(id)||0)!==rev&&document.querySelector('[data-avatar-id="'+id+'"][data-avatar-pending]'))avQueue.add(id);kolejkaAwatarow();});
+  }
+ }
+ function pobierzAwatar(el){const id=publicID(el.dataset.avatarId);if(!id)return;if(avActive.has(id))return;avQueue.add(id);kolejkaAwatarow();}
+ function obserwujAvatary(root){
+  awatarObserwator.get(root)?.disconnect();const els=[...root.querySelectorAll('[data-avatar-pending]')];
+  if(!els.length)return;
+  if(!window.IntersectionObserver){els.slice(0,6).forEach(pobierzAwatar);return;}
+  const observer=new IntersectionObserver(entries=>{for(const r of entries){if(!r.target.isConnected||r.isIntersecting){observer.unobserve(r.target);if(r.target.isConnected)pobierzAwatar(r.target);}}},{rootMargin:'100px 0px'});
+  awatarObserwator.set(root,observer);els.forEach(el=>observer.observe(el));
+ }
  const RZ_KOL={legenda:'#F0B52C',diament:'#7FC8F8',zloto:'#E1B33E',srebro:'#AEB9C3',zwykla:'#CDB98E'};
 
  async function pokazProfil(id,nick){
-  otworzArkusz('<div class="ark-glowa">'+awatar(id,nick)+'<div><h2 id="ark-tytul">'+esc(nick)+'</h2><small>wczytywanie profilu…</small></div></div>');
+  const epoch=otworzArkusz('<div class="ark-glowa">'+awatar(id,nick,null)+'<div><h2 id="ark-tytul">'+esc(nick)+'</h2><small>wczytywanie profilu…</small></div></div>');
   let p,lp=null;
-  try{[p,lp]=await Promise.all([Online.profil(id),Online.walka.profil(id).catch(()=>null)]);}catch(e){tresc.querySelector('small').textContent=/function|player_profile/i.test(e.message)?'Profile graczy jeszcze się uruchamiają. Spróbuj za chwilę.':e.message;return;}
+  try{[p,lp]=await Promise.all([Online.profil(id),Online.walka.profil(id).catch(()=>null)]);}catch(e){if(epoch===sheetEpoch)tresc.querySelector('small').textContent=/function|player_profile/i.test(e.message)?'Profile graczy jeszcze się uruchamiają. Spróbuj za chwilę.':e.message;return;}
+  if(epoch!==sheetEpoch)return;
+  const key=publicID(id),outfit=avatarZProfilu(key,p);avRevision.set(key,(avRevision.get(key)||0)+1);zapamietajAwatar(key,outfit);
   if(!p){tresc.querySelector('small').textContent='Ten gracz ukrył swój profil.';return;}
   const st=p.stats||{},D=Karty.dane(),RZ=Karty.RZ,KOL=Karty.KOLEJ,ja=id===Online.ja();
   const mojeKarty=Karty.zdobyte().mam.size,mojePkt=Online.points();
@@ -78,7 +114,7 @@
   const kd=st.kd||{},gier=(kd.w||0)+(kd.r||0)+(kd.p||0);
   const miejsce=(n,t)=>'<div class="miejsce"><b>'+(medal(n)?ik(medal(n),'Miejsce '+Number(n)):'#'+n)+'</b><span>'+t+'</span></div>';
   const porownaj=(jego,moje)=>ja?'':'<small class="vs '+(moje>jego?'lepiej':moje<jego?'gorzej':'')+'">Ty: '+liczba(moje)+'</small>';
-  let h='<div class="ark-glowa">'+awatar(id,p.nickname)+'<div><h2 id="ark-tytul">'+esc(p.nickname)+(ja?' <span class="ty">Ty</span>':'')+'</h2><small>'+(lp&&lp.online?'<i class="online"></i> w grze teraz':'aktywny '+kiedy(p.updated_at))+'</small></div></div>'
+  let h='<div class="ark-glowa">'+awatar(id,p.nickname,outfit)+'<div><h2 id="ark-tytul">'+esc(p.nickname)+(ja?' <span class="ty">Ty</span>':'')+'</h2><small>'+(lp&&lp.online?'<i class="online"></i> w grze teraz':'aktywny '+kiedy(p.updated_at))+'</small></div></div>'
    +'<div class="miejsca">'+miejsce(p.place_points,'punkty')+miejsce(p.place_cards,'kolekcja')+miejsce(p.place_duels,'pojedynki')+'</div>'
    +'<div class="staty">'
    +'<div><b>'+liczba(p.cards)+'</b><span>kart z '+liczba(D?D.g.length:2479)+'</span>'+porownaj(p.cards,mojeKarty)+'</div>'
@@ -139,7 +175,7 @@
   tresc.innerHTML='<div class="ark-glowa"><h2 id="ark-tytul">Wiadomości</h2></div>'
    +(lista.length?'<ul class="rozmowy">'+lista.map(r=>'<li><button type="button" data-id="'+esc(r.id)+'" data-nick="'+esc(r.nick)+'">'+awatar(r.id,r.nick)+'<span class="r-tekst"><b>'+esc(r.nick)+'</b><small>'+(r.ost.mine?'Ty: ':'')+(r.ost.payload&&r.ost.payload.podboj?'🏴 ':r.ost.kind==='challenge'?'⚔️ '+esc(r.ost.body):r.ost.kind==='result'?'🏁 '+esc(r.ost.body):esc(r.ost.body))+'</small></span><span class="r-czas">'+kiedy(r.ost.created_at)+(r.nowe?'<em>'+r.nowe+'</em>':'')+'</span></button></li>').join('')+'</ul>'
     :'<p class="uwaga">Na razie pusto. Stuknij gracza w rankingu, żeby do niego napisać albo wyzwać go na pojedynek.</p>');
-  tresc.querySelectorAll('.rozmowy button').forEach(b=>b.onclick=()=>pokazWatek(b.dataset.id,b.dataset.nick));
+  obserwujAvatary(tresc);tresc.querySelectorAll('.rozmowy button').forEach(b=>b.onclick=()=>pokazWatek(b.dataset.id,b.dataset.nick));
  }
  const SZYBKIE=['Cześć! 👋','Dobra gra!','Gratulacje! 🏆','Rewanż? ⚔️','Ile masz legendarnych?','Dzięki!'];
  async function pokazWatek(id,nick){
@@ -208,6 +244,8 @@
   const s=await Online.session();$('sign-in').hidden=!!s;$('publish-tytul').textContent=s?'Twój profil':'Twój pseudonim';
   try{const pr=JSON.parse(localStorage.getItem('profil-v1')||'{}');if(pr.nick&&!$('nick').value)$('nick').value=pr.nick;}catch(e){}
   const p=Online.profilLokalny();if(p.nick)$('nick').value=p.nick;$('visible').checked=p.visible!==false;$('dm').checked=p.dm!==false;
+  $('avatar').checked=Online.avatarAllowed();$('avatar').disabled=!$('visible').checked;
+  $('visible').onchange=()=>{$('avatar').disabled=!$('visible').checked;};
   $('skrzynka').hidden=!Online.enabled();
   // gracz już w rankingu: po cichu odśwież wynik i statystyki profilu
   if(Online.enabled()&&Online.dolaczony()){try{await Online.odswiezProfil();}catch(e){}}
@@ -216,6 +254,7 @@
   // wejście z linku: ranking.html?gracz=<id>&n=<pseudonim> albo ?wiadomosci
   const q=new URLSearchParams(location.search);
   if(q.has('tydzien')){mode='week';load();}
+  if(q.has('avatar')){const a=$('avatar');$('publish').scrollIntoView({block:'center'});if(!$('visible').checked)$('visible').focus({preventScroll:true});else a.focus({preventScroll:true});}
   if(q.has('wiadomosci'))pokazSkrzynke();
   else if(q.get('gracz'))pokazProfil(q.get('gracz'),q.get('n')||'Gracz');
  })();

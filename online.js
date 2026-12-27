@@ -82,8 +82,8 @@ window.Online=(()=>{
  async function verify(email,token){return save(await request('/auth/v1/verify',{email,token,type:'email'}));}
  async function logout(){const s=await session();if(s)await request('/auth/v1/logout',{},s.access_token).catch(()=>{});localStorage.removeItem('online-session');}
  function points(){try{return Object.values(JSON.parse(localStorage.getItem('nauka-v1')||'{}')).reduce((a,r)=>a+Math.max(0,Number(r.ok)||0)*10,0);}catch{return 0;}}
- // statystyki do profilu w rankingu: same liczby i kody kart (wygląd kart odtwarza telefon oglądającego)
- async function statystyki(){
+ // statystyki do profilu w rankingu: liczby, kody kart i za osobną zgodą identyfikatory widocznych ozdób (rysowane u oglądającego)
+ async function statystyki(visible,owner){
   await Karty.zaladuj();Karty.migracja();
   const D=Karty.dane(),mam=Karty.zdobyte().mam,KOL=Karty.KOLEJ,rz={},woj={},l=[];KOL.forEach(r=>rz[r]=0);
   for(const k of mam){const g=D.PO_K[k];if(!g)continue;rz[g.rz]++;woj[g.woj]=(woj[g.woj]||0)+1;l.push(g);}
@@ -91,10 +91,13 @@ window.Online=(()=>{
   const nw=Object.keys(woj).sort((a,b)=>woj[b]-woj[a])[0];
   const czytaj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}};
   const kd=czytaj('ciemno-ranking',{}),saga=czytaj('saga-v1',{gw:{}}),gw=Object.values(saga.gw||{}).map(Number).filter(x=>x>0);
-  return {v:1,rz,naj,woj:nw?{n:nw,ile:woj[nw],z:D.g.filter(g=>g.woj===nw).length}:null,kd:{w:+kd.w||0,r:+kd.r||0,p:+kd.p||0},
+  const avatar=visible===true&&avatarAllowed(owner)&&window.Wardrobe?.publicSnapshot?.();
+  return {v:1,...(avatar?{avatar}:{}),rz,naj,woj:nw?{n:nw,ile:woj[nw],z:D.g.filter(g=>g.woj===nw).length}:null,kd:{w:+kd.w||0,r:+kd.r||0,p:+kd.p||0},
    poz:gw.length,gw:gw.reduce((a,b)=>a+b,0),lan:+localStorage.getItem('lancuch-rekord')||0,ser:(czytaj('dzis-seria',{n:0}).n)||0,odz:Object.keys(Karty.odznaki()).length};
  }
  function profilLokalny(){try{return JSON.parse(localStorage.getItem('ranking-profile')||'{}');}catch(e){return {};}}
+ function avatarOwner(s=read()){if(s)return s.user?.id?"account:"+s.user.id:"";try{const u=JSON.parse(localStorage.getItem("ranking-urzadzenie")||"null");return u?.id?"device:"+u.id:"";}catch{return "";}}
+ function avatarAllowed(owner=avatarOwner()){const p=profilLokalny();return !!owner&&owner===avatarOwner()&&p.visible!==false&&p.avatar===true&&p.avatarOwner===owner;}
  const zapiszJa=id=>{if(typeof id==='string'&&/^[0-9a-f-]{36}$/.test(id))localStorage.setItem('ranking-ja',id);return id;};
  const ja=()=>localStorage.getItem('ranking-ja')||'';
  // nowe parametry (statystyki, wiadomości); gdy baza ma jeszcze starą wersję funkcji, zapis idzie bez nich
@@ -109,7 +112,7 @@ window.Online=(()=>{
   await Karty.zaladuj();Karty.migracja();
   let d={};try{d=JSON.parse(localStorage.getItem('ciemno-ranking')||'{}');}catch(e){}
   const baza={p_nickname:n,p_visible:visible,p_points:points(),p_cards:Karty.zdobyte().mam.size,p_duel_points:Math.max(0,Number(d.pkt)||0),p_duel_wins:Math.max(0,Number(d.w)||0)};
-  return zapiszJa(await rpcZapasowo('publish_score',{...baza,p_stats:await statystyki(),p_dm_open:dm!==false},baza,s.access_token));
+  return zapiszJa(await rpcZapasowo('publish_score',{...baza,p_stats:await statystyki(!!visible,avatarOwner(s)),p_dm_open:dm!==false},baza,s.access_token));
  }
  // ranking bez logowania: losowy identyfikator urządzenia i sekret zapisane tylko na tym telefonie
  function urzadzenie(){
@@ -122,7 +125,7 @@ window.Online=(()=>{
   await Karty.zaladuj();Karty.migracja();
   const u=urzadzenie();let d={};try{d=JSON.parse(localStorage.getItem('ciemno-ranking')||'{}');}catch(e){}
   const baza={p_device:u.id,p_token:u.sekret,p_nickname:n,p_visible:!!visible,p_points:points(),p_cards:Karty.zdobyte().mam.size,p_duel_points:Math.max(0,Number(d.pkt)||0),p_duel_wins:Math.max(0,Number(d.w)||0)};
-  return zapiszJa(await rpcZapasowo('publish_guest_score',{...baza,p_stats:await statystyki(),p_dm_open:dm!==false},baza));
+  return zapiszJa(await rpcZapasowo('publish_guest_score',{...baza,p_stats:await statystyki(!!visible,avatarOwner(null)),p_dm_open:dm!==false},baza));
  }
  // zapis profilu tym sposobem, jakim gracz dołączył (konto albo telefon)
  async function odswiezProfil(){
@@ -176,5 +179,5 @@ window.Online=(()=>{
   if(await session())return;
   sessionStorage.setItem('login-return',location.pathname+location.search+location.hash);location.replace('logowanie.html');
  }
- return {metody,zaloguj,zarejestruj,polacz,usunKonto,postep,enabled,session,oauth,googlePrzycisk,googleWejdz,email,verify,callback,logout,points,publish,publishGuest,ranking,gate,statystyki,odswiezProfil,dolaczony,profilLokalny,ja,profil,wyslij,skrzynka,nieprzeczytane,przeczytane,zablokuj,urzadzenie,walka,wydarzenie,podboj};
+ return {metody,zaloguj,zarejestruj,polacz,usunKonto,postep,enabled,session,oauth,googlePrzycisk,googleWejdz,email,verify,callback,logout,points,publish,publishGuest,ranking,gate,statystyki,odswiezProfil,dolaczony,profilLokalny,avatarOwner,avatarAllowed,ja,profil,wyslij,skrzynka,nieprzeczytane,przeczytane,zablokuj,urzadzenie,walka,wydarzenie,podboj};
 })();
