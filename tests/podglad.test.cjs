@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const plik=f=>path.join(__dirname,'..',f),czytaj=f=>fs.readFileSync(plik(f),'utf8');
 const jest=n=>assert.ok(fs.statSync(plik('podglad/'+n+'.webp')).size>4000,n);
-test('każda gra z listy gier zachowuje zrzut pytania; wstęp zawiera aktywne przykłady',()=>{
+test('każda gra zachowuje prawdziwy zrzut pytania, także Polska w podróży',()=>{
  const g=czytaj('gry.html'),m=vm.runInNewContext('('+g.match(/const PODGLAD=(\{.*?\});/)[1]+')');
  const adresy=[...g.matchAll(/<a class="pole gra[^"]*"[^>]*href="([^"]+)"|<a href="([^"]+)" class="pole gra/g)].map(x=>(x[1]||x[2]).replace(/&amp;/g,'&'));
  assert.ok(adresy.length>20,String(adresy.length));

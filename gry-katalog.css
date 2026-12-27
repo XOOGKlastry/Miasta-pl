@@ -53,3 +53,57 @@ body.ekran-gry #katalog-gier .katalog-kafel>a.gra::after{display:none}
 body.ekran-gry #katalog-gier .katalog-tekst,body.ekran-gry #katalog-gier .ciemno-txt{flex:1;align-items:flex-start;text-align:left;min-width:0}
 body.ekran-gry #katalog-gier .katalog-kafel a.gra b{align-self:stretch;text-align:left}
 @media(max-width:500px){body.ekran-gry #katalog-gier .katalog-kafel>a.gra{min-height:69px;padding-block:8px}}
+
+/* Małe scenki zamiast jednolitych emotek: własny kadr, jedna czynność, krótka pętla.
+   Bez filmu, canvasu ani ciągłych skryptów; poza viewportem pozostają w pauzie. */
+body.ekran-gry #katalog-gier .miniatura-kafla{display:block;width:94px;height:66px;flex:none;border-radius:8px;overflow:hidden;background:#e6dec6;box-shadow:0 2px 0 #b8a988;isolation:isolate}
+body.ekran-gry #katalog-gier .miniatura-kafla>svg{display:block;width:100%;height:100%;font-family:Rubik,RubikZ,sans-serif;overflow:hidden}
+body.ekran-gry #katalog-gier .katalog-kafel>a.gra{gap:10px;min-height:84px}
+body.ekran-gry #katalog-gier .katalog-kafel>a.wlasna{gap:10px;min-height:88px}
+body.ekran-gry #katalog-gier .katalog-tekst b,body.ekran-gry #katalog-gier .katalog-tekst small,body.ekran-gry #katalog-gier .ciemno-txt small{overflow-wrap:normal;word-break:normal}
+body.ekran-gry #katalog-gier .katalog-tekst{gap:4px}
+.mk-zmiana-b,.mk-herb-b{opacity:0}
+.mk-wybor rect{fill:#fff8e7}
+.mk-puls,.mk-stuk,.mk-herb-a,.mk-herb-b,.mk-memory,.mk-przelot,.mk-dopisz,.mk-potwierdz{transform-box:fill-box;transform-origin:center}
+.mk-czas{transform-box:fill-box;transform-origin:left center}
+@media (prefers-reduced-motion:no-preference){
+ .miniatura-kafla .mk-stuk{animation:mkTap 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-potwierdz{animation:mkOK 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-puls{animation:mkPuls 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-zaznacz,.miniatura-kafla .mk-podboj{animation:mkPodboj 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-wybor>rect,.miniatura-kafla rect.mk-wybor{animation:mkWybor 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-pierwszy>rect{animation-name:mkPierwszy}
+ .miniatura-kafla .mk-pozniej>rect{animation-name:mkPozniej}
+ .miniatura-kafla .mk-czas{animation:mkCzas 4.8s linear infinite paused}
+ .miniatura-kafla .mk-dopisz{animation:mkDopisz 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-herb-a{animation:mkHerbA 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-herb-b{animation:mkHerbB 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-zmiana-a{animation:mkZmianaA 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-zmiana-b{animation:mkZmianaB 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-memory{animation:mkMemory 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-przelot{animation:mkPrzelot 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-skresl{animation:mkSkresl 4.8s ease-in-out infinite paused}
+ .miniatura-kafla .mk-rysuj{animation:mkRysuj 4.8s ease-in-out infinite paused}
+ .tresc:not(.mk-pauza) .miniatura-kafla.mk-widoczna :is(.mk-stuk,.mk-potwierdz,.mk-puls,.mk-zaznacz,.mk-podboj,.mk-wybor>rect,rect.mk-wybor,.mk-czas,.mk-dopisz,.mk-herb-a,.mk-herb-b,.mk-zmiana-a,.mk-zmiana-b,.mk-memory,.mk-przelot,.mk-skresl,.mk-rysuj){animation-play-state:running}
+ @keyframes mkTap{0%,20%,100%{transform:translateY(0)}35%{transform:translateY(-3px)}47%,92%{transform:translateY(0)}}
+ @keyframes mkOK{0%,31%,100%{opacity:0;transform:scale(.75)}47%{opacity:1;transform:scale(1.09)}55%,86%{opacity:1;transform:scale(1)}94%{opacity:0;transform:scale(.9)}}
+ @keyframes mkPuls{0%,100%{transform:scale(1);opacity:.8}40%,60%{transform:scale(1.22);opacity:.45}}
+ @keyframes mkPodboj{0%,20%{opacity:.55}40%,88%{opacity:1}100%{opacity:.55}}
+ @keyframes mkWybor{0%,22%,100%{fill:#fff8e7;stroke:#49341d}39%,83%{fill:#bedfb1;stroke:#287e4b}}
+ @keyframes mkPierwszy{0%,12%,100%{fill:#fff8e7;stroke:#49341d}24%,36%{fill:#bedfb1;stroke:#287e4b}42%,90%{fill:#fff8e7;stroke:#49341d}}
+ @keyframes mkPozniej{0%,50%,100%{fill:#fff8e7;stroke:#49341d}64%,82%{fill:#bedfb1;stroke:#287e4b}90%{fill:#fff8e7;stroke:#49341d}}
+ @keyframes mkCzas{0%,12%{transform:scaleX(1)}84%,95%{transform:scaleX(.12)}100%{transform:scaleX(1)}}
+ @keyframes mkDopisz{0%,24%,100%{opacity:0;transform:translateY(-2px)}40%,90%{opacity:1;transform:translateY(0)}}
+ @keyframes mkHerbA{0%,35%,100%{opacity:1;transform:scaleX(1)}50%,88%{opacity:0;transform:scaleX(.12)}}
+ @keyframes mkHerbB{0%,35%,100%{opacity:0;transform:scaleX(.12)}52%,82%{opacity:1;transform:scaleX(1)}92%{opacity:0;transform:scaleX(.12)}}
+ @keyframes mkZmianaA{0%,38%,100%{opacity:1}48%,86%{opacity:0}}
+ @keyframes mkZmianaB{0%,38%,100%{opacity:0}48%,86%{opacity:1}}
+ @keyframes mkMemory{0%,20%,100%{opacity:0;transform:scaleX(.08)}40%,87%{opacity:1;transform:scaleX(1)}}
+ @keyframes mkPrzelot{0%,100%{transform:translateX(0)}35%,60%{transform:translateX(3px)}}
+ @keyframes mkSkresl{0%,22%,100%{opacity:0}38%,88%{opacity:1}}
+ @keyframes mkRysuj{0%,15%{stroke-dashoffset:140}65%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:140}}
+}
+@media(max-width:500px){body.ekran-gry #katalog-gier .katalog-kafel>a.gra{min-height:82px;padding-block:8px}.katalog-opis{font-size:12px}}
+@media(max-width:359px){body.ekran-gry #katalog-gier .miniatura-kafla{width:80px;height:56px}body.ekran-gry #katalog-gier .katalog-kafel>a.gra{gap:7px}.katalog-opis{font-size:11px}}
+@media(min-width:501px) and (max-width:740px){body.ekran-gry #katalog-gier .miniatura-kafla{width:74px;height:52px}body.ekran-gry #katalog-gier .katalog-kafel>a.gra{gap:7px}}
+@media(min-width:1000px){body.ekran-gry #katalog-gier .siatka{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}

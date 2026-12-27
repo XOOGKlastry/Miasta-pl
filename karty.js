@@ -1114,7 +1114,10 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
       const kroki=bezRuchu||szybko?[]:[[".k1",120],[".k2",1000],[".k3",1880]];
       kroki.forEach(([sel,ms])=>zaplanuj(()=>{w.querySelectorAll(".pk-krok").forEach(x=>x.classList.remove("widac"));w.querySelector(sel).classList.add("widac");},ms));
       const odslon=(pominieto=false)=>{
-        if(ujawniona||zakonczona)return;ujawniona=true;zatrzymaj();w.querySelectorAll(".pk-krok").forEach(x=>x.classList.remove("widac"));w.classList.add("faza4","faza5");
+        if(ujawniona||zakonczona)return;ujawniona=true;zatrzymaj();
+        // Mina zmienia się dopiero podczas ujawnienia prawdziwej karty.
+        window.PB?.ustawMine?.(w.querySelector(".pk-kula .pb-kula"),g._duplikat?"wink":"delight");
+        w.querySelectorAll(".pk-krok").forEach(x=>x.classList.remove("widac"));w.classList.add("faza4","faza5");
         const pole=w.querySelector(".pk-karta");pole.hidden=false;pole.inert=false;w.querySelector(".pk-dol").hidden=false;
         holo(pole.querySelector(".kk"));podepnijMapy(w);
         if(!wiele){w.querySelector(".pk-pomin").textContent="Gotowe ›";}
@@ -1140,6 +1143,7 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
       const n=await nowe(),p=liczbaPaczek();
       const info=()=>{if(p>0&&window.ZP&&ZP.komunikat)ZP.komunikat(p===1?"Masz paczkę do otwarcia w albumie kart":"Masz "+p+" paczki do otwarcia w albumie kart",4000);};
       if(n.length)setTimeout(()=>prezentacja(n,info),1200);else setTimeout(info,1200);
+      return {karty:n,paczki:p};
     }catch(e){}
   }
   return {nazwaGry,kierunek,herbSrc,tyl,flipHTML,ustawStroneKarty,odwrocKarte,panel,rekordyHTML,komplet,ulepszenie,wynik,ocenaOVR,odznaki,archiwizuj,prog,PROGI,PACZKI,DROP,losuj,nagrodaZa,nagrodaDnia,linki,ciekawostki,liczbaPaczek,otworzPaczke,zawartoscPaczki,czekajace,KART_W_PACZCE,NAZWA_PACZKI,DUPLIKAT,PACZKA,SZANSE,zetony,migracja,STATY,przelicz,zaladuj,zdobyte,nowe,liczbaNowych,widziane,doInwentarza,prezentacja,sprawdzPoGrze,karta,styl,podepnijMapy,geometrie,holo,wartosc,RZ,KOLEJ,PROG,gminaPoNazwie,dane:()=>DANE,IKONA,WS};

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+<link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=3"></script>
-<script defer src="nawigacja-gier.js?v=2"></script>
+<script defer src="nawigacja-gier.js?v=3"></script>
 <script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -67,14 +68,14 @@
         <span><i style="background:var(--pd-wolny-cel)"></i>Do zdobycia</span>
         <span><i style="background:var(--krem)"></i>Wolne</span>
         <span><i style="background:linear-gradient(90deg,#E84A3C 50%,#2E86DE 50%)"></i>Rywale</span>
-        <span><b>★</b>Twierdza</span>
-        <span><b>💰</b>Skarb tygodnia</span>
-        <span><b>🛡</b>Tarcza</span>
-        <span><b>🔥</b>Oblężenie</span>
-        <span><b>🐣</b>Nowy gracz</span>
-        <span><b>🏛</b>Stolica</span>
-        <span><b>🏙</b>Stolica woj.</span>
-        <span><b>👑</b>Wojewoda</span>
+        <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#star"/></svg></b>Twierdza</span>
+        <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#treasure"/></svg></b>Skarb tygodnia</span>
+        <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#shield"/></svg></b>Tarcza</span>
+        <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#flame"/></svg></b>Oblężenie</span>
+        <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#new-player"/></svg></b>Nowy gracz</span>
+        <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#capital"/></svg></b>Stolica</span>
+        <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#city"/></svg></b>Stolica woj.</span>
+        <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="plansza-ikony.svg?v=1#crown"/></svg></b>Wojewoda</span>
       </div>
     </section>
     <div id="komunikaty" class="pd-komunikaty"></div>
@@ -90,21 +91,21 @@
       <ul>
         <li>Stuknij powiat na mapie. Żeby go zdobyć, zagraj 8 pytań o ten powiat i okolice: granice, herby, z lotu ptaka, tablice, kształty i inne. Masz 20 sekund na każde.</li>
         <li>Wolny powiat zdobywasz od 5 dobrych odpowiedzi. Pierwszy wybierasz dowolnie (wolny albo zwykły cudzy, ale nie twierdzę i nie stolicę), kolejne muszą graniczyć z Twoimi.</li>
-        <li><b>Ochrona 🐣:</b> po zdobyciu pierwszego powiatu przez 48 h nikt nie może zaatakować Twoich powiatów. Ochrona kończy się wcześniej, jeśli sam zaatakujesz innego gracza.</li>
-        <li><b>Nowy start 🌱:</b> kto straci wszystkie powiaty, zaczyna od nowa jak nowy gracz (dowolny powiat, 48 h ochrony) i dostaje 40 monet na odbudowę (najwyżej raz na 7 dni).</li>
+        <li><b>Ochrona <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#new-player"/></svg>:</b> po zdobyciu pierwszego powiatu przez 48 h nikt nie może zaatakować Twoich powiatów. Ochrona kończy się wcześniej, jeśli sam zaatakujesz innego gracza.</li>
+        <li><b>Nowy start <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#sprout"/></svg>:</b> kto straci wszystkie powiaty, zaczyna od nowa jak nowy gracz (dowolny powiat, 48 h ochrony) i dostaje 40 monet na odbudowę (najwyżej raz na 7 dni).</li>
         <li>Wynik to obrona powiatu. Sąsiad przejmie go, jeśli zdobędzie więcej. Swój powiat możesz umocnić lepszym wynikiem.</li>
         <li>Powiat z wynikiem 8 z 8 to twierdza: zwykły atak już nie przejdzie. Zostaje pojedynek 24 h (te same pytania: obrońca ma dobę, żeby wyrównać wynik; jeśli nie zagra, traci twierdzę).</li>
         <li>Masz 10 ataków dziennie (pojedynki i umacnianie też się liczą); licznik zeruje się o północy. Kolejne ataki dokupisz za monety: pierwszy 500, każdy następny tego dnia o 100 droższy (600, 700, …); cena wraca do 500 o północy. Razem nie więcej niż 50 ataków dziennie.</li>
-        <li><b>Monety są tylko w Podboju.</b> Każdy gracz dostaje codziennie 200 monet, a co pełną godzinę 5 monet za każdy swój powiat. Twierdza, stolica, korona wojewody i powiat przy granicy Polski 🛂 zwiększają tę stawkę.</li>
-        <li><b>Weekend 🎉 (sobota–niedziela, od piątku 23:45 do niedzieli 23:45):</b> 1000 monet dziennie i 13 monet za każdy powiat co godzinę (przy około 50 powiatach to mniej więcej 2 ataki na godzinę).</li>
-        <li><b>Stolice województw 🏙️:</b> za każdą, którą trzymasz, masz +1 atak dziennie i +100 monet codziennie (w weekend 500). Za pierwsze dojście do każdej z nich dostajesz jednorazowo 300 monet.</li>
+        <li><b>Monety są tylko w Podboju.</b> Każdy gracz dostaje codziennie 200 monet, a co pełną godzinę 5 monet za każdy swój powiat. Twierdza, stolica, korona wojewody i powiat przy granicy Polski <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="plansza-ikony.svg?v=1#passport"/></svg> zwiększają tę stawkę.</li>
+        <li><b>Weekend <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#party"/></svg> (sobota–niedziela, od piątku 23:45 do niedzieli 23:45):</b> 1000 monet dziennie i 13 monet za każdy powiat co godzinę (przy około 50 powiatach to mniej więcej 2 ataki na godzinę).</li>
+        <li><b>Stolice województw <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#city"/></svg>:</b> za każdą, którą trzymasz, masz +1 atak dziennie i +100 monet codziennie (w weekend 500). Za pierwsze dojście do każdej z nich dostajesz jednorazowo 300 monet.</li>
         <li>Za monety: dodatkowy atak (od 500, każdy kolejny tego dnia +100), tarcza (300), przeniesienie stolicy (500) i podpowiedzi 50/50 do wszystkich gier (1000 za sztukę, pakiet 5 taniej o 10%, pakiet 10 o 20%, najwyżej 30 dziennie). Stan konta widać w prawym górnym rogu każdego ekranu; stuknij go, żeby kupić podpowiedzi.</li>
-        <li><b>Tarcza 🛡️ (300 monet):</b> przez 24 h nikt nie zaatakuje ani nie wyzwie na pojedynek Twojego powiatu. Najwyżej 2 tarcze naraz, na ten sam powiat raz na 3 dni. Oblężeń tarcza nie zatrzymuje. Postaw ją tam, gdzie rywal naciska, i w tym czasie zdobywaj gdzie indziej.</li>
-        <li><b>Oblężenie 🔥:</b> jeśli część Twoich powiatów zostanie odcięta od reszty i otoczona przez innych graczy, masz 48 h, żeby do niej dojść (zdobyć powiat, który połączy ją z resztą). Odsieczy za monety nie ma. Inaczej tę mniejszą część przejmuje gracz, który ją otoczył (obrona spada do 4). Ty też możesz tak odciąć rywala.</li>
-        <li><b>Wojewoda 👑:</b> kto ma wszystkie powiaty jednego województwa, zostaje jego wojewodą: korona na mapie i w rankingu, podwójna stawka z powiatów tego województwa.</li>
-        <li><b>Stolica 🏛️:</b> gdy masz 10 powiatów, wybierasz stolicę (za darmo; przeniesienie kosztuje 500 monet). Stolica ma podwójną stawkę i +1 do obrony (rywal potrzebuje o jedną dobrą odpowiedź więcej). Kto ją zdobędzie, zabiera 20% Twoich monet, a Ty wybierasz nową, gdy znów będziesz mieć 10 powiatów.</li>
+        <li><b>Tarcza <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#shield"/></svg> (300 monet):</b> przez 24 h nikt nie zaatakuje ani nie wyzwie na pojedynek Twojego powiatu. Najwyżej 2 tarcze naraz, na ten sam powiat raz na 3 dni. Oblężeń tarcza nie zatrzymuje. Postaw ją tam, gdzie rywal naciska, i w tym czasie zdobywaj gdzie indziej.</li>
+        <li><b>Oblężenie <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#flame"/></svg>:</b> jeśli część Twoich powiatów zostanie odcięta od reszty i otoczona przez innych graczy, masz 48 h, żeby do niej dojść (zdobyć powiat, który połączy ją z resztą). Odsieczy za monety nie ma. Inaczej tę mniejszą część przejmuje gracz, który ją otoczył (obrona spada do 4). Ty też możesz tak odciąć rywala.</li>
+        <li><b>Wojewoda <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="plansza-ikony.svg?v=1#crown"/></svg>:</b> kto ma wszystkie powiaty jednego województwa, zostaje jego wojewodą: korona na mapie i w rankingu, podwójna stawka z powiatów tego województwa.</li>
+        <li><b>Stolica <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#capital"/></svg>:</b> gdy masz 10 powiatów, wybierasz stolicę (za darmo; przeniesienie kosztuje 500 monet). Stolica ma podwójną stawkę i +1 do obrony (rywal potrzebuje o jedną dobrą odpowiedź więcej). Kto ją zdobędzie, zabiera 20% Twoich monet, a Ty wybierasz nową, gdy znów będziesz mieć 10 powiatów.</li>
         <li><b>Bezpieczna stolica:</b> gdy wszystkie powiaty graniczące ze stolicą są Twoje, stolica ma potrójną stawkę i daje +1 atak każdego dnia. Wystarczy, że rywal zajmie jeden z nich, a premia znika.</li>
-        <li><b>Skarby tygodnia 💰:</b> co tydzień skarby kryje pięć wolnych miast na prawach powiatu (bez stolic województw). Każdy skarb liczy się osobno: pierwszy zdobywca dostaje 500 monet i legendarną paczkę kart, drugi i trzeci 250 monet i złotą paczkę, kolejni 100 monet i srebrną.</li>
+        <li><b>Skarby tygodnia <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#treasure"/></svg>:</b> co tydzień skarby kryje pięć wolnych miast na prawach powiatu (bez stolic województw). Każdy skarb liczy się osobno: pierwszy zdobywca dostaje 500 monet i legendarną paczkę kart, drugi i trzeci 250 monet i złotą paczkę, kolejni 100 monet i srebrną.</li>
         <li><b>Zadania dnia:</b> trzy codzienne cele, 50 monet za każdy i 100 za komplet.</li>
 
       </ul>
@@ -121,11 +122,11 @@
 </nav>
 </div>
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=52"></script>
+<script src="wspolne.js?v=53"></script>
 <script src="naglowek.js?v=8"></script>
 <script src="online-config.js"></script><script src="online.js?v=12"></script>
 <script src="podboj-pionki.js?v=1"></script>
-<script src="podboj.js?v=11"></script>
+<script src="podboj.js?v=12"></script>
 <script src="pierwsze-kroki.js?v=4"></script>
 </body>
 </html>

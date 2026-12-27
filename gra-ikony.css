@@ -1,0 +1,8 @@
+.pa-gra-ikona{width:1.28em;height:1.28em;display:inline-block;vertical-align:-.26em;flex:none;pointer-events:none;overflow:visible}
+.pa-ikony-mapy{pointer-events:none}
+.pd-legenda .pa-gra-ikona{width:1.42em;height:1.42em;vertical-align:-.36em}
+.pd-skarb-rzad .ik .pa-gra-ikona,.summary-trophy .pa-gra-ikona,.pojedynek-wynik>span .pa-gra-ikona{width:1em;height:1em;vertical-align:-.1em}
+#typyLista span .pa-gra-ikona{width:1.3em;height:1.3em}
+#chip .pa-gra-ikona,.kafle .pa-gra-ikona{width:1.15em;height:1.15em;vertical-align:middle}
+.akcje .pa-ikona-tytul{display:flex;align-items:center;justify-content:center;gap:.22em}
+.kr-ikona .pa-gra-ikona,.tryb .ik .pa-gra-ikona{width:1em;height:1em;vertical-align:0}

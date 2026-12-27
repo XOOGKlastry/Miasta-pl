@@ -296,7 +296,7 @@ function ksztaltZPodkladem(svg,feature,bb,W){
 }
 
 /* ---- poświata po odpowiedzi, fanfary i wiwaty po świetnym wyniku ---- */
-let poswiataT=null,poswiataOk=true,sesja={ok:0,wszystkie:0,bledy:new Map()};
+let poswiataT=null,poswiataOk=true,sesja={ok:0,wszystkie:0,bledy:new Map(),trafienia:new Map(),seria:0,rekordSerii:0};
 function poswiata(ok){
   poswiataOk=poswiataOk&&ok;
   clearTimeout(poswiataT);
@@ -312,7 +312,8 @@ let AC=null;
 function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null;}}
 document.addEventListener("pointerdown",()=>audio(),{once:true});
 function fanfary(){
-  // konfetti
+  // Konfetti to dekoracja; nie twórz cząstek przy ograniczonym ruchu.
+  if(!window.matchMedia||!matchMedia("(prefers-reduced-motion: reduce)").matches){
   const c=document.createElement("canvas");c.id="zp-konfetti";c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3100";(document.querySelector("dialog.pk[open]")||document.body).appendChild(c);
   const dpr=Math.min(2,window.devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;
   const g=c.getContext("2d");g.scale(dpr,dpr);
@@ -326,6 +327,7 @@ function fanfary(){
       g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=Math.max(0,1-dt/3200);g.fillStyle=p.k;g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore();});
     if(dt<3200)requestAnimationFrame(klatka);else c.remove();
   })(t0);
+  }
   // fanfara i wiwaty z syntezatora (bez plików dźwiękowych)
   const a=audio();if(!a)return;
   const t=a.currentTime+.05;
@@ -366,9 +368,18 @@ function powrotGry(el){
   const m=el.querySelector(".zp-domapy");if(m)m.before(a);else el.appendChild(a);
 }
 // Podsumowanie prezentacyjne: tylko zapisane odpowiedzi tej rundy, bez naliczania nagród.
-function zapamietajPomylke(runda,kind,id){
+function zapamietajMiejsce(mapa,kind,id){
   if(!((kind==="gmina"&&/^\d{6}[123]$/.test(id))||(kind==="powiat"&&/^\d{4}$/.test(id))))return;
-  const k=kind+":"+id,r=runda.bledy.get(k);runda.bledy.set(k,{kind,id:String(id),ile:(r?.ile||0)+1});
+  const k=kind+":"+id,r=mapa.get(k);mapa.set(k,{kind,id:String(id),ile:(r?.ile||0)+1});
+}
+function zapamietajPomylke(runda,kind,id){zapamietajMiejsce(runda.bledy,kind,id);}
+function miejscaRundy(runda){
+  const wynik=new Map();
+  for(const [k,b] of runda.bledy)wynik.set(k,{...b,pomylki:b.ile,trafienia:0});
+  for(const [k,b] of runda.trafienia||[]){
+    const r=wynik.get(k);wynik.set(k,{...b,pomylki:r?.pomylki||0,trafienia:b.ile});
+  }
+  return [...wynik.values()];
 }
 function powtorkaRundyLink(kind,id){return "powtorka.html?rodzaj="+kind+"&kod="+encodeURIComponent(id);}
 let RUND_TOPO=null;
@@ -378,12 +389,17 @@ function topoDoRundy(){
   return RUND_TOPO;
 }
 async function mapaPomylekRundy(runda){
-  const bledy=[...runda.bledy.values()];
+  const miejsca=miejscaRundy(runda);
   const woj=await loadWoj();await topoDoRundy();
-  const p=bledy.some(b=>b.kind==="powiat")?await loadPowiaty():[],g=bledy.some(b=>b.kind==="gmina")?await loadGminy():[];
+  const p=miejsca.some(b=>b.kind==="powiat")?await loadPowiaty():[],g=miejsca.some(b=>b.kind==="gmina")?await loadGminy():[];
   const jednostki=new Map([...p.map(u=>["powiat:"+u.k,u]),...g.map(u=>["gmina:"+u.k,u])]);
-  const trafione=bledy.map(b=>({...b,u:jednostki.get(b.kind+":"+b.id)})).filter(b=>b.u?.f?.geometry);
-  return {woj:woj.map(w=>w.f),trafione,nieznane:bledy.length-trafione.length};
+  const trafione=miejsca.map(b=>({...b,u:jednostki.get(b.kind+":"+b.id)})).filter(b=>b.u?.f?.geometry);
+  return {woj:woj.map(w=>w.f),trafione,nieznane:miejsca.length-trafione.length};
+}
+function licznikRundy(el,liczba){
+  // Liczba końcowa jest zawsze prawdziwa. Animujemy tylko prezentację cyfr.
+  if(!el||!Number.isSafeInteger(liczba)||liczba<1||typeof matchMedia!=="function"||matchMedia("(prefers-reduced-motion: reduce)").matches||!el.animate)return;
+  el.animate([{transform:"translateY(4px) scale(.8)",opacity:.4},{transform:"translateY(-3px) scale(1.05)",opacity:1},{transform:"none",opacity:1}],{duration:480,easing:"ease-out"});
 }
 function pokazPodsumowanieRundy(el,runda){
   if(!el||runda.wszystkie<1)return;
@@ -391,28 +407,33 @@ function pokazPodsumowanieRundy(el,runda){
   const panel=document.createElement("section"),proc=Math.round(runda.ok/runda.wszystkie*100),ideal=runda.ok===runda.wszystkie;
   panel.className="zp-runda";panel.setAttribute("aria-label","Podsumowanie zapisanych odpowiedzi");
   const plik="<img src=\"kulka.svg\" alt=\"\" width=\"46\" height=\"46\">";
-  const m=window.PB?.svg?PB.svg(ideal?"delight":proc>=50?"proud":"thinking"):plik;
-  panel.innerHTML='<div class="zr-powitanie"><div class="zr-kulka" aria-hidden="true">'+m+'</div><div class="zr-tekst"><b>'+(ideal?"Komplet trafień!":proc>=70?"Świetna runda!":"Każda runda to krok naprzód")+'</b><small>Zapisane odpowiedzi: '+runda.ok+' poprawnych z '+runda.wszystkie+'</small></div><strong>'+proc+'%</strong></div><div class="zr-pasek" role="meter" aria-label="Udział poprawnych zapisanych odpowiedzi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+proc+'"><i style="width:'+proc+'%"></i></div>';
-  if(runda.bledy.size){
+  const m=window.PB?.svg?PB.svg(proc>=70?"delight":proc>=50?"curious":"thinking"):plik;
+  panel.dataset.wynik=ideal?"ideal":proc>=70?"dobry":"trening";
+  panel.innerHTML='<div class="zr-powitanie"><div class="zr-kulka" aria-hidden="true">'+m+'</div><div class="zr-tekst"><b>'+(ideal?"Komplet trafień!":proc>=70?"Świetna runda!":"Każda runda to krok naprzód")+'</b><small>Zapisane odpowiedzi: '+runda.ok+' poprawnych z '+runda.wszystkie+'</small></div><strong>'+proc+'%</strong></div><div class="zr-pasek" role="meter" aria-label="Udział poprawnych zapisanych odpowiedzi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+proc+'"><i style="width:'+proc+'%"></i></div><div class="zr-kafelki"><div class="zr-ok"><b>'+runda.ok+'</b><small>Trafienia</small></div><div class="zr-no"><b>'+(runda.wszystkie-runda.ok)+'</b><small>Pomyłki</small></div><div class="zr-seria"><b>'+(runda.rekordSerii??0)+'</b><small>Najlepsza seria</small></div></div>';
+  const miejsca=miejscaRundy(runda);
+  if(miejsca.length){
     const d=document.createElement("details"),tytul=document.createElement("summary"),obszar=document.createElement("div");
-    d.className="zr-bledy";tytul.textContent="Mapa pomyłek z tej rundy · "+runda.bledy.size;obszar.className="zr-mapa";d.append(tytul,obszar);panel.append(d);
+    d.className="zr-bledy";tytul.textContent="Mapa poznanych miejsc · "+miejsca.length;obszar.className="zr-mapa";d.append(tytul,obszar);panel.append(d);
     let laduje=false,gotowe=false;
     d.addEventListener("toggle",async()=>{if(!d.open||laduje||gotowe)return;laduje=true;obszar.textContent="Wczytuję granice PRG…";try{
       const {woj,trafione,nieznane}=await mapaPomylekRundy(runda);if(!panel.isConnected)return;
       if(!trafione.length){obszar.textContent="Brak dopasowania zapisanych kodów do aktualnych granic.";gotowe=true;return;}
       const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),P=projection(woj,360,7);
-      svg.setAttribute("viewBox","0 0 360 "+P.H.toFixed(1));svg.setAttribute("role","img");svg.setAttribute("aria-label","Mapa Polski z wyróżnionymi gminami i powiatami, w których zapisano pomyłki");
+      svg.setAttribute("viewBox","0 0 360 "+P.H.toFixed(1));svg.setAttribute("role","img");svg.setAttribute("aria-label","Mapa Polski z wyróżnionymi gminami i powiatami, w których zapisano trafienia lub pomyłki");
       for(const f of woj){const path=document.createElementNS(ns,"path");path.setAttribute("class","zr-woj");path.setAttribute("d",P.path(f.geometry,.3));svg.append(path);}
-      // Wszystkie pierścienie i rzeczywiste kształty; zaznaczenia nie są wymyślonymi punktami.
-      for(const b of trafione){const path=document.createElementNS(ns,"path"),title=document.createElementNS(ns,"title");path.setAttribute("class","zr-pomylka");path.setAttribute("d",P.path(b.u.f.geometry,0));title.textContent=b.u.full||b.u.label||b.u.n;path.append(title);svg.append(path);}
-      const opis=document.createElement("small");opis.textContent="Czerwone kontury – pomyłki · granice PRG"+(nieznane?" · brak dopasowania: "+nieznane:"");
-      const lista=document.createElement("ul");for(const b of trafione){const li=document.createElement("li"),a=document.createElement("a");a.href=powtorkaRundyLink(b.kind,b.id);a.textContent=(b.u.full||b.u.label||b.u.n)+" · "+b.ile+" "+(b.ile===1?"pomyłka":b.ile<5?"pomyłki":"pomyłek")+" · 5 pytań ›";li.append(a);lista.append(li);}
+      // Wszystkie pierścienie i rzeczywiste kształty; obrysy powiatów pod gminami.
+      trafione.sort((a,b)=>(a.kind==="gmina")-(b.kind==="gmina"));
+      for(const b of trafione){const path=document.createElementNS(ns,"path"),title=document.createElementNS(ns,"title");path.setAttribute("class",b.pomylki?(b.trafienia?"zr-mieszana":"zr-pomylka"):"zr-trafienie");path.setAttribute("d",P.path(b.u.f.geometry,0));path.setAttribute("fill-rule","evenodd");title.textContent=(b.u.full||b.u.label||b.u.n)+" · trafienia: "+b.trafienia+", pomyłki: "+b.pomylki;path.append(title);svg.append(path);}
+      const opis=document.createElement("small");opis.textContent="Zielone – trafienia · czerwone – pomyłki · złote – oba wyniki · granice PRG"+(nieznane?" · brak dopasowania: "+nieznane:"");
+      const lista=document.createElement("ul");for(const b of trafione){const li=document.createElement("li"),a=document.createElement("a");a.href=b.pomylki?powtorkaRundyLink(b.kind,b.id):b.kind==="gmina"?"encyklopedia.html#g"+b.id:powtorkaRundyLink(b.kind,b.id);a.textContent=(b.u.full||b.u.label||b.u.n)+" · "+b.trafienia+" ✓"+(b.pomylki?" · "+b.pomylki+" ✗ · 5 pytań ›":" · Poznaj ›");li.append(a);lista.append(li);}
       obszar.replaceChildren(svg,opis,lista);gotowe=true;
     }catch(e){if(panel.isConnected)obszar.textContent="Mapy nie wczytano. Zamknij i otwórz ponownie lub przejdź do statystyk.";}finally{laduje=false;}});
   }
   if(!ideal){const a=document.createElement("a");a.className="zr-statystyki";a.href="statystyki.html";a.textContent="Wszystkie pomyłki i powtórki ›";panel.append(a);}
   // Najpierw właściwy wynik gry, potem krótki wgląd w naukę, dalej niezmienione akcje i wyniki.
   const ref=el.querySelector(".btnrow,.rows,.zp-wroc,.zp-domapy");if(ref&&ref.parentNode===el)ref.before(panel);else el.append(panel);
+  licznikRundy(panel.querySelector(".zr-powitanie strong"),proc);
+  return panel;
 }
 // Gry z własnym wynikiem podają wyłącznie swój już obliczony rezultat; żadnych zapisów ani nagród.
 function pokazMigawkeWyniku(el,{ok,wszystkie,etykieta="Poprawne odpowiedzi",tytul="Koniec rundy"}={}){
@@ -420,21 +441,32 @@ function pokazMigawkeWyniku(el,{ok,wszystkie,etykieta="Poprawne odpowiedzi",tytu
   const pelny=Number.isSafeInteger(wszystkie)&&wszystkie>=ok&&wszystkie>0;
   const proc=pelny?Math.round(ok/wszystkie*100):null;
   el.querySelector(".zp-migawka")?.remove();const panel=document.createElement("section");panel.className="zp-migawka";panel.setAttribute("aria-label","Wynik rundy");
-  const mina=proc!==null?(proc>=90?"delight":proc>=50?"proud":"thinking"):(ok>0?"proud":"thinking");
+  const mina=proc!==null?(proc>=80?"delight":proc>=50?"curious":"thinking"):(ok>0?"proud":"thinking");
   panel.innerHTML='<div class="zm-kulka" aria-hidden="true">'+(window.PB?.svg?PB.svg(mina):'<img src="kulka.svg" alt="">')+'</div><div class="zm-opis"><b></b><small></small></div><strong class="zm-liczba"></strong>'+(pelny?'<div class="zm-pasek" role="meter" aria-label="Udział trafień" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+proc+'"><i style="width:'+proc+'%"></i></div>':'');
   panel.querySelector(".zm-opis b").textContent=tytul;panel.querySelector(".zm-opis small").textContent=etykieta;panel.querySelector(".zm-liczba").textContent=String(ok)+(pelny?" / "+wszystkie:"");
   const ref=el.querySelector("button,.klocek,.zp-domapy");if(ref?.parentNode===el)ref.before(panel);else el.append(panel);
 }
 function obserwujKoniec(){
   const sprawdz=el=>{
-    const s=sesja;sesja={ok:0,wszystkie:0,bledy:new Map()};
+    const s=sesja;sesja={ok:0,wszystkie:0,bledy:new Map(),trafienia:new Map(),seria:0,rekordSerii:0};
     if(POJ){setTimeout(koniecRundyPoj,500);return;} // pojedynek: kolej drugiego gracza albo wspólny wynik; karty dopiero po „Koniec”
     if(s.wszystkie>=3&&s.ok/s.wszystkie>=0.8)setTimeout(fanfary,250);
     // PolandBall podsumowuje rundę (nie komentuje pojedynczych odpowiedzi)
     if(window.PB&&s.wszystkie>=1){const q=s.ok/s.wszystkie;
-      setTimeout(()=>PB.reakcja(q>=.5,q>=.9?"Świetna runda! "+s.ok+"/"+s.wszystkie:q>=.6?"Dobra robota! "+s.ok+"/"+s.wszystkie:q>=.4?"Nieźle! "+s.ok+"/"+s.wszystkie:"Następnym razem będzie lepiej!",3200,q>=.9?"delight":q>=.6?"proud":q>=.4?"thinking":"smutek"),900);}
-    pokazPodsumowanieRundy(el,s);
-    kartyPoGrze();
+      setTimeout(()=>PB.reakcja(q>=.5,q>=.9?"Świetna runda! "+s.ok+"/"+s.wszystkie:q>=.6?"Dobra robota! "+s.ok+"/"+s.wszystkie:q>=.4?"Nieźle! "+s.ok+"/"+s.wszystkie:"Następnym razem będzie lepiej!",3200,q>=.8?"delight":q>=.6?"curious":q>=.4?"thinking":"smutek"),900);}
+    const panel=pokazPodsumowanieRundy(el,s);
+    // Właściwa punktacja pozostaje w polu gry; nie zastępuj jej % nauki ani nie przeliczaj na nowo.
+    const score=el.querySelector(".score");
+    if(score&&s.wszystkie>0&&typeof matchMedia==="function"&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&score.animate){
+      score.animate([{transform:"translateY(7px) scale(.93)",opacity:.4},{transform:"translateY(-2px) scale(1.02)",opacity:1},{transform:"none",opacity:1}],{duration:560,easing:"ease-out"});
+    }
+    kartyPoGrze()?.then(wynik=>{
+      if(!panel?.isConnected||el.classList.contains("hidden")||!wynik?.karty?.length)return;
+      // Tylko nowe, rzeczywiście posiadane i ogłoszone karty z istniejącego mechanizmu.
+      const link=document.createElement("a");link.className="zr-nagroda";link.href="karty.html";
+      link.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg><span></span><b aria-hidden="true">›</b>';
+      link.querySelector("span").textContent="Nowe karty w kolekcji: "+wynik.karty.length;panel.append(link);
+    });
   };
   ["summary","done","wynik","koniec"].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
@@ -462,7 +494,7 @@ function modulKart(){
   if(KARTY_MODUL)return KARTY_MODUL;
   KARTY_MODUL=new Promise((resolve,reject)=>{
     let sc=document.querySelector('script[src^="karty.js"]'),nowy=!sc;
-    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=48";}
+    if(nowy){sc=document.createElement("script");sc.src="karty.js?v=49";}
     sc.addEventListener("load",()=>resolve(window.Karty),{once:true});
     sc.addEventListener("error",()=>{KARTY_MODUL=null;sc.remove();reject(Error("Nie wczytano kart"));},{once:true});
     if(nowy)document.head.appendChild(sc);
@@ -1084,9 +1116,9 @@ function obserwujJoker(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",obserwujJoker);else setTimeout(obserwujJoker,0);
 // maskotka PolandBall: ładowana na każdej stronie z grą, reaguje na odpowiedzi
-(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=9";document.head.appendChild(s);})();
+(function(){if(window.PB||document.querySelector('script[src*="polandball.js"]'))return;const s=document.createElement("script");s.src="polandball.js?v=10";document.head.appendChild(s);})();
 function zapisz(kind,id,ok,cicho){
-  if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok)sesja.ok++;else zapamietajPomylke(sesja,kind,id);seriaOdp(ok);pb("odpowiedz",ok,seria());}
+  if(!cicho){poswiata(ok);sesja.wszystkie++;if(ok){sesja.ok++;sesja.seria++;sesja.rekordSerii=Math.max(sesja.rekordSerii,sesja.seria);zapamietajMiejsce(sesja.trafienia,kind,id);}else{sesja.seria=0;zapamietajPomylke(sesja,kind,id);}seriaOdp(ok);pb("odpowiedz",ok,seria());}
   if(ok&&kind!=="wymienianie"&&GMINNE.indexOf(kind)<0)punktyMonet(kind);
   const s=nauka(),k=kind+":"+id,r=s[k]||{ok:0,no:0};
   if(ok){r.ok++;if(GMINNE.includes(kind))lotNagrody(kind==="kontur"?"▣":"◈",1);}else r.no++;

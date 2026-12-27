@@ -32,7 +32,7 @@ window.PoziomGra=(()=>{
     const d=document.createElement("div");d.className="pg-pasek"+(sezon===2?" s2":"");
     const G=Saga.GRY[P.specjalna]||{ikona:"⭐"};
     d.innerHTML='<span class="ik">'+G.ikona+'</span><div><b>'+esc(P.nazwa)+'</b><small>'+(sezon===2?"Szlak Mistrzów · ":"")+esc(P.kraina.nazwa)+', poziom '+(P.nrWSwiecie+1)+' · '+esc(cel)+'</small>'
-      +(Saga.wTygodniu(n)?'<span class="wyd">🔥 wydarzenie tygodnia: podwójne nagrody</span>':'')+'</div>';
+      +(Saga.wTygodniu(n)?'<span class="wyd"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#flame"/></svg> wydarzenie tygodnia: podwójne nagrody</span>':'')+'</div>';
     (gdzie||document.querySelector("main")||document.body).prepend(d);
   }
   function koniec({gw,proc,wynik,opis}){
@@ -47,7 +47,7 @@ window.PoziomGra=(()=>{
       +'<p>'+esc(opis||"")+'</p>'
       +(r.zal&&!r.bylOdbl&&r.teraz?'<div class="odbl">'+(P.boss?"Nowa kraina odblokowana!":"Odblokowany poziom "+(n+2))+'</div>':'')
       +(!r.zal?'<div class="odbl nie">'+(P.boss?"Stolica regionu wymaga 2 gwiazdek.":"Potrzebujesz choć jednej gwiazdki.")+'</div>':'')
-      +(r.wyd?'<div class="wyd">🔥 Wydarzenie tygodnia: '+r.wyd.suma+' pkt'+(r.nagrody.length?' · '+esc(r.nagrody.join(", ")):'')+'</div>':r.nagrody.length?'<p>🎁 '+esc(r.nagrody.join(", "))+'</p>':'')
+      +(r.wyd?'<div class="wyd"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#flame"/></svg> Wydarzenie tygodnia: '+r.wyd.suma+' pkt'+(r.nagrody.length?' · '+esc(r.nagrody.join(", ")):'')+'</div>':r.nagrody.length?'<p><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#gift"/></svg> '+esc(r.nagrody.join(", "))+'</p>':'')
       +(r.nastepny?'<a class="glowny" href="'+r.nastepny+'">Następny poziom</a>':'')
       +'<a href="'+Saga.adres(n,sezon)+'" onclick="location.reload();return false">Jeszcze raz</a>'
       +'<a href="./#poziom='+(r.teraz?n+1:n)+'">Wróć na planszę</a></div>';

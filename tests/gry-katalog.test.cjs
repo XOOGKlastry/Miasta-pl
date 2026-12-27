@@ -25,7 +25,7 @@ test("ulubione i ostatnie zachowują rozróżnienie wariantów, filtrują złe i
 });
 test("katalog działa offline i zachowuje nawigację oraz dostępne kontrolki",()=>{
  const html=fs.readFileSync("gry.html","utf8"),js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8"),sw=fs.readFileSync("sw.js","utf8");
- for(const asset of ["gry-katalog.js?v=5","gry-katalog.css?v=2"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
+ for(const asset of ["gry-katalog.js?v=6","gry-katalog.css?v=3"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
  assert.match(js,/cell\.append\(a\)/);assert.match(js,/cell\.append\(button\)/);assert.match(html,/role="status" aria-live="polite"/);
  assert.match(js,/state\.recent\).*recentGrid\.append\(r\.cell\)/);assert.match(css,/\.katalog-gwiazda\{[^}]*width:44px;height:44px/);
  assert.match(css,/@media\(max-width:500px\)\{\.siatka\{grid-template-columns:1fr/);
@@ -34,3 +34,17 @@ test("katalog działa offline i zachowuje nawigację oraz dostępne kontrolki",(
 test("szerszy selektor katalogu rezerwuje 49 px na gwiazdkę mimo odziedziczonego naglowek.css",()=>{const css=fs.readFileSync("gry-katalog.css","utf8");assert.match(css,/body\.ekran-gry #katalog-gier \.katalog-kafel>a\.gra\{display:flex;[^}]*padding:10px 49px 10px 9px/);assert.match(css,/\.katalog-kafel a\.gra b\{align-self:stretch;text-align:left/);});
 
 test("powrót nie próbuje ustawić fokusu przed odsłonięciem ekranu",()=>{const js=fs.readFileSync("gry-katalog.js","utf8");assert.match(js,/if\(root\.classList\.contains\("zp-start"\)\)\{const observer=new MutationObserver/);assert.match(js,/document\.activeElement\?\.tagName/);});
+
+
+test("Każda gra ma własną miniaturę mechaniki, w tym prawdziwe herby, zdjęcia i granice",()=>{
+ const sceny=Object.keys(K.GRY).map(K.miniatura);assert.equal(new Set(sceny).size,sceny.length);
+ for(const mini of sceny){assert.match(mini,/viewBox="0 0 100 70"/);assert.match(mini,/aria-hidden="true"/);assert.match(mini,/class="mk-/);for(const [,href] of mini.matchAll(/<image href="([^"]+)"/g))assert.ok(fs.existsSync(href),href);}
+ assert.match(K.miniatura("herb.html"),/herby\/tychy\.webp/);assert.match(K.miniatura("zdjecie.html"),/podglad\/zdjecie\.webp/);
+ assert.equal(K.miniatura("https://obca.strona/"),""); assert.match(K.miniatura("podroz.html"),/Gdańsk.*Toruń.*Łódź/);
+ assert.ok(K.matches({key:"podroz.html",name:"Polska w podróży",category:"Minigry"},"kolej autostrada", "all",K.read(null)));
+});
+test("Animacja ograniczona do widocznych kafelków, pauza zakładki i ruch ograniczony",()=>{
+ const js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8");
+ assert.match(js,/new IntersectionObserver/);assert.match(js,/e\.isIntersecting/);assert.match(js,/root:main/);assert.match(js,/visibilitychange/);
+ assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);assert.match(css,/infinite paused/);assert.match(css,/\.tresc:not\(\.mk-pauza\) \.miniatura-kafla\.mk-widoczna/);assert.match(css,/animation-play-state:running/);
+});

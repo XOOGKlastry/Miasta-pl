@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
+<meta charset="utf-8">
+<script src="telemetria.js?v=3"></script>
+<script src="start.js?v=3"></script>
+<script defer src="nawigacja-gier.js?v=3"></script>
+<script src="postep.js?v=3"></script>
+<script src="przejscie.js?v=5"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polska w podróży · Polski Atlas: The Game</title>
+<meta name="description" content="Ułóż miejscowości i węzły na prawdziwych trasach kolejowych oraz autostradach.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Polski Atlas: The Game">
+<meta property="og:title" content="Polska w podróży · Polski Atlas: The Game">
+<meta property="og:description" content="W jakiej kolejności miniesz te miejsca?">
+<meta property="og:url" content="https://xoogklastry.github.io/Miasta-pl/podroz.html">
+<meta property="og:image" content="https://xoogklastry.github.io/Miasta-pl/icon-512.png">
+<meta property="og:locale" content="pl_PL">
+<link rel="icon" href="icon.svg?v=15" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#FFF6E0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plansza.css?v=7">
+<link rel="stylesheet" href="naglowek.css?v=7">
+<link rel="stylesheet" href="ruch.css?v=1">
+<link rel="stylesheet" href="komputer.css?v=3">
+<link rel="stylesheet" href="podroz.css?v=1">
+<script defer src="ruch.js?v=1"></script>
+<script defer src="naglowek.js?v=8"></script>
+</head>
+<body class="ekran-podroz">
+<div class="wrap">
+<header class="gora pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b>0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg></a></div><!--/pa-global--><div class="pa-context-row"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Polska w podróży<small>od startu do mety</small></h1><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
+<main class="tresc pd-tresc" id="podroz-app">
+  <section id="pd-start" class="pole pd-panel">
+    <div class="pd-ticket">
+      <div class="pd-scene" aria-hidden="true">
+        <svg viewBox="0 0 280 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 64L58 32 91 47 136 15 199 52 235 28 280 50V100H0Z" fill="#A8C794"/><path d="M0 73Q62 55 130 72T280 65V100H0Z" fill="#6C9B65"/><path d="M0 85H280" stroke="#594630" stroke-width="23" stroke-dasharray="4 9"/><path d="M0 78H280M0 92H280" stroke="#574A38" stroke-width="3"/><g class="pd-train-hero" stroke="#392A18" stroke-width="2.5" stroke-linejoin="round"><path d="M22 74V37Q22 25 36 25H223Q237 25 250 42L258 66Q259 74 250 74Z" fill="#F8EBD1"/><path d="M22 51H249L255 64H22Z" fill="#C64F43"/><rect x="34" y="32" width="30" height="19" rx="4" fill="#A8D9E7"/><rect x="72" y="32" width="30" height="19" rx="4" fill="#A8D9E7"/><rect x="110" y="32" width="30" height="19" rx="4" fill="#A8D9E7"/><rect x="148" y="32" width="30" height="19" rx="4" fill="#A8D9E7"/><path d="M216 33H229L246 51H216Z" fill="#A8D9E7"/><path d="M182 28H210V68H182Z" fill="#F6D778"/><circle cx="61" cy="75" r="7" fill="#5B4A35"/><circle cx="205" cy="75" r="7" fill="#5B4A35"/></g></svg>
+      </div>
+      <span class="pd-kicker">PRZYSTANEK: POLSKA</span>
+      <h2 tabindex="-1">Dokąd jedziemy?</h2>
+      <p>Ułóż punkty w prawidłowej kolejności na prawdziwej trasie. Wsiadaj do pociągu albo ruszaj autostradą!</p>
+    </div>
+    <div id="pd-config" hidden>
+      <fieldset><legend>Wybierz podróż</legend>
+        <div class="pd-tryby">
+          <button type="button" class="pd-choice" data-mode="mixed" aria-pressed="true"><span>LK + A</span> Wszystkie</button>
+          <button type="button" class="pd-choice" data-mode="rail" aria-pressed="false"><span>LK</span> Kolej</button>
+          <button type="button" class="pd-choice" data-mode="road" aria-pressed="false"><span>A</span> Autostrady</button>
+        </div>
+      </fieldset>
+      <fieldset><legend>Poziom trudności</legend>
+        <div class="pd-levels">
+          <button type="button" class="pd-choice" data-level="3" aria-pressed="false">3 miejsca</button>
+          <button type="button" class="pd-choice" data-level="4" aria-pressed="true">4 miejsca</button>
+          <button type="button" class="pd-choice" data-level="5" aria-pressed="false">do 5 miejsc</button>
+        </div>
+      </fieldset>
+      <p id="pd-info" class="pd-muted"></p>
+      <button type="button" id="pd-go" class="klocek">Ruszamy!</button>
+      <p class="pd-muted">Bez limitu czasu. Wynik i rekord lokalny; nie wpływa na monety Podboju ani OVR kart.</p>
+    </div>
+    <p id="pd-load" role="status">Wczytuję wykaz rzeczywistych tras…</p>
+  </section>
+  <section id="pd-play" hidden>
+    <div class="pd-hud">
+      <span>Etap <b id="pd-round">1/5</b></span>
+      <div class="pd-progress" id="pd-progress" role="img" aria-label="Postęp podróży"></div>
+      <span>Trafienia <b id="pd-score">0</b></span>
+    </div>
+    <section class="pole pd-route" id="pd-route">
+      <div class="pd-route-head">
+        <span class="pd-route-tag" id="pd-tag"></span>
+        <div><b id="pd-kind"></b><small>Wybrane punkty na trasie</small></div>
+        <span class="pd-vehicle" id="pd-vehicle" aria-hidden="true"></span>
+      </div>
+      <p class="pd-route-note">Schemat kolejności, nie skala geograficzna</p>
+      <div class="pd-station pd-terminal"><span class="pd-dot"></span><div><small>START</small><b id="pd-from"></b></div></div>
+      <ol class="pd-stations" id="pd-stations" aria-label="Kolejne miejsca na trasie"></ol>
+      <div class="pd-station pd-terminal"><span class="pd-dot"></span><div><small>META</small><b id="pd-to"></b></div></div>
+    </section>
+    <section class="pole pd-panel" id="pd-options-panel">
+      <h2 id="pd-instr">Wybierz kolejno od startu</h2>
+      <p class="pd-muted">Stuknij w nazwy. Możesz później zmienić ich kolejność strzałkami.</p>
+      <div class="pd-options" id="pd-options" aria-label="Miejsca do ułożenia"></div>
+      <div class="pd-actions"><button type="button" id="pd-clear" class="klocek jasny">Wyczyść</button><button type="button" id="pd-check" class="klocek" disabled>Sprawdź</button></div>
+    </section>
+    <section class="pole pd-panel" id="pd-feedback" hidden>
+      <div class="pd-feedback-head"><img src="kulka.svg" alt="" width="58" height="58"><div><h2 id="pd-result" tabindex="-1"></h2><p id="pd-result-detail"></p></div></div>
+      <div id="pd-correct-wrap"><h3>Prawidłowa kolejność</h3><div id="pd-correct"></div></div>
+      <div class="pd-source" id="pd-source"></div>
+      <button type="button" class="klocek" id="pd-next">Dalej</button>
+    </section>
+    <p id="pd-announcement" role="status" aria-live="polite" class="pd-sr"></p>
+  </section>
+  <section id="pd-finish" class="pole pd-panel" hidden>
+    <div id="pd-finish-ball" aria-hidden="true"><img src="kulka.svg" alt=""></div>
+    <span class="pd-kicker">KONIEC PODRÓŻY</span>
+    <h2 id="pd-finish-title" tabindex="-1">Dojechaliśmy!</h2>
+    <div class="pd-final-points" id="pd-final-points"></div>
+    <p id="pd-best"></p>
+    <div class="pd-final-routes" id="pd-final-routes"></div>
+    <button id="pd-replay" type="button" class="klocek">Jeszcze raz</button>
+    <button id="pd-mode-back" type="button" class="klocek jasny">Zmień tryb</button>
+    <a class="klocek jasny" href="gry.html">Wróć do wyboru gry</a>
+  </section>
+  <details class="pole pd-rules"><summary>Skąd pochodzą trasy?</summary>
+    <p>To wybrane rzeczywiste punkty infrastruktury, nie lista wszystkich przystanków ani rozkład jazdy. Na autostradach uwzględniamy m.in. węzły (skrót „w.”) oraz okolice miejscowości. Schemat pokazuje kolejność, nie odległości.</p>
+    <p>Po sprawdzeniu każdej odpowiedzi znajdziesz konkretny dokument zarządcy drogi lub linii kolejowej. Stan danych: 27.12.2026.</p>
+  </details>
+</main>
+</div>
+<script src="wspolne.js?v=53"></script>
+<script src="polandball.js?v=10"></script>
+<script src="podroz-model.js?v=1"></script>
+<script src="podroz.js?v=1"></script>
+</body>
+</html>

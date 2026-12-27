@@ -361,3 +361,24 @@ html.plansza .app :focus-visible{outline:2px solid #254B32;outline-offset:2px;bo
 .summary:has(>.zp-runda .zr-bledy[open]){overflow-y:auto}.summary:has(>.zp-runda .zr-bledy[open])>.rows{overflow:visible;flex:none}.summary:has(>.zp-runda .zr-bledy[open])>.btnrow{flex:none}
 @keyframes zrWej{from{opacity:0;transform:translateY(8px)}}@keyframes zrHop{0%{transform:translateY(2px) scale(1.05,.95)}45%{transform:translateY(-8px)}100%{transform:none}}@keyframes zrPasek{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.zp-runda,.zp-runda *,.zp-runda *::before,.zp-runda *::after{animation:none!important;transition:none!important}}
+
+/* Runda jak tablica wyników: trzy rzeczywiste liczniki, nie dodatkowe punkty. */
+.zp-runda{position:relative;background:linear-gradient(150deg,#fffdf4,#f8efd9);padding:11px 12px;gap:9px}
+.zp-runda[data-wynik="ideal"]{border-color:#416b3b;box-shadow:0 3px 0 #416b3b;background:linear-gradient(155deg,#fffdf4,#e8f0d7)}
+.zp-runda .zr-powitanie{grid-template-columns:52px minmax(0,1fr) auto;gap:8px}
+.zp-runda .zr-kulka{width:52px;height:52px}
+.zr-kafelki{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.zr-kafelki>div{display:grid;gap:3px;text-align:center;padding:6px 3px;background:#fffdf6;border:1px solid #d5c8ad;border-radius:9px;min-width:0}
+.zr-kafelki b{font:900 clamp(20px,5vw,26px)/1 Rubik,RubikZ,sans-serif;font-variant-numeric:tabular-nums}
+.zr-kafelki small{font-size:clamp(10px,2.4vw,11px);font-weight:750;text-wrap:balance;line-height:1.13}
+.zr-kafelki .zr-ok b{color:#2c6e43}.zr-kafelki .zr-no b{color:#9d3429}.zr-kafelki .zr-seria b{color:#8e5915}
+.zr-trafienie{fill:#63aa77;stroke:#286740;stroke-width:1.4}.zr-mieszana{fill:#e2af4c;stroke:#77541c;stroke-width:1.5}
+.zr-mapa svg{background:#e2ebec;border:1px solid #c5ccbe;border-radius:9px}
+.zr-nagroda{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;color:#43331d;background:#fff1b8;border:1px solid #b29143;border-radius:9px;text-decoration:none;padding:7px 10px;min-height:40px;box-sizing:border-box;font-weight:800;animation:zrWej .4s both}
+.zr-nagroda svg{width:24px;height:24px;fill:none;stroke:currentColor}
+.zr-nagroda:hover{text-decoration:underline}
+.summary:has(>.zp-runda){overflow-y:auto;scrollbar-width:thin}
+.summary:has(>.zp-runda)>.btnrow{flex:none}
+.summary:has(>.zp-runda)>.rows{overflow:visible;flex:none}
+@media(max-height:560px){.zp-runda .zr-kulka{width:40px;height:40px}.zp-runda .zr-powitanie{grid-template-columns:40px minmax(0,1fr) auto}.zr-kafelki>div{padding:4px 2px}}
+@media(prefers-reduced-motion:reduce){.zr-nagroda{animation:none!important}}

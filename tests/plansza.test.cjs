@@ -27,3 +27,25 @@ test('Polandball jest kołem, a jego identyfikatory są unikalne',()=>{
  assert.match(a,/<circle class="pb-obrys" cx="41" cy="42" r="33"/);assert.notEqual(a.match(/id="pbk(\d+)"/)[1],b.match(/id="pbk(\d+)"/)[1]);
  const source=fs.readFileSync(path.join(root,'polandball.js'),'utf8');assert.doesNotMatch(source.match(/@keyframes pbOdbicie[^\n]+/)[0],/scale/);
 });
+
+test('Ożywione ilustracje: regionalne animacje mają odpowiadające kształty i reguły CSS',()=>{
+ const ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'plansza-zywa.js'),'utf8'),ctx);
+ const z=ctx.window.PlanszaZywa,css=fs.readFileSync(path.join(root,'plansza-zywa.css'),'utf8');
+ const motyw=(reg,nazwa)=>assert.ok(z.MOTYWY[reg].some(x=>x[0]===nazwa),`${reg} / ${nazwa}`);
+ motyw('zachodniopomorskie','fala');motyw('pomorskie','fala');motyw('mazowieckie','pociag');motyw('opolskie','dym');motyw('lubelskie','pszczola');motyw('malopolskie','oblok');motyw('podlaskie','ptaki');
+ for(const [id,m] of Object.entries(z.MOTYWY)){
+  assert.ok(m.length<=5,`Za dużo równoległych efektów: ${id}`);
+  const html=z.dekoracje(id);assert.doesNotMatch(html,/<a\b|<button\b|undefined|NaN/);
+  for(const [typ,x,y] of m){assert.ok(x>0&&x<100&&y>0&&y<100);assert.ok(css.includes('.pz-'+typ));assert.match(html,new RegExp('class="pz-ruch pz-'+typ+'"'));}
+ }
+ assert.match(css,/\.pz-zywa\{[^}]*pointer-events:none/);
+ assert.match(css,/\.malowany\[data-tlo\].*body\.pz-board-hidden.*animation-play-state:paused!important/);
+ assert.match(css,/prefers-reduced-motion:reduce\)\{\.pz-zywa\{display:none!important/);
+ const index=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(index,/if\(!window\.IntersectionObserver\)\{document\.querySelectorAll\("\.kr,\.chmury,\.malowany"\)/);
+});
+test('Widoczność dokumentu zatrzymuje ruch planszy po przejściu do tła',()=>{
+ const klasy=new Set();let fn;
+ const doc={hidden:false,body:{classList:{toggle:(k,on)=>on?klasy.add(k):klasy.delete(k)}},addEventListener:(n,cb)=>{if(n==='visibilitychange')fn=cb;}};
+ const ctx={window:{document:doc}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'plansza-zywa.js'),'utf8'),ctx);
+ assert.equal(klasy.has('pz-board-hidden'),false);doc.hidden=true;fn();assert.equal(klasy.has('pz-board-hidden'),true);doc.hidden=false;fn();assert.equal(klasy.has('pz-board-hidden'),false);
+});

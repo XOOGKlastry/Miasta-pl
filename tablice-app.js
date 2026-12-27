@@ -257,9 +257,9 @@ function setPlate(prefix, rest='12345'){
 }
 
 /* ─── FLASH POPUP ─── */
-function flash(text, kind='good'){
+function flash(text, kind='good', icon=''){
   const el = $('flash');
-  el.textContent = text;
+  if(icon&&window.PAIkony)window.PAIkony.ustaw(el,icon,text);else el.textContent = text;
   el.className = 'flash show ' + (kind === 'bad' ? 'bad' : kind === 'streak' ? 'streak' : kind === 'fire' ? 'fire' : '');
   setTimeout(() => el.classList.remove('show'), 900);
 }
@@ -465,10 +465,10 @@ function pickQuizOption(idx){
     const base = 15;
     const gain = base + streakBonus;
     state.punkty += gain;
-    if (state.seria === 3)       flash('⚡ ×3', 'streak');
-    else if (state.seria === 5)  flash('🔥 ×5', 'fire');
-    else if (state.seria === 8)  flash('💥 ×8', 'fire');
-    else if (state.seria === 10) flash('🏆 ×10', 'fire');
+    if (state.seria === 3)       flash('×3', 'streak', 'lightning');
+    else if (state.seria === 5)  flash('×5', 'fire', 'flame');
+    else if (state.seria === 8)  flash('×8', 'fire', 'burst');
+    else if (state.seria === 10) flash('×10', 'fire', 'trophy');
     else flash('+' + gain, 'good');
     advanceAfter(p, false);
     setMapSubtitle(`<span class="ok">Dobrze ·</span> <strong>${p.kod}</strong> = <strong>${p.nazwa}</strong> · woj. ${p.woj} · <span class="ok">+${gain} pkt</span>`);
@@ -627,10 +627,10 @@ function submitAnswer(){
     const gain = Math.max(5, base + streakBonus - (state.hintCost || 0));
     state.punkty += gain;
 
-    if (state.seria === 3)       flash('⚡ ×3', 'streak');
-    else if (state.seria === 5)  flash('🔥 ×5', 'fire');
-    else if (state.seria === 8)  flash('💥 ×8', 'fire');
-    else if (state.seria === 10) flash('🏆 ×10', 'fire');
+    if (state.seria === 3)       flash('×3', 'streak', 'lightning');
+    else if (state.seria === 5)  flash('×5', 'fire', 'flame');
+    else if (state.seria === 8)  flash('×8', 'fire', 'burst');
+    else if (state.seria === 10) flash('×10', 'fire', 'trophy');
     else flash('+' + gain, 'good');
 
     advanceAfter(p, false);
@@ -1392,7 +1392,7 @@ function allBuild(){
   }
 
   let html = `<div class="all-done-banner" id="allDoneBanner">
-    <div class="ttl">🏆 Wszystkie 396 tablic!</div>
+    <div class="ttl"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#trophy"/></svg> Wszystkie 396 tablic!</div>
     <div class="sub">Czas: <span id="allDoneTime">—</span></div>
   </div>`;
 
@@ -1762,7 +1762,10 @@ function wkShowSummary(weekKey, score, marks, practice){
   $('wkMeta').innerHTML = (practice ? 'Trening · ' : '') + '<strong>' + wk.label + '</strong>';
   $('wkGrid').textContent = marks.map(m => m ? '🟩' : '🟥').join('');
   const trophy = $('wkSummary').querySelector('.summary-trophy');
-  if (trophy) trophy.textContent = score === 10 ? '🏆' : score >= 7 ? '🥇' : score >= 4 ? '💪' : '📚';
+  if (trophy){
+    const [icon,label]=score===10?['trophy','Wszystkie poprawne']:score>=7?['medal-gold','Świetny wynik']:score>=4?['progress','Dobry trening']:['book','Czas na naukę'];
+    if(window.PAIkony)window.PAIkony.ustaw(trophy,icon,'',label);else trophy.textContent=label;
+  }
 }
 
 function wkStart(practice){

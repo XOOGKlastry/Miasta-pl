@@ -124,13 +124,13 @@ test("gaze: hover, klawiatura i dotyk; wynik nie znika przez feedback, nowe pyta
   f.runTimers();assert.equal(guide().dataset.mina,"zwykla");
   PB.zegar(t,4500,30000);assert.equal(guide().dataset.mina,"focus");
   PB.zegar(t,1000,30000);assert.equal(guide().dataset.mina,"fear");
-  PB.odpowiedz(true,5);assert.equal(guide().dataset.mina,"delight");
+  PB.odpowiedz(true,5);assert.equal(guide().dataset.mina,"delight");assert.equal(guide().dataset.reakcja,"ok");
   feedback.hidden=false;f.mutacje([{target:feedback,type:"attributes"}]);f.flush();
   assert.equal(guide().dataset.mina,"delight");
   PB.zegarStop(t);assert.equal(guide().dataset.mina,"delight");
   feedback.hidden=true;f.mutacje([{target:feedback,type:"attributes"}]);f.flush();assert.equal(guide().dataset.mina,"zwykla");
   // New answer buttons are another reset path.
-  PB.odpowiedz(false,0);assert.equal(guide().dataset.mina,"smutek");
+  PB.odpowiedz(false,0);assert.equal(guide().dataset.mina,"smutek");assert.equal(guide().dataset.reakcja,"blad");
   const n=new El("button");a.appendChild(n);f.mutacje([{target:a,type:"childList",addedNodes:[n]}]);f.flush();assert.equal(guide().dataset.mina,"zwykla");
   wynik.hidden=false;f.mutacje([{target:wynik,type:"attributes"}]);f.flush();assert.equal(guide(),undefined);
   winEv.get("pagehide")();assert.ok(!ev.has("pointerover"));assert.ok(!guide());
@@ -188,4 +188,12 @@ test("radość bez gwiazd w źrenicach i wymiana oczu bez restartu ciała",()=>{
   assert.equal(PB.ustawMine(svg,"blink"),true);assert.match(eyes.outerHTML,/pb-eye-motion/);assert.doesNotMatch(eyes.outerHTML,/<ellipse/);
   assert.equal(PB.ustawMine(svg,"look-right"),true);assert.match(eyes.outerHTML,/<ellipse/);assert.equal(svg.body,body);
   assert.equal(PB.ustawMine({querySelector:()=>null},"delight"),false);
+});
+
+test("reakcje wyniku poruszają kulą i cieniem, korzystają z tych samych oczu oraz szanują ograniczony ruch",()=>{
+  assert.match(src,/data-reakcja="ok"[^\n]*pbNagroda/);
+  assert.match(src,/data-reakcja="blad"[^\n]*pbSpokoj/);
+  assert.match(src,/data-reakcja="ok"[^\n]*pbCienNagrody/);
+  assert.match(src,/prefers-reduced-motion:reduce[^\n]+data-reakcja/);
+  assert.match(src,/ustawMine\(kula,m\)/);
 });

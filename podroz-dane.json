@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checked": "2026-12-27",
+  "description": "Wybrane punkty na rzeczywistych liniach kolejowych i autostradach. Kolejność z dokumentów zarządców infrastruktury, nie rozkład jazdy ani dokładna geometria przebiegu.",
+  "sources": {
+    "plk": {
+      "label": "PKP PLK · Id-12 (D-29), tab. 5, wykaz z 18.12.2026",
+      "url": "https://www.plk-sa.pl/nasze-otoczenie/akty-prawne-i-przepisy/instrukcje-pkp-polskich-linii-kolejowych-sa/linie-kolejowe/",
+      "edition": "https://www.plk-sa.pl/fileadmin/Menu/Nasze_otoczenie/Akty_prawne/Instrukcje/Id/Id-12/Id-12__D-29__Wykaz_Linii.pdf"
+    },
+    "nadodrzanka": {
+      "label": "PKP PLK · Szybciej koleją wzdłuż Odry",
+      "url": "https://www.plk-sa.pl/o-spolce/biuro-prasowe/informacje-prasowe/szczegoly/szybciej-koleja-wzdluz-odry-2478"
+    },
+    "gddkia": {
+      "label": "GDDKiA · zarządzenie nr 24/2024, załącznik nr 2",
+      "url": "https://edziennik.gddkia.gov.pl/DU_GDDKIA/2024/24/akt.pdf#page=4"
+    },
+    "a2": {
+      "label": "GDDKiA · zarządzenie nr 8/2024, wykaz klas dróg",
+      "url": "https://edziennik.gddkia.gov.pl/DU_GDDKIA/2024/8/akt.pdf#page=3"
+    }
+  },
+  "routes": [
+    {"id":"a1","type":"road","label":"A1","source":"gddkia","ref":"poz. 1 · autostrada A1","points":["w. Grudziądz","w. Toruń Południe","w. Kutno Północ","w. Tuszyn","w. Piotrków Trybunalski Zachód","w. Częstochowa Południe","w. Pyrzowice","w. Piekary Śląskie","w. Bytom","w. Gliwice Wschód","w. Żory","Gorzyczki"]},
+    {"id":"a2","type":"road","label":"A2","source":"a2","ref":"droga nr 2, odcinek klasy A, Świecko – Konotopa","points":["w. Świecko","Rzepin","Poznań","w. Modła (Konin)","w. Łódź Północ","w. Konotopa (Warszawa)"]},
+    {"id":"a4","type":"road","label":"A4","source":"gddkia","ref":"poz. 6 · autostrada A4","points":["w. Zgorzelec","w. Krzyżowa","w. Legnica Południe","w. Wrocław Południe","w. Brzeg","w. Strzelce Opolskie","w. Gliwice Sośnica","Katowice","w. Chrzanów","w. Kraków Bieżanów","w. Tarnów Centrum","w. Dębica Wschód","w. Rzeszów Wschód","w. Jarosław Wschód","w. Korczowa"]},
+    {"id":"lk1","type":"rail","label":"LK 1","source":"plk","ref":"tab. 5 · linia 1","points":["Warszawa Zachodnia","Grodzisk Mazowiecki","Skierniewice","Koluszki","Piotrków Trybunalski","Częstochowa","Poraj","Zawiercie","Łazy","Dąbrowa Górnicza","Sosnowiec Główny","Katowice"]},
+    {"id":"lk2","type":"rail","label":"LK 2","source":"plk","ref":"tab. 5 · linia 2","points":["Warszawa Zachodnia","Mińsk Mazowiecki","Siedlce","Łuków","Biała Podlaska","Małaszewicze","Terespol"]},
+    {"id":"lk3","type":"rail","label":"LK 3","source":"plk","ref":"tab. 5 · linia 3","points":["Warszawa Zachodnia","Łowicz Główny","Kutno","Konin","Swarzędz","Poznań Główny","Zbąszynek","Rzepin","Kunowice"]},
+    {"id":"lk6","type":"rail","label":"LK 6","source":"plk","ref":"tab. 5 · linia 6","points":["Zielonka","Tłuszcz","Małkinia","Łapy","Białystok","Sokółka","Kuźnica Białostocka"]},
+    {"id":"lk7","type":"rail","label":"LK 7","source":"plk","ref":"tab. 5 · linia 7","points":["Warszawa Wschodnia","Otwock","Pilawa","Dęblin","Lublin","Świdnik","Chełm","Dorohusk"]},
+    {"id":"lk8","type":"rail","label":"LK 8","source":"plk","ref":"tab. 5 · linia 8","points":["Warszawa Zachodnia","Piaseczno","Radom","Skarżysko-Kamienna","Kielce Główne","Kozłów","Tunel","Kraków Główny"]},
+    {"id":"lk9","type":"rail","label":"LK 9","source":"plk","ref":"tab. 5 · linia 9","points":["Warszawa Wschodnia","Legionowo","Nasielsk","Działdowo","Iława Główna","Prabuty","Malbork","Tczew","Pruszcz Gdański","Gdańsk Główny"]},
+    {"id":"lk91","type":"rail","label":"LK 91","source":"plk","ref":"tab. 5 · linia 91","points":["Kraków Główny","Podłęże","Tarnów","Dębica","Rzeszów Główny","Przeworsk","Żurawica","Przemyśl Główny","Medyka"]},
+    {"id":"lk202","type":"rail","label":"LK 202","source":"plk","ref":"tab. 5 · linia 202","points":["Gdańsk Główny","Gdynia Główna","Rumia","Reda","Wejherowo","Lębork","Koszalin","Białogard","Runowo Pomorskie","Stargard"]},
+    {"id":"lk273","type":"rail","label":"LK 273","source":"nadodrzanka","ref":"wybrane punkty Nadodrzanki","points":["Wrocław","Brzeg Dolny","Wołów","Głogów","Nowa Sól","Zielona Góra","Kostrzyn nad Odrą","Gryfino","Szczecin"]}
+  ]
+}

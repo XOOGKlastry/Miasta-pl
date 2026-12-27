@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="pl" class="plansza">
 <head>
+<link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=3"></script>
-<script defer src="nawigacja-gier.js?v=2"></script>
+<script defer src="nawigacja-gier.js?v=3"></script>
 <script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -28,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap">
-<link rel="stylesheet" href="wspolne.css?v=29" />
+<link rel="stylesheet" href="wspolne.css?v=30" />
 <style>
 .target{flex:none;text-align:center}
 .target .kind{font-size:13px;color:var(--dim)}
@@ -96,7 +97,7 @@
 </main>
 </div>
 
-<script src="wspolne.js?v=52"></script>
+<script src="wspolne.js?v=53"></script>
 <script>
 const {$,shuffle,pick}=ZP;
 const LIGI={E:"Ekstraklasa",I:"1. liga",II:"2. liga",N:"niższe ligi"};
@@ -216,8 +217,8 @@ function endGame(){
 }
 $("startBtn").onclick=startGame;
 ZP.kreatorGry({klucz:"kluby",kroki:[
-  {pole:"tryb",tytul:"Co zgadujesz?",domyslny:"m",opcje:[{v:"m",t:"Klub z miasta",opis:"widzisz miasto, podajesz klub",ilu:'<div class="kr-ikona">🏟️</div>'},{v:"k",t:"Miasto klubu",opis:"widzisz klub, podajesz miasto",ilu:'<div class="kr-ikona">⚽</div>'}]},
-  {pole:"ligi",tytul:"Które ligi?",domyslny:"EIIIN",opcje:[{v:"E",t:"Ekstraklasa",opis:"18 klubów",ilu:'<div class="kr-ikona">🏆</div>'},{v:"EI",t:"Ekstraklasa i 1. liga",opis:"36 klubów",ilu:'<div class="kr-ikona">🥈</div>'},{v:"EIIIN",t:"Wszystkie",opis:"także 2. liga i znane kluby niższych lig",ilu:'<div class="kr-ikona">📋</div>'}]},
+  {pole:"tryb",tytul:"Co zgadujesz?",domyslny:"m",opcje:[{v:"m",t:"Klub z miasta",opis:"widzisz miasto, podajesz klub",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#stadium"/></svg></div>'},{v:"k",t:"Miasto klubu",opis:"widzisz klub, podajesz miasto",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#football"/></svg></div>'}]},
+  {pole:"ligi",tytul:"Które ligi?",domyslny:"EIIIN",opcje:[{v:"E",t:"Ekstraklasa",opis:"18 klubów",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#trophy"/></svg></div>'},{v:"EI",t:"Ekstraklasa i 1. liga",opis:"36 klubów",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#medal-silver"/></svg></div>'},{v:"EIIIN",t:"Wszystkie",opis:"także 2. liga i znane kluby niższych lig",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#clipboard"/></svg></div>'}]},
   "rundy"]});
 ZP.fitViewport();ZP.registerSW();
 </script>

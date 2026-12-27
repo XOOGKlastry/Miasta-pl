@@ -42,7 +42,46 @@ test('Mapa faktycznych osiągnięć używa progów Sagi, nie samego posiadania g
 });
 test('Nowy ekran i moduły są wpisane do offline; powrót do katalogu zachowuje filtry',()=>{
  const sw=read('sw.js'),N=require('../nawigacja-gier.js'),K=require('../gry-katalog.js'),u=p=>new URL(p,'https://xoogklastry.github.io/Miasta-pl/').href;
- for(const f of ['wyzwanie-znajomego.html','wyzwanie-znajomego-model.js?v=1','wyzwanie-znajomego.js?v=1','wyzwanie-znajomego.css?v=1','gablota.js?v=1','gablota-model.js?v=1','gablota.css?v=1'])assert.ok(sw.includes('./'+f),f);
- assert.match(sw,/QUERY_PAGES=\[.+"wyzwanie-znajomego\.html"/);assert.ok(K.GRY['wyzwanie-znajomego.html']);assert.equal(Object.keys(K.GRY).length,28);
+ for(const f of ['wyzwanie-znajomego.html','wyzwanie-znajomego-model.js?v=1','wyzwanie-znajomego.js?v=1','wyzwanie-znajomego.css?v=1','gablota.js?v=2','gablota-model.js?v=2','gablota.css?v=2'])assert.ok(sw.includes('./'+f),f);
+ assert.match(sw,/QUERY_PAGES=\[.+"wyzwanie-znajomego\.html"/);assert.ok(K.GRY['wyzwanie-znajomego.html']);assert.equal(Object.keys(K.GRY).length,29);
  assert.equal(N.resolve(u('wyzwanie-znajomego.html'),u('gry.html')).href,'gry.html?powrot=1');assert.equal(N.resolve(u('wyzwanie-znajomego.html'),u('profil.html')).href,'profil.html');assert.equal(N.resolve(u('wyzwanie-znajomego.html?gmina=2477011'),'https://xoogklastry.github.io/plots/').href,'gry.html');
+});
+
+test('Gablota: trofea wynikają z rzeczywistych kart, krain i zapisanych odznak, nie z preferencji',()=>{
+ const known=new Map([['2477011',{rz:'zloto'}],['2469011',{rz:'legenda'}],['2410022',{rz:'zwykla'}]]);
+ const empty=M.trophies({owned:new Set(['0000001']),known,regions:[],xp:-1,badges:{bad:{woj:'śląskie',rok:'edycja 2026'}},validWoj:['śląskie']});assert.equal(empty.length,0);assert.deepEqual(M.cosmetics(empty).filter(c=>c.unlocked).map(c=>c.id),['plain']);
+ const achieved=M.trophies({owned:new Set(['2477011','2469011']),known,regions:[{status:'complete'}],xp:100,streak:8,chain:10,badges:{'edycja 2026:śląskie':{woj:'śląskie',rok:'edycja 2026'},'edycja 2026:opolskie':{woj:'opolskie',rok:'edycja 2026'},'other':{woj:'śląskie',rok:'edycja 2026'}},validWoj:['śląskie']});
+ const ids=achieved.map(a=>a.id);for(const id of ['hits-100','chain-10','streak-7','card-1','legend','region-1','set:edycja 2026:śląskie'])assert.ok(ids.includes(id),id);assert.equal(ids.length,7);
+ const unlocked=M.cosmetics(achieved).filter(x=>x.unlocked).map(c=>c.id);assert.deepEqual(unlocked,['plain','scarf','cap','hat','medal']);
+ const saved=JSON.stringify({owner:'local-a',cards:['2477011'],trophies:['legend','legend','fake','card-1','hits-100','region-1'],cosmetic:'crown'});
+ assert.deepEqual(M.preferences(saved,'local-a',achieved),{trophies:['legend','card-1','hits-100'],cosmetic:'plain'});
+ assert.deepEqual(M.preferences(saved,'local-b',[]),{trophies:[],cosmetic:'plain'});
+ const own=JSON.stringify({owner:'local-a',trophies:[],cosmetic:'scarf'});assert.deepEqual(M.preferences(own,'local-a',achieved),{trophies:[],cosmetic:'scarf'});assert.deepEqual(M.preferences(own,'local-a',empty),{trophies:[],cosmetic:'plain'});
+ const all=M.trophies({regions:Array.from({length:16},()=>({status:'complete'}))});assert.ok(M.cosmetics(all).find(x=>x.id==='crown').unlocked);
+ const html=read('profil.html');for(const id of ['gab-stage','gab-outfit-list','gab-trophies','gab-trophy-list'])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(read('gablota.js'),/localStorage\.setItem\(M\.KEY,JSON\.stringify\(\{owner:who,cards,trophies:/);assert.doesNotMatch(read('gablota.js'),/\.nagrodaZa\(|\.dodajJoker\(|\.ustaw\(\{/);
+});
+
+// PZ_GAB_BROWSER=1 PZ_GAB_URL=http://127.0.0.1:8812/profil.html node --test tests/gablota-wyzwanie.test.cjs
+// Własny, odizolowany profil testowy: nie dotyka postępu rzeczywistego gracza.
+test('Gablotka na 320/390 px: wybór kart, rewers, trofeum i odblokowana ozdoba bez zmian danych gry',{skip:process.env.PZ_GAB_BROWSER!=='1'},async()=>{
+ const {chromium}=require('playwright'),browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.PZ_CHROMIUM?{executablePath:process.env.PZ_CHROMIUM}:{})});
+ try{for(const width of [320,390]){
+  const ctx=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  try{const page=await ctx.newPage(),url=process.env.PZ_GAB_URL||'http://127.0.0.1:8812/profil.html',origin=new URL(url).origin;
+   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   await ctx.addInitScript(()=>{if(!localStorage.getItem('profil-v1')){localStorage.setItem('profil-v1',JSON.stringify({nick:'Gablotka testowa',awatar:'🐺',utworzono:'2026-10-01',id:'local-test-gab'}));localStorage.setItem('nauka-v1',JSON.stringify({'kontur:2477011':{ok:100},'kontur:2469011':{ok:1}}));localStorage.setItem('saga-v1',JSON.stringify({gw:{0:1,1:1,2:1,3:1,4:1,5:2}}));}});
+   await page.goto(url);await page.locator('#gab-outfit-edit:enabled').waitFor();await page.locator('#gab-select option[value="2477011"]').waitFor({state:'attached'});
+   const snapshot=()=>page.evaluate(()=>Object.fromEntries(['nauka-v1','saga-v1','karty-zetony','karty-paczki','karty-zestawy-v1'].map(k=>[k,localStorage.getItem(k)])));const before=await snapshot();
+   await page.locator('#gab-select').selectOption('2477011');await page.locator('#gab-add').click();await page.locator('#gab-select').selectOption('2469011');await page.locator('#gab-add').click();assert.equal(await page.locator('#gab-count').textContent(),'2 / 5');
+   await page.locator('#gab-cards .gab-card').nth(1).locator('.gab-move').first().click();assert.match(await page.locator('#gab-cards .gab-card').first().textContent(),/Katowice/);
+   await page.locator('#gab-cards .gab-card a').first().click();await page.locator('.gab-preview[open]').waitFor();assert.equal(await page.locator('.gab-preview .kk-strona.tyl').isVisible(),false);await page.getByRole('button',{name:'Pokaż rewers'}).click();assert.equal(await page.locator('.gab-preview .kk-strona.przod').isVisible(),false);assert.equal(await page.locator('.gab-preview .kk-strona.tyl').isVisible(),true);await page.locator('.gab-preview').getByRole('button',{name:'Zamknij ×'}).click();
+   await page.locator('#gab-outfit-edit').click();assert.equal(await page.locator('[data-outfit="crown"]').isDisabled(),true);assert.equal(await page.locator('[data-outfit="scarf"]').isEnabled(),true);await page.locator('[data-outfit="scarf"]').click();assert.equal(await page.locator('#gab-outfit-name').textContent(),'Szalik kolekcjonera');
+   assert.ok(await page.locator('#gab-stage svg.pb-kula .pb-cialo').count());assert.equal(await page.locator('[data-outfit="scarf"]').getAttribute('aria-pressed'),'true');
+   await page.locator('#gab-trophy-edit').click();assert.ok(await page.locator('[data-trophy="card-1"]').isEnabled());await page.locator('[data-trophy="card-1"]').click();assert.equal(await page.locator('[data-trophy="card-1"]').getAttribute('aria-pressed'),'false');
+   assert.ok(await page.locator('.tresc').evaluate(e=>e.scrollWidth<=e.clientWidth+1));assert.deepEqual(await snapshot(),before);
+   await page.reload();await page.locator('#gab-outfit-edit:enabled').waitFor();assert.equal(await page.locator('#gab-count').textContent(),'2 / 5');assert.equal(await page.locator('#gab-outfit-name').textContent(),'Szalik kolekcjonera');assert.match(await page.locator('#gab-cards .gab-card').first().textContent(),/Katowice/);
+   if(process.env.PZ_GAB_SCREEN&&width===390){await page.locator('.gab-showcase').screenshot({path:process.env.PZ_GAB_SCREEN});}
+  }finally{await ctx.close();}
+ }}finally{await browser.close();}
 });

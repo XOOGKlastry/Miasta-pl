@@ -36,3 +36,22 @@
 .ekran-plansza :is(.wezel,.pz-paszport-link,.plansza-pasek button,.pa-map-dock a,.pa-map-dock button):focus-visible{outline:3px solid #fff9eb;outline-offset:3px;box-shadow:0 0 0 6px #286E43}
 @media(prefers-reduced-motion:no-preference){.ekran-plansza .pz-paszport-link,.ekran-plansza .plansza-pasek button{transition:transform .13s ease-out,box-shadow .13s ease-out}.ekran-plansza .pz-paszport-link:active,.ekran-plansza .plansza-pasek button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--braz)}}
 @media(prefers-reduced-motion:reduce){.pz-zywa{display:none!important}.ekran-plansza .pionek,.ekran-plansza .pz-paszport-link{transition:none!important}.ekran-plansza .wezel.teraz .kolo{animation:none!important}}
+
+/* Ruch krajobrazu: małe, przygaszone elementy, nie oddzielna warstwa ilustracji.
+   Animujemy wyłącznie transformacje i przezroczystość (bez animowania layoutu). */
+.pz-fala{width:24%;animation:pz-fala 5.8s ease-in-out infinite}
+.pz-fala svg,.pz-oblok svg,.pz-ptaki svg,.pz-pociag svg,.pz-pszczola svg{display:block;width:100%;height:auto}
+.pz-oblok{width:21%;filter:blur(.5px);animation:pz-oblok 24s ease-in-out infinite}
+.pz-ptaki{width:9%;animation:pz-ptaki 15s ease-in-out infinite}
+.pz-ptaki svg{animation:pz-wings 2.5s ease-in-out infinite}
+.pz-pociag{width:15%;animation:pz-pociag 27s linear infinite}
+.pz-pszczola{width:2.4%;min-width:8px;max-width:16px;animation:pz-pszczola 9s ease-in-out infinite}
+.pz-skrzydelka{transform-origin:50% 40%;animation:pz-wings .34s linear infinite}
+.pz-platki{width:13%;height:4%}.pz-platki span{position:absolute;width:4px;height:5px;border-radius:60% 35% 65% 35%;background:#ffe5cb;opacity:0;animation:pz-platki 10s ease-in-out infinite;animation-delay:var(--pz-delay,0s)}
+.pz-platki span:nth-child(2){left:40%;top:20%;background:#f4cfc5;animation-delay:calc(var(--pz-delay,0s) - 3.2s)}.pz-platki span:nth-child(3){left:70%;top:55%;animation-delay:calc(var(--pz-delay,0s) - 5.8s)}
+@keyframes pz-fala{0%,100%{opacity:0;transform:translate(-65%,-58%) scaleX(.85)}35%{opacity:.55}70%{opacity:.22;transform:translate(-30%,-43%) scaleX(1.05)}}
+@keyframes pz-oblok{0%,100%{opacity:.05;transform:translate(-95%,-52%) scale(.9)}40%{opacity:.27}65%{opacity:.16;transform:translate(24%,-50%) scale(1.08)}}
+@keyframes pz-ptaki{0%,100%{opacity:0;transform:translate(-65%,-45%)}18%,68%{opacity:.6}82%{opacity:0;transform:translate(170%,-75%)}}
+@keyframes pz-pociag{0%,28%{opacity:0;transform:translate(-75%,-52%)}32%{opacity:.9}63%{opacity:.92}67%,100%{opacity:0;transform:translate(152%,-52%)}}
+@keyframes pz-pszczola{0%,100%{opacity:0;transform:translate(-60%,20%) rotate(-12deg)}26%{opacity:.8;transform:translate(90%,-72%) rotate(9deg)}51%{opacity:.68;transform:translate(-120%,-110%) rotate(-13deg)}73%{opacity:.75;transform:translate(40%,-5%) rotate(10deg)}}
+@keyframes pz-platki{0%,100%{opacity:0;transform:translate(-6px,-9px) rotate(0)}25%{opacity:.68}70%{opacity:.42}85%{opacity:0;transform:translate(19px,20px) rotate(120deg)}}

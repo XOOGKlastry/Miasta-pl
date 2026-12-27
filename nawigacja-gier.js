@@ -3,7 +3,7 @@
 (function(glob){
  "use strict";
  const STORE="atlas-gry-powrot-v1";
- const ALL=new Set(["gdzie","zdjecie","miasto","miasta","tablice","kluby","herb","konturowka","rzeki","wiecej","ksztalt","slepa","sasiedzi","powiaty","wyzwanie","podboj","karta-w-ciemno","strzal","lancuch","trasa","memory","cieplo","szostka","statystyki","wyzwanie-znajomego"]);
+ const ALL=new Set(["gdzie","zdjecie","miasto","miasta","tablice","kluby","herb","konturowka","rzeki","wiecej","ksztalt","slepa","sasiedzi","powiaty","wyzwanie","podboj","karta-w-ciemno","strzal","lancuch","trasa","podroz","memory","cieplo","szostka","statystyki","wyzwanie-znajomego"]);
  function ownPage(href,base){
   try{const b=new URL("./",base),u=new URL(href,b);if(u.origin!==b.origin||!u.pathname.startsWith(b.pathname))return null;
    const name=u.pathname.slice(b.pathname.length);return name===""||name==="index.html"?"index":/^[a-z-]+\.html$/.test(name)?name.slice(0,-5):null;

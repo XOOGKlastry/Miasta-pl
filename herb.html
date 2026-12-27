@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="pl" class="plansza">
 <head>
+<link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=3"></script>
-<script defer src="nawigacja-gier.js?v=2"></script>
+<script defer src="nawigacja-gier.js?v=3"></script>
 <script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -28,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap">
-<link rel="stylesheet" href="wspolne.css?v=29" />
+<link rel="stylesheet" href="wspolne.css?v=30" />
 <style>
 /* karta z herbem */
 .shield{flex:1;min-height:140px;position:relative;border-radius:var(--r);background:#E9EEEC;display:grid;place-items:center;overflow:hidden;
@@ -94,7 +95,7 @@
 </div>
 
 <script src="efekty.js?v=17"></script>
-<script src="wspolne.js?v=52"></script>
+<script src="wspolne.js?v=53"></script>
 <script src="herby-gmin.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -257,7 +258,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&game.answered&&$("nextBtn"))$("nextBtn").click();
 });
 
-ZP.kreatorGry({klucz:"herb",kroki:["pojedynek","obszar","wielkosc",{pole:"rtime",tytul:"Ile czasu na herb?",domyslny:"15",opcje:[{v:"8",t:"8 s",opis:"dla szybkich",ilu:'<div class="kr-ikona">⚡</div>'},{v:"15",t:"15 s",opis:"w sam raz",ilu:'<div class="kr-ikona">⏱️</div>'},{v:"0",t:"Bez limitu",opis:"na spokojnie",ilu:'<div class="kr-ikona">☕</div>'}]},"rundy"]});
+ZP.kreatorGry({klucz:"herb",kroki:["pojedynek","obszar","wielkosc",{pole:"rtime",tytul:"Ile czasu na herb?",domyslny:"15",opcje:[{v:"8",t:"8 s",opis:"dla szybkich",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#lightning"/></svg></div>'},{v:"15",t:"15 s",opis:"w sam raz",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#clock"/></svg></div>'},{v:"0",t:"Bez limitu",opis:"na spokojnie",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#coffee"/></svg></div>'}]},"rundy"]});
 loadData();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 </script>

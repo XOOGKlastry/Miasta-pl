@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="pl" class="plansza">
 <head>
+<link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=3"></script>
-<script defer src="nawigacja-gier.js?v=2"></script>
+<script defer src="nawigacja-gier.js?v=3"></script>
 <script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -28,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap">
-<link rel="stylesheet" href="wspolne.css?v=29" />
+<link rel="stylesheet" href="wspolne.css?v=30" />
 <style>
 svg path{fill-rule:evenodd}
 .stage{flex:1;min-height:150px;position:relative;border-radius:var(--r);background:var(--ink-2);border:1px solid var(--line);overflow:hidden}
@@ -91,7 +92,7 @@ svg path{fill-rule:evenodd}
 </div>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=52"></script>
+<script src="wspolne.js?v=53"></script>
 <script>
 const {$,norm}=ZP;
 let POW=[],game=null,tick=null;
@@ -203,7 +204,7 @@ function finish(){
   $("setBtn").onclick=()=>{s.classList.add("hidden");["stats","barBox","stage"].forEach(id=>$(id).classList.add("hidden"));$("round").textContent="";$("setup").classList.remove("hidden");};
 }
 $("startBtn").onclick=startGame;
-ZP.kreatorGry({klucz:"powiaty",kroki:["pojedynek","obszar",{pole:"dur",tytul:"Ile czasu?",domyslny:"300",opcje:[{v:"180",t:"3 minuty",opis:"sprint",ilu:'<div class="kr-ikona">⚡</div>'},{v:"300",t:"5 minut",opis:"standard",ilu:'<div class="kr-ikona">⏱️</div>'},{v:"0",t:"Bez limitu",opis:"do końca",ilu:'<div class="kr-ikona">☕</div>'}]}]});
+ZP.kreatorGry({klucz:"powiaty",kroki:["pojedynek","obszar",{pole:"dur",tytul:"Ile czasu?",domyslny:"300",opcje:[{v:"180",t:"3 minuty",opis:"sprint",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#lightning"/></svg></div>'},{v:"300",t:"5 minut",opis:"standard",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#clock"/></svg></div>'},{v:"0",t:"Bez limitu",opis:"do końca",ilu:'<div class="kr-ikona"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#coffee"/></svg></div>'}]}]});
 ZP.fitViewport();ZP.registerSW();
 </script>
 </body>

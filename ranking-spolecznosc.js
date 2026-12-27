@@ -1,6 +1,8 @@
 /* Ranking: tabele, profil gracza, wiadomości i wyzwania na pojedynek prosto z rankingu. */
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
+ const ik=(id,label='')=>window.PAIkony?.svg(id,label)||(label?label:'');
+ const medal=n=>['medal-gold','medal-silver','medal-bronze'][n-1];
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const liczba=n=>Number(n||0).toLocaleString('pl-PL');
  const status=$('status'),rows=$('rows');
@@ -17,14 +19,14 @@
   try{
    const T=mode==='week'&&window.Saga?Saga.tydzien():null;
    const data=mode==='week'?await Online.wydarzenie.ranking(T&&T.klucz):await Online.ranking(mode);if(id!==sequence)return;
-   status.textContent=mode==='week'&&T?'🔥 Kraina tygodnia: '+Saga.SWIATY[T.kraina].nazwa+(data.length?'':'. Nikt jeszcze nie grał, zagraj jej poziomy na planszy!'):data.length?'':mode==='duels'?'Nikt jeszcze nie walczył na żywo. Wyzwij kogoś z rankingu punktów!':'Bądź pierwszym odkrywcą w rankingu.';
+   if(mode==='week'&&T&&window.PAIkony)window.PAIkony.ustaw(status,'flame','Kraina tygodnia: '+Saga.SWIATY[T.kraina].nazwa+(data.length?'':'. Nikt jeszcze nie grał, zagraj jej poziomy na planszy!'));else status.textContent=mode==='week'&&T?'Kraina tygodnia: '+Saga.SWIATY[T.kraina].nazwa+(data.length?'':'. Nikt jeszcze nie grał, zagraj jej poziomy na planszy!'):data.length?'':mode==='duels'?'Nikt jeszcze nie walczył na żywo. Wyzwij kogoś z rankingu punktów!':'Bądź pierwszym odkrywcą w rankingu.';
    const ja=Online.ja();
    for(const r of data){
     const tr=document.createElement('tr'),ty=r.public_id&&r.public_id===ja;
-    [r.place<=3?['🥇','🥈','🥉'][r.place-1]:r.place,r.nickname,liczba(r.value)].forEach((val,i)=>{const td=document.createElement('td');td.textContent=val;if(i===1&&ty){const b=document.createElement('span');b.className='ty';b.textContent='Ty';td.append(' ',b);}tr.append(td);});
+    [r.place,r.nickname,liczba(r.value)].forEach((val,i)=>{const td=document.createElement('td');td.textContent=val;if(i===0&&medal(r.place)&&window.PAIkony)window.PAIkony.ustaw(td,medal(r.place),'','Miejsce '+r.place);if(i===1&&ty){const b=document.createElement('span');b.className='ty';b.textContent='Ty';td.append(' ',b);}tr.append(td);});
     if(r.place<=3)tr.classList.add('podium');
     if(ty)tr.classList.add('moj');
-    if(r.public_id){tr.dataset.id=r.public_id;tr.classList.add('klik');tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label','Profil gracza '+r.nickname);
+    if(r.public_id){tr.dataset.id=r.public_id;tr.classList.add('klik');tr.tabIndex=0;tr.setAttribute('role','button');tr.setAttribute('aria-label','Miejsce '+r.place+' · Profil gracza '+r.nickname);
      const otworz=()=>pokazProfil(r.public_id,r.nickname);tr.onclick=otworz;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();otworz();}};}
     rows.append(tr);
    }
@@ -74,7 +76,7 @@
   const chipy=KOL.filter(r=>rz[r]>0).map(r=>'<span class="chip"><i style="background:'+RZ_KOL[r]+'"></i>'+rz[r]+' '+esc(RZ[r].toLowerCase())+'</span>').join('');
   const naj=(st.naj||[]).map(k=>D&&D.PO_K[k]).filter(Boolean);
   const kd=st.kd||{},gier=(kd.w||0)+(kd.r||0)+(kd.p||0);
-  const miejsce=(n,t)=>'<div class="miejsce"><b>'+(n<=3?['🥇','🥈','🥉'][n-1]:'#'+n)+'</b><span>'+t+'</span></div>';
+  const miejsce=(n,t)=>'<div class="miejsce"><b>'+(medal(n)?ik(medal(n),'Miejsce '+Number(n)):'#'+n)+'</b><span>'+t+'</span></div>';
   const porownaj=(jego,moje)=>ja?'':'<small class="vs '+(moje>jego?'lepiej':moje<jego?'gorzej':'')+'">Ty: '+liczba(moje)+'</small>';
   let h='<div class="ark-glowa">'+awatar(id,p.nickname)+'<div><h2 id="ark-tytul">'+esc(p.nickname)+(ja?' <span class="ty">Ty</span>':'')+'</h2><small>'+(lp&&lp.online?'<i class="online"></i> w grze teraz':'aktywny '+kiedy(p.updated_at))+'</small></div></div>'
    +'<div class="miejsca">'+miejsce(p.place_points,'punkty')+miejsce(p.place_cards,'kolekcja')+miejsce(p.place_duels,'pojedynki')+'</div>'
@@ -95,10 +97,10 @@
   if(dod.length)h+='<dl class="dodatki">'+dod.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl>';
   if(!st.v)h+='<p class="uwaga">Gracz nie odświeżył jeszcze profilu w nowej wersji gry, więc część statystyk jest ukryta.</p>';
   if(!ja)h+='<div class="akcje">'
-   +(lp&&lp.online?'<div class="walcz"><button type="button" class="klocek" data-walka="quiz">⚔️ Quiz na żywo</button><button type="button" class="klocek" data-walka="mapa">📍 Wyścig na mapie</button></div><p class="uwaga" id="walka-info">'+esc(p.nickname)+' jest teraz w grze. Walka na żywo liczy się do rankingu.</p>'
+   +(lp&&lp.online?'<div class="walcz"><button type="button" class="klocek" data-walka="quiz">'+ik('swords')+' Quiz na żywo</button><button type="button" class="klocek" data-walka="mapa">'+ik('pin')+' Wyścig na mapie</button></div><p class="uwaga" id="walka-info">'+esc(p.nickname)+' jest teraz w grze. Walka na żywo liczy się do rankingu.</p>'
      :'<p class="uwaga">Walka na żywo, gdy '+esc(p.nickname)+' będzie w grze (zielona kropka). Teraz możesz wysłać wyzwanie na 24 h.</p>')
-   +'<a class="klocek'+(lp&&lp.online?' jasny':'')+'" href="karta-w-ciemno.html?rywal='+encodeURIComponent(id)+'&rn='+encodeURIComponent(p.nickname)+'">🃏 Karta w ciemno · 24 h</a>'
-   +(p.dm_open?'<button type="button" class="klocek jasny" id="napisz">✉️ Napisz</button>':'<p class="uwaga">Ten gracz nie przyjmuje wiadomości, ale wyzwanie możesz wysłać.</p>')+'</div>'
+   +'<a class="klocek'+(lp&&lp.online?' jasny':'')+'" href="karta-w-ciemno.html?rywal='+encodeURIComponent(id)+'&rn='+encodeURIComponent(p.nickname)+'">'+ik('duel')+' Karta w ciemno · 24 h</a>'
+   +(p.dm_open?'<button type="button" class="klocek jasny" id="napisz">'+ik('envelope')+' Napisz</button>':'<p class="uwaga">Ten gracz nie przyjmuje wiadomości, ale wyzwanie możesz wysłać.</p>')+'</div>'
    +'<p class="male-linki"><button type="button" id="zablokuj">Zablokuj</button> · <button type="button" id="zglos">Zgłoś</button></p>';
   else h+='<p class="uwaga">Tak widzą Cię inni gracze. Statystyki odświeżają się, gdy wchodzisz do rankingu.</p>';
   tresc.innerHTML=h;
@@ -175,18 +177,18 @@
   // Podbój Polski: powiadomienia gry wysyłane w imieniu gracza, który wykonał ruch
   if(d.podboj&&typeof d.podboj==='object'){
    const k=String(d.podboj.k||'').replace(/[^0-9]/g,'').slice(0,4),wyzw=m.kind==='challenge'&&!m.mine;
-   return '<div class="'+kl+'"><b>🏴 Podbój Polski</b>'+(m.mine?'<small>Powiadomienie dla gracza '+esc(m.other_nick)+':</small>':'')+'<span>'+esc(m.body)+'</span>'
-    +'<a class="klocek'+(wyzw?'':' jasny')+'" href="podboj.html'+(k?'?k='+k:'')+'">'+(wyzw?'🛡️ Broń twierdzy':'Mapa Podboju')+'</a>'+czas+'</div>';
+   return '<div class="'+kl+'"><b>'+ik('flag')+' Podbój Polski</b>'+(m.mine?'<small>Powiadomienie dla gracza '+esc(m.other_nick)+':</small>':'')+'<span>'+esc(m.body)+'</span>'
+    +'<a class="klocek'+(wyzw?'':' jasny')+'" href="podboj.html'+(k?'?k='+k:'')+'">'+(wyzw?ik('shield')+' Broń twierdzy':'Mapa Podboju')+'</a>'+czas+'</div>';
   }
   if(m.kind==='challenge'){
    const zostalo=(+d.t||0)+86400000-Date.now(),wazne=zostalo>0&&typeof d.w==='string';
    const ile=wazne?Math.floor(zostalo/3600000)+' h '+Math.floor(zostalo%3600000/60000)+' min':'';
-   return '<div class="'+kl+'"><b>⚔️ Wyzwanie: Karta w ciemno</b><span>'+esc(m.body)+'</span>'
+   return '<div class="'+kl+'"><b>'+ik('swords')+' Wyzwanie: Karta w ciemno</b><span>'+esc(m.body)+'</span>'
     +(m.mine?'<small>'+(wazne?'Czeka na odpowiedź, zostało '+ile:'Wyzwanie wygasło')+'</small>'
      :wazne?'<a class="klocek" href="karta-w-ciemno.html?w='+encodeURIComponent(d.w)+'&od='+encodeURIComponent(m.other_id)+'&on='+encodeURIComponent(m.other_nick)+'">Przyjmij wyzwanie</a><small>Zostało '+ile+'</small>':'<small>Wyzwanie wygasło</small>')+czas+'</div>';
   }
   if(m.kind==='result'){
-   return '<div class="'+kl+'"><b>🏁 Wynik pojedynku</b><span>'+esc(m.body)+'</span>'+(typeof d.wynik==='string'&&!m.mine?'<a class="klocek jasny" href="karta-w-ciemno.html?wynik='+encodeURIComponent(d.wynik)+'">Zobacz przebieg</a>':'')+czas+'</div>';
+   return '<div class="'+kl+'"><b>'+ik('finish')+' Wynik pojedynku</b><span>'+esc(m.body)+'</span>'+(typeof d.wynik==='string'&&!m.mine?'<a class="klocek jasny" href="karta-w-ciemno.html?wynik='+encodeURIComponent(d.wynik)+'">Zobacz przebieg</a>':'')+czas+'</div>';
   }
   return '<div class="'+kl+'"><span>'+esc(m.body)+'</span>'+czas+'</div>';
  }

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="pl" class="plansza">
 <head>
+<link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8" />
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=3"></script>
-<script defer src="nawigacja-gier.js?v=2"></script>
+<script defer src="nawigacja-gier.js?v=3"></script>
 <script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -29,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
-<link rel="stylesheet" href="wspolne.css?v=29" />
+<link rel="stylesheet" href="wspolne.css?v=30" />
 <style>
 svg path{fill-rule:evenodd}
 /* segmenty postępu */
@@ -219,9 +220,9 @@ svg path{fill-rule:evenodd}
     <h2 id="startTytul">Osiem pytań,<br>jedna próba</h2>
     <p id="startOpis">Każdego dnia ten sam zestaw dla wszystkich. Porównaj wynik ze znajomymi.</p>
     <div class="typy" id="typyLista">
-      <div><span>🛰️</span>Z lotu ptaka</div><div><span>📍</span>Gdzie to jest?</div><div><span>📷</span>Co to za miasto?</div>
-      <div><span>🗺️</span>Kształt powiatu</div><div><span>🛡️</span>Herb</div><div><span>🚗</span>Tablice</div>
-      <div><span>⚖️</span>Więcej czy mniej</div><div><span>🌊</span>Rzeka</div><div id="typyWiecej" class="hidden"><span>⚽🤝🧭</span>Kluby, granice, województwa</div>
+      <div><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#satellite"/></svg></span>Z lotu ptaka</div><div><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="plansza-ikony.svg?v=1#pin"/></svg></span>Gdzie to jest?</div><div><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#camera"/></svg></span>Co to za miasto?</div>
+      <div><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#map"/></svg></span>Kształt powiatu</div><div><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#shield"/></svg></span>Herb</div><div><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#car"/></svg></span>Tablice</div>
+      <div><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#scales"/></svg></span>Więcej czy mniej</div><div><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#river"/></svg></span>Rzeka</div><div id="typyWiecej" class="hidden"><span><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#football"/></svg><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#neighbors"/></svg><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#compass"/></svg></span>Kluby, granice, województwa</div>
     </div>
     <button class="big" id="zaczynam" disabled>Wczytywanie…</button>
     <div class="datastate" id="stanDanych"></div>
@@ -257,11 +258,11 @@ svg path{fill-rule:evenodd}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="konto.js"></script>
-<script src="saga.js?v=21"></script>
+<script src="saga.js?v=22"></script>
 <script src="tablice-powiaty.js"></script>
 <script src="topojson-client.min.js?v=17"></script>
 <script src="efekty.js?v=17"></script>
-<script src="wspolne.js?v=52"></script>
+<script src="wspolne.js?v=53"></script>
 <script src="pierwsze-kroki.js?v=4"></script><script src="online-config.js"></script><script src="online.js?v=12"></script><script src="walka.js?v=8"></script><script src="odkrycia-pytania.js?v=2"></script><script src="podboj-pytania.js?v=3"></script><script src="podboj-pionki.js?v=1"></script><script src="podboj-gra.js?v=7"></script>
 <script>
 const {$,fmt}=ZP;
@@ -277,6 +278,9 @@ const KLUCZ="dzis-"+DZIEN;
 const TYPY={z:["🛰️","Z lotu ptaka"],g:["📍","Gdzie to jest?"],k:["🗺️","Kształt powiatu"],h:["🛡️","Jaki to herb?"],m:["📷","Co to za miasto?"],r:["🌊","Nad jaką rzeką?"],w:["⚖️","Więcej czy mniej?"],
   t:["🚗","Tablice"],c:["⚽","Jaki to klub?"],s:["🤝","Graniczą czy nie?"],v:["🧭","Województwo"],p:["🏛️","Powiat"],q:["⚡","Szybki strzał"],
   o:["👤","Skąd pochodzi?"],a:["🏰","Zabytki i bitwy"],y:["📌","Gdzie ten zabytek?"]};
+const TYPY_IK={"z":"satellite","g":"pin","k":"map","h":"shield","m":"camera","r":"river","w":"scales","t":"car","c":"football","s":"neighbors","v":"compass","p":"capital","q":"lightning","o":"person","a":"castle","y":"pin"};
+const ik=(id,label='')=>window.PAIkony?.svg(id,label)||(label?label:'');
+const typIk=(t,label=false)=>window.PAIkony?.svg(TYPY_IK[t],label?TYPY[t][1]:'')||TYPY[t][0];
 // kolejność konkurencji: wyzwanie dnia (8 pytań) i turniej (wszystkie gry po kolei)
 const KOLEJ_DZIEN0=["z","g","m","h","t","w","r","k"],KOLEJ_TURNIEJ=["z","g","o","m","k","h","a","t","r","c","w","s","v","y"];
 // od 14.10.2026 wyzwanie dnia ma też postać („Skąd pochodzi?”) i zabytek (dotychczasowe dni zostają bez zmian)
@@ -394,7 +398,7 @@ function krainaStart(){
     $("tytul").textContent="Rzut kostką";$("odznaka").textContent="Kostka wskazała: "+f.nazwa;
     $("startTytul").innerHTML=f.nazwa+"!";$("startOpis").textContent="Pięć szybkich pytań z tej kategorii, z całej Polski.";
   }
-  $("typyLista").innerHTML=KONFIG.gry.filter(g=>g.ile).map(g=>'<div><span>'+TYPY[g.t][0]+'</span>'+TYPY[g.t][1]+' ×'+g.ile+'</div>').join("");
+  $("typyLista").innerHTML=KONFIG.gry.filter(g=>g.ile).map(g=>'<div><span>'+typIk(g.t)+'</span>'+TYPY[g.t][1]+' ×'+g.ile+'</div>').join("");
   $("start").classList.remove("hidden");
 }
 async function init(){
@@ -411,7 +415,7 @@ async function init(){
     KONFIG={preset:"",gry:[{t:g,ile:10}].concat(WSZYSTKIE.filter(t=>t!==g).map(t=>({t,ile:0}))),kolej:"po kolei",czas:0,podp:true,premia:false,wielk:"dsm",obszar:[]};
     $("tytul").textContent=MINI[g][0];document.title=MINI[g][0]+" · Polski Atlas: The Game";$("odznaka").textContent="Minigra";
     $("startTytul").innerHTML=MINI[g][0];$("startOpis").textContent=MINI[g][1];
-    $("typyLista").innerHTML='<div><span>'+TYPY[g][0]+'</span>'+TYPY[g][1]+' ×10</div>';
+    $("typyLista").innerHTML='<div><span>'+typIk(g)+'</span>'+TYPY[g][1]+' ×10</div>';
     $("start").classList.remove("hidden");
     $("stanDanych").textContent="Wczytywanie…";await laduj();$("stanDanych").textContent="";$("zaczynam").disabled=false;$("zaczynam").textContent="Graj";
     return;
@@ -483,7 +487,7 @@ function nastepne(){
   if(st.i>=Q.length)return koniec();
   const q=Q[st.i];st.odp=false;st.podp=false;st.guess=null;st.gotowe=null;
   $("runda").textContent=(st.i+1)+" / "+Q.length;
-  $("chip").textContent=TYPY[q.t][0]+" "+TYPY[q.t][1];
+  if(window.PAIkony)window.PAIkony.ustaw($("chip"),TYPY_IK[q.t],TYPY[q.t][1]);else $("chip").textContent=TYPY[q.t][1];
   $("suma").textContent=fmt(st.res.reduce((a,r)=>a+r.pts,0));
   segmenty();
   const st2=$("stage");st2.style.animation="none";void st2.offsetWidth;st2.style.animation="";
@@ -829,7 +833,7 @@ function konfigurator(box,naStart,etykieta){
     const {n,min}=ileMinut(c);
     box.innerHTML='<h2>Ustaw rozgrywkę</h2>'
       +'<div class="presety">'+Object.keys(PRESETY).map(k=>'<button data-p="'+k+'" class="'+(c.preset===k?"akt":"")+'">'+k+'</button>').join("")+'</div>'
-      +'<div class="lista-gier">'+c.gry.map((g,i)=>'<div class="wg '+(g.ile?"on":"off")+'" data-i="'+i+'"><span class="ik">'+TYPY[g.t][0]+'</span><b>'+TYPY[g.t][1]+'</b>'
+      +'<div class="lista-gier">'+c.gry.map((g,i)=>'<div class="wg '+(g.ile?"on":"off")+'" data-i="'+i+'"><span class="ik">'+typIk(g.t)+'</span><b>'+TYPY[g.t][1]+'</b>'
         +'<span class="stepper"><button data-a="-">−</button><span>'+g.ile+'</span><button data-a="+">+</button></span>'
         +'<span class="kol"><button data-a="u"'+(i?"":" disabled")+'>↑</button><button data-a="d"'+(i<c.gry.length-1?"":" disabled")+'>↓</button></span></div>').join("")+'</div>'
       +'<div class="opcje-k">'
@@ -862,7 +866,7 @@ function konfigurator(box,naStart,etykieta){
   const zmiana=()=>{zapiszKonfig();const sc=box.querySelector(".lista-gier"),y=sc?sc.scrollTop:0;rys();const s2=box.querySelector(".lista-gier");if(s2)s2.scrollTop=y;};
   rys();
 }
-function opisKonfig(c){const {n,min}=ileMinut(c);return c.gry.filter(g=>g.ile).map(g=>TYPY[g.t][0]+" "+g.ile).join("  ")+"<br>"+n+" pytań · "+c.kolej+(c.czas?" · "+c.czas+" s na pytanie":"")+(c.podp?"":" · bez podpowiedzi");}
+function opisKonfig(c){const {n,min}=ileMinut(c);return c.gry.filter(g=>g.ile).map(g=>typIk(g.t,true)+" "+g.ile).join("  ")+"<br>"+n+" pytań · "+c.kolej+(c.czas?" · "+c.czas+" s na pytanie":"")+(c.podp?"":" · bez podpowiedzi");}
 
 /* ---------- ekran pośredni (walka na żywo) i zegar pytania ---------- */
 const CZAS_RUNDY=30;
@@ -903,7 +907,7 @@ function wynikSaga(){
     +'<p>'+fmt(suma)+' pkt · '+proc+'% · '+POZIOM.kraina.nazwa+', poziom '+(POZIOM.nrWSwiecie+1)+'</p>'
     +(zal&&!bylOdbl&&teraz?'<div class="saga-odbl">'+(POZIOM.boss?'Nowa kraina odblokowana: <b>'+Saga.SWIATY[POZIOM.swiat+1].nazwa+'</b>':'Odblokowany poziom '+(POZIOM.n+2))+'</div>':'')
     +(!zal?'<div class="saga-odbl nie">'+(POZIOM.boss?"Stolica regionu wymaga 2 gwiazdek.":"Potrzebujesz choć jednej gwiazdki.")+'</div>':'')
-    +(r.wyd?'<div class="saga-odbl">🔥 Wydarzenie tygodnia: '+r.wyd.suma+' pkt'+(r.nagrody.length?' · '+r.nagrody.join(", "):'')+'</div>':'')
+    +(r.wyd?'<div class="saga-odbl"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#flame"/></svg> Wydarzenie tygodnia: '+r.wyd.suma+' pkt'+(r.nagrody.length?' · '+r.nagrody.join(", "):'')+'</div>':'')
     +'<div class="btnrow">'+(teraz?'<a class="big" href="'+r.nastepny+'">Następny poziom</a>':'')
     +'<a class="ghost" href="'+Saga.adres(POZIOM.n,POZIOM.sezon)+'">Jeszcze raz</a></div>'
     +'<a class="ghost" href="./#poziom='+(teraz?POZIOM.n+1:POZIOM.n)+'" style="display:grid;place-items:center;text-decoration:none;color:inherit">Wróć na planszę</a><div class="rows"></div></div>';
@@ -943,9 +947,9 @@ function pokazWynik(res){
   let ser={n:0};try{ser=JSON.parse(localStorage.getItem("dzis-seria")||'{"n":0}');}catch(e){}
   const w=$("wynik");
   w.innerHTML='<div class="ranga"></div><div class="suma"><b id="sumaAnim">0</b> <span>/ '+fmt(max)+'</span></div>'
-    +'<div class="kafle">'+res.map((r,i)=>'<i class="'+kolor(r.pts)+'" style="animation-delay:'+(i*.08)+'s">'+TYPY[r.t][0]+'</i>').join("")+'</div>'
+    +'<div class="kafle">'+res.map((r,i)=>'<i class="'+kolor(r.pts)+'" style="animation-delay:'+(i*.08)+'s">'+typIk(r.t,true)+'</i>').join("")+'</div>'
     +'<div class="meta"></div>'
-    +'<div class="btnrow"><button class="ghost" id="udostepnij">Udostępnij obrazek</button><button class="big" id="rzuc">⚔️ Rzuć wyzwanie</button></div>'
+    +'<div class="btnrow"><button class="ghost" id="udostepnij">Udostępnij obrazek</button><button class="big" id="rzuc"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#swords"/></svg> Rzuć wyzwanie</button></div>'
     +'<div class="btnrow"><a class="ghost" href="gry.html" style="display:grid;place-items:center;text-decoration:none;color:inherit;text-align:center">Wróć do wyboru gry</a>'
     +(TRYB==="turniej"?'<button class="ghost" id="jeszcze">Jeszcze raz</button>':'')+'</div>'
     +'<div class="rows"></div>';
@@ -966,7 +970,7 @@ function pokazWynik(res){
   const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1200);$("sumaAnim").textContent=fmt(suma*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);})(t0);
   if(RYWAL&&(TRYB==="turniej"||RYWAL.nr===NR)){
     const wygr=suma>RYWAL.wynik,rem=suma===RYWAL.wynik;
-    w.querySelector(".meta").insertAdjacentHTML("beforebegin",'<div class="pojedynek-wynik '+(wygr?"wygr":rem?"rem":"przegr")+'"><div><small>'+esc(RYWAL.nick)+'</small><b>'+fmt(RYWAL.wynik)+'</b></div><span>'+(wygr?"🏆":rem?"🤝":"⚔️")+'</span><div><small>Ty</small><b>'+fmt(suma)+'</b></div></div>'
+    w.querySelector(".meta").insertAdjacentHTML("beforebegin",'<div class="pojedynek-wynik '+(wygr?"wygr":rem?"rem":"przegr")+'"><div><small>'+esc(RYWAL.nick)+'</small><b>'+fmt(RYWAL.wynik)+'</b></div><span>'+(wygr?ik("trophy","Wygrana"):rem?ik("neighbors","Remis"):ik("swords","Przegrana"))+'</span><div><small>Ty</small><b>'+fmt(suma)+'</b></div></div>'
       +'<p class="pojedynek-opis">'+(wygr?"Wygrywasz pojedynek! Odeślij wyzwanie z nowym wynikiem.":rem?"Remis! Dokładnie tyle samo punktów.":esc(RYWAL.nick)+" tym razem lepszy. Spróbuj innego wyzwania albo rzuć własne.")+'</p>');
     if(wygr)setTimeout(ZP.fanfary,700);
   }else if(proc>=75)setTimeout(ZP.fanfary,500);

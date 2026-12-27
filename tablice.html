@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="pl">
 <head>
+<link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8">
 <script src="telemetria.js?v=3"></script>
 <script src="start.js?v=3"></script>
-<script defer src="nawigacja-gier.js?v=2"></script>
+<script defer src="nawigacja-gier.js?v=3"></script>
 <script src="postep.js?v=3"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
@@ -2146,7 +2147,7 @@ a{color:inherit}
       </div>
       <div class="sheet-body">
         <div class="summary-hero">
-          <div class="summary-trophy">🏆</div>
+          <div class="summary-trophy"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Puchar" focusable="false"><use href="stat-icons.svg?v=1#trophy"/></svg></div>
           <div class="summary-score"><span id="summaryScore">0</span><span class="unit">pkt</span></div>
           <div class="summary-meta">Tryb: <strong id="summaryMode">Klasyk</strong></div>
         </div>
@@ -2307,10 +2308,10 @@ a{color:inherit}
             <h3>Punktacja</h3>
             <p>Bazowo <b>+25 pkt</b> za poprawną odpowiedź (z literówką: +20). Bonus za serię:</p>
             <p style="line-height:1.9">
-              ×3 → <b style="color:var(--orange)">+10 ⚡</b><br>
-              ×5 → <b style="color:var(--orange)">+20 🔥</b><br>
-              ×8 → <b style="color:var(--orange)">+30 💥</b><br>
-              ×10 → <b style="color:var(--green)">+50 🏆</b>
+              ×3 → <b style="color:var(--orange)">+10 <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#lightning"/></svg></b><br>
+              ×5 → <b style="color:var(--orange)">+20 <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#flame"/></svg></b><br>
+              ×8 → <b style="color:var(--orange)">+30 <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="gra-ikony.svg?v=1#burst"/></svg></b><br>
+              ×10 → <b style="color:var(--green)">+50 <svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#trophy"/></svg></b>
             </p>
 
             <h3>Podpowiedzi</h3>
@@ -2410,7 +2411,7 @@ a{color:inherit}
       </div>
       <div id="wkSummary" style="display:none">
         <div class="summary-hero">
-          <div class="summary-trophy">🏆</div>
+          <div class="summary-trophy"><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Puchar" focusable="false"><use href="stat-icons.svg?v=1#trophy"/></svg></div>
           <div class="summary-score"><span id="wkScore">0</span><span class="unit">/10</span></div>
           <div class="summary-meta" id="wkMeta">Tydzień —</div>
         </div>
@@ -2496,6 +2497,6 @@ a{color:inherit}
 </script>
 <script src="tablice-powiaty.js"></script>
 <script src="tablice-poland.js"></script>
-<script src="tablice-app.js?v=3"></script>
+<script src="tablice-app.js?v=4"></script>
 </body>
 </html>
