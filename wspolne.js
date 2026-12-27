@@ -97,9 +97,53 @@ function projection(features,W,pad){
    pasek(box, fill, sekundy, koniec, czyStop, {malo: s, tyk(ms), wTle}) → {stop(), dodaj(ms), zostalo()} ---- */
 let pbBlad=false;
 function pb(h,...args){try{return window.PB?.[h]?.(...args);}catch(e){if(!pbBlad){pbBlad=true;console.warn("Maskotka: ",e);}}}
+// Kula toczy się po końcu tego samego paska, a nie według drugiego zegara.
+// Osobna warstwa przesunięcia: skala paska nie spłaszcza maskotki.
+function kulkaCzasu(box,akcja,w=1,z=0){
+  try{
+    if(!box.appendChild||!document.createElement)return;
+    let k=box._kulkaCzasu;
+    if(!k){
+      if(akcja!=="reset")return;
+      if(!document.getElementById("zp-kulka-czasu")){
+        const css=document.createElement("style");css.id="zp-kulka-czasu";
+        css.textContent=`
+#tbar.zp-kulka-czasu,#czas.zp-kulka-czasu{position:relative;overflow:visible;height:28px;min-height:28px;min-width:0;margin-inline:14px;border:0;background:transparent;box-shadow:none}
+.zp-kulka-czasu::before{content:"";position:absolute;inset:10px 0;background:#3a2a1433;border-radius:6px;pointer-events:none}
+#tbar.zp-kulka-czasu>i,#czas.zp-kulka-czasu>i{position:absolute;top:10px;left:0;height:8px;border-radius:6px;background:#F4BF46;transform-origin:0 50%}
+#tbar.zp-kulka-czasu.malo>i,#czas.zp-kulka-czasu.malo>i{background:#B43D34}
+#tbar.zp-kulka-czasu.stop>i,#czas.zp-kulka-czasu.stop>i{background:#5B4830}
+.zp-kulka-tor{position:absolute;inset:0;pointer-events:none;transform:translateX(100%)}
+.zp-kulka-tor img{position:absolute;display:block;width:28px;height:28px;max-width:none;left:-14px;top:0;object-fit:contain;filter:drop-shadow(0 2px 1px #2b1d0e35);transform-origin:50% 50%}
+@media(prefers-reduced-motion:reduce){.zp-kulka-tor img{transform:none!important}}
+`;
+        document.head.appendChild(css);
+      }
+      const tor=document.createElement("span"),img=document.createElement("img");
+      tor.className="zp-kulka-tor";tor.setAttribute("aria-hidden","true");
+      img.src="kulka.svg";img.alt="";img.width=28;img.height=28;img.draggable=false;
+      tor.appendChild(img);box.appendChild(tor);box.classList.add("zp-kulka-czasu");
+      k=box._kulkaCzasu={tor,img,ruch:null,obrot:null};
+    }
+    const anuluj=()=>{k.ruch?.cancel();k.obrot?.cancel();k.ruch=k.obrot=null;};
+    if(akcja==="pauza"){k.ruch?.pause();k.obrot?.pause();return;}
+    if(akcja==="stop"){
+      k.ruch?.pause();k.obrot?.cancel();k.obrot=null;k.img.style.transform="none";return;
+    }
+    anuluj();
+    // Trzy pełne obroty w trakcie rundy, tak jak w zwiastunie.
+    const pozycja=f=>"translateX("+(f*100)+"%)",kat=f=>"rotate("+(-1080*(1-f))+"deg)";
+    const f=Math.max(0,Math.min(1,w)),bezRuchu=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    k.tor.style.transform=pozycja(f);k.img.style.transform=bezRuchu?"none":kat(f);
+    if(akcja==="reset"||akcja==="klatka"||!k.tor.animate)return;
+    const opcje={duration:Math.max(1,z.w),delay:Math.max(0,z.ms-z.w),fill:"both",easing:"linear"};
+    k.ruch=k.tor.animate([{transform:pozycja(f)},{transform:pozycja(0)}],opcje);
+    if(!bezRuchu)k.obrot=k.img.animate([{transform:kat(f)},{transform:kat(0)}],opcje);
+  }catch(e){if(!pbBlad){pbBlad=true;console.warn("Maskotka: ",e);}}
+}
 function pasekPelny(box,fill){
   if(box._czas)box._czas.stop();if(fill._ruch){fill._ruch.cancel();fill._ruch=null;}
-  box.classList.remove("malo","stop");fill.style.transition="background .2s";fill.style.width="100%";fill.style.transformOrigin="0 50%";
+  box.classList.remove("malo","stop");fill.style.transition="background .2s";fill.style.width="100%";fill.style.transformOrigin="0 50%";kulkaCzasu(box,"reset");
 }
 function pasek(box,fill,sekundy,koniec,czyStop,o){
   o=o||{};pasekPelny(box,fill);
@@ -108,16 +152,17 @@ function pasek(box,fill,sekundy,koniec,czyStop,o){
   const zostalo=()=>Math.max(0,calosc-zuzyte-(stoi?0:Date.now()-od));
   const rysuj=()=>{
     const z=zostalo(),w=Math.min(z,calosc);
-    if(!fill.animate){fill.style.width=100*w/calosc+"%";return;}
+    if(!fill.animate){fill.style.width=100*w/calosc+"%";kulkaCzasu(box,"klatka",w/calosc);return;}
     if(fill._ruch)fill._ruch.cancel();
     fill._ruch=fill.animate([{transform:"scaleX("+w/calosc+")"},{transform:"scaleX(0)"}],{duration:Math.max(1,w),delay:z-w,fill:"both"});
-    if(stoi)fill._ruch.pause();
+    kulkaCzasu(box,"ruch",w/calosc,{w,ms:z});
+    if(stoi){fill._ruch.pause();kulkaCzasu(box,"pauza");}
   };
   const widac=()=>{
-    if(czeka()){if(!stoi){zuzyte+=Date.now()-od;stoi=true;if(fill._ruch)fill._ruch.pause();}}
+    if(czeka()){if(!stoi){zuzyte+=Date.now()-od;stoi=true;if(fill._ruch)fill._ruch.pause();kulkaCzasu(box,"pauza");}}
     else if(stoi){od=Date.now();stoi=false;rysuj();}
   };
-  const stop=()=>{if(koniecZegara)return;koniecZegara=true;clearInterval(id);document.removeEventListener("visibilitychange",widac);if(fill._ruch)fill._ruch.pause();if(box._czas===z){box._czas=null;pb("zegarStop",box);}};
+  const stop=()=>{if(koniecZegara)return;koniecZegara=true;clearInterval(id);document.removeEventListener("visibilitychange",widac);if(fill._ruch)fill._ruch.pause();kulkaCzasu(box,"stop");if(box._czas===z){box._czas=null;pb("zegarStop",box);}};
   const tik=()=>{
     if(koniecZegara)return;
     if(czyStop&&czyStop()){stop();return;}
