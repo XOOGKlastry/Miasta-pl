@@ -158,21 +158,22 @@ test('Rzeczywista funkcja podglądu albumu: Katowice, obie strony i zamknięcie,
   const {K,D,local}=await load(),g=D.g.find(g=>g.n==='Katowice'),before=[...local];
   const root=mockFlip(),btn={attrs:{},setAttribute(k,v){this.attrs[k]=v},textContent:'',focus(){}};
   let closed=0,focused=0,restored=0;
+  const wrap={inert:false},main={scrollTop:246};
   const close={focus(){focused++}};
   const node={attrs:{},isConnected:false,classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v},
     remove(){this.isConnected=false;closed++},querySelector(s){return s==='.kk-flip'?root:s==='.odwroc'?btn:s==='.close-preview'?close:{};}};
   const ctx={Karty:{...K,holo(){},podepnijMapy(){},linki(){return ''}},
-    document:{activeElement:{isConnected:true,focus(){restored++}},createElement(){return node},body:{appendChild(n){n.isConnected=true}}}};
+    document:{activeElement:{isConnected:true,focus(opts){assert.equal(opts.preventScroll,true);restored++}},querySelector(s){return s==='.wrap'?wrap:node.isConnected?node:null},createElement(){return node},body:{appendChild(n){n.isConnected=true}}},$:()=>main};
   const s=fs.readFileSync('karty.html','utf8');
   vm.createContext(ctx);vm.runInContext(s.slice(s.indexOf('function podglad('),s.indexOf('\nKarty.styl();',s.indexOf('function podglad(')))+'\nthis.podgladTest=podglad;',ctx);
-  ctx.podgladTest(g,true,{postep:{}});assert.equal(focused,1);
+  ctx.podgladTest(g,true,{postep:{}});assert.equal(focused,1);assert.equal(wrap.inert,true);main.scrollTop=0;
   assert.equal(node.attrs.role,'dialog');assert.match(node.innerHTML,/class="kk-strona tyl" hidden inert/);
   const klik={target:{closest(sel){return sel==='.odwroc'?btn:null;}}};
   node.onclick(klik);assert.equal(root.back.hidden,false);assert.equal(root.front.hidden,true);assert.equal(btn.attrs['aria-pressed'],'true');
   node.onclick(klik);assert.equal(root.back.hidden,true);assert.equal(root.front.hidden,false);
   const ovr={target:{closest(sel){return sel==='.kk-flip'||sel.includes('.kk-ovr')?{}:null;}}};
   node.onclick(ovr);assert.equal(root.dataset.strona,'przod');
-  node.onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(closed,1);assert.equal(restored,1);assert.equal(node.isConnected,false);
+  node.onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(closed,1);assert.equal(restored,1);assert.equal(node.isConnected,false);assert.equal(wrap.inert,false);assert.equal(main.scrollTop,246);
   assert.deepEqual([...local],before);
 });
 test('Kolekcjonerski rant i tablica nazwy: pięć różnych materiałów, bez ingerencji w zasady i lustrzane strony',async()=>{

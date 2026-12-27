@@ -10,24 +10,24 @@
   }
   // Pozycje dobrane po obejrzeniu oryginalnych ilustracji. Każdy panel ma
   // własny charakter; tło nadal jest statyczną ilustracją, a nie mapą przebiegu tras.
-  // Pociąg jest miniaturową scenką na namalowanym dalekim moście, nie geometrią kolei.
+  // Nie nakładamy nowych pojazdów, ptaków ani jednolitych obłoków na malowane tło.
   const MOTYWY={
-    "zachodniopomorskie":[["latarnia",45.7,3.8],["fala",19,38],["fala",15,50],["mewa",10,5],["oblok",17,1.8]],
-    "pomorskie":[["latarnia",30,1.4],["fala",15,36],["fala",23,48],["mewa",10,4],["oblok",60,1.3]],
-    "warminsko-mazurskie":[["woda",20,31],["woda",15,52],["woda",27,63],["ptaki",21,3.2]],
-    "podlaskie":[["woda",18,42],["woda",20,81],["mota",16,59],["ptaki",22,2.4]],
-    "mazowieckie":[["woda",28,13],["woda",23,36],["mota",15,71],["pociag",25,6.6],["oblok",45,1.3]],
-    "kujawsko-pomorskie":[["woda",20,43],["woda",21,15],["mota",13,72],["oblok",12,1.3]],
-    "wielkopolskie":[["woda",12,24],["woda",22,35],["mota",15,78],["oblok",20,2]],
-    "lubuskie":[["woda",22,36],["mota",15,70],["platki",84,78],["ptaki",28,2.6]],
-    "dolnoslaskie":[["woda",17,63],["woda",13,76],["mota",86,88],["oblok",29,1.6],["ptaki",17,4]],
-    "opolskie":[["woda",33,21],["mota",16,56],["platki",84,84],["dym",13.6,34.1],["oblok",26,1.4]],
-    "slaskie":[["mota",14,78],["mota",85,93],["oblok",53,1.5],["ptaki",75,3.3]],
-    "lodzkie":[["platki",15,78],["mota",82,68],["woda",86,43],["oblok",18,1.1]],
-    "swietokrzyskie":[["mota",19,60],["platki",85,80],["mota",14,27],["oblok",19,1.6],["ptaki",29,4]],
-    "lubelskie":[["platki",87,14],["pszczola",21,75],["pszczola",38,74],["mota",16,86],["oblok",21,1.2]],
-    "podkarpackie":[["woda",17,25],["woda",11,30],["mota",14,85],["oblok",26,1.8],["ptaki",30,4.5]],
-    "malopolskie":[["mota",14,81],["platki",18,92],["mota",84,69],["oblok",27,1.8],["ptaki",14,4.2]]
+    "zachodniopomorskie":[["latarnia",45.7,3.8],["fala",19,38],["fala",15,50]],
+    "pomorskie":[["latarnia",30,1.4],["fala",15,36],["fala",23,48]],
+    "warminsko-mazurskie":[["woda",20,31],["woda",15,52],["woda",27,63]],
+    "podlaskie":[["woda",18,42],["woda",20,81],["mota",16,59]],
+    "mazowieckie":[["woda",28,13],["woda",23,36],["mota",15,71]],
+    "kujawsko-pomorskie":[["woda",20,43],["woda",21,15],["mota",13,72]],
+    "wielkopolskie":[["woda",12,24],["woda",22,35],["mota",15,78]],
+    "lubuskie":[["woda",22,36],["mota",15,70],["platki",84,78]],
+    "dolnoslaskie":[["woda",17,63],["woda",13,76],["mota",86,88]],
+    "opolskie":[["woda",33,21],["mota",16,56],["platki",84,84],["dym",13.6,34.1]],
+    "slaskie":[["mota",14,78],["mota",85,93]],
+    "lodzkie":[["platki",15,78],["mota",82,68],["woda",86,43]],
+    "swietokrzyskie":[["mota",19,60],["platki",85,80],["mota",14,27]],
+    "lubelskie":[["platki",87,14],["mota",22,75],["mota",16,86]],
+    "podkarpackie":[["woda",17,25],["woda",11,30],["mota",14,85]],
+    "malopolskie":[["mota",14,81],["platki",18,92],["mota",84,69]]
   };
   const KSZTALT={
     latarnia:'<span class="pz-swiatlo"></span>',woda:'<span></span><span></span><span></span>',

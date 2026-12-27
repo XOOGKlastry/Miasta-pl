@@ -132,12 +132,15 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
    const mark=document.createComment("kafel "+key),cell=document.createElement("div");cell.className="katalog-kafel";a.before(mark,cell);cell.append(a);
    const mini=miniatura(key),stara=a.querySelector(":scope > .ico,:scope > svg");
    if(mini&&stara){const podglad=document.createElement("span");podglad.className="miniatura-kafla";podglad.setAttribute("aria-hidden","true");podglad.innerHTML=mini;stara.replaceWith(podglad);obserwator?.observe(podglad);}
-   if(a.classList.contains("wlasna")||a.classList.contains("ciemno"))cell.classList.add("szeroki");
-   if(!a.querySelector("small")){const d=document.createElement("small");d.className="katalog-opis";d.textContent=GRY[key][0];const t=document.createElement("span");t.className="katalog-tekst";title.before(t);t.append(title,d);}
+   const staryTekst=title.parentElement!==a?title.parentElement:null;
+   const d=a.querySelector("small")||document.createElement("small");d.className="katalog-opis";d.textContent=GRY[key][0];
+   const t=document.createElement("span");t.className="katalog-tekst";
+   (staryTekst||title).before(t);t.append(title,d);if(staryTekst)staryTekst.remove();
    if(KARTY.has(key)){const badge=document.createElement("span");badge.className="katalog-karty";badge.textContent="Karty gmin";title.parentNode.append(badge);}
+   const play=document.createElement("span");play.className="katalog-graj";play.setAttribute("aria-hidden","true");play.innerHTML='Graj <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11m-5-5 5 5-5 5"/></svg>';a.append(play);
    const button=document.createElement("button");button.className="katalog-gwiazda";button.type="button";button.innerHTML=star;cell.append(button);
    const row={key,name,category,cell,button,mark};rows.push(row);setStar(row);
-   button.addEventListener("click",()=>{state=favorite(state,key);save();setStar(row);render();});
+   button.addEventListener("click",()=>{state=favorite(state,key);save();setStar(row);render();if(row.cell.hidden)(rows.find(r=>!r.cell.hidden)?.button||panel.querySelector("[data-tryb=favorite]")).focus();});
    const remember=()=>{state=recent(state,key);save();saveView(key);};
    a.addEventListener("click",remember);a.addEventListener("auxclick",e=>{if(e.button===1)remember();});
    return row;
@@ -155,14 +158,14 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
   const learning=main.querySelector(".trening-skrot");if(learning)learning.addEventListener("click",()=>saveView(""));
   const knowledge=groups.find(g=>g.category==="Wiedza");
   // Linki do wiedzy są celowo poza licznikiem gier i ulubionymi.
-  if(knowledge)knowledge.links=[...main.querySelectorAll('a[href="encyklopedia.html"],a[href^="https://xoogklastry.github.io/plots/"]')];
+  if(knowledge){knowledge.grid=main.querySelector(".katalog-wiedza");knowledge.links=[...main.querySelectorAll('a[href="encyklopedia.html"],a[href^="https://xoogklastry.github.io/plots/"]')];}
   function render(){
    const q=input.value,n=rows.filter(r=>matches(r,q,mode,state));const visible=new Set(n);
    rows.forEach(r=>{if(r.cell.parentNode===recentGrid)r.mark.parentNode.insertBefore(r.cell,r.mark.nextSibling);r.cell.hidden=!visible.has(r);});
    recentGrid.hidden=mode!=="recent"||!n.length;
    if(mode==="recent"){for(const k of state.recent){const r=n.find(x=>x.key===k);if(r)recentGrid.append(r.cell);}}
    const all=mode==="all"&&!q.trim();
-   groups.forEach(g=>{g.heading.hidden=g.links?!all:mode==="recent"||!g.rows.some(r=>visible.has(r));g.blocks.forEach(b=>b.el.hidden=mode==="recent"||!b.rows.some(r=>visible.has(r)));g.links?.forEach(a=>a.hidden=!all);});
+   groups.forEach(g=>{g.heading.hidden=g.links?!all:mode==="recent"||!g.rows.some(r=>visible.has(r));g.blocks.forEach(b=>b.el.hidden=mode==="recent"||!b.rows.some(r=>visible.has(r)));g.links?.forEach(a=>a.hidden=!all);if(g.grid)g.grid.hidden=!all;});
    if(learning)learning.hidden=!all;
    clear.hidden=!q;status.textContent=n.length+" z "+rows.length+" gier";
    empty.hidden=n.length>0;

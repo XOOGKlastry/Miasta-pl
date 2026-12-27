@@ -40,3 +40,26 @@ nav.dol{border-top-width:2px}
 /* monety z Podboju w drugim rzędzie, obok gwiazdek */
 .gora>.zp-mon{grid-column:2;grid-row:2;justify-self:end;height:auto;margin:0;padding:2px 7px 2px 4px;border-width:1.5px;box-shadow:none;font:900 12px Rubik,RubikZ,system-ui,sans-serif;gap:3px}
 .gora>.zp-mon .ik{font-size:13px}
+
+/* Pola leżą na namalowanej ścieżce i skalują się z ilustracją, nie z viewportem. */
+.malowana-tryb .wezel{transform:translate(-50%,calc(var(--pz-size,60px) / -2));width:max(44px,var(--pz-size,60px));min-height:44px}
+.malowana-tryb .wezel .kolo,.malowana-tryb .wezel.boss .kolo{width:var(--pz-size,60px);height:var(--pz-size,60px);font-size:clamp(16px,calc(var(--pz-size,60px)*.34),26px);border-width:2px;box-shadow:0 3px 0 #796044,inset 0 1px 0 #ffe6a5}
+.malowana-tryb .wezel.teraz .kolo{border-color:#834739;box-shadow:0 3px 0 #834739,inset 0 2px 0 #ffada0;animation:pa-board-pulse 2.8s ease-in-out infinite}
+.malowana-tryb .wezel.zamkniety .kolo{border-color:#aba890;box-shadow:0 2px 0 #aba890;background:#dedac2}
+.malowana-tryb .wezel .gwiazdki{border-width:1px;margin-top:3px;padding:0 4px;gap:0;height:14px;align-items:center;filter:none;background:#fff9e8}
+.ekran-plansza .malowana-tryb .wezel .kolo .pz-board-ico,.ekran-plansza .malowana-tryb .wezel.boss .kolo .pz-board-ico{width:48%;height:48%}
+.ekran-plansza .malowana-tryb .wezel .gwiazdki .pz-board-ico{width:clamp(9px,calc(var(--pz-size,60px)*.19),13px);height:clamp(9px,calc(var(--pz-size,60px)*.19),13px)}
+@keyframes pa-board-pulse{0%,100%{box-shadow:0 3px 0 #834739,inset 0 2px 0 #ffada0}45%{box-shadow:0 3px 0 #834739,inset 0 2px 0 #ffada0,0 0 0 5px #ffe4a155}}
+/* Mgła odkrywców w tle: blokada nadal widoczna, bez sztucznych obłoków zasłaniających wszystko. */
+.chmury{z-index:1}
+.chmury .niebo{transition:opacity 1.6s}
+.pb-powitanie{box-sizing:border-box;transform:translateY(-50%);z-index:4;padding:5px 8px;border:1px solid #6f5a37;border-radius:10px;background:#fff9e9ee;color:#4f402a;box-shadow:0 2px 3px #4f402a24;font:750 11px/1.2 Rubik,RubikZ,sans-serif;text-align:center;white-space:normal;overflow-wrap:normal;transition:opacity .4s}
+.pb-powitanie::after{content:"";position:absolute;top:50%;width:7px;height:7px;background:#fff9e9;border-right:1px solid #6f5a37;border-top:1px solid #6f5a37;transform:translate(50%,-50%) rotate(45deg);right:0}
+.pb-powitanie[data-strona=prawa]::after{right:auto;left:0;transform:translate(-50%,-50%) rotate(225deg)}
+.ekran-plansza .separator{background:#71975f;box-shadow:inset 0 1px 0 #5b7c4c,inset 0 -1px 0 #5b7c4c}
+.ekran-plansza .baner{left:10px;right:10px;border-color:#857656;box-shadow:0 2px 0 #857656;background:#fffae9;min-height:58px}
+.ekran-plansza .baner.zamk{filter:none;opacity:1;background:#ede9d7;border-color:#a6a18b;box-shadow:0 2px 0 #a6a18b;color:#776b55}
+.ekran-plansza .baner.zamk svg.woj path{fill:#c5c1a8;stroke:#9b947b}
+@media(prefers-reduced-motion:reduce){.malowana-tryb .wezel.teraz .kolo{animation:none!important}.pb-powitanie{transition:none}}
+
+.malowana-tryb .wezel .gwiazdki>span{display:flex;align-items:center;line-height:1}

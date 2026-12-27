@@ -55,32 +55,30 @@
 .prof-guide{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:5px 9px;background:#e8efd9;border:1px solid #b0b99a;border-radius:11px;min-width:0}
 .prof-guide p{font-size:12px;font-weight:500;line-height:1.35;color:#3a4c32}
 .prof-guide p b{display:block;color:#2D583C;font-size:13px;margin-bottom:2px}
-/* Trzy główne liczby w jednej karcie, pozostałe sześć jako spokojny, zwarty blok. */
-.prof-results{display:flex;flex-direction:column;gap:8px;min-width:0}
-.prof-title{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.prof-title .naglowek{margin:0;font-size:16px}
-.prof-title a{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;min-height:40px;padding:7px 8px;background:var(--krem);border:1px solid var(--pz-kreska);border-radius:10px;white-space:nowrap;box-shadow:0 2px 0 #5b483066}
-.prof-title .prof-ico{width:16px;height:16px;color:#286e43}
-.kafle{display:flex;flex-direction:column;gap:9px;min-width:0}
-.prof-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden;background:var(--krem)}
-.prof-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:100px;padding:10px 4px 8px;text-align:center;position:relative}
-.prof-stat-grid .prof-stat+.prof-stat{border-left:1px solid #d5c6a9}
-.prof-stat .ik{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--ik-bg,#F5E7BA);color:var(--ik-color,#805619)}
-.prof-stat .prof-ico{width:25px;height:25px}
-.prof-stat b{display:block;font:400 clamp(16px,4.7vw,22px)/1.15 Bungee,BungeeZ,sans-serif;font-variant-numeric:tabular-nums;margin:5px 0 2px;max-width:100%;overflow-wrap:anywhere}
-.prof-stat-label{font-size:10.5px;font-weight:700;line-height:1.22;color:var(--braz-2);overflow-wrap:anywhere}
+/* Trzy główne wyniki i sześć rekordów: czytelna typografia i niezależne kafelki. */
+.prof-results{display:flex;flex-direction:column;gap:12px;min-width:0}
+.prof-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.prof-title .naglowek{margin:0;font-size:17px}
+.prof-title a{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;min-height:44px;padding:8px 11px;background:var(--krem);border:1px solid var(--pz-kreska);border-radius:11px;white-space:nowrap;box-shadow:0 2px 0 #5b483066}
+.prof-title .prof-ico{width:19px;height:19px;color:#286e43}
+.kafle{display:flex;flex-direction:column;gap:12px;min-width:0}
+.prof-stat-grid,.prof-stat-list{display:grid;gap:9px;min-width:0}
+.prof-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.prof-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:128px;padding:12px 7px;text-align:center;position:relative;background:var(--krem);border:1.5px solid var(--pz-kreska);border-radius:13px;box-shadow:0 3px 0 var(--pz-cien)}
+.prof-stat .ik{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--ik-bg,#F5E7BA);color:var(--ik-color,#805619)}
+.prof-stat .prof-ico{width:30px;height:30px}
+.prof-stat b{display:block;font:800 clamp(23px,6vw,32px)/1.1 Rubik,RubikZ,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 4px;max-width:100%;overflow-wrap:normal}
+.prof-stat-label{font-size:12px;font-weight:650;line-height:1.3;color:var(--braz-2);overflow-wrap:normal}
 .prof-stat[data-kind="streak"]{--ik-bg:#FBE0C9;--ik-color:#A7592E}
 .prof-stat[data-kind="cards"]{--ik-bg:#DCE8F6;--ik-color:#36658C}
 .prof-stat[data-kind="score"]{--ik-bg:#E4EED8;--ik-color:#356744}
 .prof-stat[data-kind="stats"]{--ik-bg:#EDE6F4;--ik-color:#665285}
-.prof-stat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;padding:0 8px;background:var(--krem)}
-.prof-stat-list .prof-stat{display:grid;grid-template-columns:31px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;min-height:62px;padding:8px 5px;text-align:left;align-content:center;justify-items:start}
-.prof-stat-list .prof-stat:nth-child(odd){border-right:1px solid #d5c6a9}
-.prof-stat-list .prof-stat:nth-child(n+3){border-top:1px solid #d5c6a9}
-.prof-stat-list .ik{grid-row:1/3;width:30px;height:30px;border-radius:9px}
-.prof-stat-list .prof-ico{width:21px;height:21px}
-.prof-stat-list b{grid-column:2;margin:0 0 3px;font-size:16px}
-.prof-stat-list .prof-stat-label{grid-column:2;font-size:10.5px}
+.prof-stat-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prof-stat-list .prof-stat{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:3px;min-height:83px;padding:10px 8px;text-align:left;align-content:center;justify-items:start}
+.prof-stat-list .ik{grid-row:1/3;width:34px;height:34px;border-radius:10px}
+.prof-stat-list .prof-ico{width:25px;height:25px}
+.prof-stat-list b{grid-column:2;margin:0;font-size:21px}
+.prof-stat-list .prof-stat-label{grid-column:2;font-size:12px}
 .prof-stat{animation:prof-entry .32s ease-out both;animation-delay:calc(var(--stat-index,0)*35ms)}
 @keyframes prof-entry{from{transform:translateY(4px);opacity:.55}to{transform:none;opacity:1}}
 /* Wiersze konta, ustawienia i pomoc dzielą jeden język ikon. */
@@ -126,13 +124,13 @@
 .wzor{text-align:center;font-weight:900!important;padding:6px;border:1px solid var(--pz-kreska);border-radius:10px;background:rgba(245,184,46,.3)}
 .ekran-profil .tresc .info{font-size:12px;padding:0 10px 12px;overflow-wrap:anywhere}
 .stopka{text-align:center;font-size:12px;font-weight:700;color:var(--krem);text-shadow:0 1px 0 var(--braz)}
-@media(min-width:1000px){.ekran-profil .kolumny{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.ekran-profil .kolumny>.prof-col{gap:14px;margin:0}.ekran-profil .gracz{padding:18px}.prof-stat{min-height:110px}.prof-stat-list .prof-stat{min-height:68px}}
-@media(max-width:350px){.ekran-profil .tresc{padding:10px 9px 22px}.ekran-profil .gracz{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:11px}.gracz .awatar{width:58px;height:58px;font-size:32px}.prof-stat b{font-size:15px}.prof-stat-list .prof-stat{grid-template-columns:25px minmax(0,1fr);column-gap:5px;padding-inline:4px}.prof-stat-list{padding-inline:4px}.prof-stat-list .ik{width:25px;height:25px}.prof-stat-list .prof-ico{width:18px;height:18px}.prof-stat-list b{font-size:14px}.prof-stat-label,.prof-stat-list .prof-stat-label{font-size:10px}.zetony{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 6px}.zetony .prof-pack,.prof-pack svg{width:40px}.zetony .klocek{padding:0 8px}}
+@media(min-width:1000px){.ekran-profil .kolumny{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.ekran-profil .kolumny>.prof-col{gap:14px;margin:0}.ekran-profil .gracz{padding:18px}.prof-stat{min-height:140px;padding:16px 10px}.prof-stat-list .prof-stat{min-height:88px;padding:12px}.prof-stat-label,.prof-stat-list .prof-stat-label{font-size:14px}.prof-stat-list b{font-size:23px}}
+@media(max-width:350px){.ekran-profil .tresc{padding:10px 9px 22px}.ekran-profil .gracz{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:11px}.gracz .awatar{width:58px;height:58px;font-size:32px}.prof-stat b{font-size:22px}.prof-stat-list .prof-stat{grid-template-columns:30px minmax(0,1fr);column-gap:6px;padding-inline:5px}.prof-stat-list .ik{width:30px;height:30px}.prof-stat-list .prof-ico{width:22px;height:22px}.prof-stat-list b{font-size:19px}.prof-stat-label,.prof-stat-list .prof-stat-label{font-size:11.5px}.zetony{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 6px}.zetony .prof-pack,.prof-pack svg{width:40px}.zetony .klocek{padding:0 8px}}
 @media(prefers-reduced-motion:reduce){.prof-stat,.prof-guide *{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
-<link rel="stylesheet" href="gablota.css?v=3">
+<link rel="stylesheet" href="gablota.css?v=4">
 </head>
 <body class="ekran-profil z-menu">
 <div class="wrap">
@@ -149,17 +147,16 @@
     </section>
 
 
+    <section class="prof-results" aria-labelledby="profWyniki"><div class="prof-title"><div class="naglowek" id="profWyniki">Twoje wyniki</div><a href="statystyki.html"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chart"/></svg>Statystyki</a></div><div class="kafle" id="kafle"></div></section>
+
     <section class="gab-panel gab-showcase" aria-labelledby="gab-title">
-      <div class="gab-heading"><div><span class="gab-eyebrow">Twoja wizytówka</span><h2 id="gab-title">Gablota gracza</h2></div><b class="gab-count" id="gab-count">…</b></div>
-      <div class="gab-hero"><div class="gab-stage" id="gab-stage" aria-hidden="true"><img src="kulka.svg" alt=""></div><div><span class="gab-eyebrow">Twoja maskotka</span><strong id="gab-outfit-name">Klasyk</strong><small id="gab-outfit-info">Stwórz własną gablotę</small><small id="gab-outfit-summary" class="gab-outfit-summary"></small><button type="button" class="gab-stage-btn" id="gab-outfit-edit" aria-controls="gab-outfits" aria-expanded="false">Zmień wygląd ›</button></div></div>
+      <div class="gab-heading"><div><span class="gab-eyebrow">Twoja wizytówka</span><h2 id="gab-title">Szafa i trofea</h2></div></div>
+      <div class="gab-hero"><div class="gab-stage" id="gab-stage" aria-hidden="true"><img src="kulka.svg" alt=""></div><div><span class="gab-eyebrow">Twoja maskotka</span><strong id="gab-outfit-name">Klasyk</strong><small id="gab-outfit-info">Wybierz swój wygląd</small><small id="gab-outfit-summary" class="gab-outfit-summary"></small><button type="button" class="gab-stage-btn" id="gab-outfit-edit" aria-controls="gab-outfits" aria-expanded="false">Zmień wygląd ›</button></div></div>
       <div class="gab-outfits" id="gab-outfits" hidden><p class="gab-note">Wybierz po jednej ozdobie z każdej kategorii. Tak ubrany Polandball pojawi się na planszy i w grach. Kolejne dodatki odblokuje Twój postęp.</p><div id="gab-slot-tabs" class="gab-slot-tabs" role="group" aria-label="Kategorie ozdób"></div><div class="gab-slot-heading"><b id="gab-slot-title">Nakrycia głowy</b><span id="gab-slot-count"></span></div><div id="gab-outfit-list" class="gab-outfit-list" role="group" aria-label="Ozdoby Polandballa"></div></div>
-      <div class="gab-shelf-title"><h3>Ulubione karty</h3><span>do 5</span></div>
-      <div class="gab-card-shelf"><div id="gab-cards" class="gab-cards"></div><p id="gab-empty" class="gab-empty">Wczytuję Twoje karty…</p></div>
-      <div class="gab-picker" id="gab-picker" hidden><label for="gab-szukaj">Znajdź kartę w swoim albumie</label><input id="gab-szukaj" type="search" maxlength="80" placeholder="Nazwa gminy lub województwa" autocomplete="off"><label for="gab-select">Wybierz kartę</label><select id="gab-select"></select><small class="gab-note" id="gab-picker-note"></small><button type="button" class="gab-act primary" id="gab-add" disabled>Dodaj do gabloty</button></div>
       <div class="gab-shelf-title"><h3>Trofea</h3><button type="button" id="gab-trophy-edit" class="gab-stage-btn" aria-controls="gab-trophy-options" aria-expanded="false">Wybierz ›</button></div>
       <div id="gab-trophies" class="gab-trophies" aria-label="Wybrane zdobyte trofea"></div><p class="gab-note" id="gab-trophy-empty">Wczytuję osiągnięcia…</p>
       <div id="gab-trophy-options" hidden><p class="gab-note">Możesz wystawić trzy spośród naprawdę zdobytych osiągnięć.</p><div id="gab-trophy-list" class="gab-trophy-list" role="group" aria-label="Zdobyte trofea"></div></div>
-      <p class="gab-note gab-local">Wybór gabloty pozostaje na tym urządzeniu, nie wpływa na wyniki ani nagrody.</p>
+      <p class="gab-note gab-local">Wygląd i wybór trofeów pozostają na tym urządzeniu, nie wpływa na wyniki ani nagrody.</p>
       <p class="gab-status" id="gab-status" role="status" aria-live="polite"></p>
       <div class="gab-shortcuts"><a class="gab-act" href="karty.html">Twój album ›</a><a class="gab-act" href="paszport.html">Paszport odkrywcy ›</a></div>
     </section>
@@ -175,7 +172,7 @@
       <div class="gab-shortcuts"><a class="gab-act" href="statystyki.html">Mapa nauki ›</a><a class="gab-act primary" href="wyzwanie-znajomego.html">Zaproś znajomego ›</a></div><small class="gab-note">Granice z PRG · postęp i pomyłki z zapisów gry</small>
     </section>
 
-    <section class="prof-results" aria-labelledby="profWyniki"><div class="prof-title"><div class="naglowek" id="profWyniki">Twoje wyniki</div><a href="statystyki.html"><svg class="prof-ico" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#chart"/></svg>Statystyki</a></div><div class="kafle" id="kafle"></div></section>
+
 
     <section class="pole imperium" id="imperium" hidden></section>
     </div><div class="prof-col">
@@ -248,9 +245,9 @@
 </div>
 <script src="instaluj.js?v=4"></script>
 <script src="online-config.js"></script><script src="online.js?v=12"></script><script src="konto.js"></script>
-<script src="wardrobe.js?v=1"></script><script src="polandball.js?v=11"></script><script src="wspolne.js?v=54"></script>
+<script src="wardrobe.js?v=1"></script><script src="polandball.js?v=11"></script><script src="wspolne.js?v=55"></script>
 <script src="naglowek.js?v=8"></script>
-<script src="topojson-client.min.js?v=17"></script><script src="saga.js?v=23"></script><script src="gablota-model.js?v=4"></script><script src="gablota.js?v=4"></script>
+<script src="topojson-client.min.js?v=17"></script><script src="saga.js?v=24"></script><script src="gablota-model.js?v=4"></script><script src="gablota.js?v=5"></script>
 <script>
 const {$,fmt}=ZP;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -349,7 +346,7 @@ function kafle(){
     ["flame",ser.n||0,"Seria wyzwań","streak"],["trophy",+(localStorage.getItem("dzis-best")||0),"Rekord wyzwania","streak"],["chain",+localStorage.getItem("lancuch-rekord")||0,"Rekord łańcucha","score"],
     ["duel",(+kd.w||0)+"/"+(+kd.r||0)+"/"+(+kd.p||0),"Karta w ciemno W/R/P","stats"],["city",sz.gry?Math.round(100*sz.wygrane/sz.gry)+"%":"–","Miasto dnia: wygrane","stats"],["thermometer",ci.gry?(ci.suma/ci.gry).toFixed(1):"–","Gmina dnia: śr. prób","stats"]];
   const rysuj=([i,b,l,t],j)=>'<div class="prof-stat" data-kind="'+t+'" style="--stat-index:'+j+'"><span class="ik">'+profIkona(i)+'</span><b '+(b===null?'id="ileKart"':typeof b==="number"?'data-prof-licznik="'+b+'"':'')+'>'+ (b===null?"…":typeof b==="number"?fmt(b):esc(b))+'</b><span class="prof-stat-label">'+l+'</span></div>';
-  $("kafle").innerHTML='<div class="pole prof-stat-grid" role="group" aria-label="Postęp zdobywania Polski">'+k.slice(0,3).map(rysuj).join("")+'</div><div class="pole prof-stat-list" role="group" aria-label="Rekordy i wyniki gier">'+k.slice(3).map((w,j)=>rysuj(w,j+3)).join("")+'</div>';
+  $("kafle").innerHTML='<div class="prof-stat-grid" role="group" aria-label="Postęp zdobywania Polski">'+k.slice(0,3).map(rysuj).join("")+'</div><div class="prof-stat-list" role="group" aria-label="Rekordy i wyniki gier">'+k.slice(3).map((w,j)=>rysuj(w,j+3)).join("")+'</div>';
   $("kafle").querySelectorAll("[data-prof-licznik]").forEach(el=>profLicznik(el,+el.dataset.profLicznik));
   ZP.modulKart().then(K=>K.zaladuj().then(()=>{if(K.migracja)K.migracja();const m=K.zdobyte().mam,n=m.size!=null?m.size:m.length,e=$("ileKart");if(e)profLicznik(e,n||0);window.Gablota?.cards(K,m);profOvr(K);const liczba=K.liczbaPaczek?.();if(liczba>0)$("profPaczkaRada").textContent="Paczki do otwarcia w albumie: "+fmt(liczba)+". "+$("profPaczkaRada").textContent;})).catch(()=>{const e=$("ileKart");if(e)e.textContent="–";window.Gablota?.cardsUnavailable();const w=$("profOvrWagi");if(w)w.innerHTML="<li>Nie udało się wczytać aktualnych wag. Sprawdź połączenie lub obliczenia bezpośrednio na karcie.</li>";});
 }

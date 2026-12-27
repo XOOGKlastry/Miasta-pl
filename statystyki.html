@@ -58,16 +58,20 @@ html.plansza .kafel{background:#f8efd9}
 .map-rodzaj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px;border:1px solid var(--stat-line);border-radius:11px;background:var(--ink-3)}
 .map-rodzaj button{font:800 13px Rubik,RubikZ,system-ui,sans-serif;min-height:44px;padding:6px;border:1.5px solid transparent;border-radius:8px;background:transparent;color:var(--paper);cursor:pointer;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .map-rodzaj button[aria-pressed=true]{background:var(--gold);color:#3a2a14;border-color:#95631b}
+.map-source{font-size:11px;color:var(--dim);line-height:1.35}
 #map-status{display:block;font-size:12px;color:var(--dim);line-height:1.35;min-height:1.35em}
 .stats-map-stage{background:var(--ink-3);border:1px solid var(--stat-line);border-radius:12px;padding:6px;overflow:hidden}
-html.plansza .stats-map-stage{background:#f4ebd0}
+html.plansza .stats-map-stage{background:#fbf5e5}
 #map{display:block;width:100%;height:clamp(190px,33vh,340px)}
-#map path{fill-rule:evenodd;stroke:#5C3A1E;stroke-width:.6;vector-effect:non-scaling-stroke}
-#map path.nowe{fill:#EADBB8}
+#map path{fill-rule:evenodd;stroke:#fff8e4;stroke-width:.22;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#map path.nowe{fill:#D8CDB2;stroke:#E9E0CA}
+#map[data-kind=gmina] path.nowe{stroke-width:.10}
+#map[data-kind=powiat] path.nowe{stroke-width:.40}
+#map a path{stroke:#fff8e4;stroke-width:.30}
 #map path.slabo{fill:var(--red)}
 #map path.srednio{fill:var(--stat-warn)}
 #map path.dobrze{fill:var(--ok)}
-#map a{cursor:pointer}#map a:hover path,#map a:focus path{stroke:#3A2A14;stroke-width:2.6;filter:brightness(.92)}
+#map a{cursor:pointer}#map a:hover path,#map a:focus path{stroke:#3A2A14;stroke-width:1.3;filter:brightness(.94)}
 .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;font-size:12px;line-height:1.3;color:var(--dim)}
 .legend span{display:flex;gap:6px;align-items:center;min-width:0;overflow-wrap:anywhere}
 .legend i{display:block;width:12px;height:12px;flex:none;border:1px solid #6b573c;border-radius:3px}
@@ -109,6 +113,7 @@ html.plansza .powtorka-link{background:#f9edcb}
 @media(min-width:1000px){
   .stats-content{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .stats-overview{grid-column:1/-1}
+  #map{height:clamp(280px,44vh,360px)}
   .kafle{grid-template-columns:repeat(4,minmax(0,1fr))}
   .stats-records,.stats-settings-panel{grid-column:1/-1}
   .stats-records #rekordy{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
@@ -119,7 +124,7 @@ html.plansza .powtorka-link{background:#f9edcb}
   .kafel{padding:8px}
   .kafel-head{gap:4px;font-size:11.5px}
   .powtorka-link{padding:9px 8px;gap:6px}
-  .rekord-link{grid-template-columns:20px minmax(0,1fr) minmax(0,74px) 14px;gap:6px}
+  .rekord-link{grid-template-columns:22px minmax(0,1fr) minmax(0,74px) 16px;gap:6px}
 }
 </style>
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
@@ -151,9 +156,10 @@ html.plansza .powtorka-link{background:#f9edcb}
         <span><i style="background:var(--ok)"></i>Umiem</span>
         <span><i style="background:var(--stat-warn)"></i>Niepewnie</span>
         <span><i style="background:var(--red)"></i>Mylę</span>
-        <span><i style="background:#EADBB8"></i>Jeszcze nie było</span>
+        <span><i style="background:#D8CDB2"></i>Jeszcze nie było</span>
       </div>
       <small id="map-status" role="status">Wczytuję mapę…</small>
+      <small class="map-source">Granice: PRG · kolory na podstawie Twoich odpowiedzi.</small>
     </section>
     <section class="stats-panel stats-review powtorka-karta" aria-labelledby="powtorki-tytul">
       <h2 class="stats-heading" id="powtorki-tytul"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#target"/></svg>Powtórka moich błędów</h2>
@@ -184,7 +190,7 @@ html.plansza .powtorka-link{background:#f9edcb}
 </div>
 
 <script src="topojson-client.min.js?v=17"></script>
-<script src="wspolne.js?v=54"></script>
+<script src="wspolne.js?v=55"></script>
 <script src="powtorka-model.js?v=1"></script>
 <script>
 const {$,fmt}=ZP;
@@ -282,11 +288,11 @@ async function pokazMape(kind){
   try{
     const lista=await laduj(kind);if(token!==nowaMapa)return;
     const P=ZP.projection(lista.map(u=>u.f),500,6),svg=$("map"),ns="http://www.w3.org/2000/svg";
-    svg.setAttribute("viewBox","0 0 500 "+P.H.toFixed(0));
+    svg.setAttribute("viewBox","0 0 500 "+P.H.toFixed(0));svg.setAttribute("data-kind",kind);
     const fragment=document.createDocumentFragment(),nauka=ZP.nauka();let ile=0;
     for(const u of lista){
-      const path=document.createElementNS(ns,"path");path.setAttribute("class",ZP.opanowane(kind,u.k));path.setAttribute("d",P.path(u.f.geometry));
-      const title=document.createElementNS(ns,"title");title.textContent=Powtorka.nazwa(kind,u);path.append(title);
+      const state=ZP.opanowane(kind,u.k),nazwy={nowe:"Jeszcze nie było",slabo:"Mylę",srednio:"Niepewnie",dobrze:"Umiem"};const path=document.createElementNS(ns,"path");path.setAttribute("class",state);path.setAttribute("d",P.path(u.f.geometry));
+      const title=document.createElementNS(ns,"title");title.textContent=Powtorka.nazwa(kind,u)+" · "+(nazwy[state]||"");path.append(title);
       const r=Powtorka.zapis(nauka,kind,u.k);
       if(r.no>0){
         ile++;const a=document.createElementNS(ns,"a");a.setAttribute("href",Powtorka.link(kind,u.k));a.setAttribute("aria-label","Powtórka: "+title.textContent);a.setAttribute("tabindex","0");a.append(path);fragment.append(a);

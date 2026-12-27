@@ -1,5 +1,5 @@
 /* Wstęp i ekran startowy gry.
-   Wstep.pokaz({po, koniec, od}) – ekrany dla nowego gracza (woła go PK.plansza z pierwsze-kroki.js):
+   Wstep.pokaz({po, koniec, od}) – krótki pokaz, a przy podanym od: pełne objaśnienia dla gracza (woła go PK.plansza z pierwsze-kroki.js):
      1. pytanie, 2. gry, 3. Codzienne, 4. Podbój Polski, 5. Karty, 6. OVR, 7. menu.
      Ponownie: Profil → „Jak grać” (index.html?wstep=1). po(): co zrobić po ostatnim ekranie albo „Pomiń”.
    Wstep.start() – ekran startowy dla gracza, który już grał: raz na wejście do aplikacji (PK.plansza pilnuje, kiedy).
@@ -443,6 +443,60 @@ window.Wstep=(function(){
 @media(max-width:359px){#wstep .ws-guide{grid-template-columns:82px minmax(0,1fr);gap:0 7px;padding:5px 8px 9px}#wstep .ws-guide .ws-kula{width:82px;height:78px}#wstep .ws-guide .ws-kula .pb-kula{width:77px;height:83px}#wstep .ws-guide-line{font-size:13px;padding:7px 8px}#wstep .ws-karta{padding:13px}}
 @media(max-height:500px){#wstep .ws-guide,#wstep .st-witaj{position:static}#wstep{scroll-padding-top:10px}}
 
+
+/* Krótki zwiastun: jedna scena i jedna decyzja, bez katalogu i instrukcji na wejściu. */
+#wstep.ws-compact{background:#83ae72;padding:clamp(10px,3vw,24px);justify-content:flex-start;scroll-padding-top:12px}
+#wstep.ws-compact .ws-short{width:min(920px,100%);margin:auto;min-width:0;display:grid;grid-template-columns: minmax(0,1fr) minmax(0,440px);gap:14px 28px;align-items:center;padding:clamp(17px,3vw,32px);border:2px solid #625234;border-radius:22px;background:#fff9e9;box-shadow:0 6px 0 #536744}
+#wstep.ws-compact .ws-belka{grid-column:1/-1;border-bottom:1px solid #e1d7bc;padding:0 0 12px}
+#wstep.ws-compact .ws-belka img{width:min(68%,240px)}
+#wstep.ws-compact .ws-belka .ws-pom{background:none;border:0;text-decoration:underline;text-underline-offset:3px}
+#wstep .ws-short-copy{display:grid;gap:12px;min-width:0;align-content:center}
+#wstep .ws-short-copy .ws-kula{height:112px;width:112px;justify-self:start}
+#wstep .ws-short-copy .ws-kula .pb-kula{width:103px;height:112px}
+#wstep .ws-short-copy h1{font-size:clamp(23px,3vw,33px);text-align:left;margin:0;text-wrap:pretty}
+#wstep .ws-short-copy p{font-size:16px;line-height:1.45;color:#65563d;min-height:0;padding:0;background:none;border:0}
+#wstep .ws-short-copy p:empty{display:none}
+#wstep .ws-short-side{display:grid;gap:10px;align-self:start;min-width:0}
+#wstep .ws-short-footer{display:flex;flex-direction:column;gap:9px;min-width:0}
+#wstep .ws-short-footer .ws-dalej{font-size:17px;width:100%;justify-self:stretch}
+#wstep .ws-short-footer .ws-short-more{min-height:44px;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;font-size:13px;font-weight:750}
+#wstep .ws-short .zt-deck{margin:0;border:1px solid #c9b994;border-radius:14px;box-shadow:none;background:#fffdf5}
+#wstep .ws-short .zt-sequence{padding:9px 10px 8px;background:#f3ead4;border-bottom:1px solid #ddd0b3}
+#wstep .ws-short .zt-sequence-info{font-size:11px}
+#wstep .ws-short .zt-head{display:none}
+#wstep .ws-short .zt-frame{display:flex;flex-direction:column;justify-content:center;min-height:285px;padding:12px 10px 8px}
+#wstep .ws-short .zt-visual h3{font-size:16px}
+#wstep .ws-short .zt-visual{animation:wsTrailIn .24s ease-out both}
+#wstep .ws-short .zt-caption{min-height:0;margin:10px 1px 5px}
+#wstep .ws-short .zt-pd-map svg{height:180px}
+#wstep .ws-short .zt-controls{padding:5px 8px;gap:5px}
+#wstep .ws-short .zt-controls button{min-width:44px;min-height:44px;border:0;background:#f4ead4}
+#wstep .ws-short .zt-controls span{font-weight:550}
+#wstep .ws-short .zt-real-pack{gap:4px}
+#wstep .ws-short .zt-pack-ok{margin-bottom:7px;padding:6px}
+#wstep .ws-short .zt-pack-summary{max-width:320px;gap:8px}
+#wstep .ws-short .zt-pack-stage{height:210px}
+#wstep .ws-short .zt-pack-note{margin-top:7px}
+#wstep .ws-short .ws-welcome-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;text-align:center;align-content:center}
+#wstep .ws-welcome-links a,#wstep .ws-welcome-links button{font-size:14px;text-decoration:none;min-height:54px;padding:9px;color:#513b20;border:1px solid #d5c6a5;background:#fffdf5;border-radius:11px;font-weight:800;display:grid;place-items:center}
+#wstep .ws-welcome-links a:last-of-type{grid-column:1/-1}
+@media(min-width:701px){#wstep .ws-short-footer{grid-column:1;grid-row:3;align-self:start}#wstep .ws-short-side{grid-column:2;grid-row:2/4}}
+@media(max-width:700px){
+ #wstep.ws-compact .ws-short{grid-template-columns:minmax(0,1fr);gap:11px;margin:0 auto;padding:12px;max-width:460px;border-radius:16px}
+ #wstep .ws-short-copy{grid-template-columns:58px minmax(0,1fr);gap:3px 8px;align-items:center}
+ #wstep .ws-short-copy .ws-kula{height:64px;width:58px;grid-row:span 2}
+ #wstep .ws-short-copy .ws-kula .pb-kula{width:56px;height:61px}
+ #wstep .ws-short-copy h1{font-size:20px;align-self:end}
+ #wstep .ws-short-copy p{font-size:13px;line-height:1.25;align-self:start}
+ #wstep .ws-short-footer{gap:3px;grid-row:3;grid-column:1}
+ #wstep .ws-short-side{grid-row:4;grid-column:1}
+ #wstep .ws-short-footer .ws-short-more{min-height:36px}
+ #wstep .ws-short .zt-frame{min-height:230px;padding:8px}
+ #wstep .ws-short .zt-controls span{font-size:10px}
+ #wstep .ws-short .zt-pd-map svg{height:148px}
+ #wstep .ws-short .zt-frame .zt-caption{font-size:11px}
+}
+
 @media (prefers-reduced-motion:reduce){#wstep *{animation:none!important;transition:none!important}}`;
 
  // Prawdziwe dane geograficzne, bez zapisu wyniku, konta ani nagród.
@@ -576,20 +630,23 @@ window.Wstep=(function(){
  }
  const packScene=()=>window.WstepPaczka?.render()||'<h3>Karty gmin</h3><p class="ws-info">Podgląd rzeczywistych kart chwilowo niedostępny.</p>';
  const trailerMeta=k=>POD_SCENES[k]||window.WstepPodbojEconomy?.meta?.[k]||DEMO[k]||(k==="wrong"?{nav:"Błąd",game:"Błędna odpowiedź",desc:"Błąd zaznacza się na czerwono, a poprawna odpowiedź zostaje podświetlona."}:null)||(k==="pack"?{nav:"Paczka",game:"Karty gmin",desc:"Przykładowe rzeczywiste karty z danymi gry. Obejrzyj awers i rewers. Pokaz nie dodaje kart do kolekcji."}:null);
+ const SHORT_SCENES=["challenge","wrong","capture","bonk","siege","pack"];
+ const SHORT_DURATION={challenge:3500,wrong:3500,map:3500,capture:4200,bonk:3800,siege:3800,tarcza:4300};
  const trailerDuration=k=>trailerMeta(k)?.ms||5600;
+ const sceneDuration=(key,kind)=>kind==="short"?(SHORT_DURATION[key]||5600):trailerDuration(key);
  function trailerPanel(k,link=false){
   const d=trailerMeta(k),pack=k==="pack";
   const description=d.desc||({map:"Wskaż położenie, zatwierdź i zobacz odległość.",area:"Stuknij właściwy obszar na mapie.",plate:"Wybierz odpowiedź. Zielone pole i maskotka potwierdzają trafienie.",type:"Wpisz nazwę i zatwierdź odpowiedź.",list:"Wymieniaj nazwy po kolei; mapa i lista pokazują postęp.",board:"Wybierz nazwę z tablicy, a poprawna odpowiedź zostanie skreślona.",compare:"Porównaj dwie rzeczywiste wartości.",true:"Oceń prawdziwość stwierdzenia."}[k]||d.help);
   const scene=pack?packScene():POD_SCENES[k]?podScene(k):window.WstepPodbojEconomy?.meta?.[k]?window.WstepPodbojEconomy.render(k,DEMO_MAP.list):demoOptions(k);
   return '<div class="zt-head"><span>ANIMOWANY POKAZ</span><strong>'+demoEsc(d.game)+'</strong></div><div class="zt-visual'+(pack?' zt-pack-live"':'" inert aria-hidden="true"')+'>'+scene+'</div><p class="zt-caption">'+demoEsc(description)+'</p>'+(link&&d.href?'<a class="zt-link" href="'+d.href+'">Zagraj →</a>':'');
  }
- function trailerProgress(ids,key){
-  const i=ids.indexOf(key),d=trailerMeta(key),duration=trailerDuration(key);
+ function trailerProgress(ids,key,kind){
+  const i=ids.indexOf(key),d=trailerMeta(key),duration=sceneDuration(key,kind);
   return '<div class="zt-sequence-info"><span>Scenka '+(i+1)+' z '+ids.length+'</span><b>'+demoEsc(d.game)+'</b></div><div class="zt-sequence-track" role="progressbar" aria-label="Kolejne scenki" aria-valuemin="0" aria-valuemax="'+ids.length+'" aria-valuenow="'+(i+1)+'">'+ids.map((_,n)=>'<i'+(n<i?' class="zt-done"':n===i?' class="zt-current" style="--zt-ms:'+duration+'ms"':'')+'></i>').join("")+'</div>';
  }
  function trailerDeck(ids,link=false,kind=""){
   const pack=ids[0]==="pack";
-  return '<section class="zt-deck" data-trailer="'+ids.join(",")+'" data-trailer-key="'+ids[0]+'" data-trailer-link="'+Number(link)+'" data-trailer-kind="'+kind+'">'+(!pack?'<div class="zt-sequence">'+trailerProgress(ids,ids[0])+'</div>':'')+'<div class="zt-frame">'+trailerPanel(ids[0],link)+'</div><div class="zt-controls"><span>Pokaz · bez zapisu i nagród</span><button type="button" data-zt-replay aria-label="Powtórz pokaz od początku">↻</button>'+(!pack?'<button type="button" data-zt-pause aria-label="Wstrzymaj automatyczne scenki" aria-pressed="false">Ⅱ</button><button type="button" data-zt-next aria-label="Następna scenka" hidden>→</button>':'')+'</div></section>';
+  return '<section class="zt-deck" data-trailer="'+ids.join(",")+'" data-trailer-key="'+ids[0]+'" data-trailer-link="'+Number(link)+'" data-trailer-kind="'+kind+'">'+(!pack?'<div class="zt-sequence">'+trailerProgress(ids,ids[0],kind)+'</div>':'')+'<div class="zt-frame">'+trailerPanel(ids[0],link)+'</div><div class="zt-controls"><span>Pokaz · bez zapisu i nagród</span><button type="button" data-zt-replay aria-label="Powtórz pokaz od początku">↻</button>'+(!pack?'<button type="button" data-zt-pause aria-label="Wstrzymaj automatyczne scenki" aria-pressed="false">Ⅱ</button><button type="button" data-zt-next aria-label="Następna scenka" hidden>→</button>':'')+'</div></section>';
  }
  const gry=(n,link)=>trailerDeck(PREVIEW_GAMES,link,"games");
  const codz=link=>trailerDeck(PREVIEW_DAY,link,"day");
@@ -608,7 +665,7 @@ window.Wstep=(function(){
   const keys=deck.dataset.trailer.split(",");
   if(!keys.includes(key))return;
   deck.dataset.trailerKey=key;deck.querySelector(".zt-frame").innerHTML=trailerPanel(key,deck.dataset.trailerLink==="1");
-  const progress=deck.querySelector(".zt-sequence");if(progress)progress.innerHTML=trailerProgress(keys,key);
+  const progress=deck.querySelector(".zt-sequence");if(progress)progress.innerHTML=trailerProgress(keys,key,deck.dataset.trailerKind);
   deck._ztStart=Date.now();deck._ztFrozenAt=null;deck._ztInitialized=true;
   if(key==="pack")window.WstepPaczka?.mount(deck);
  }
@@ -619,8 +676,8 @@ window.Wstep=(function(){
    if(!box)return;
    for(const deck of box.querySelectorAll("[data-trailer]")){
     const pause=deck.querySelector("[data-zt-pause]"),next=deck.querySelector("[data-zt-next]"),rm=reduced(),visible=trailerVisible(deck),key=deck.dataset.trailerKey;
-    if(pause)pause.hidden=rm;
-    if(next)next.hidden=!rm;
+    if(pause)pause.hidden=rm||key==="pack";
+    if(next)next.hidden=key==="pack"||(deck.dataset.trailerKind!=="short"&&!rm);
     const frozen=!visible||deck.dataset.paused==="1"||rm;
     deck.classList.toggle("zt-paused",frozen);
     if(key==="pack"){
@@ -633,7 +690,7 @@ window.Wstep=(function(){
     }
     if(frozen){if(deck._ztFrozenAt==null)deck._ztFrozenAt=Date.now();continue;}
     if(deck._ztFrozenAt!=null){deck._ztStart+=Date.now()-deck._ztFrozenAt;deck._ztFrozenAt=null;}
-    if(Date.now()-deck._ztStart>=trailerDuration(key))selectTrailer(deck,keys[(keys.indexOf(key)+1)%keys.length]);
+    if(Date.now()-deck._ztStart>=sceneDuration(key,deck.dataset.trailerKind))selectTrailer(deck,keys[(keys.indexOf(key)+1)%keys.length]);
    }
   };
   update();trailerTimer=window.setInterval(update,200);
@@ -642,7 +699,7 @@ window.Wstep=(function(){
   const btn=e.target.closest("[data-zt-replay],[data-zt-pause],[data-zt-next]");if(!btn)return false;
   const deck=btn.closest("[data-trailer]");if(!deck)return false;
   if(btn.hasAttribute("data-zt-pause")){
-   const p=deck.dataset.paused!=="1";deck.dataset.paused=p?"1":"0";deck.classList.toggle("zt-paused",p);btn.setAttribute("aria-pressed",String(p));btn.setAttribute("aria-label",p?"Wznów automatyczne scenki":"Wstrzymaj automatyczne scenki");btn.textContent=p?"▶":"Ⅱ";
+   const p=deck.dataset.paused!=="1";deck.dataset.paused=p?"1":"0";deck.classList.toggle("zt-paused",p);btn.setAttribute("aria-pressed",String(p));btn.setAttribute("aria-label",p?"Wznów automatyczne scenki":"Wstrzymaj automatyczne scenki");btn.textContent=p?"▶︎":"Ⅱ";
    if(p){deck._ztFrozenAt=Date.now();}
    else if(deck._ztFrozenAt!=null){deck._ztStart+=Date.now()-deck._ztFrozenAt;deck._ztFrozenAt=null;}
   }else{
@@ -771,7 +828,9 @@ window.Wstep=(function(){
   document.body.appendChild(box);document.addEventListener("keydown",klawisz);
  }
  function pokaz(o){
-  if(box)return;opcje=o||{};
+  if(box)return;
+  if(!Number.isInteger(o?.od))return compact(o,false);
+  opcje=o||{};
   otworz("Jak grać");
   tapNr=0;feedbackNr=0;
   box.innerHTML='<div class="ws-srodek"><header class="ws-belka"><img src="logo-gry-kompakt.svg?v=1" alt="Polski Atlas: The Game" width="348" height="64"><button type="button" class="ws-pom">Pomiń</button></header><aside class="ws-guide">'+KULA_BUTTON+'<div class="ws-guide-copy"><span class="ws-guide-name">Twój przewodnik · stuknij kulkę</span><p class="ws-guide-line" aria-live="polite"></p></div><div class="ws-step"><span class="ws-step-count"></span><div class="ws-kropki" aria-hidden="true">'+EKRANY.map(()=>"<i></i>").join("")+'</div></div></aside><div class="ws-karta"></div></div>';
@@ -785,29 +844,27 @@ window.Wstep=(function(){
   });
   ekran(Number.isInteger(opcje.od)&&opcje.od>=0&&opcje.od<EKRANY.length?opcje.od:0);
  }
- // ekran startowy: jakie są gry, co dziś zagrać, dopiero potem Podbój i mapa menu
- function start(o){
+ // Ekran powitalny jest tylko bramką; pełne objaśnienia są dostępne w osobnym trybie.
+ function compact(o,returning){
   if(box)return;opcje=o||{};
-  otworz("Polski Atlas: The Game: ekran startowy","ws-start");
+  otworz(returning?"Polski Atlas: The Game":"Jak grać","ws-compact");
   tapNr=0;feedbackNr=0;
-  box.innerHTML='<div class="st"><div class="st-gora"><h1 tabindex="-1" aria-label="Polski Atlas: The Game"><img class="pa-game-logo" src="logo-gry.svg?v=1" alt="Polski Atlas: The Game" width="284" height="156"></h1><button type="button" class="ws-pom">Pomiń</button></div>'
-   +'<div class="st-witaj">'+KULA_BUTTON+'<p class="st-dymek">W co dziś gramy?</p></div>'
-   +'<button type="button" class="ws-dalej st-graj" data-graj>Graj dalej</button>'
-   +'<section class="st-pole st-gry"><h2>Jakie są gry</h2><p>Zobacz krótkie animacje sposobów odpowiadania.</p>'+gry(8,true)+'<a class="st-wiecej" href="gry.html">Wszystkie gry</a></section>'
-   +'<section class="st-pole st-cdz"><h2>Codzienne</h2>'+CODZ_TXT+codz(true)+'<a class="st-wiecej" href="codzienne.html">Wszystkie zagadki dnia</a></section>'
-   +'<section class="st-pole st-karty"><h2>Karty gmin</h2><p>Rozpoznaj kontur, zbieraj fragmenty i paczki. Poznaj OVR z danych GUS i zbieraj gminy z całej Polski.</p>'+trailerDeck(["pack"])+'<p class="ws-info">OVR pokazuje ocenę gminy w grze. Rzadkość karty zależy od rekordów.</p><a class="st-wiecej" href="karty.html">Otwórz album</a><button type="button" class="st-wiecej" data-karty-jak>Jak działają karty i OVR?</button></section>'
-   +'<section class="st-pole st-pd"><span class="st-nowy">Nowy tryb</span><h2>Podbój Polski</h2><p>Zdobywaj powiaty na mapie i broń ich przed innymi graczami.</p>'+mapaPodboju(false)+'<details class="st-zas"><summary>Jak to działa</summary>'+PODBOJ+'</details><a class="ws-dalej" href="podboj.html">Graj w Podbój</a></section>'
-   +'<section class="st-pole"><h2>Gdzie co jest</h2>'+MENU()+'</section>'
-   +'<button type="button" class="st-jak" data-jak>Jak grać, od początku</button></div>';
-  kula("radosc");
+  box.innerHTML='<div class="ws-short"><header class="ws-belka"><img src="logo-gry-kompakt.svg?v=1" alt="Polski Atlas: The Game" width="348" height="64"><button type="button" class="ws-pom">Pomiń</button></header>'
+   +'<div class="ws-short-copy">'+KULA_BUTTON+'<h1 tabindex="-1">'+(returning?"W co dziś gramy?":"Polska jest Twoja!")+'</h1><p class="ws-guide-line" aria-live="polite">'+(returning?"Wróć na planszę lub wybierz wyzwanie.":"Odpowiadaj, zdobywaj powiaty i kolekcjonuj karty.")+'</p></div>'
+   +'<div class="ws-short-side">'+(returning?'<div class="ws-welcome-links"><a href="gry.html">Wszystkie gry</a><a href="codzienne.html">Codzienne</a><a href="podboj.html">Podbój Polski</a></div>':trailerDeck(SHORT_SCENES,false,"short"))+'</div>'
+   +'<div class="ws-short-footer"><button type="button" class="ws-dalej st-graj" data-graj>'+(returning?"Graj dalej":opcje.koniec||"Gramy!")+'</button><button type="button" class="ws-short-more" data-jak>'+(returning?"Zobacz krótki pokaz":"Szczegóły: gry, karty i zasady")+'</button></div></div>';
+  kula("curious","double");
   box.addEventListener("click",e=>{
    if(e.target.closest(".ws-kula")){tapKula();return;}
    if(trailerClick(e))return;
-   if(e.target.closest(".ws-pom,[data-graj]"))zamknij();
-   else if(e.target.closest("[data-karty-jak]")){zamknij();pokaz({od:4,koniec:"Wracam do gry"});}
-   else if(e.target.closest("[data-jak]")){zamknij();pokaz({koniec:"Wracam do gry"});}
+   if(e.target.closest(".ws-pom,[data-graj]")){zamknij();return;}
+   if(e.target.closest("[data-jak]")){
+    const saved=opcje;opcje={};zamknij();
+    pokaz(returning?{...saved,koniec:"Wracam do gry"}:{...saved,od:0});
+   }
   });
-  q("[data-graj]").focus({preventScroll:true});startTrailers();
+  q("h1").focus({preventScroll:true});startTrailers();
  }
+ function start(o){compact(o,true);}
  return {pokaz,start,wagiModel,demoNorm,demoDist,trailerDeck,trailerPanel,pdNeighbors:PD_NEIGHBORS};
 })();

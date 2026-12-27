@@ -4,6 +4,7 @@ test("Katalog opisuje faktyczne gry, bez fikcyjnych linków do nagród",()=>{
  const html=fs.readFileSync("gry.html","utf8");
  const links=[...html.matchAll(/<a class="pole (?:gra[^"]*|wlasna)" href="([^"]+)"/g)].map(x=>x[1].replace(/&amp;/g,"&")).filter(k=>!k.startsWith("http")&&k!=="encyklopedia.html");
  assert.equal(links.length,Object.keys(K.GRY).length);
+ assert.equal(new Set(links).size,links.length);
  for(const k of links){assert.ok(K.GRY[k],k);assert.ok(fs.existsSync(k.split("?")[0]),k);}
  assert.ok(K.GRY["cieplo.html"]);assert.doesNotMatch(html,/const GMINNE=|znak-z/);
 });
@@ -25,13 +26,15 @@ test("ulubione i ostatnie zachowują rozróżnienie wariantów, filtrują złe i
 });
 test("katalog działa offline i zachowuje nawigację oraz dostępne kontrolki",()=>{
  const html=fs.readFileSync("gry.html","utf8"),js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8"),sw=fs.readFileSync("sw.js","utf8");
- for(const asset of ["gry-katalog.js?v=6","gry-katalog.css?v=3"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
+ for(const asset of ["gry-katalog.js?v=7","gry-katalog.css?v=4"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
  assert.match(js,/cell\.append\(a\)/);assert.match(js,/cell\.append\(button\)/);assert.match(html,/role="status" aria-live="polite"/);
  assert.match(js,/state\.recent\).*recentGrid\.append\(r\.cell\)/);assert.match(css,/\.katalog-gwiazda\{[^}]*width:44px;height:44px/);
- assert.match(css,/@media\(max-width:500px\)\{\.siatka\{grid-template-columns:1fr/);
+ assert.match(css,/\.siatka\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(css,/@media\(min-width:660px\)\{[^}]*repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(css,/@media\(min-width:1100px\)\{[^}]*repeat\(4,minmax\(0,1fr\)\)/);
 });
 
-test("szerszy selektor katalogu rezerwuje 49 px na gwiazdkę mimo odziedziczonego naglowek.css",()=>{const css=fs.readFileSync("gry-katalog.css","utf8");assert.match(css,/body\.ekran-gry #katalog-gier \.katalog-kafel>a\.gra\{display:flex;[^}]*padding:10px 49px 10px 9px/);assert.match(css,/\.katalog-kafel a\.gra b\{align-self:stretch;text-align:left/);});
+test("kafelek: duża scena, pełny tytuł, oddzielna gwiazdka i link",()=>{const css=fs.readFileSync("gry-katalog.css","utf8"),js=fs.readFileSync("gry-katalog.js","utf8");assert.match(css,/body\.ekran-gry #katalog-gier \.katalog-kafel>a\.pole\{display:flex;flex-direction:column/);assert.match(css,/\.miniatura-kafla\{[^}]*aspect-ratio:10\/7/);assert.match(css,/\.katalog-tekst b\{[^}]*overflow-wrap:normal;word-break:normal/);assert.match(css,/\.katalog-graj\{[^}]*padding:2px 42px/);assert.match(js,/a\.append\(play\)/);});
 
 test("powrót nie próbuje ustawić fokusu przed odsłonięciem ekranu",()=>{const js=fs.readFileSync("gry-katalog.js","utf8");assert.match(js,/if\(root\.classList\.contains\("zp-start"\)\)\{const observer=new MutationObserver/);assert.match(js,/document\.activeElement\?\.tagName/);});
 

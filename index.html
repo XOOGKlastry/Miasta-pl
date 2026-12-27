@@ -148,7 +148,7 @@ body.sezon2 .wezel.zrobiony .kolo{background:#B9A3E8;border-color:#4E3A7A;box-sh
 body.sezon2 .separator{background:linear-gradient(#55507a,#67618f 40%,#55507a)}
 body.sezon2 .plansza-pasek{background:#55507a}
 </style>
-<link rel="stylesheet" href="malowana-plansza.css?v=4">
+<link rel="stylesheet" href="malowana-plansza.css?v=5">
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 <style>
@@ -164,11 +164,19 @@ body.sezon2 .plansza-pasek{background:#55507a}
   .pa-map-dock .kostka-btn span{position:static;transform:none;white-space:normal;font:800 10px/1.1 Rubik,RubikZ,sans-serif;color:#3A2A14;text-shadow:none}
 }
 
+@media(min-width:1000px){
+  .ekran-plansza .wrap{grid-template-rows:auto auto auto minmax(0,1fr) auto}
+  .ekran-plansza .wrap>.pa-map-dock{display:flex;grid-row:5;grid-column:1;justify-self:center;align-items:center;justify-content:space-between;width:100%;max-width:640px;padding:6px 12px;background:#71975f;border:1px solid #5b7c4c;z-index:6}
+  .pa-map-dock::before{content:"Losuj grę i sprawdź swoją wiedzę";font:700 12px Rubik,RubikZ,sans-serif;color:#fff9e9}
+  .pa-map-dock .kostka-btn{position:static;display:flex;gap:7px;align-items:center;justify-content:center;width:auto;height:38px;padding:3px 10px;border-radius:11px;box-shadow:0 2px 0 #71613e}
+  .pa-map-dock .kostka-btn svg{width:28px;height:28px;flex:none}
+  .pa-map-dock .kostka-btn span{position:static;transform:none;font:800 12px/1 Rubik,RubikZ,sans-serif;color:#3A2A14;text-shadow:none}
+}
 </style>
 <link rel="stylesheet" href="podboj-pionki.css?v=1">
 <link rel="stylesheet" href="wstep-podboj-ekonomia.css?v=1">
 <link rel="stylesheet" href="wstep-paczka.css?v=1">
-<link rel="stylesheet" href="plansza-zywa.css?v=2"><link rel="stylesheet" href="paszport.css?v=1">
+<link rel="stylesheet" href="plansza-zywa.css?v=3"><link rel="stylesheet" href="paszport.css?v=1">
 </head>
 <body class="ekran-plansza z-menu">
 <div class="wrap">
@@ -200,16 +208,16 @@ body.sezon2 .plansza-pasek{background:#55507a}
 <script src="efekty.js?v=17"></script>
 <script src="instaluj.js?v=4"></script>
 <script src="konto.js"></script>
-<script src="saga.js?v=23"></script>
+<script src="saga.js?v=24"></script>
 <script src="pierwsze-kroki.js?v=4"></script>
 <script src="polandball.js?v=11"></script>
 <script src="podglad.js?v=1"></script>
 <script src="podboj-pionki.js?v=1"></script>
 <script src="wstep-podboj-ekonomia.js?v=1"></script>
 <script src="wstep-paczka.js?v=1"></script>
-<script src="wstep.js?v=17"></script>
+<script src="wstep.js?v=18"></script>
 <script src="krainy.js?v=5"></script>
-<script src="plansza-zywa.js?v=2"></script><script src="paszport.js?v=1"></script>
+<script src="plansza-zywa.js?v=3"></script><script src="paszport.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const TYPY={z:"Z lotu ptaka",g:"Gdzie to jest?",m:"Co to za miasto?",k:"Kształt powiatu",h:"Herb",t:"Tablice",r:"Rzeka",c:"Kluby",w:"Więcej czy mniej",s:"Graniczą?",v:"Województwo",p:"W którym powiecie?",q:"Szybki strzał"};
@@ -233,15 +241,12 @@ function ukladMalowany(W){
   const pts=[],top=[];let y=H-DOL;
   panele.forEach((p,s)=>{y-=BANER_M;const t=y-p.h;top.push(t);
     const kr=p.r.levels.map(l=>({x:W*l.x/100,y:t+p.h*l.y/100}));
-    // narysowanych pól już nie ma na ilustracji, więc nasze pola można rozsunąć: na wąskim ekranie nachodziły na siebie
-    for(let i=1;i<kr.length;i++){
-      const a=kr[i-1],b=kr[i],min=(i===kr.length-1?112:100);
-      let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
-      if(d>=min)continue;
-      b.x=a.x+dx/d*min;b.y=a.y+dy/d*min;
-      if(b.y<t+46){b.y=t+46;const zost=Math.sqrt(Math.max(0,min*min-(a.y-b.y)**2));b.x=a.x+(a.x>W/2?-1:1)*zost;}
-      b.x=Math.max(44,Math.min(W-44,b.x));
-    }
+    // Środek każdego przycisku jest punktem oryginalnej ścieżki. Dopasuj średnicę
+    // do odstępu na danym ekranie zamiast przesuwać pola w krajobraz.
+    kr.forEach((q,i)=>{
+      const odst=Math.min(i?Math.abs(q.y-kr[i-1].y):Infinity,i+1<kr.length?Math.abs(q.y-kr[i+1].y):Infinity);
+      q.rozmiar=Math.floor(Math.max(38,Math.min(W*(i===kr.length-1?.19:.17),i===kr.length-1?100:94,odst-20)));
+    });
     kr.forEach(q=>pts.push(q));y=t;});
   return {pts,H,panele,top};
 }
@@ -276,7 +281,7 @@ function rysujMalowana(W,uk,pl){
     const tresc=!otw?PlanszaZywa.ikona("lock"):poz.boss?PlanszaZywa.ikona("boss")
       :poz.specjalna?'<span class="spec">'+PlanszaZywa.ikona(poz.specjalna)+'</span><span class="nr">'+(n+1)+'</span>':(n+1);
     // gwiazdki zawsze widoczne (puste też), żeby zakryć gwiazdki narysowane na ilustracji
-    h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" aria-label="Poziom '+(n+1)+': '+poz.nazwa+', '+(otw?(g||0)+' z 3 gwiazdek':'zablokowany')+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px"><span class="kolo">'+tresc+'</span><span class="gwiazdki">'+gwiazdkiHtml(g)+'</span></button>';
+    h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" aria-label="Poziom '+(n+1)+': '+poz.nazwa+', '+(otw?(g||0)+' z 3 gwiazdek':'zablokowany')+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px;--pz-size:'+p.rozmiar+'px"><span class="kolo">'+tresc+'</span><span class="gwiazdki">'+gwiazdkiHtml(g)+'</span></button>';
   });
   h+='<div class="pionek" id="pionek">'+(window.PB?(PB.gracz||PB.svg)("zwykla"):"")+'</div>';
   pl.innerHTML=h;
@@ -338,22 +343,28 @@ function rysuj(){
   pl.querySelectorAll(".wezel").forEach(b=>b.onclick=e=>{if(window.Efekty)Efekty.fala(e.clientX,e.clientY);setTimeout(()=>arkusz(+b.dataset.n),120);});
   return pts;
 }
-// PolandBall wita gracza dymkiem przy pionku
-function powitanie(p,n){
+// Jedna krótka wiadomość tylko przy wejściu do nowej krainy lub pierwszej grze.
+// Dymek jest przy oku pionka, po stronie z większą ilością miejsca, nigdy nad innym polem.
+function powitanie(p,n,nowy){
   if(!window.PB||!p)return;
-  const poz=Saga.poziom(n,SEZON),nowa=n%Saga.NA_SWIAT===0;
-  let dzisGotowe=false;try{const d=new Date(),k="dzis-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");dzisGotowe=!!(JSON.parse(localStorage.getItem(k)||"null")||{}).done;}catch(e){}
-  const teksty=n===0&&!(stan.gw[0])?["Hej! Odkryjmy Polskę!"]:!dzisGotowe&&Math.random()<.4?["Wyzwanie dnia czeka!"]:nowa?["Witaj: "+poz.kraina.nazwa+"!"]:poz.boss?["Czas na stolicę: "+poz.kraina.stolica+"!"]:["Każda podróż ma swój początek!","Gramy dalej?","Do dzieła!","Następny przystanek!"];
-  const d=document.createElement("div");d.className="pb-powitanie";PB.styl();
-  d.innerHTML='<div class="pb-dymek">'+teksty[Math.floor(Math.random()*teksty.length)]+'</div>';
-  d.style.left=(p.x-6)+"px";d.style.top=(p.y-88)+"px";
-  $("plotno").appendChild(d);
-  const bubble=d.getBoundingClientRect(),board=$("plotno").getBoundingClientRect();
-  const shift=Math.max(8-(bubble.left-board.left),Math.min(0,board.right-8-bubble.right));
-  d.style.left=(p.x-6+shift)+"px";
-  setTimeout(()=>{d.style.opacity="0";setTimeout(()=>d.remove(),600);},4200);
+  const poz=Saga.poziom(n,SEZON),pierwszy=n===0&&!stan.gw[0];
+  if(!pierwszy&&!(nowy===n&&(n%Saga.NA_SWIAT===0||poz.boss)))return;
+  const klucz="pa-powitanie-"+SEZON+"-"+n;
+  try{if(sessionStorage.getItem(klucz))return;sessionStorage.setItem(klucz,"1");}catch(e){}
+  const m=$("mapa"),pl=$("plotno"),pn=$("pionek");
+  if(!pn||p.y-m.scrollTop<65||p.y-m.scrollTop>m.clientHeight-12)return;
+  const tekst=pierwszy?"Ruszamy!":poz.boss?"Stolica czeka!":"Witaj w nowej krainie!";
+  const d=document.createElement("div");d.className="pb-powitanie";d.setAttribute("role","status");
+  d.textContent=tekst;
+  const w=pl.clientWidth,lewa=p.x>w/2,ods=(p.rozmiar||60)*.52+9;
+  d.dataset.strona=lewa?"lewa":"prawa";
+  d.style.maxWidth=Math.max(52,lewa?p.x-ods-10:w-p.x-ods-10)+"px";
+  if(lewa)d.style.right=(w-p.x+ods)+"px";else d.style.left=(p.x+ods)+"px";
+  d.style.top=(p.y-(p.rozmiar||60)*.5-16)+"px";
+  pl.appendChild(d);
+  setTimeout(()=>{d.style.opacity="0";setTimeout(()=>d.remove(),400);},3200);
 }
-function pionekNa(p,natychmiast){const pn=$("pionek");if(natychmiast)pn.style.transition="none";pn.style.left=p.x+"px";pn.style.top=(p.y-34)+"px";if(natychmiast){void pn.offsetWidth;pn.style.transition="";}}
+function pionekNa(p,natychmiast){const pn=$("pionek"),w=Math.max(42,Math.min(60,(p.rozmiar||60)*.85));if(natychmiast)pn.style.transition="none";pn.style.width=w+"px";pn.style.height=(w+4)+"px";pn.style.left=p.x+"px";pn.style.top=(p.y-(p.rozmiar||60)*.5-4)+"px";if(natychmiast){void pn.offsetWidth;pn.style.transition="";}}
 function arkusz(n){
   const poz=Saga.poziom(n,SEZON),otw=Saga.odblokowany(n,stan,SEZON),g=stan.gw[n]||0;
   const w=$("warstwa");
@@ -434,20 +445,15 @@ function chmury(){
   const pl=$("plotno"),W=pl.clientWidth;
   zamkniete().forEach(p=>{
     const s=p.s,top=PASY[s].top,wys=(s===0?HPL:PASY[s-1].top)-top;
-    let z=s*131+7;const r=()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296;};
     const H=wys;
-    let h='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="nb'+s+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F7FA" stop-opacity=".78"/><stop offset=".9" stop-color="#EAF2F6" stop-opacity=".7"/><stop offset="1" stop-color="#EAF2F6" stop-opacity="0"/></linearGradient></defs>'
-      +'<rect class="niebo" x="0" y="0" width="'+W+'" height="'+(H-10)+'" fill="url(#nb'+s+')"/>';
-    for(let y=10,rz=0;y<H-10;y+=62,rz++){
-      const n=3+(rz%2);
-      for(let i=0;i<n;i++){
-        const cx=(i+.5+(rz%2?-.25:0))/n*W+(r()-.5)*30,cw=W/n*.95+r()*40,cy=y+r()*18;
-        let puch="",jasne="";
-        for(let k=0;k<6;k++){const px=cx+(k-2.5)/5*cw*.8,py=cy+(k%2?-6:4)-Math.sin(k/5*Math.PI)*16,pr=16+r()*14+Math.sin(k/5*Math.PI)*10;
-          puch+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+pr.toFixed(1)+'"/>';jasne+='<circle cx="'+(px-3).toFixed(1)+'" cy="'+(py-5).toFixed(1)+'" r="'+(pr*.82).toFixed(1)+'"/>';}
-        h+='<g class="ch '+(cx<W/2?"l":"p")+'"><g class="'+(r()<.5?"dryf":"")+'"><g fill="#D6E3EC">'+puch+'</g><g fill="#FFFFFF">'+jasne+'</g></g></g>';
-      }
-    }
+    // Lekka mgła odkrywców zamiast powtarzanych rzędów wycinanych białych kół.
+    // Zablokowane krainy pozostają rozpoznawalne; przy odblokowaniu mgła odpływa.
+    let h='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs>'
+      +'<linearGradient id="nb'+s+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecdf" stop-opacity=".87"/><stop offset=".8" stop-color="#eff0df" stop-opacity=".78"/><stop offset="1" stop-color="#eff0df" stop-opacity=".57"/></linearGradient>'
+      +'<linearGradient id="nl'+s+'"><stop stop-color="#fcfaed" stop-opacity=".72"/><stop offset="1" stop-color="#fcfaed" stop-opacity="0"/></linearGradient><linearGradient id="np'+s+'" x1="1" x2="0"><stop stop-color="#fcfaed" stop-opacity=".65"/><stop offset="1" stop-color="#fcfaed" stop-opacity="0"/></linearGradient></defs>'
+      +'<rect class="niebo" width="'+W+'" height="'+H+'" fill="url(#nb'+s+')"/>'
+      +'<g class="ch l"><rect width="'+(W*.62)+'" height="'+H+'" fill="url(#nl'+s+')"/></g>'
+      +'<g class="ch p"><rect x="'+(W*.38)+'" width="'+(W*.62)+'" height="'+H+'" fill="url(#np'+s+')"/></g>';
     const d=document.createElement("div");d.className="chmury";d.dataset.s=s;
     d.style.top=top+"px";d.style.height=H+"px";d.innerHTML=h+'</svg>';
     pl.appendChild(d);
@@ -489,7 +495,7 @@ function start(){
   // po przejściu poziomu pionek przeskakuje z poprzedniego pola na nowe
   if(h&&cel>0&&cel===biez){naSrodek(pts[cel-1]);pionekNa(pts[cel-1],true);setTimeout(()=>{pionekNa(pts[cel]);m.scrollTo({top:pts[cel].y-m.clientHeight*0.55,behavior:"smooth"});},450);}
   else{naSrodek(pts[cel]);pionekNa(pts[biez],true);}
-  setTimeout(()=>powitanie(pts[biez],biez),h&&cel>0?1500:700);
+  setTimeout(()=>powitanie(pts[biez],biez,nowy),h&&cel>0?1500:700);
   gotowaPlansza();
   AtlasPaszport.noweNaPlanszy();
 }
@@ -513,7 +519,7 @@ fetch("woj-lekkie.json?v=1").then(r=>r.json()).then(gj=>{
 window.addEventListener("resize",()=>{clearTimeout(window._r);window._r=setTimeout(start,200);});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 </script>
-<script src="karty.js?v=50"></script>
+<script src="karty.js?v=51"></script>
 <script>setTimeout(()=>{Karty.liczbaNowych().then(n=>{const e=document.getElementById("kolNowe");if(e&&n>0){e.textContent=n>99?"99+":n;e.classList.remove("hidden");}}).catch(()=>{});},1500);</script>
 <script src="naglowek.js?v=8"></script>
 <script>

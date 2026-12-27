@@ -26,10 +26,12 @@ test('Profil → Jak grać: wstęp wraca, a gracz z postępem zostaje na planszy
 test('wstęp ma „Pomiń” i wczytuje się po maskotce',()=>{
  const h=czytaj('index.html');assert.match(czytaj('wstep.js'),/Pomiń/);assert.ok(h.indexOf('polandball.js')<h.indexOf('wstep.js'));assert.ok(h.indexOf('wstep.js')<h.indexOf('PK.plansza('));
 });
-test('ekran startowy: najpierw gry, potem Codzienne, a Podbój dopiero później jako nowy tryb',()=>{
- const s=czytaj('wstep.js'),st=s.slice(s.indexOf('function start(o)')),i=k=>{const n=st.indexOf(k);assert.ok(n>0,k);return n;};
- assert.ok(i('data-graj>')<i('st-gry"')&&i('st-gry"')<i('st-cdz"')&&i('st-cdz"')<i('st-pd"')&&i('st-pd"')<i('Gdzie co jest'));assert.match(st,/Nowy tryb/);
- const e=s.slice(s.indexOf('const EKRANY='));assert.ok(e.indexOf('Jakie są gry</h1>')>0&&e.indexOf('Jakie są gry</h1>')<e.indexOf('>Codzienne</h1>')&&e.indexOf('>Codzienne</h1>')<e.indexOf('Podbój Polski</h1>'));
+test('krótki ekran startowy ma tylko bezpośrednie odnośniki i opcjonalny pokaz; szczegóły pozostają dostępne',()=>{
+ const s=czytaj('wstep.js'),st=s.slice(s.indexOf('function compact(o,returning)'));
+ for(const k of ['Graj dalej','gry.html','codzienne.html','podboj.html','Zobacz krótki pokaz','Szczegóły: gry, karty i zasady'])assert.ok(st.includes(k),k);
+ assert.doesNotMatch(st,/st-pole|MENU\(/);
+ const e=s.slice(s.indexOf('const EKRANY='));
+ assert.ok(e.indexOf('Jakie są gry</h1>')>0&&e.indexOf('Jakie są gry</h1>')<e.indexOf('>Codzienne</h1>')&&e.indexOf('>Codzienne</h1>')<e.indexOf('Podbój Polski</h1>'));
 });
 test('wagi przewodnika są odwzorowaniem aktualnego modelu OVR i pokrycia edycji',()=>{
  const ctx={window:{},document:{addEventListener(){}}};vm.createContext(ctx);
@@ -84,7 +86,7 @@ test('rzeczywisty handler wstępu: animowane otwieranie paczki i zmiana grupy OV
  click('.ws-wstecz');assert.match(n('.ws-karta').innerHTML,/Karty gmin/);assert.equal(n('.ws-step-count').textContent,'Etap 5 / 7');
  reduce=true;click('.ws-kula');assert.equal(timers.size,0);
  click('.ws-pom');assert.equal(timers.size,0);
- ctx.window.Wstep.start();assert.match(root.innerHTML,/OVR pokazuje ocenę gminy w grze/);assert.match(root.innerHTML,/ANIMOWANY POKAZ/);assert.doesNotMatch(root.innerHTML,/ws-upgrade|data-demo-ulepsz|pełne ulepszenie|hologram/);
+ ctx.window.Wstep.start();assert.match(root.innerHTML,/Graj dalej/);assert.match(root.innerHTML,/Zobacz krótki pokaz/);assert.doesNotMatch(root.innerHTML,/ANIMOWANY POKAZ/);assert.doesNotMatch(root.innerHTML,/ws-upgrade|data-demo-ulepsz|pełne ulepszenie|hologram/);
 });
 
 test('Przewodnik ma naturalne mrugnięcie, dostępne wskazówki i więcej ruchów, bez animacji przy ograniczeniu ruchu',()=>{

@@ -521,7 +521,7 @@ window.Karty=(function(){
   function dlaczego(g){
     const u=ulepszenie(g),d=document.createElement('div');d.className='kk-ciek';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Wyjaśnienie OVR');
     d.innerHTML='<div class="kk-ciek-pole"><div class="kk-ciek-gora"><div><b>Dlaczego '+(ocenaOVR(g)??'?')+'?</b><small>'+esc(g.n)+'</small></div><button aria-label="Zamknij">×</button></div><p>Porównanie: '+(g.grupa==='wies'?'gminy wiejskie':'miasta, MNP i gminy miejsko-wiejskie')+'.</p><ul>'+STATY.filter(s=>s[g.grupa]&&!DANE.meta.wstrzymane?.includes(s.k)).map(s=>'<li>'+s.n+(Model.kier(s,g.grupa)==='o'?' (mniej = lepiej)':typeof s.t==='object'?' (więcej = lepiej)':'')+': '+(g.oc[s.k]??'brak danych')+' × '+s[g.grupa]+'</li>').join('')+'</ul><p>Średnia ważona: '+(g.srednia==null?'brak danych':g.srednia.toFixed(2))+'. Pozycja tej średniej w grupie przechodzi przez krzywą 40–94 → OVR '+(g.ovr??'?')+'.</p><p>Powiat +'+u.powiat+', kontury +'+u.contour+'. Premia do OVR i każdego wskaźnika: +'+u.bonus+' (limit 99).</p><p>'+esc(DANE.meta.szkoly_status||'')+'</p><p>Brak danych nie oznacza zera. Niepełne karty nie mają OVR i nie uczestniczą w Karcie w ciemno.</p></div>';
-    const before=document.activeElement,close=()=>{d.remove();before?.focus();};d.onclick=e=>{if(e.target===d||e.target.closest('.kk-ciek-gora button'))close();};d.onkeydown=e=>{if(e.key==='Escape')close();};document.body.appendChild(d);d.querySelector('button').focus();
+    const before=document.activeElement,close=()=>{d.remove();before?.focus({preventScroll:true});};d.onclick=e=>{if(e.target===d||e.target.closest('.kk-ciek-gora button'))close();};d.onkeydown=e=>{if(e.key==='Escape')close();};document.body.appendChild(d);d.querySelector('button').focus({preventScroll:true});
   }
   document.addEventListener('click',async e=>{
     const b=e.target.closest?.('[data-ovr]');if(b){if(b.closest('[data-blind]'))return;e.stopPropagation();if(!b.closest('.zablokowana'))dlaczego(DANE.PO_K[b.dataset.ovr]);return;}
@@ -996,12 +996,12 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
 .pk:not([open]){display:none}.pk::backdrop{background:#284839}.pk .pk-head{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 10px) 12px auto;display:flex;align-items:center;gap:8px;justify-content:space-between;z-index:8}
 .pk .pk-head .pk-licznik,.pk .pk-head .pk-pomin{position:static;min-width:0;margin:0;line-height:1.2;letter-spacing:.5px;min-height:44px;display:grid;place-items:center;flex:none;box-sizing:border-box;white-space:normal}
 .pk .pk-head .pk-licznik{flex:1;background:#fff6e0;justify-content:start;padding:7px 10px}.pk .pk-head .pk-pomin{padding:7px 12px}
-.pk .pk-karta{width:min(82vw,300px)}.pk .pk-karta[hidden],.pk .pk-dol[hidden]{display:none!important}.pk.faza4,.pk.podsum{justify-content:safe center}
-.pk .pk-dol{flex:none;flex-wrap:wrap;justify-content:center;position:sticky;bottom:0;padding:4px 0 6px;background:linear-gradient(transparent,#2f4d3790);width:min(94vw,440px)}.pk .pk-dol button,.pk .pk-dol a{min-height:44px;flex:1;text-align:center;padding:0 8px}
+.pk{overscroll-behavior:contain;overflow-anchor:none;overflow-x:hidden}.pk .pk-karta{width:min(82vw,300px);max-width:100%;flex:none;touch-action:pan-y pinch-zoom}.pk .pk-karta[hidden],.pk .pk-dol[hidden]{display:none!important}.pk.faza4,.pk.podsum{justify-content:flex-start}
+.pk .pk-dol{flex:none;flex-wrap:wrap;justify-content:center;position:relative;padding:4px 0 6px;background:none;width:min(100%,440px)}.pk .pk-dol button,.pk .pk-dol a{min-height:44px;flex:1;text-align:center;padding:0 8px}
 .pk.r-legenda{--pk1:#80532c;--pk2:#f6dfa0;background:radial-gradient(ellipse at 50% 30%,#8f723a,#3a3720 76%)}.pk.r-diament{background:radial-gradient(ellipse at 50% 30%,#668da6,#243d50 76%)}.pk.r-zloto{background:radial-gradient(ellipse at 50% 30%,#a4783a,#493b28 76%)}.pk.r-srebro{background:radial-gradient(ellipse at 50% 30%,#708887,#334c49 76%)}
 .pk.faza4 .pk-blysk{animation:pkDelikatny .55s both;background:radial-gradient(ellipse at 50% 34%,var(--pk2),transparent 60%)}@keyframes pkDelikatny{0%{opacity:.32}100%{opacity:0}}
 .pk.faza4 .pk-karta{animation:pkRozwin .58s cubic-bezier(.18,.84,.35,1) both}.pk.r-zloto.faza4 .pk-karta{animation:pkObrot .8s cubic-bezier(.18,.84,.35,1) both}.pk.r-diament.faza4 .pk-karta,.pk.r-legenda.faza4 .pk-karta{animation:pkObrot .95s cubic-bezier(.18,.84,.35,1) both}@keyframes pkRozwin{from{transform:translateY(24px) scale(.9);opacity:0}to{transform:none;opacity:1}}@keyframes pkObrot{from{transform:translateY(22px) scale(.86) rotate(-2deg);opacity:.2}to{transform:none;opacity:1}}
-.pk .pk-sum{max-height:none;overflow:visible;flex:none}.pk .pk-siatka>div{animation:pkRozwin .42s both}.pk .pk-kula svg,.pk .pk-kula img{animation:pkSkok .95s cubic-bezier(.3,0,.7,1) infinite alternate}.pk .pk-kula::after{animation:pkCien .95s infinite alternate}
+.pk .pk-sum{width:min(100%,440px);max-height:none;overflow:visible;flex:none}.pk .pk-siatka>div{animation:pkRozwin .42s both}.pk .pk-kula svg,.pk .pk-kula img{animation:pkSkok .95s cubic-bezier(.3,0,.7,1) infinite alternate}.pk .pk-kula::after{animation:pkCien .95s infinite alternate}
 .pk :is(button,a):focus-visible{outline:3px solid #f7d676;outline-offset:3px}
 .pk .kd-plecak{display:none;pointer-events:none}.pk.pk-finish .kd-plecak{display:grid}
 @media(max-height:700px){.pk.faza4,.pk.podsum{justify-content:flex-start}.pk .pk-dol{background:#2f4d37e8;border-radius:12px}}
@@ -1056,8 +1056,9 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
   function holo(el){
     const ruch=(x,y)=>{el.style.setProperty("--x",x+"%");el.style.setProperty("--y",y+"%");el.style.setProperty("--kat",90+x);el.style.transform="perspective(700px) rotateY("+((x-50)/7)+"deg) rotateX("+((50-y)/7)+"deg)";};
     if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect();ruch(100*(e.clientX-r.left)/r.width,100*(e.clientY-r.top)/r.height);});
+    el.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const r=el.getBoundingClientRect();ruch(100*(e.clientX-r.left)/r.width,100*(e.clientY-r.top)/r.height);});
     el.addEventListener("pointerleave",()=>{el.style.transform="";});
+    el.addEventListener("pointercancel",()=>{el.style.transform="";});
   }
 
   /* ================== PREZENTACJA NOWEJ KARTY (jak otwieranie paczki w grach piłkarskich) ================== */
@@ -1073,7 +1074,7 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
     const zaplanuj=(fn,ms)=>{const t=setTimeout(()=>{if(!zakonczona)fn();},ms);timery.push(t);return t;};
     const zatrzymaj=()=>{timery.forEach(clearTimeout);timery=[];};
     const otworz=()=>{if(!w.isConnected){document.body.appendChild(w);w.showModal();}};
-    const usun=()=>{if(w.open)w.close();w.remove();if(powrot?.isConnected)powrot.focus();naKoniec&&naKoniec();};
+    const usun=()=>{if(w.open)w.close();w.remove();if(powrot?.isConnected)powrot.focus({preventScroll:true});naKoniec&&naKoniec();};
     const zakoncz=()=>{
       if(zakonczona)return;zakonczona=true;zatrzymaj();
       // Ostatni ruch jest wyłącznie ozdobą: własność kart już zapisana przez reguły gry.
@@ -1094,7 +1095,7 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
         +'<div class="pk-siatka">'+karty.map((g,n)=>'<div style="animation-delay:'+(n*.06).toFixed(2)+'s">'+karta(g,{tryb:"mini"})+'<span class="pk-znak'+(g._duplikat?' dup">JUŻ MASZ':'">NOWA')+'</span></div>').join("")+'</div></div>'
         +'<div class="pk-dol"><button type="button" class="glowny" data-a="koniec">Do kolekcji</button><a href="karty.html">Zobacz album</a></div>';
       otworz();w.querySelectorAll(".pk-siatka .kk").forEach(el=>holo(el));podepnijMapy(w);
-      w.querySelector("[data-a=koniec]").onclick=zakoncz;w.querySelector(".pk-pomin").onclick=zakoncz;w.querySelector("[data-a=koniec]").focus();w.scrollTop=0;
+      w.querySelector("[data-a=koniec]").onclick=zakoncz;w.querySelector(".pk-pomin").onclick=zakoncz;w.querySelector("[data-a=koniec]").focus({preventScroll:true});w.scrollTop=0;
     };
     const pokaz=()=>{
       if(zakonczona)return;zatrzymaj();ujawniona=false;podsumowana=false;
@@ -1110,7 +1111,7 @@ html.kk-font-barlow .kk{--kk-nazwa-rozmiar:var(--kk-nazwa-max)}
         +'<div class="pk-krok k3" aria-hidden="true"><small>'+RZ[g.rz].toUpperCase()+' KARTA</small><span class="pk-ovr">'+(g.ovr||"?")+'</span></div>'
         +'<div class="pk-karta" hidden inert>'+karta(g,{tryb:"pelna",bezSzczegolow:true})+'<div class="pk-rekordy">'+rekordyHTML(g,2)+'</div></div>'
         +'<div class="pk-dol" hidden>'+(i+1<karty.length?'<button type="button" class="glowny" data-a="dalej">Następna karta</button>':wiele?'<button type="button" class="glowny" data-a="podsum">Cała paczka</button>':'<button type="button" class="glowny" data-a="koniec">Do kolekcji</button>')+'<a href="karty.html">Zobacz album</a></div>';
-      otworz();w.scrollTop=0;w.querySelector(".pk-pomin").focus();
+      otworz();w.scrollTop=0;w.querySelector(".pk-pomin").focus({preventScroll:true});
       const kroki=bezRuchu||szybko?[]:[[".k1",120],[".k2",1000],[".k3",1880]];
       kroki.forEach(([sel,ms])=>zaplanuj(()=>{w.querySelectorAll(".pk-krok").forEach(x=>x.classList.remove("widac"));w.querySelector(sel).classList.add("widac");},ms));
       const odslon=(pominieto=false)=>{

@@ -62,7 +62,7 @@ test("Bez odpowiedzi nie pokazuje zmyślonego procentu ani błędów",async()=>{
 
 /* Browser optional: node --test tests/stats-ui.test.cjs wykonuje te asercje,
    jeśli Playwright i działający Chromium są dostępne. Nie pobiera przeglądarki. */
-test("Chromium: widok 320/360 px bez przepełnień i dostępne wszystkie panele",async t=>{
+test("Chromium: widok 320/360 px i desktop bez przepełnień i dostępne wszystkie panele",async t=>{
   let chromium;try{chromium=require("playwright").chromium}catch(_){t.skip("Brak Playwright");return;}
   let b;
   try{const exe=process.env.STATS_CHROMIUM; b=await chromium.launch({headless:true,...(exe?{executablePath:exe}:{}),args:["--no-sandbox","--disable-dev-shm-usage"]});}catch(_){t.skip("Brak działającego Chromium");return;}
@@ -73,18 +73,28 @@ test("Chromium: widok 320/360 px bez przepełnień i dostępne wszystkie panele"
   });
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
   try{
-    for(const width of [320,360]){
+    for(const width of [320,360,1280]){
       const page=await b.newPage({viewport:{width,height:640}});const errors=[];page.on("pageerror",e=>errors.push(e.message));
       await page.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:")?r.continue():r.abort());
-      await page.addInitScript(()=>{localStorage.setItem("nauka-v1",JSON.stringify({"powiat:2401":{ok:1,no:4},"gmina:2401012":{ok:0,no:2}}));});
+      await page.addInitScript(()=>{localStorage.setItem("nauka-v1",JSON.stringify({"powiat:2401":{ok:1,no:4},"gmina:2477011":{ok:0,no:2},"gmina:2469011":{ok:5,no:1},"gmina:2410022":{ok:1,no:1}}));});
       await page.goto("http://127.0.0.1:"+server.address().port+"/statystyki.html");
       await page.waitForFunction(()=>document.querySelectorAll("#kafle .kafel").length===4&&document.querySelector("#map path"));
       const layout=await page.evaluate(()=>{
         const main=document.querySelector(".stats-page");
         return {mainScroll:main.scrollHeight>main.clientHeight,overflow:[main,...document.querySelectorAll(".stats-panel,.kafle,.powtorka-link,.rekord-link")].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className),bottom:document.querySelector("#clearBtn").getBoundingClientRect().bottom};
       });
-      assert.equal(layout.mainScroll,true,width+" px: jeden scroll");assert.deepEqual(layout.overflow,[],width+" px");
+      if(width<1000)assert.equal(layout.mainScroll,true,width+" px: jeden scroll");assert.deepEqual(layout.overflow,[],width+" px");
+      assert.equal(await page.locator("#map path").count(),380);
       await page.locator("#map-gmina").click();await page.waitForFunction(()=>document.querySelector("#map a[href*='rodzaj=gmina']"));
+      assert.equal(await page.locator("#map path").count(),2479);
+      assert.equal(await page.locator("#map").getAttribute("data-kind"),"gmina");
+      assert.equal(await page.locator("#map path.nowe").first().evaluate(e=>getComputedStyle(e).strokeWidth),"0.1px");
+      const link=page.locator("#map a[href*='kod=2477011']");
+      assert.equal(await link.locator("path").getAttribute("class"),"slabo");
+      assert.match(await link.getAttribute("aria-label"),/Mylę/);
+      assert.equal(await page.locator("#map a[href*='kod=2469011'] path").getAttribute("class"),"dobrze");
+      assert.equal(await page.locator("#map a[href*='kod=2410022'] path").getAttribute("class"),"srednio");
+      if(process.env.STATS_SCREEN)await page.locator(".stats-map").screenshot({path:process.env.STATS_SCREEN+"-"+width+".png"});
       await page.locator("#clearBtn").scrollIntoViewIfNeeded();assert(await page.locator("#clearBtn").isVisible());assert.deepEqual(errors,[]);
       await page.close();
     }

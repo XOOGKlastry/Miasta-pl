@@ -106,3 +106,14 @@ test("Paczka: prawdziwy renderer jest interaktywny, po odsłonięciu nie restart
  h.action({dataset:{},hasAttribute:k=>k==="data-zt-replay"});assert.equal(h.mounts(),2);
  assert.deepEqual(h.storageWrites,[]);
 });
+test("Krótki pokaz: jedna automatyczna sekwencja, ostatnia paczka pozostaje do obejrzenia",()=>{
+ const h=harness();h.deck.dataset.trailer="challenge,wrong,capture,bonk,siege,pack";h.deck.dataset.trailerKey="challenge";h.deck.dataset.trailerKind="short";
+ let finished=0;
+ h.api.pokaz({po:()=>finished++});assert.match(h.root.innerHTML,/data-trailer="challenge,wrong,capture,bonk,siege,pack"/);
+ assert.doesNotMatch(h.root.innerHTML,/Gdzie co jest|ws-wagi|st-pole/);
+ for(const [ms,key] of [[3500,"wrong"],[3500,"capture"],[4200,"bonk"],[3800,"siege"],[3800,"pack"]]){
+  h.advance(ms);assert.equal(h.deck.dataset.trailerKey,key);
+ }
+ assert.equal(h.mounts(),1);h.advance(56000);assert.equal(h.deck.dataset.trailerKey,"pack");assert.equal(h.mounts(),1);
+ h.click(".ws-pom,[data-graj]");assert.equal(finished,1);assert.equal(h.timers.size,0);assert.deepEqual(h.storageWrites,[]);
+});
