@@ -667,12 +667,22 @@ function wObszarze(it){
 
 /* ---- kreator ustawień: kolejne ekrany zamiast formularza ---- */
 const ILU={
-  pl:'<svg viewBox="0 0 100 92" class="kr-pl"><path d="M14 22 L30 10 L52 6 L74 12 L92 22 L88 48 L94 70 L78 86 L56 82 L34 88 L14 76 L6 52 Z"/></svg>',
-  woj:'<svg viewBox="0 0 100 92" class="kr-pl kr-podzial"><path d="M14 22 L30 10 L52 6 L74 12 L92 22 L88 48 L94 70 L78 86 L56 82 L34 88 L14 76 L6 52 Z"/><path class="g" d="M30 10 L36 40 L14 52 M36 40 L60 44 L74 12 M60 44 L88 48 M60 44 L56 82 M36 40 L34 88"/></svg>',
   m:'<svg viewBox="0 0 120 70" class="kr-miasto"><path class="z" d="M0 62 H120"/><path d="M18 62 V44 L30 34 L42 44 V62 Z"/><path class="d" d="M26 62 V52 H34 V62"/><path d="M58 62 V48 L68 40 L78 48 V62 Z"/><circle class="t" cx="96" cy="46" r="9"/><path class="z" d="M96 55 V62"/></svg>',
   s:'<svg viewBox="0 0 120 70" class="kr-miasto"><path class="z" d="M0 62 H120"/><path d="M8 62 V46 L18 38 L28 46 V62 Z"/><path d="M34 62 V30 H58 V62 Z"/><path class="o" d="M39 36 H44 M48 36 H53 M39 44 H44 M48 44 H53 M39 52 H44 M48 52 H53"/><path d="M66 62 V26 L72 14 L78 26 V62 Z"/><path d="M84 62 V40 H110 V62 Z"/><path class="o" d="M89 46 H94 M100 46 H105 M89 54 H94 M100 54 H105"/></svg>',
   d:'<svg viewBox="0 0 120 70" class="kr-miasto"><path class="z" d="M0 62 H120"/><path d="M6 62 V34 H24 V62 Z"/><path d="M28 62 V8 H48 V62 Z"/><path class="o" d="M33 16 H43 M33 24 H43 M33 32 H43 M33 40 H43 M33 48 H43"/><path d="M52 62 V20 L62 4 L72 20 V62 Z"/><path d="M76 62 V26 H96 V62 Z"/><path class="o" d="M81 34 H91 M81 42 H91 M81 50 H91"/><path d="M100 62 V40 H116 V62 Z"/></svg>'
 };
+// Ilustracje wyboru z tych samych rzeczywistych geometrii co mapa gry.
+function ilustracjeObszaru(lista,box){
+  if(!lista.length||!box)return;
+  const cele=box.querySelectorAll("[data-kr-mapa]");if(!cele.length)return;
+  const P=projection(lista.map(w=>w.f),104,4);
+  const granice=lista.map(w=>P.path(w.f.geometry,0.65));
+  cele.forEach(el=>{
+    const podzial=el.dataset.krMapa==="woj";
+    el.innerHTML='<svg class="kr-pl'+(podzial?' kr-podzial':'')+'" viewBox="0 0 104 '+P.H.toFixed(1)+'" aria-hidden="true" focusable="false">'+granice.map(d=>'<path d="'+d+'"/>').join("")+'</svg>';
+  });
+}
+function krIkona(id){return '<div class="kr-ikona" aria-hidden="true">'+(window.PAIkony?.svg(id)||"")+'</div>';}
 function kreatorGry(cfg){
   const setup=document.getElementById("setup");if(!setup)return;
   const pamiec="kreator-"+cfg.klucz;
@@ -686,17 +696,17 @@ function kreatorGry(cfg){
   setup.classList.add("z-kreatorem");
   const kroki=cfg.kroki;
   let i=0,podWoj=false,WOJL=[];
-  loadWoj().then(l=>{WOJL=l;if(kroki[i]==="obszar"&&podWoj)rysuj();}).catch(()=>{});
+  loadWoj().then(l=>{WOJL=l;if(kroki[i]==="obszar"&&podWoj)rysuj();else ilustracjeObszaru(WOJL,k);}).catch(()=>{});
   function zapamietaj(){try{localStorage.setItem(pamiec,JSON.stringify(w));}catch(e){}}
-  function kropki(){return '<div class="kr-kropki">'+kroki.map((_,j)=>'<i class="'+(j<i?"byl":j===i?"teraz":"")+'"></i>').join("")+'</div>';}
+  function kropki(){return '<div class="kr-postep"><span>Krok '+(i+1)+' z '+kroki.length+'</span><div class="kr-kropki" aria-hidden="true">'+kroki.map((_,j)=>'<i class="'+(j<i?"byl":j===i?"teraz":"")+'"></i>').join("")+'</div></div>';}
   function rysuj(kier){
     const krok=kroki[i],ost=i===kroki.length-1;
     let tyt="",pod="",tresc="",dalej=true;
     if(krok==="obszar"&&!podWoj){
       tyt="Gdzie grasz?";pod="Cała Polska albo wybrane województwa.";
       tresc='<div class="kr-karty dwie">'
-        +'<button class="kr-karta'+(w.woj.length?"":" wybrana")+'" data-a="pl">'+ILU.pl+'<b>Cała Polska</b><small>wszystkie województwa</small></button>'
-        +'<button class="kr-karta'+(w.woj.length?" wybrana":"")+'" data-a="woj">'+ILU.woj+'<b>Województwa</b><small>'+(w.woj.length?"wybrano "+w.woj.length:"wybierz na mapie")+'</small></button></div>';
+        +'<button class="kr-karta'+(w.woj.length?"":" wybrana")+'" data-a="pl">'+'<div data-kr-mapa="pl">'+krIkona('map')+'</div><b>Cała Polska</b><small>wszystkie województwa</small></button>'
+        +'<button class="kr-karta'+(w.woj.length?" wybrana":"")+'" data-a="woj">'+'<div data-kr-mapa="woj">'+krIkona('map')+'</div><b>Województwa</b><small>'+(w.woj.length?"wybrano "+w.woj.length:"wybierz na mapie")+'</small></button></div>';
       dalej=false;
     }else if(krok==="obszar"){
       tyt="Które województwa?";pod="Zaznacz jedno albo kilka.";
@@ -714,8 +724,8 @@ function kreatorGry(cfg){
       tyt="Kto gra?";pod="W pojedynku obie osoby dostają te same pytania, jedna po drugiej.";
       const akt=w.wybor.pojedynek||"1";
       tresc='<div class="kr-karty dwie">'
-        +'<button class="kr-karta'+(akt==="1"?" wybrana":"")+'" data-p="1"><div class="kr-ikona">🧭</div><b>Sam</b><small>własny rekord</small></button>'
-        +'<button class="kr-karta'+(akt==="2"?" wybrana":"")+'" data-p="2"><div class="kr-ikona">⚔️</div><b>Pojedynek</b><small>dwie osoby, jeden telefon</small></button></div>';
+        +'<button class="kr-karta'+(akt==="1"?" wybrana":"")+'" data-p="1">'+krIkona('compass')+'<b>Sam</b><small>własny rekord</small></button>'
+        +'<button class="kr-karta'+(akt==="2"?" wybrana":"")+'" data-p="2">'+krIkona('swords')+'<b>Pojedynek</b><small>dwie osoby, jeden telefon</small></button></div>';
       dalej=false;
     }else if(krok==="rundy"){
       tyt="Ile rund?";pod="Przesuń albo przewiń kółkiem.";
@@ -733,6 +743,9 @@ function kreatorGry(cfg){
       +'<div class="kr-dol">'+(i>0||podWoj?'<button class="ghost kr-wstecz">Wstecz</button>':'')
       +(dalej||krok==="obszar"&&podWoj?'<button class="big kr-dalej"'+(krok==="obszar"&&podWoj&&!w.woj.length?" disabled":"")+'>'+(ost?"Zagraj":"Dalej")+'</button>':'')+'</div>'
       +'<div class="datastate kr-stan"></div>';
+    ilustracjeObszaru(WOJL,k);
+    // Przełączniki wielokrotnego wyboru zachowują czytelną informację również bez koloru.
+    k.querySelectorAll("[data-w],[data-v]").forEach(b=>b.setAttribute("aria-pressed",String(b.classList.contains("wybrana"))));
     // obsługa
     k.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
       if(b.dataset.a==="pl"){w.woj=[];dalejKrok();}else{podWoj=true;rysuj(1);}
@@ -741,6 +754,7 @@ function kreatorGry(cfg){
       const n=b.dataset.w,ix=w.woj.indexOf(n);
       if(ix>=0)w.woj.splice(ix,1);else w.woj.push(n);
       b.classList.toggle("wybrana");
+      b.setAttribute("aria-pressed",String(b.classList.contains("wybrana")));
       const d=k.querySelector(".kr-dalej");if(d)d.disabled=!w.woj.length;
     });
     k.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{
@@ -752,6 +766,7 @@ function kreatorGry(cfg){
       const v=b.dataset.v;
       w.wielkosc=w.wielkosc.indexOf(v)>=0?w.wielkosc.replace(v,""):w.wielkosc+v;
       b.classList.toggle("wybrana");
+      b.setAttribute("aria-pressed",String(b.classList.contains("wybrana")));
       const d=k.querySelector(".kr-dalej");if(d)d.disabled=!w.wielkosc.length;
     });
     k.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{

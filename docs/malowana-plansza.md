@@ -14,3 +14,13 @@ Plansza używa 64 ilustracji rastrowych wygenerowanych z AI: cztery przezroczyst
 `node --test tests/*.test.cjs`
 
 Dodatkowo sprawdzono w Chromium: 16 krain przy szerokościach 360, 390 i 430 px, otwieranie poziomu, kołowy kształt pionka, zasłonięcie zablokowanej krainy, brak błędów JavaScript oraz nagrodę za Gminę dnia, brak nagrody za poddanie/trening i brak duplikatu po odświeżeniu.
+
+## Motywy regionalne — dopracowanie ilustracji
+
+Każda plansza jest malowaną kompozycją charakterystycznych krajobrazów i motywów województwa, nie mapą drogową ani odwzorowaniem rzeczywistego sąsiedztwa obiektów. Przejrzano zestaw wszystkich 16 teł. Pomorskie zachowuje portowy Żuraw, zabudowę i motywy kaszubskie; zachodniopomorska plansza wyróżnia się własnymi obiektami zamiast identycznej, fantazyjnej latarni.
+
+**Zachodniopomorskie:** dwa miejscowe motywy zostały namalowane na istniejącej ilustracji: Stawa Młyny w Świnoujściu (biała wieża z czarną podstawą i charakterystycznymi nieruchomymi ażurowymi skrzydłami) i latarnia morska w Niechorzu (jasny ośmiokątny trzon z pionowymi ceglanymi pasami i połączony z nim murowany dom latarników). Są to stylizowane ilustracje, nie fotografie. Zostają oryginalny klif, wydmy, łódź rybacka, molo z mewą, cała ścieżka i współrzędne sześciu pól. Nie zmieniono pozostałych 15 teł. Zmiana dotyczy tylko dwóch lokalnych fragmentów `grafiki/plansza/zachodniopomorskie.webp` (597 × 1129 px); przy ponownym generowaniu teł z pierwotnych plansz trzeba zachować obecną retuszowaną wersję.
+
+Źródła do identyfikacji obiektów:
+- [Miasto Świnoujście — Stawa Młyny](https://www.swinoujscie.pl/artykul/swinoujscie-najbardziej-romantycznym-miejscem-na-pomorzu-zachodnim), opis formy znaku i jego położenia.
+- [Gmina Rewal — karta gminnej ewidencji zabytków latarni w Niechorzu](https://bip.rewal.pl/pliki/rewal/zalaczniki/8076/niechorze_ul._polna_30_-__latarnia_morska_i_ogrod.pdf), opis architektury oraz fotografia.

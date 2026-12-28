@@ -382,3 +382,73 @@ html.plansza .app :focus-visible{outline:2px solid #254B32;outline-offset:2px;bo
 .summary:has(>.zp-runda)>.rows{overflow:visible;flex:none}
 @media(max-height:560px){.zp-runda .zr-kulka{width:40px;height:40px}.zp-runda .zr-powitanie{grid-template-columns:40px minmax(0,1fr) auto}.zr-kafelki>div{padding:4px 2px}}
 @media(prefers-reduced-motion:reduce){.zr-nagroda{animation:none!important}}
+
+/* Wspólna identyfikacja kreatora i tablicy gry – bez zmiany mechaniki.
+   Ograniczony do jasnego motywu: ciemny pozostaje dostępny z profilu. */
+html.plansza .app .kreator{
+  flex:0 1 auto;max-height:100%;padding:clamp(12px,3vw,20px);gap:12px;
+  background:#FFF8E7;border:2px solid var(--pz-kreska);border-radius:16px;
+  box-shadow:0 3px 0 var(--pz-cien);overflow:hidden;
+}
+html.plansza .app .setup.z-kreatorem{padding-bottom:4px}
+html.plansza .app .kr-postep{display:flex;align-items:center;gap:12px;flex:none;color:#65563F;font:750 11px/1.2 Rubik,RubikZ,sans-serif}
+html.plansza .app .kr-postep>span{white-space:nowrap;flex:none}
+html.plansza .app .kr-kropki{flex:1;min-width:0;gap:4px;padding-top:0}
+html.plansza .app .kr-kropki i{flex:1;width:auto;height:7px;background:#E6DCC6;border:1px solid #BBAE92;border-radius:4px}
+html.plansza .app .kr-kropki i.byl{background:#77A76F;border-color:#416B3B;opacity:1}
+html.plansza .app .kr-kropki i.teraz{background:var(--gold);border-color:#8F6728;flex:1.55}
+html.plansza .app .kr-ekran{flex:0 1 auto;padding:0 2px 6px;gap:8px;scrollbar-width:thin}
+html.plansza .app .kr-ekran h2{margin:0;font:800 clamp(21px,5.6vw,27px)/1.16 Rubik,RubikZ,sans-serif;letter-spacing:-.02em;color:#3A2A14;text-wrap:pretty}
+html.plansza .app .kr-ekran p{font-size:clamp(12px,3.8vw,15px);line-height:1.45;color:#65563F}
+html.plansza .app .kr-karty{gap:9px;margin-top:3px}
+html.plansza .app .kr-karty.dwie{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.plansza .app .kr-karty.trzy{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.plansza .app .kr-karta{min-width:0;min-height:130px;padding:12px 6px;border-radius:13px;background:#FFFDF5}
+html.plansza .app .kr-karta.maly{min-height:120px}
+html.plansza .app .kr-karta.wybrana{background:#F4BF46;border-color:#5B4830}
+html.plansza .app .kr-karta.wybrana::after{top:5px;right:5px;width:19px;height:19px;background:#FFF7DE;border:1px solid #5B4830;font-size:12px}
+html.plansza .app .kr-karta b{font-size:clamp(14px,4.2vw,18px);line-height:1.2;text-wrap:balance}
+html.plansza .app .kr-karta small{font-size:clamp(11px,3.2vw,12px);line-height:1.25;text-wrap:pretty;color:#57482F}
+html.plansza .app .kr-ikona{width:53px;height:53px;display:grid;place-items:center;line-height:1;font-size:44px;background:#F2E9D1;border:1px solid #BBAE92;border-radius:13px;padding:6px;margin-bottom:3px}
+html.plansza .app .kr-ikona .pa-gra-ikona{width:100%;height:100%}
+html.plansza .app [data-kr-mapa]{display:grid;place-items:center;width:100%;height:70px}
+html.plansza .app [data-kr-mapa]>.kr-pl{width:auto;height:66px;max-width:100%;overflow:visible}
+html.plansza .app .kr-pl path{fill:#4C895B;stroke:#4C895B;stroke-width:1.4;stroke-linejoin:round}
+html.plansza .app .kr-podzial path{fill:#82AE70;stroke:#3A2A14;stroke-width:.7;vector-effect:non-scaling-stroke}
+html.plansza .app .kr-karta.wybrana .kr-miasto path:not(.z):not(.o):not(.d){fill:#437B56}
+html.plansza .app .kr-miasto path{fill:#437B56;stroke:#3A2A14}
+html.plansza .app .kr-miasto path.o,html.plansza .app .kr-miasto path.d{stroke:#FFF8E7;fill:none}
+html.plansza .app .kr-miasto path.z{fill:none;stroke:#65563F}
+html.plansza .app .kr-woje{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+html.plansza .app .kr-woj{box-shadow:0 2px 0 var(--pz-cien);background:#FFFDF5}
+html.plansza .app .kr-woj svg path{fill:#DFE9D5;stroke:#4A704E}
+html.plansza .app .kr-woj.wybrana{background:var(--gold)}
+html.plansza .app .kr-woj.wybrana svg path{fill:#FFF8E7;stroke:#3A2A14}
+html.plansza .app .kr-woj span,html.plansza .app .kr-woj.wybrana span{font-size:10px;font-weight:650;color:#3A2A14;word-break:normal;overflow-wrap:normal;hyphens:auto}
+html.plansza .app .kr-rundy{gap:12px;margin:12px 0 8px}
+html.plansza .app .kr-liczba{font-size:64px;color:#3A2A14}
+html.plansza .app .kr-rundy input[type=range]{background:#DCCCAC}
+html.plansza .app .kr-rundy input[type=range]::-webkit-slider-thumb{border:2px solid #5B4830;box-shadow:0 2px 0 #5B4830}
+html.plansza .app .kr-dol{margin-top:0}
+html.plansza .app .kr-dol:empty,html.plansza .app .kr-stan:empty{display:none}
+html.plansza .app .kr-dol :is(.ghost,.big){min-height:46px}
+html.plansza .app>.stats{display:flex;align-items:stretch;gap:0;padding:5px 3px}
+html.plansza .app>.stats>span{flex:1 1 0;min-width:0;padding:3px 5px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;line-height:1.2;font-size:11px;color:#65563F;font-weight:650}
+html.plansza .app>.stats>span+span:not(.hidden){border-left:1px solid #DCCCAC}
+html.plansza .app>.stats b{font-size:clamp(17px,4.6vw,22px);font-weight:850;line-height:1.12;color:#3A2A14;font-variant-numeric:tabular-nums}
+html.plansza .app>.stats .gold b{color:#8B5512}
+html.plansza .app>.stats .streak b{color:#286E43}
+@media(max-width:499px){html.plansza .app .kr-woje{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:389px){html.plansza .app .kr-woje{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:359px){
+  html.plansza .app .kreator{padding:10px;gap:9px}
+  html.plansza .app .kr-karty{gap:6px}
+  html.plansza .app .kr-karta{min-height:116px;padding-inline:4px}
+  html.plansza .app>.stats>span{padding-inline:3px;font-size:10.5px}
+}
+@media(hover:hover) and (pointer:fine){html.plansza .app .kr-karta:not(.wybrana):hover,html.plansza .app .kr-woj:not(.wybrana):hover{background:#F1E5C8}}
+html:not(.plansza) .kr-postep{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:var(--dim)}
+html:not(.plansza) [data-kr-mapa]{display:grid;place-items:center;width:100%}
+html:not(.plansza) [data-kr-mapa] .kr-pl{width:auto;height:82px;max-width:100%}
+html:not(.plansza) [data-kr-mapa] .kr-pl path{fill:var(--gold);stroke:var(--gold);stroke-width:1}
+html:not(.plansza) [data-kr-mapa] .kr-podzial path{fill:var(--ink-3);stroke:var(--gold);stroke-width:1}
