@@ -99,7 +99,7 @@
     </section>
     <section id="koniec" hidden></section>
     <details class="pole" style="padding:10px 14px"><summary style="font:400 15px Bungee,BungeeZ,sans-serif;cursor:pointer">Zasady</summary>
-      <p style="margin-top:8px">Połącz dwa powiaty, wpisując powiaty, przez które prowadzi trasa (każdy kolejny musi graniczyć z poprzednim). Zielony leży na najkrótszej trasie, żółty jest blisko niej, szary daleko. Wygrywasz, gdy wpisane powiaty połączą start z metą. Liczba prób jest ograniczona. Na mapie widać drogi krajowe i ekspresowe; po każdej odpowiedzi pojawiają się nazwy miast w wpisanym powiecie, a na końcu w całej okolicy.</p>
+      <p style="margin-top:8px">Wpisuj powiaty w dowolnej kolejności. Zielony leży na najkrótszej trasie, żółty jest blisko niej, szary daleko. Wygrasz, gdy wpisane powiaty utworzą nieprzerwany łańcuch od startu do mety — także dłuższą trasą. Liczba prób jest ograniczona. Na mapie widać drogi krajowe i ekspresowe; po każdej odpowiedzi pojawiają się nazwy miast w wpisanym powiecie, a na końcu w całej okolicy.</p>
     </details>
   </main>
 </div>
@@ -205,8 +205,10 @@ function zgadnij(k,podp){
   if(S.proby.includes(k)){$("kom").textContent=nazwa(k)+" już jest na liście.";return;}
   S.proby.push(k);if(podp)S.podp.push(k);
   const o=T.ocena(Z,k);
-  if(!podp)ZP.zapisz("powiat",k,o==="tak",true);
-  $("kom").textContent=o==="tak"?"Tak! "+nazwa(k)+" leży na najkrótszej trasie.":o==="blisko"?nazwa(k)+": blisko, ale nie na najkrótszej trasie.":nazwa(k)+": to daleko od trasy.";
+  // Kolor jest wskazówką dotyczącą trasy, nie oceną znajomości powiatu.
+  // Dłuższy, poprawny łańcuch też wygrywa; nie zapisuj jego powiatów jako błędów.
+  if(!podp&&o==="tak")ZP.zapisz("powiat",k,true,true);
+  $("kom").textContent=o==="tak"?"Tak! "+nazwa(k)+" leży na najkrótszej trasie.":o==="blisko"?nazwa(k)+": blisko najkrótszej trasy. Może pomóc w dłuższym połączeniu.":nazwa(k)+": to daleko od trasy.";
   $("wpis").value="";podpowiedziWpisu();
   if(T.polaczone(POW,Z,S.proby))S.koniec="wygrana";else if(S.proby.length>=Z.limit)S.koniec="przegrana";
   S.kratki=S.proby.map(x=>EMO[T.ocena(Z,x)]).join("");

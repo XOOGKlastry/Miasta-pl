@@ -39,3 +39,48 @@ test('Wejście trening=1 z katalogu losuje nowe ziarno, jawna trasa pozostaje po
   assert.equal(n,3);
   assert.match(fs.readFileSync('trasa.html','utf8'),/TRENING\?T\.ziarnoTreningu\(URLP\.get\("trening"\)\):"trasa-"\+DZIEN/);
 });
+
+test('Prawdziwy dłuższy łańcuch wygrywa również przy wpisywaniu w dowolnej kolejności',()=>{
+  const z=T.opis(P,'2410','1601');
+  const detour=['2477','2408','2405','1611','1609']; // Tychy i dalsze powiaty
+  const chain=[z.a,...detour,z.b];
+  for(let i=1;i<chain.length;i++)assert.ok(P.find(p=>p.k===chain[i-1]).nb.includes(chain[i]));
+  assert.equal(T.ocena(z,'2477'),'blisko');
+  assert.equal(detour.length,z.pomiedzy+1);
+  assert.ok(detour.length<=z.limit);
+  assert.equal(T.polaczone(P,z,detour),true);
+  assert.equal(T.polaczone(P,z,[...detour].reverse()),true);
+});
+
+test('Rzeczywisty handler: dłuższa trasa nie dodaje błędów do nauki, wskazówki i nagrody bez zmian',()=>{
+  const vm=require('node:vm');
+  const html=fs.readFileSync('trasa.html','utf8');
+  const handler=html.slice(html.indexOf('function zgadnij(k,podp){'),html.indexOf('$("forma").onsubmit'));
+  assert.ok(handler.includes('function zgadnij'));
+  assert.match(html,/Wpisuj powiaty w dowolnej kolejności/);
+  const z=T.opis(P,'2410','1601'),detour=['2477','2408','2405','1611','1609'];
+  const far=P.find(p=>p.k!==z.a&&p.k!==z.b&&T.ocena(z,p.k)==='daleko').k;
+  for(const training of [false,true]){
+    const writes=[],ends=[],saved=[],elements=new Map();
+    const S={proby:[],podp:[],koniec:null};
+    const $=id=>{if(!elements.has(id))elements.set(id,{textContent:'',value:''});return elements.get(id);};
+    const ctx={T,Z:z,S,POW:P,EMO:{tak:'G',blisko:'Y',daleko:'X'},$,
+      ZP:{zapisz:(...args)=>writes.push(args)},nazwa:k=>k,
+      podpowiedziWpisu:()=>{},zapiszStan:()=>{if(!training)saved.push(S.koniec);},
+      odswiez:()=>{},koniec:fresh=>ends.push([S.koniec,fresh])};
+    vm.createContext(ctx);vm.runInContext(handler,ctx);
+    ctx.zgadnij(z.a);assert.equal(S.proby.length,0);
+    ctx.zgadnij(far);assert.equal(S.kratki,'X');assert.deepEqual(writes,[]);
+    ctx.zgadnij('2477');assert.equal(S.kratki,'XY');assert.deepEqual(writes,[]);
+    ctx.zgadnij('2477');assert.equal(S.proby.length,2);
+    // Jeden poprawny powiat z podpowiedzi nie otrzymuje punktu.
+    const hinted=detour.find(k=>T.ocena(z,k)==='tak');
+    ctx.zgadnij(hinted,true);assert.ok(S.podp.includes(hinted));assert.deepEqual(writes,[]);
+    for(const k of [...detour].reverse().filter(k=>k!=='2477'&&k!==hinted))ctx.zgadnij(k);
+    assert.equal(S.koniec,'wygrana');
+    assert.deepEqual(ends,[['wygrana',true]]);
+    assert.deepEqual(writes, [...detour].reverse().filter(k=>k!==hinted&&T.ocena(z,k)==='tak').map(k=>['powiat',k,true,true]));
+    assert.equal(saved.length,training?0:S.proby.length);
+  }
+  assert.match(html,/if\(w\)ZP\.nagrodaDnia\("trasa",DZIEN,\{ukonczone:true,poddane:false\}\)/);
+});
