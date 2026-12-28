@@ -66,3 +66,17 @@ test("Ekran gry działa z wspólną belką i nie zapisuje monet, kart lub podpow
  assert.doesNotMatch(js,/ZP\.(zeton|zapisz|dodajJoker|nagrodaDnia|kartyPoGrze)\(/);
  assert.match(js,/localStorage\.setItem\("podroz-rekord-v1-/);
 });
+test("Tablica drogowa i kolejowa odsłania wyłącznie wybór gracza, potem prawidłową kolejność",()=>{
+ const h=fs.readFileSync("podroz.html","utf8"),js=fs.readFileSync("podroz.js","utf8"),css=fs.readFileSync("podroz.css","utf8"),sw=fs.readFileSync("sw.js","utf8");
+ assert.match(h,/id="pd-board-title"/);
+ assert.match(h,/id="pd-board-counter"/);
+ assert.match(js,/grade\?answer:selected\[i\]\|\|""/);
+ assert.match(js,/previousSlots\[i\]!==name/);
+ assert.match(js,/Twój wybór: /);
+ assert.match(js,/PRAWIDŁOWA KOLEJNOŚĆ/);
+ assert.match(js,/nie odległości w km/);
+ assert.match(js,/nie rozkład jazdy/);
+ assert.match(css,/@keyframes pd-sign-reveal/);assert.match(css,/@keyframes pd-flap/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\).*\.pd-name\.pd-flip.*animation:none/);
+ for (const asset of ["podroz.css?v=2","podroz.js?v=3"]) {assert.ok(h.includes(asset));assert.ok(sw.includes(asset));}
+});

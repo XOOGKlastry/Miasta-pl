@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="naglowek.css?v=7">
 <link rel="stylesheet" href="ruch.css?v=1">
 <link rel="stylesheet" href="komputer.css?v=3">
-<link rel="stylesheet" href="podroz.css?v=1">
+<link rel="stylesheet" href="podroz.css?v=2">
 <script defer src="ruch.js?v=1"></script>
 <script defer src="naglowek.js?v=10"></script>
 </head>
@@ -81,14 +81,18 @@
         <div><b id="pd-kind"></b><small>Wybrane punkty na trasie</small></div>
         <span class="pd-vehicle" id="pd-vehicle" aria-hidden="true"></span>
       </div>
-      <p class="pd-route-note">Schemat kolejności, nie skala geograficzna</p>
-      <div class="pd-station pd-terminal"><span class="pd-dot"></span><div><small>START</small><b id="pd-from"></b></div></div>
-      <ol class="pd-stations" id="pd-stations" aria-label="Kolejne miejsca na trasie"></ol>
-      <div class="pd-station pd-terminal"><span class="pd-dot"></span><div><small>META</small><b id="pd-to"></b></div></div>
+      <div class="pd-board" aria-label="Tablica trasy">
+        <div class="pd-board-heading"><span class="pd-board-arrow" aria-hidden="true">↑</span><strong id="pd-board-title">Kolejne miejsca</strong><span class="pd-board-counter" id="pd-board-counter"></span></div>
+        <div class="pd-station pd-terminal"><span class="pd-dot" aria-hidden="true">●</span><div><small>START</small><b id="pd-from"></b></div></div>
+        <div class="pd-board-columns" aria-hidden="true"><span>LP.</span><span id="pd-board-label">MIEJSCE</span><span></span></div>
+        <ol class="pd-stations" id="pd-stations" aria-label="Kolejne miejsca na trasie"></ol>
+        <div class="pd-station pd-terminal pd-terminal-end"><span class="pd-dot" aria-hidden="true">◆</span><div><small>META</small><b id="pd-to"></b></div></div>
+      </div>
+      <p class="pd-route-note" id="pd-route-note">Kolejność punktów, nie odległości.</p>
     </section>
     <section class="pole pd-panel" id="pd-options-panel">
       <h2 id="pd-instr">Wybierz kolejno od startu</h2>
-      <p class="pd-muted">Stuknij w nazwy. Możesz później zmienić ich kolejność strzałkami.</p>
+      <p class="pd-muted">Stuknij w nazwy, aby odsłonić pola tablicy. Możesz zmienić ich kolejność strzałkami.</p>
       <div class="pd-options" id="pd-options" aria-label="Miejsca do ułożenia"></div>
       <div class="pd-actions"><button type="button" id="pd-clear" class="klocek jasny">Wyczyść</button><button type="button" id="pd-check" class="klocek" disabled>Sprawdź</button></div>
     </section>
@@ -112,7 +116,7 @@
     <a class="klocek jasny" href="gry.html">Wróć do wyboru gry</a>
   </section>
   <details class="pole pd-rules"><summary>Skąd pochodzą trasy?</summary>
-    <p>To wybrane rzeczywiste punkty infrastruktury, nie lista wszystkich przystanków ani rozkład jazdy. Na autostradach uwzględniamy m.in. węzły (skrót „w.”) oraz okolice miejscowości. Schemat pokazuje kolejność, nie odległości.</p>
+    <p>To wybrane rzeczywiste punkty infrastruktury, nie lista wszystkich przystanków ani rozkład jazdy. Na autostradach uwzględniamy m.in. węzły (skrót „w.”) oraz okolice miejscowości. Tablice pokazują kolejność, nie odległości w kilometrach ani godziny odjazdów.</p>
     <p>Po sprawdzeniu każdej odpowiedzi znajdziesz konkretny dokument zarządcy drogi lub linii kolejowej. Stan danych: 27.12.2026.</p>
   </details>
 </main>
@@ -120,6 +124,6 @@
 <script src="wspolne.js?v=55"></script>
 <script src="polandball.js?v=11"></script>
 <script src="podroz-model.js?v=1"></script>
-<script src="podroz.js?v=2"></script>
+<script src="podroz.js?v=3"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   const M=window.PodrozModel;
   const RAIL='<svg viewBox="0 0 64 42" aria-hidden="true"><g stroke="#3B2A17" stroke-width="2" stroke-linejoin="round"><path d="M4 31V11q0-5 5-5h35q5 0 9 7l7 14q2 5-3 5H4Z" fill="#FFF6DF"/><path d="M4 23h54l2 5H4Z" fill="#E25446"/><path d="M12 12h10v9H12zM28 12h10v9H28zM45 12h4l7 9H45z" fill="#A4D5E4"/><circle cx="16" cy="33" r="4" fill="#5A4A34"/><circle cx="47" cy="33" r="4" fill="#5A4A34"/><path d="M2 39h60M6 36h52" stroke-linecap="round"/></g></svg>';
   const ROAD='<svg viewBox="0 0 64 42" aria-hidden="true"><g stroke="#3B2A17" stroke-width="2" stroke-linejoin="round"><path d="M5 31V20l8-5 7-10h22l10 12 7 3v11Z" fill="#F5B845"/><path d="m22 8-7 9h30l-6-9Z" fill="#A4D5E4"/><path d="M31 8v9M5 24h7m45 0h-5" fill="none"/><circle cx="17" cy="31" r="6" fill="#5A4A34"/><circle cx="47" cy="31" r="6" fill="#5A4A34"/><path d="M3 39h16m6 0h14m6 0h16" stroke-linecap="round"/></g></svg>';
-  let data,mode="mixed",level=4,rounds=[],index=0,selected=[],results=[],checked=false;
+  let data,mode="mixed",level=4,rounds=[],index=0,selected=[],results=[],checked=false,previousSlots=[];
   const element=(tag,className,text)=>{const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e;};
   const announce=text=>{$("pd-announcement").textContent=text;};
   const screen=id=>{for(const n of ["pd-start","pd-play","pd-finish"])$(n).hidden=n!==id;document.getElementById("podroz-app").scrollTop=0;};
@@ -26,12 +26,15 @@
     screen("pd-play");nextRound();
   }
   function nextRound(){
-    const r=getRound();selected=[];checked=false;
+    const r=getRound();selected=[];checked=false;previousSlots=[];
     $("pd-route").dataset.type=r.type;
     delete $("pd-route").dataset.finished;
     $("pd-tag").textContent=r.label;
     $("pd-kind").textContent=r.type==="rail"?"Linia kolejowa":"Autostrada";
     $("pd-vehicle").innerHTML=r.type==="rail"?RAIL:ROAD;
+    $("pd-board-title").textContent=r.type==="rail"?"TABLICA STACJI":"MIEJSCA NA TRASIE";
+    $("pd-board-label").textContent=r.type==="rail"?"STACJA / PUNKT":"MIEJSCOWOŚĆ / WĘZEŁ";
+    $("pd-route-note").textContent=r.type==="rail"?"Kolejność wybranych stacji, nie rozkład jazdy.":"Kolejność wybranych punktów, nie odległości w km.";
     $("pd-from").textContent=r.start;$("pd-to").textContent=r.finish;
     $("pd-feedback").hidden=true;$("pd-options-panel").hidden=false;
     $("pd-options").replaceChildren(...r.options.map(x=>{
@@ -62,10 +65,25 @@
   }
   function renderSlots(grade){
     const r=getRound();
+    $("pd-board-counter").textContent=selected.length+"/"+r.order.length;
+    const displayed=r.order.map((answer,i)=>grade?answer:selected[i]||"");
     $("pd-stations").replaceChildren(...r.order.map((_,i)=>{
-      const name=selected[i],li=element("li","pd-station"+(name?" filled":"")),dot=element("span","pd-dot"),item=element("div","pd-station-body");
+      const name=displayed[i],li=element("li","pd-station"+(name?" filled":"")),item=element("div","pd-station-body");
       if(grade)li.classList.add(grade.positions[i]?"ok":"bad");
-      item.append(element("span","pd-pos",String(i+1).padStart(2,"0")),element(name?"b":"em","pd-name",name||"Wolne miejsce"));
+      // Numer pola jest kolejnością w zadaniu, nie kilometrażem ani godziną.
+      const number=element("span","pd-pos",String(i+1).padStart(2,"0"));
+      number.setAttribute("aria-label","Miejsce "+(i+1));
+      const label=element("div","pd-name-cell");
+      const plate=element(name?"b":"em","pd-name",name||"Zakryte");
+      if(!name){
+        plate.setAttribute("aria-label","Zakryta nazwa miejsca");
+        plate.append(element("span","pd-shutter"));
+      }else if(previousSlots[i]!==name){
+        plate.classList.add("pd-flip");
+      }
+      label.append(plate);
+      if(grade&&!grade.positions[i])label.append(element("small","pd-your-choice","Twój wybór: "+selected[i]));
+      item.append(number,label);
       if(grade){
         const label=grade.positions[i]?"Poprawne miejsce":"Zła pozycja";
         const mark=element("span","pd-status-mark",grade.positions[i]?"✓":"×");
@@ -77,9 +95,10 @@
           b.setAttribute("aria-label",action+": "+name);b.addEventListener("click",()=>adjust(i,d));controls.append(b);
         }
         item.append(controls);
-      }
-      li.append(dot,item);return li;
+      }else item.append(element("span","pd-empty"));
+      li.append(item);return li;
     }));
+    previousSlots=displayed;
     $("pd-options").querySelectorAll("button").forEach(b=>{
       const n=selected.indexOf(b.dataset.name);b.setAttribute("aria-pressed",String(n>=0));b.lastElementChild.textContent=n>=0?String(n+1):"＋";
     });
@@ -101,6 +120,7 @@
     if(checked)return;
     const r=getRound(),g=M.grade(r,selected);if(!g)return;
     checked=true;results.push({...g,round:r});renderSlots(g);hud();
+    $("pd-board-title").textContent="PRAWIDŁOWA KOLEJNOŚĆ";
     $("pd-options-panel").hidden=true;$("pd-feedback").hidden=false;
     if(g.perfect)$("pd-route").dataset.finished="true";
     const title=g.perfect?"Jedziemy dalej!":g.ok?"Prawie na miejscu!":"Sprawdźmy kolejność";
@@ -114,7 +134,7 @@
     try{window.PB?.reakcja?.(g.perfect,title,1600,g.perfect?"delight":"thinking");}catch(e){}
     announce(title+" "+g.ok+" z "+g.n+" trafień.");
     $("pd-result").focus({preventScroll:true});
-    $("pd-feedback").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    $("pd-route").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
   }
   function getBest(){
     const key="podroz-rekord-v1-"+mode+"-"+level;
