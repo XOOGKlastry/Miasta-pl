@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
 <link rel="stylesheet" href="wspolne.css?v=31" />
+<link rel="stylesheet" href="wynik-share.css?v=1" />
 <style>
 svg path{fill-rule:evenodd}
 /* segmenty postępu */
@@ -264,7 +265,7 @@ svg path{fill-rule:evenodd}
 <script src="tablice-powiaty.js"></script>
 <script src="topojson-client.min.js?v=17"></script>
 <script src="efekty.js?v=17"></script>
-<script src="wspolne.js?v=56"></script>
+<script src="wspolne.js?v=56"></script><script src="wynik-share.js?v=1"></script>
 <script src="pierwsze-kroki.js?v=5"></script><script src="online-config.js"></script><script src="online.js?v=13"></script><script src="walka.js?v=8"></script><script src="odkrycia-pytania.js?v=2"></script><script src="podboj-pytania.js?v=3"></script><script src="podboj-pionki.js?v=1"></script><script src="podboj-gra.js?v=7"></script>
 <script>
 const {$,fmt}=ZP;
@@ -976,41 +977,12 @@ function pokazWynik(res){
       +'<p class="pojedynek-opis">'+(wygr?"Wygrywasz pojedynek! Odeślij wyzwanie z nowym wynikiem.":rem?"Remis! Dokładnie tyle samo punktów.":esc(RYWAL.nick)+" tym razem lepszy. Spróbuj innego wyzwania albo rzuć własne.")+'</p>');
     if(wygr)setTimeout(ZP.fanfary,700);
   }else if(proc>=75)setTimeout(ZP.fanfary,500);
-  $("udostepnij").onclick=()=>udostepnij(res,suma,max,ranga);
+  $("udostepnij").onclick=()=>WynikShare.otworz({res,tryb:TRYB,nr:NR,date:DZIEN,href:location.href,gra:URLP.get("gra"),kat:URLP.get("kat"),seed:ZIARNO,kod:TRYB==="turniej"?kodKonfig(KONFIG):""});
   if($("rzuc"))$("rzuc").onclick=()=>rzucWyzwanie(res,suma);
   if($("jeszcze"))$("jeszcze").onclick=()=>{w.classList.add("hidden");$("setup").classList.remove("hidden");};
   if(TRYB==="dzien")setInterval(()=>{const e=$("odl");if(e)e.textContent=nast();},30000);
 }
 
-/* ---------- udostępnianie: obrazek z wynikiem ---------- */
-async function karta(res,suma,max,ranga){
-  await document.fonts.ready;
-  // obrazek w stylu planszy: zielone sukno, kremowa karta z brązowym obrysem, żółte akcenty
-  const c=document.createElement("canvas");c.width=1080;c.height=1350;const g=c.getContext("2d");
-  const BR="#5C3A1E",KR="#FFF6E0",ZO="#F2C14E";
-  g.fillStyle="#7DB36B";g.fillRect(0,0,1080,1350);
-  g.fillStyle="rgba(58,42,20,.08)";for(let y=12;y<1350;y+=32)for(let x=12;x<1080;x+=32){g.beginPath();g.arc(x,y,3,0,7);g.fill();}
-  const pole=(x,y,w,h,r,kolor)=>{g.fillStyle=BR;g.beginPath();g.roundRect(x,y+12,w,h,r);g.fill();g.fillStyle=kolor;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();g.lineWidth=8;g.strokeStyle=BR;g.stroke();};
-  pole(50,50,980,1250,48,KR);
-  // Wybrany logotyp 02 bez animacji na obrazku do udostępnienia.
-  const logo=new Image();logo.src="logo-gry-static.svg?v=1";
-  try{await logo.decode();g.drawImage(logo,100,92,306,168);}
-  catch(e){g.fillStyle=BR;g.font="400 36px Bungee,BungeeZ,Rubik,RubikZ,sans-serif";g.fillText("POLSKI ATLAS",100,155,306);g.fillStyle="#E23B3B";g.font="800 28px Rubik,RubikZ,sans-serif";g.fillText("THE GAME",100,198);}
-  g.fillStyle="#7A5A3A";g.font="700 36px Rubik,RubikZ,sans-serif";
-  g.fillText(TRYB==="dzien"?"Wyzwanie dnia #"+NR:"Własna gra",440,155,500);
-  if(TRYB==="dzien"){g.font="600 29px Rubik,RubikZ,sans-serif";g.fillText(new Date(DZIEN+"T12:00").toLocaleDateString("pl-PL"),442,198,500);}
-  pole(110,300,860,420,36,ZO);
-  g.fillStyle=BR;g.font="900 40px Rubik,RubikZ,sans-serif";g.textAlign="center";g.fillText(ranga.toUpperCase(),540,380);
-  g.font="400 200px Bungee,BungeeZ,Rubik,RubikZ,sans-serif";g.fillText(fmt(suma),540,590);
-  g.font="700 50px Rubik,RubikZ,sans-serif";g.fillText("z "+fmt(max)+" punktów",540,670);g.textAlign="left";
-  const kol={g:"#5DBB63",y:"#F2C14E",r:"#E84A3C"},n=res.length,sz=Math.min(130,(860-(n-1)*16)/n),x0=540-(n*sz+(n-1)*16)/2;
-  res.forEach((r,i)=>{const x=x0+i*(sz+16),y=800;g.fillStyle=BR;g.beginPath();g.roundRect(x,y+8,sz,sz,24);g.fill();g.fillStyle=kol[kolor(r.pts)];g.beginPath();g.roundRect(x,y,sz,sz,24);g.fill();g.lineWidth=6;g.strokeStyle=BR;g.stroke();
-    g.font=Math.round(sz*.5)+"px sans-serif";g.textAlign="center";g.fillStyle="#000";g.fillText(TYPY[r.t][0],x+sz/2,y+sz*.66);g.textAlign="left";});
-  g.fillStyle=BR;g.font="700 38px Rubik,RubikZ,sans-serif";g.textAlign="center";
-  g.fillText("Zagraj i sprawdź, czy znasz Polskę lepiej:",540,1100);
-  g.font="900 40px Rubik,RubikZ,sans-serif";g.fillStyle="#9B5A12";g.fillText(location.host+location.pathname.replace(/[^/]*$/,""),540,1170);g.textAlign="left";
-  return new Promise(ok=>c.toBlob(ok,"image/png"));
-}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 async function rzucWyzwanie(res,suma){
   let nick=localStorage.getItem("nick");
@@ -1022,18 +994,6 @@ async function rzucWyzwanie(res,suma){
   const tekst="⚔️ "+nick+" rzuca Ci wyzwanie w grze Polski Atlas: The Game: "+fmt(suma)+" pkt"+(TRYB==="turniej"?" w turnieju. Te same 12 pytań, pobijesz?":" w wyzwaniu dnia #"+NR+". Pobijesz?")+"\n"+res.map(r=>({g:"🟩",y:"🟨",r:"🟥"})[kolor(r.pts)]).join("")+"\n"+u.toString();
   try{if(navigator.share){await navigator.share({text:tekst});return;}}catch(e){if(e&&e.name==="AbortError")return;}
   try{await navigator.clipboard.writeText(tekst);ZP.komunikat("Skopiowano link z wyzwaniem. Wklej go znajomemu.");}catch(e){ZP.komunikat(u.toString(),8000);}
-}
-async function udostepnij(res,suma,max,ranga){
-  const tekst="Polski Atlas: The Game "+(TRYB==="dzien"?"#"+NR:"Turniej")+"\n"+res.map(r=>({g:"🟩",y:"🟨",r:"🟥"})[kolor(r.pts)]).join("")+" "+fmt(suma)+"/"+fmt(max)+" · "+ranga+"\n"+location.href.split("?")[0]+(TRYB==="turniej"?"?tryb=turniej":"");
-  try{
-    const blob=await karta(res,suma,max,ranga);
-    const plik=new File([blob],"polski-atlas-wynik.png",{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[plik]})){await navigator.share({files:[plik],text:tekst});return;}
-    if(navigator.share){await navigator.share({text:tekst});return;}
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="polski-atlas-wynik.png";document.body.appendChild(a);a.click();a.remove();
-    try{await navigator.clipboard.writeText(tekst);}catch(e){}
-    ZP.komunikat("Zapisano obrazek z wynikiem i skopiowano tekst.");
-  }catch(e){if(e&&e.name!=="AbortError"){try{await navigator.clipboard.writeText(tekst);ZP.komunikat("Skopiowano wynik do schowka.");}catch(x){}}}
 }
 init();ZP.fitViewport();ZP.registerSW();
 </script>

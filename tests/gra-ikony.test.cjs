@@ -29,7 +29,7 @@ test("zmiana dekoracji nie nadpisuje treści gracza, dzieląc etykietę i tekst"
 test("ikony w rzeczywistych widokach, nie w udostępnianej treści lub wiadomościach",()=>{
  const p=fs.readFileSync("podboj.js","utf8"),w=fs.readFileSync("wyzwanie.html","utf8"),r=fs.readFileSync("ranking-spolecznosc.js","utf8"),t=fs.readFileSync("tablice-app.js","utf8");
  assert.match(p,/PAIkony\?\.mapa\(zn/);assert.match(p,/ik\('shield'\).*Tarcza 24 h/);
- assert.match(w,/PAIkony\.ustaw\(\$\("chip"\)/);assert.match(w,/fillText\(TYPY\[r.t\]\[0\]/);
+ assert.match(w,/PAIkony\.ustaw\(\$\("chip"\)/);assert.match(w,/WynikShare\.otworz\(\{res,/);assert.match(fs.readFileSync("wynik-share.js","utf8"),/root\.PAIkony\?\.assets/);
  assert.match(r,/esc\(m.body\)/);assert.match(r,/Miejsce '\+r.place/);
  assert.match(t,/flash\('×5', 'fire', 'flame'\)/);assert.match(t,/navigator.share/);
 });
