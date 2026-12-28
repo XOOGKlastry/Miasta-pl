@@ -21,3 +21,5 @@
 .wynik-share-modal .wynik-share-status{min-height:1.35em;color:#365e3b;margin:0;font:700 12px/1.35 Rubik,RubikZ,system-ui,sans-serif}
 .wynik-share-modal [hidden]{display:none!important}
 @media(max-height:700px){.wynik-share-modal .wynik-share-rys img{height:min(40vh,350px)}.wynik-share-modal{gap:9px;padding:10px}.wynik-share-modal header p{font-size:11px}}
+
+.wynik-share-format{display:flex;gap:8px}.wynik-share-format button{flex:1}.wynik-share-format button[aria-pressed=true]{background:#f2c14e}.wynik-share-modal .wynik-share-rys img{height:min(45vh,480px)}

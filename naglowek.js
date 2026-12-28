@@ -69,7 +69,7 @@
   function pokazZaproszenie(z){
     if(okno&&okno.dataset.id===z.id)return;
     if(okno)okno.remove();stylWalki();
-    const tryb=z.mode==="mapa"?"📍 Wyścig na mapie":"⚔️ Quiz na żywo";
+    const tryb=(window.PAIkony?.svg(z.mode==="mapa"?"pin":"swords")||"")+(z.mode==="mapa"?" Wyścig na mapie":" Quiz na żywo");
     okno=document.createElement("div");okno.className="zp-zapr";okno.dataset.id=z.id;okno.setAttribute("role","alertdialog");
     okno.innerHTML='<b class="t">'+escN(z.nick)+' wyzywa Cię!</b><p>'+tryb+' · walka na żywo, liczy się do rankingu.</p><div class="czas"><i style="width:'+(100*z.left/60)+'%"></i></div><div class="r"><button type="button" class="nie">Nie teraz</button><button type="button" class="tak">Walczę!</button></div>';
     document.body.appendChild(okno);

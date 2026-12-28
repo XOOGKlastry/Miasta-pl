@@ -32,7 +32,7 @@ test('Kolory wynikają z używanych w grze progów punktowych i wszystkie rundy 
 test('Obraz działa w istniejącym ekranie wyniku; brak zmian w nagrodach/rankingu oraz niezależny zapis PNG',()=>{
  const s=fs.readFileSync('wyzwanie.html','utf8'),js=fs.readFileSync('wynik-share.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
  assert.match(s,/onclick=\(\)=>WynikShare\.otworz\(\{res,tryb:TRYB/);assert.match(s,/nagrodaDnia\("wyzwanie"/);assert.match(s,/rzucWyzwanie\(res,suma\)/);
- assert.match(js,/a\.download="polski-atlas-wynik-9x16.png"/);assert.match(js,/navigator\.share\(payload\)/);assert.match(js,/navigator\.canShare/);assert.match(js,/input\.select\(\)/);
+ assert.match(js,/a\.download=filename\(\)/);assert.match(js,/navigator\.share\(payload\)/);assert.match(js,/navigator\.canShare/);assert.match(js,/input\.select\(\)/);
  assert.doesNotMatch(js,/localStorage|Online\.|Karty\.|Postep\.|\.nagroda|publish_score/); // wyłącznie graficzny konsument wyniku
- for(const file of ['wynik-share.js?v=1','wynik-share.css?v=1'])assert.ok(sw.includes('./'+file));
+ for(const file of ['wynik-share.js?v=2','wynik-share.css?v=2'])assert.ok(sw.includes('./'+file));
 });

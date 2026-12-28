@@ -6,3 +6,6 @@
 #chip .pa-gra-ikona,.kafle .pa-gra-ikona{width:1.15em;height:1.15em;vertical-align:middle}
 .akcje .pa-ikona-tytul{display:flex;align-items:center;justify-content:center;gap:.22em}
 .kr-ikona .pa-gra-ikona,.tryb .ik .pa-gra-ikona{width:1em;height:1em;vertical-align:0}
+
+/* Kontrolki zamykania i czyszczenia: stały rozmiar niezależny od fontu nagłówka. */
+:is(.rzut-zamknij,.pd-zamknij-pionki,.ark-zamknij,.paszport-toast-zamknij,.katalog-wyczysc) .pa-gra-ikona{width:20px;height:20px;vertical-align:middle;pointer-events:none}

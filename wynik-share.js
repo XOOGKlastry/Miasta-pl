@@ -87,7 +87,8 @@
   function txt(g,s,x,y,pt,weight=700,color=INK,max=880,family="Rubik,RubikZ,system-ui,sans-serif"){
     g.fillStyle=color;g.font=weight+" "+pt+"px "+family;g.fillText(String(s),x,y,max);
   }
-  async function render(m){
+  async function render(m,format="9x16"){
+    if(format==="1x1")return renderSquare(m);
     // Lokalna, częściowo offline grafika, bez pobierania danych o innych graczach.
     if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,850))]);
     const [logo,marks]=await Promise.all([image("logo-gry-static.svg?v=1"),m.rows.length<=16?icons(m.rows):{}]);
@@ -139,21 +140,56 @@
     txt(g,"SPRAWDŹ, ILE WIESZ O POLSCE",540,1710,30,850,CREAM,880);
     return new Promise((ok,zle)=>c.toBlob(b=>b?ok(b):zle(Error("Nie udaje się zapisać obrazu PNG.")),"image/png"));
   }
+  // Kwadrat do feedu ma osobny układ, nie przycięty pionowy obrazek.
+  async function renderSquare(m){
+    const c=document.createElement("canvas");c.width=c.height=W;
+    const g=c.getContext("2d");g.fillStyle="#538258";g.fillRect(0,0,W,W);
+    const logo=await image("logo-gry-kompakt.svg?v=1");
+    panel(g,42,42,996,986,38,CREAM,true);g.textAlign="center";g.textBaseline="middle";
+    if(logo)g.drawImage(logo,285,70,510,510*64/348);
+    else txt(g,"POLSKI ATLAS: THE GAME",540,122,40,900);
+    txt(g,m.title,540,200,45,900,INK,900);if(m.date)txt(g,m.date,540,248,27,650);
+    panel(g,100,288,880,340,28,GOLD,true);
+    txt(g,m.ranga.toUpperCase(),540,333,35,800);txt(g,fmt(m.suma),540,449,142,900);
+    txt(g,"z "+fmt(m.max)+" punktów · "+m.proc+"%",540,560,39,700);
+    // Wszystkie pytania, bez usuwania rund. Przy dłuższych zestawach liczniki.
+    if(m.rows.length<=16){
+      const cols=Math.min(8,m.rows.length),size=91,marks=await icons(m.rows);
+      m.rows.forEach((r,i)=>{
+        const row=Math.floor(i/cols),num=Math.min(cols,m.rows.length-row*cols);
+        const x=540-(num*size+(num-1)*11)/2+(i%cols)*(size+11),y=665+row*85;
+        panel(g,x,y,size,74,10,COLORS[r.kolor]);
+        if(marks[r.ikona])g.drawImage(marks[r.ikona],x+30,y+4,31,31);else txt(g,i+1,x+size/2,y+22,23,800);
+        txt(g,fmt(r.pts),x+size/2,y+54,22,800);
+      });
+    }else{
+      [["g","700+"],["y","300–699"],["r","0–299"]].forEach(([k,label],i)=>{
+        const x=128+i*278;panel(g,x,675,258,123,15,COLORS[k]);txt(g,m.count[k],x+129,712,39,900);txt(g,label+" pkt",x+129,772,25,700);
+      });
+    }
+    txt(g,m.rows.length+" rund · 700+ / 300–699 / 0–299 pkt",540,865,26,650);
+    txt(g,m.cta,540,931,33,800);txt(g,m.address,540,979,25,650);
+    return new Promise((ok,zle)=>c.toBlob(b=>b?ok(b):zle(Error("PNG")),"image/png"));
+  }
   let dialog=null;
   function otworz(data){
     let m;
     try{m=model(data);}catch(e){root.ZP?.komunikat?.(e.message||"Nie ma wyniku.");return;}
-    if(dialog){dialog.close();dialog.remove();dialog=null;}
+    return podglad(m,(format)=>render(m,format));
+  }
+  function podglad(m,renderer){
+    if(dialog)return;
     const focus=document.activeElement,d=document.createElement("dialog");dialog=d;
     d.className="wynik-share-modal";d.setAttribute("aria-labelledby","wynik-share-tytul");
     // Stałe znaczniki. Wszystkie wartości wyniku trafiają przez textContent/bezpieczny obraz canvas.
-    d.innerHTML='<header><div><h2 id="wynik-share-tytul">Twój wynik</h2><p>Obraz 9:16 · Stories, Reels i TikTok</p></div><button type="button" class="wynik-share-x" aria-label="Zamknij podgląd">×</button></header>'
-      +'<div class="wynik-share-rys"><img alt="" hidden><p>Przygotowuję obrazek…</p></div><div class="wynik-share-akcje"><button type="button" data-action="download" disabled>Pobierz PNG</button><button type="button" data-action="native" disabled hidden>Udostępnij obrazek</button></div>'
-      +'<label for="wynik-share-url">Link do gry</label><div class="wynik-share-link"><input id="wynik-share-url" readonly><button type="button" data-action="copy">Kopiuj</button></div><p role="status" aria-live="polite" class="wynik-share-status"></p>';
+    d.innerHTML='<header><div><h2 id="wynik-share-tytul"></h2><p>Obraz PNG · wybierz format</p></div><button type="button" class="wynik-share-x" aria-label="Zamknij podgląd">×</button></header>'
+      +'<div class="wynik-share-format" role="group" aria-label="Format obrazka"><button type="button" data-format="9x16" aria-pressed="true">9:16 · Stories</button><button type="button" data-format="1x1" aria-pressed="false">1:1 · Post</button></div><div class="wynik-share-rys"><img alt="" hidden><p>Przygotowuję obrazek…</p></div><div class="wynik-share-akcje"><button type="button" data-action="download" disabled>Pobierz PNG</button><button type="button" data-action="native" disabled hidden>Udostępnij obrazek</button></div>'
+      +'<label for="wynik-share-url">Link</label><div class="wynik-share-link"><input id="wynik-share-url" readonly><button type="button" data-action="copy">Kopiuj</button></div><p role="status" aria-live="polite" class="wynik-share-status"></p>';
     document.body.appendChild(d);const $=q=>d.querySelector(q);
     const im=$("img"),desc=$(".wynik-share-rys p"),status=$(".wynik-share-status"),input=$("input"),save=$('[data-action="download"]'),share=$('[data-action="native"]');
-    input.value=m.url;im.alt=m.title+": "+fmt(m.suma)+" z "+fmt(m.max)+" punktów, "+m.ranga;
-    let blobUrl="",closed=false,file=null;
+    input.value=m.url;$("#wynik-share-tytul").textContent=m.heading||"Twój wynik";im.alt=m.alt||m.title+": "+fmt(m.suma)+" z "+fmt(m.max)+" punktów, "+m.ranga;
+    let blobUrl="",closed=false,file=null,format="9x16",revision=0;
+    const filename=()=> (m.filename||"polski-atlas-wynik")+"-"+format+".png";
     const zamknij=()=>{if(closed)return;closed=true;if(blobUrl)URL.revokeObjectURL(blobUrl);d.remove();if(dialog===d)dialog=null;if(focus?.isConnected)focus.focus();};
     function close(){if(typeof d.close==="function"&&d.open)d.close();else zamknij();}
     d.addEventListener("close",zamknij,{once:true});$(".wynik-share-x").onclick=close;
@@ -165,7 +201,7 @@
     };
     save.onclick=()=>{
       if(!blobUrl)return;
-      const a=document.createElement("a");a.href=blobUrl;a.download="polski-atlas-wynik-9x16.png";d.appendChild(a);a.click();a.remove();
+      const a=document.createElement("a");a.href=blobUrl;a.download=filename();d.appendChild(a);a.click();a.remove();
       status.textContent="Obraz PNG jest gotowy do zapisania.";
     };
     let files=false;
@@ -187,14 +223,24 @@
         }
       }
     };
-    render(m).then(blob=>{
-      if(closed)return;
-      blobUrl=URL.createObjectURL(blob);im.src=blobUrl;im.hidden=false;desc.hidden=true;save.disabled=false;
-      try{file=new File([blob],"polski-atlas-wynik-9x16.png",{type:"image/png"});}catch(e){file=null;}
+    function generuj(f){
+      format=f;const token=++revision;
+      if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl="";}
+      file=null;save.disabled=true;im.hidden=true;desc.hidden=false;desc.textContent="Przygotowuję obrazek…";status.textContent="";
+      d.querySelectorAll("[data-format]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.format===f)));
       configureShare();
-    }).catch(()=>{
-      if(closed)return;desc.textContent="Nie udało się przygotować obrazu. Nadal możesz skopiować lub udostępnić link.";status.textContent="Spróbuj ponownie po odzyskaniu połączenia.";
-    });
+      renderer(f).then(blob=>{
+        if(closed||token!==revision)return;
+        blobUrl=URL.createObjectURL(blob);im.src=blobUrl;im.hidden=false;desc.hidden=true;save.disabled=false;
+        try{file=new File([blob],filename(),{type:"image/png"});}catch(e){file=null;}
+        configureShare();
+      }).catch(()=>{
+        if(closed||token!==revision)return;desc.textContent="Nie udało się przygotować obrazu. Nadal możesz skopiować lub udostępnić link.";status.textContent="Spróbuj ponownie.";
+      });
+    }
+    d.querySelectorAll("[data-format]").forEach(b=>b.onclick=()=>generuj(b.dataset.format));
+    generuj(format);
+
   }
-  return {model,kolor,render,otworz,W,H};
+  return {model,kolor,render,otworz,podglad,W,H};
 });

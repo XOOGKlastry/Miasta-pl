@@ -272,7 +272,7 @@
  function zadania(){
   const box=$('zadania');if(!JA||!JA.zadania){box.hidden=true;return;}
   const z=JA.zadania,ile=z.filter(x=>x.zrobione).length;
-  box.innerHTML='<h2>📜 Zadania dnia<small>'+ile+' / '+z.length+(JA.komplet?' · komplet ✓':'')+'</small></h2><ul>'
+  box.innerHTML='<h2>'+ik('clipboard')+' Zadania dnia<small>'+ile+' / '+z.length+(JA.komplet?' · komplet ✓':'')+'</small></h2><ul>'
    +z.map(x=>'<li class="'+(x.zrobione?'ok':'')+'"><i>'+(x.zrobione?'✓':'')+'</i><span>'+esc(x.opis)+'</span><em>+'+fmtM(UST('zadanie'))+' '+MONETA+'</em></li>').join('')
    +'</ul><small style="font-weight:700;color:var(--braz-2);font-size:12px">Za komplet trzech jeszcze +'+fmtM(UST('zadania_komplet'))+' monet. Nagroda wpada sama po grze.</small>';
   box.hidden=false;

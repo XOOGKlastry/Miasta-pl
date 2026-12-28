@@ -182,6 +182,7 @@ details[open]>summary .strz{transform:rotate(90deg)}
 <script src="wspolne.js?v=56"></script>
 <script src="polandball.js?v=11"></script>
 <script src="karty.js?v=52"></script>
+<link rel="stylesheet" href="wynik-share.css?v=2"><script src="wynik-share.js?v=2"></script><script src="karty-share.js?v=1"></script>
 <script src="kolekcja.js?v=1"></script>
 <script>
 const {$}=ZP;
@@ -291,14 +292,18 @@ function podglad(g,otwarta,st){
   const pp=st.postep[g.k]?st.postep[g.k].size:0;
   if(document.querySelector(".kk-podglad"))return;
   const przed=document.activeElement,d=document.createElement("div"),wrap=document.querySelector(".wrap"),main=$("main"),scroll=main.scrollTop,byloInert=wrap.inert;d.className="kk-podglad";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Podgląd karty gminy");
-  d.innerHTML='<div class="kk-podglad-head"><button type="button" class="close-preview" aria-label="Zamknij podgląd">Zamknij ×</button>'+(otwarta?'<button type="button" class="klocek odwroc" aria-pressed="false">↻ Odwróć</button>':'')+'</div>'
+  d.innerHTML='<div class="kk-podglad-head"><button type="button" class="close-preview" aria-label="Zamknij podgląd">Zamknij ×</button>'+(otwarta?'<button type="button" class="klocek odwroc" aria-pressed="false">↻ Odwróć</button><button type="button" class="klocek kk-share">Udostępnij</button>':'')+'</div>'
      +(otwarta?Karty.flipHTML(g,{tryb:"pelna",otwarta,bezSzczegolow:true})
       +'<div class="kk-pod">'+Karty.rekordyHTML(g,0,true)+'</div><div class="kk-przyciski">'+Karty.linki(g)+'</div>'
       :Karty.karta(g,{tryb:"pelna",otwarta,bezSzczegolow:true}))
     +'<p>'+(otwarta?""
     :"Zdobędziesz ją od razu w grze Kształt gminy albo trafiając ją "+Karty.prog(g)+" razy w grach gminnych (herby, Gdzie ta gmina?, Ciepło-zimno). Masz: "+pp+"/"+Karty.prog(g)+". Może też wypaść z paczki.")+'</p>';
   const zamknij=()=>{if(!d.isConnected)return;d.remove();wrap.inert=byloInert;if(przed?.isConnected&&przed.focus)przed.focus({preventScroll:true});main.scrollTop=scroll;};
-  d.onclick=e=>{if(e.target===d||e.target.closest(".close-preview"))zamknij();
+  d.onclick=e=>{if(e.target.closest(".kk-share")){
+    const card=d.querySelector(".kk-strona:not([hidden]) .kk"),link=d.querySelector(".kk-domapy");
+    if(card&&link)KartyShare.open(g,card,link.href);return;
+  }
+  if(e.target===d||e.target.closest(".close-preview"))zamknij();
     // Kliknięcie OVR lub ciekawostki nie odwraca karty.
     else if(e.target.closest(".odwroc")||e.target.closest(".kk-flip")&&!e.target.closest(".kk-pb,.kk-wst,.kk-fakt,.kk-ovr,a,button")){
       const f=d.querySelector(".kk-flip");if(f){

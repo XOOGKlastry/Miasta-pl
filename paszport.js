@@ -76,7 +76,7 @@
     const znak=el("span","paszport-toast-znak");znak.append(ikona("passport"));
     const tekst=el("div","paszport-toast-tekst");tekst.append(el("small","","NOWA PIECZĘĆ"),el("b","",p.nazwa));
     const a=el("a","","Zobacz paszport");a.href="paszport.html?sezon="+p.sezon;tekst.append(a);
-    const zamknij=el("button","paszport-toast-zamknij","×");zamknij.type="button";zamknij.setAttribute("aria-label","Zamknij powiadomienie");
+    const zamknij=el("button","paszport-toast-zamknij");zamknij.innerHTML='<svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="stat-icons.svg?v=1#close"/></svg>';zamknij.type="button";zamknij.setAttribute("aria-label","Zamknij powiadomienie");
     toast.append(bal,znak,tekst,zamknij);DOC.body.append(toast);
     const stop=()=>toast.remove();let timer=root.setTimeout(stop,13500);zamknij.onclick=()=>{root.clearTimeout(timer);stop();};
     toast.addEventListener("focusin",()=>root.clearTimeout(timer));

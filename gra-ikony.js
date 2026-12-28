@@ -6,7 +6,7 @@
   const baza={
     "stat-icons.svg?v=1":"target flame star cards chain duel trophy city thermometer chart map book settings person progress rank lock back chevron check close edit",
     "plansza-ikony.svg?v=1":"pin crown passport puzzle star-empty",
-    "gra-ikony.svg?v=1":"shield swords treasure capital new-player sprout party flag medal-gold medal-silver medal-bronze lightning burst compass car scales river camera satellite neighbors football gift lightbulb microphone envelope finish castle plus hourglass clock coffee keyboard stadium clipboard",
+    "gra-ikony.svg?v=1":"shield swords treasure capital new-player sprout party flag medal-gold medal-silver medal-bronze lightning burst compass car scales river camera satellite neighbors football gift lightbulb microphone envelope finish castle plus hourglass clock coffee keyboard stadium clipboard search share download",
     "waluty.svg?v=1":"coin token hint"
   };
   const assets=Object.create(null);
