@@ -77,9 +77,9 @@ test("profil: klik maskotki otwiera tę samą garderobę bez zmiany dawnych dany
  const start=html.indexOf("const profIkona="),stop=html.indexOf('$("nick").onchange=');
  const {c,$}=env();const akt={awatar:"🐺",nick:"Odkrywca",utworzono:"2026-10-01"},zapisy=[];
  c.Konto={profil:()=>akt,poziom:()=>({xp:9,poziom:2,postep:.04,doNastepnego:23}),ustaw:v=>{Object.assign(akt,v);zapisy.push(v);}};
- c.mojNick=()=>akt.nick;c.wRankingu=()=>false;$("pasek").style={};$("gab-outfits").hidden=true;$("gab-outfit-edit").click=()=>{$("gab-outfits").hidden=false;};$("gab-outfit-edit").scrollIntoView=()=>{$("gab-outfit-edit").scrolled=true;};
+ c.mojNick=()=>akt.nick;c.wRankingu=()=>false;$("pasek").style={};$("gab-outfits").hidden=true;$("gab-outfit-edit").click=()=>{$("gab-outfits").hidden=false;};
  vm.runInContext(html.slice(start,stop),c);c.gracz();assert.equal($("nick").value,"Odkrywca");$("awatar").onclick();
- assert.equal($("gab-outfits").hidden,false);assert.equal($("gab-outfit-edit").scrolled,true);assert.equal(akt.awatar,"🐺");assert.equal(zapisy.length,0);
+ assert.equal($("gab-outfits").hidden,false);assert.equal(akt.awatar,"🐺");assert.equal(zapisy.length,0);
 });
 
 test("profil: wszystkie dziewięć rzeczywistych statystyk, wektorowa hierarchia 3 + 6 i karty w albumie",async()=>{
@@ -110,8 +110,8 @@ test("profil: 320px i niski telefon, jedna maskotka otwiera garderobę (Chromium
    await ctx.addInitScript(()=>{localStorage.setItem("profil-v1",JSON.stringify({nick:"Odkrywca",awatar:"🐺",utworzono:"2026-10-01",id:"lokalny-profil-test"}));localStorage.setItem("nauka-v1",JSON.stringify({"kontur:2477011":{ok:33}}));});
    await page.goto(url);await page.locator("#gab-outfit-edit:enabled").waitFor();await page.locator("#awatar").waitFor({state:"visible"});
    const hero=page.locator(".gracz"),before=await hero.boundingBox(),awatar=await page.locator("#awatar").boundingBox();assert.ok(before.height>=100);assert.ok(awatar.height>=44);
-   await page.locator("#awatar").click();await page.locator("#gab-outfits").waitFor({state:"visible"});assert.equal(await page.locator("#awatary").count(),0);
-   await page.locator('[data-outfit="beanie"]').click();assert.equal(await page.locator('#awatar [data-item="beanie"]').count(),1);
+   await page.locator("#awatar").click();await page.locator("#gab-outfits").waitFor({state:"visible"});assert.equal(await page.locator("#awatary").count(),0);assert.equal(await page.locator("#gab-outfits").evaluate(e=>e.matches(":modal")),true);
+   await page.locator('[data-outfit="beanie"]').click();assert.equal(await page.locator('#awatar [data-item="beanie"]').count(),1);assert.equal(await page.locator('#gab-dialog-ball [data-item="beanie"]').count(),1);await page.locator("#gab-wardrobe-close").click();assert.equal(await page.locator("#gab-outfits").isVisible(),false);
    assert.ok(await hero.evaluate(e=>e.scrollHeight<=e.clientHeight+1));assert.ok(await page.locator(".tresc").evaluate(e=>e.scrollHeight>e.clientHeight&&e.scrollWidth<=e.clientWidth+1));
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("profil-v1")).awatar),"🐺");
    assert.equal(await page.locator(".prof-stat").count(),9);
@@ -120,4 +120,22 @@ test("profil: 320px i niski telefon, jedna maskotka otwiera garderobę (Chromium
   }finally{await ctx.close();}
  }
  }finally{await browser.close();}
+});
+
+test("Garderoba: wejścia z planszy i własnej wizytówki rankingu, zapis stroju i Esc",{skip:process.env.PZ_PROFILE_BROWSER!=="1"},async()=>{
+ const {chromium}=require("playwright"),browser=await chromium.launch({headless:true,...(process.env.PZ_CHROMIUM?{executablePath:process.env.PZ_CHROMIUM}:{})});
+ const base=new URL("./",process.env.PZ_PROFILE_URL||"http://127.0.0.1:8765/profil.html");
+ try{for(const width of [320,390,1280]){
+  const ctx=await browser.newContext({viewport:{width,height:width===320?480:844},serviceWorkers:"block",reducedMotion:"reduce"});
+  try{
+   await ctx.addInitScript(()=>{if(!localStorage.getItem("profil-v1"))localStorage.setItem("profil-v1",JSON.stringify({id:"local-avatar-test",nick:"Tester",utworzono:"2026-10-01"}));localStorage.setItem("pk-wszystko","1");sessionStorage.setItem("pk-ekran","1");});
+   const page=await ctx.newPage();await page.route("**/*",r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
+   await page.goto(new URL("index.html",base).href);await page.locator("#pionek").click();await page.waitForURL("**/profil.html?wyglad=1");
+   await page.locator("#gab-outfits:modal").waitFor();await page.locator('[data-outfit="beanie"]').click();assert.equal(await page.locator('#gab-dialog-ball [data-item="beanie"]').count(),1);
+   await page.keyboard.press("Escape");assert.equal(await page.locator("#gab-outfits").isVisible(),false);
+   await page.goBack();await page.locator('#pionek [data-item="beanie"]').waitFor();
+   await page.goto(new URL("ranking.html",base).href);await page.locator("#entry-avatar").click();await page.locator("#gab-outfits:modal").waitFor();
+   await page.locator("#gab-wardrobe-close").click();assert.equal(await page.locator("#gab-outfits").isVisible(),false);
+  }finally{await ctx.close();}
+ }}finally{await browser.close();}
 });

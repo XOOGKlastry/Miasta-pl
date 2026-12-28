@@ -32,3 +32,17 @@
 @media(max-width:350px){.gab-outfit-list{grid-template-columns:repeat(2,minmax(0,1fr))}.gab-slot-tab{font-size:10px}.gab-outfit{min-height:114px}}
 
 .gab-share{color:#315b38;font-weight:800;text-decoration:underline}@media(min-width:700px){.gab-slot-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Własny awatar otwiera tę samą garderobę w oknie, bez przewijania profilu. */
+.gab-stage-avatar{font:inherit;border:0;cursor:pointer;padding:0}
+.gab-wardrobe-dialog:not([open]){display:none!important}
+.gab-wardrobe-dialog[open]{display:grid;position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(560px,calc(100% - 24px));max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;gap:12px;padding:0 12px 12px;border:2px solid #5a4430;border-radius:20px;background:#fff8e6;color:#4b3520;box-shadow:0 5px 0 #59452e;font-family:Rubik,RubikZ,sans-serif}
+.gab-wardrobe-dialog::backdrop{background:#211b14a6}
+.gab-dialog-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff8e6;padding:12px 0 8px;border-bottom:1px solid #d5c6a9}
+.gab-dialog-head h2{margin:0;font:400 clamp(14px,4vw,18px)/1.2 Bungee,BungeeZ,sans-serif}
+.gab-dialog-head button{min-height:44px;background:#f3c55b;font-size:13px}
+.gab-dialog-preview{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:12px;padding:8px;background:#f0e5c7;border-radius:14px}
+#gab-dialog-ball{display:grid;place-items:center;height:94px}
+#gab-dialog-ball>.pb-kula,#gab-dialog-ball>img{width:90px!important;height:94px!important;display:block}
+.gab-dialog-preview b,.gab-dialog-preview small{display:block}.gab-dialog-preview small{font-size:11px;line-height:1.35;margin-top:4px}
+#gab-dialog-status:empty{display:none}

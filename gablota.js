@@ -32,7 +32,7 @@
    $('gab-outfit-name').textContent=selected.length===1?selected[0].name:selected.length?'Twój zestaw · '+selected.length+'/'+W.SLOTS.length:'Klasyk';
    $('gab-outfit-info').textContent=options.filter(x=>x.unlocked).length+' / '+options.length+' dostępnych ozdób'+(!albumReady?(albumFailed?' · album niedostępny':' · sprawdzanie osiągnięć'):'');
    $('gab-outfit-summary').textContent=selected.length>1?selected.map(c=>c.name+(c.slot==='hair'&&chosen.hat?' (pod nakryciem)':'')).join(' · '):'';
-   ball($('gab-stage'),chosen);
+   ball($('gab-stage'),chosen);ball($('gab-dialog-ball'),chosen);$('gab-dialog-name').textContent=$('gab-outfit-name').textContent;
    const tabs=$('gab-slot-tabs');tabs.replaceChildren();
    for(const slot of W.SLOTS){
      const t=make('button','gab-slot-tab',W.SLOT_NAMES[slot]);t.type='button';t.dataset.slot=slot;t.setAttribute('aria-pressed',String(slot===activeSlot));t.onclick=()=>{activeSlot=slot;renderWardrobe();tabs.querySelector('[data-slot="'+slot+'"]')?.focus();};tabs.append(t);
@@ -71,6 +71,12 @@
    $('gab-trophy-empty').hidden=!!prefs.trophies.length;$('gab-trophy-empty').textContent=earned.length?'Wybierz trofea, które chcesz wystawić.':'Tu pojawią się Twoje pierwsze osiągnięcia.';
    const list=$('gab-trophy-list');list.replaceChildren();for(const t of earned){const is=prefs.trophies.includes(t.id),btn=make('button','gab-trophy-option'),label=make('span','');btn.type='button';btn.dataset.trophy=t.id;btn.setAttribute('aria-pressed',String(is));btn.disabled=!is&&prefs.trophies.length>=M.MAX_TROPHIES;label.append(make('b','',t.name),make('small','',t.detail));btn.append(ico(t.icon),label,make('span','gab-trophy-choice',is?'Usuń':'+'));btn.onclick=()=>{const next=is?prefs.trophies.filter(x=>x!==t.id):prefs.trophies.concat(t.id);if(setDisplay({...prefs,trophies:next})){renderShowcase();[...list.children].find(x=>x.dataset.trophy===t.id)?.focus();$('gab-status').textContent=is?'Zdjęto trofeum z półki.':'Dodano trofeum do gabloty.';}};list.append(btn);}
    $('gab-trophy-edit').disabled=!earned.length;
+ }
+ function wardrobeDialog(){
+   const dialog=$('gab-outfits');
+   if(dialog.open||$('gab-outfit-edit').disabled)return;
+   dialog.showModal();
+   $('gab-slot-tabs').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
  }
  function togglePanel(button,panel){const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)panel.querySelector('button:not(:disabled)')?.focus({preventScroll:true});}
  function initShowcase(){
@@ -115,7 +121,8 @@
    for(const r of entries.slice(0,3)){const a=make('a'),span=make('span');a.href='powtorka.html?rodzaj='+r.kind+'&kod='+r.id;span.append(make('b','',weakName(r)),make('small','',r.no+' pomyłek · '+r.ok+' trafień'));a.append(span,make('em','','5 pytań ›'));out.append(a);}
  }
  if(window.IntersectionObserver){const stage=$('gab-stage');try{new IntersectionObserver(es=>{for(const e of es)e.target.dataset.paused=String(!e.isIntersecting);}).observe(stage);}catch(_){}}
- initStarter();$('gab-trophy-edit').disabled=true;$('gab-outfit-edit').onclick=()=>togglePanel($('gab-outfit-edit'),$('gab-outfits'));$('gab-trophy-edit').onclick=()=>togglePanel($('gab-trophy-edit'),$('gab-trophy-options'));
+ initStarter();$('gab-trophy-edit').disabled=true;$('gab-outfit-edit').onclick=wardrobeDialog;$('gab-stage').onclick=wardrobeDialog;$('gab-wardrobe-close').onclick=()=>$('gab-outfits').close();
+ if(window.MutationObserver)new MutationObserver(()=>$('gab-dialog-status').textContent=$('gab-status').textContent).observe($('gab-status'),{childList:true,characterData:true,subtree:true});$('gab-trophy-edit').onclick=()=>togglePanel($('gab-trophy-edit'),$('gab-trophy-options'));
  $('gab-season').onchange=()=>{season=+$('gab-season').value===2&&S.ukonczona(1)?2:1;$('gab-season').value=String(season);renderRegions();};$('gab-region').onchange=()=>{selected=$('gab-region').value;renderMap(false);renderWeak();};
  if(S){if(S.ukonczona(1)){const x=make('option','','Szlak Mistrzów');x.value='2';$('gab-season').append(x);}renderRegions();}
  Promise.all([ZP.loadWoj().then(w=>{boundaries=w;renderMap();}).catch(()=>{$('gab-reg-status').textContent='Mapa chwilowo niedostępna. Wybierz województwo z listy.';}),ZP.loadPowiaty().then(p=>{powiaty=p;weakLoaded=true;updateWeak();}).catch(()=>{weakError=true;updateWeak();})]);

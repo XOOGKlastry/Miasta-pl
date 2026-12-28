@@ -94,7 +94,7 @@
 .wezel .gwiazdki{margin-top:5px;display:flex;gap:1px;font-size:15px;line-height:1;color:#6E6446;text-shadow:0 1px 0 var(--krem)}
 .wezel .gwiazdki .z{color:#FFC93C;text-shadow:0 2px 0 var(--braz)}
 @keyframes puls{0%,100%{box-shadow:0 5px 0 var(--braz),0 0 0 0 rgba(232,74,60,.6)}50%{box-shadow:0 5px 0 var(--braz),0 0 0 12px rgba(232,74,60,0)}}
-.pionek{position:absolute;z-index:4;width:50px;height:54px;transform:translate(-50%,-78%);pointer-events:none;transition:left .9s cubic-bezier(.4,1.4,.6,1),top .9s cubic-bezier(.4,1.4,.6,1)}
+.pionek{position:absolute;z-index:4;width:50px;height:54px;transform:translate(-50%,-78%);pointer-events:auto;display:block;border:0;padding:0;background:transparent;cursor:pointer;transition:left .9s cubic-bezier(.4,1.4,.6,1),top .9s cubic-bezier(.4,1.4,.6,1)}
 .pionek .pb-kula{width:100%;height:100%}
 @keyframes skok{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 /* arkusz poziomu */
@@ -248,7 +248,7 @@ function rysujMalowana(W,uk,pl){
     // gwiazdki zawsze widoczne (puste też), żeby zakryć gwiazdki narysowane na ilustracji
     h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" aria-label="Poziom '+(n+1)+': '+poz.nazwa+', '+(otw?(g||0)+' z 3 gwiazdek':'zablokowany')+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px;--pz-size:'+p.rozmiar+'px"><span class="kolo">'+tresc+'</span><span class="gwiazdki">'+gwiazdkiHtml(g)+'</span></button>';
   });
-  h+='<div class="pionek" id="pionek">'+(window.PB?(PB.gracz||PB.svg)("zwykla"):"")+'</div>';
+  h+='<a class="pionek" id="pionek" href="profil.html?wyglad=1" aria-label="Zmień wygląd swojego Polandballa" title="Zmień wygląd">'+(window.PB?(PB.gracz||PB.svg)("zwykla"):"")+'</a>';
   pl.innerHTML=h;
   pl.querySelectorAll(".wezel").forEach(b=>b.onclick=e=>{if(window.Efekty)Efekty.fala(e.clientX,e.clientY);setTimeout(()=>arkusz(+b.dataset.n),120);});
   wczytujTla(pl);
@@ -303,7 +303,7 @@ function rysuj(){
     h+='<button class="wezel '+kl+(poz.specjalna?" specjalny":"")+'" data-n="'+n+'" aria-label="Poziom '+(n+1)+': '+poz.nazwa+', '+(otw?(g||0)+' z 3 gwiazdek':'zablokowany')+'" style="left:'+p.x.toFixed(0)+'px;top:'+p.y.toFixed(0)+'px"><span class="kolo">'+tresc+'</span>'+(otw&&n!==biez||g?'<span class="gwiazdki">'+gwiazdkiHtml(g)+'</span>':'')+'</button>';
   });
   // pionkiem jest PolandBall
-  h+='<div class="pionek" id="pionek">'+(window.PB?(PB.gracz||PB.svg)("zwykla"):"")+'</div>';
+  h+='<a class="pionek" id="pionek" href="profil.html?wyglad=1" aria-label="Zmień wygląd swojego Polandballa" title="Zmień wygląd">'+(window.PB?(PB.gracz||PB.svg)("zwykla"):"")+'</a>';
   pl.innerHTML=h;
   pl.querySelectorAll(".wezel").forEach(b=>b.onclick=e=>{if(window.Efekty)Efekty.fala(e.clientX,e.clientY);setTimeout(()=>arkusz(+b.dataset.n),120);});
   return pts;

@@ -130,14 +130,14 @@
 </style>
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
-<link rel="stylesheet" href="gablota.css?v=5">
+<link rel="stylesheet" href="gablota.css?v=6">
 </head>
 <body class="ekran-profil z-menu">
 <div class="wrap">
   <header class="gora pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b>0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg></a></div><!--/pa-global--><div class="pa-context-row"><img id="ikonaProfil" src="icon.svg?v=15" alt="" width="36" height="36" style="border-radius:10px;border:3px solid var(--braz)"><h1>Profil<small>Twój gracz i ustawienia</small></h1><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
   <main class="tresc"><div class="kolumny"><div class="prof-col">
     <section class="pole gracz" aria-label="Twój gracz">
-      <button class="awatar" id="awatar" type="button" aria-label="Zmień wygląd Polandballa" aria-controls="gab-outfits" title="Otwórz szafę"><span class="prof-ball" id="profBall" aria-hidden="true"><img src="kulka.svg" alt=""></span><svg class="prof-ico prof-avatar-edit" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#edit"/></svg></button>
+      <button class="awatar" id="awatar" type="button" aria-label="Zmień wygląd Polandballa" aria-controls="gab-outfits" aria-haspopup="dialog" title="Otwórz szafę"><span class="prof-ball" id="profBall" aria-hidden="true"><img src="kulka.svg" alt=""></span><svg class="prof-ico prof-avatar-edit" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#edit"/></svg></button>
       <div style="min-width:0">
         <label class="nick" aria-label="Twój pseudonim"><input id="nick" maxlength="24" placeholder="Twój pseudonim" autocomplete="nickname" /><span aria-hidden="true">✎</span></label>
         <small class="od" id="od"></small>
@@ -151,8 +151,8 @@
 
     <section class="gab-panel gab-showcase" aria-labelledby="gab-title">
       <div class="gab-heading"><div><span class="gab-eyebrow">Twoja wizytówka</span><h2 id="gab-title">Szafa i trofea</h2></div></div>
-      <div class="gab-hero"><div class="gab-stage" id="gab-stage" aria-hidden="true"><img src="kulka.svg" alt=""></div><div><span class="gab-eyebrow">Twoja maskotka</span><strong id="gab-outfit-name">Klasyk</strong><small id="gab-outfit-info">Wybierz swój wygląd</small><small id="gab-outfit-summary" class="gab-outfit-summary"></small><button type="button" class="gab-stage-btn" id="gab-outfit-edit" aria-controls="gab-outfits" aria-expanded="false">Zmień wygląd ›</button></div></div>
-      <div class="gab-outfits" id="gab-outfits" hidden><p class="gab-note">Wybierz ozdoby i fryzurę. Wybranie fryzury zdejmuje nakrycie; czapka chowa fryzurę, ale jej nie usuwa. Tak ubrany Polandball pojawi się na planszy i w grach. Kolejne dodatki odblokuje Twój postęp.</p><div id="gab-slot-tabs" class="gab-slot-tabs" role="group" aria-label="Kategorie ozdób"></div><div class="gab-slot-heading"><b id="gab-slot-title">Nakrycia głowy</b><span id="gab-slot-count"></span></div><div id="gab-outfit-list" class="gab-outfit-list" role="group" aria-label="Ozdoby Polandballa"></div><p class="gab-note">Chcesz, żeby znajomi widzieli Twój wygląd? <a href="ranking.html?avatar=1" class="gab-share">Udostępnij awatar w rankingu ›</a></p></div>
+      <div class="gab-hero"><button type="button" class="gab-stage gab-stage-avatar" id="gab-stage" aria-label="Zmień wygląd Polandballa" aria-controls="gab-outfits" aria-haspopup="dialog"><img src="kulka.svg" alt=""></button><div><span class="gab-eyebrow">Twoja maskotka</span><strong id="gab-outfit-name">Klasyk</strong><small id="gab-outfit-info">Wybierz swój wygląd</small><small id="gab-outfit-summary" class="gab-outfit-summary"></small><button type="button" class="gab-stage-btn" id="gab-outfit-edit" aria-controls="gab-outfits" aria-haspopup="dialog">Zmień wygląd ›</button></div></div>
+      <dialog class="gab-outfits gab-wardrobe-dialog" id="gab-outfits" aria-labelledby="gab-wardrobe-title"><div class="gab-dialog-head"><h2 id="gab-wardrobe-title">Twój Polandball</h2><button type="button" id="gab-wardrobe-close" class="gab-stage-btn" aria-label="Zamknij garderobę">Gotowe ×</button></div><div class="gab-dialog-preview"><div id="gab-dialog-ball" aria-hidden="true"></div><div><b id="gab-dialog-name">Klasyk</b><small>Zmiany zapisują się automatycznie</small></div></div><p class="gab-note">Wybierz ozdoby i fryzurę. Wybranie fryzury zdejmuje nakrycie; czapka chowa fryzurę, ale jej nie usuwa. Tak ubrany Polandball pojawi się na planszy i w grach. Kolejne dodatki odblokuje Twój postęp.</p><div id="gab-slot-tabs" class="gab-slot-tabs" role="group" aria-label="Kategorie ozdób"></div><div class="gab-slot-heading"><b id="gab-slot-title">Nakrycia głowy</b><span id="gab-slot-count"></span></div><div id="gab-outfit-list" class="gab-outfit-list" role="group" aria-label="Ozdoby Polandballa"></div><p class="gab-note">Chcesz, żeby znajomi widzieli Twój wygląd? <a href="ranking.html?avatar=1" class="gab-share">Udostępnij awatar w rankingu ›</a></p><p class="gab-note" id="gab-dialog-status" role="status" aria-live="polite"></p></dialog>
       <div class="gab-shelf-title"><h3>Trofea</h3><button type="button" id="gab-trophy-edit" class="gab-stage-btn" aria-controls="gab-trophy-options" aria-expanded="false">Wybierz ›</button></div>
       <div id="gab-trophies" class="gab-trophies" aria-label="Wybrane zdobyte trofea"></div><p class="gab-note" id="gab-trophy-empty">Wczytuję osiągnięcia…</p>
       <div id="gab-trophy-options" hidden><p class="gab-note">Możesz wystawić trzy spośród naprawdę zdobytych osiągnięć.</p><div id="gab-trophy-list" class="gab-trophy-list" role="group" aria-label="Zdobyte trofea"></div></div>
@@ -247,7 +247,7 @@
 <script src="online-config.js"></script><script src="online.js?v=13"></script><script src="konto.js"></script>
 <script src="wardrobe.js?v=2"></script><script src="polandball.js?v=11"></script><script src="wspolne.js?v=56"></script>
 <script src="naglowek.js?v=10"></script>
-<script src="topojson-client.min.js?v=17"></script><script src="saga.js?v=24"></script><script src="gablota-model.js?v=5"></script><script src="gablota.js?v=6"></script>
+<script src="topojson-client.min.js?v=17"></script><script src="saga.js?v=24"></script><script src="gablota-model.js?v=5"></script><script src="gablota.js?v=7"></script>
 <script>
 const {$,fmt}=ZP;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -258,13 +258,8 @@ const mojNick=()=>(wRankingu()&&Online.profilLokalny().nick)||Konto.profil().nic
 
 const profIkona=(id,klasa="prof-ico")=>'<svg class="'+klasa+'" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#'+id+'"/></svg>';
 function profOtworzSzafe(){
-  const panel=$("gab-outfits"),przycisk=$("gab-outfit-edit");
-  if(panel.hidden&&!przycisk.disabled)przycisk.click();
-  else if(panel.hidden&&przycisk.disabled){
-    // Karty mogą być jeszcze wczytywane. Nie blokuj nawigacji; otwórz, gdy szafa będzie gotowa.
-    if(window.MutationObserver){const obs=new MutationObserver(()=>{if(!przycisk.disabled){obs.disconnect();if(panel.hidden)przycisk.click();}});obs.observe(przycisk,{attributes:true,attributeFilter:["disabled"]});setTimeout(()=>obs.disconnect(),2000);}
-  }
-  przycisk.scrollIntoView({block:"center",behavior:"instant"});
+  const przycisk=$("gab-outfit-edit");
+  if(!przycisk.disabled)przycisk.click();
 }
 function gracz(){
   const pr=Konto.profil(),poz=Konto.poziom();
@@ -386,7 +381,7 @@ $("motywNazwa").textContent=mot()==="plansza"?"jasny, jak plansza (stuknij, żeb
 $("motyw").onclick=()=>{localStorage.setItem("motyw",mot()==="plansza"?"ciemny":"plansza");location.reload();};
 $("usun").onclick=()=>{if(confirm(localStorage.getItem("online-session")?"Usunąć dane z tego urządzenia i wylogować? Postęp zapisany na koncie zostanie.":"Usunąć profil, postęp, kolekcję i rekordy z tego urządzenia? Tego nie da się cofnąć.")){Konto.usunDane();location.href="./";}};
 $("wersja").textContent="Polski Atlas: The Game"+(/\/test\//.test(location.pathname)?" · wersja testowa":"");
-gracz();kafle();konto().finally(ZPStart.czekaj());imperium();ZP.registerSW();
+gracz();if(new URLSearchParams(location.search).get("wyglad")==="1")profOtworzSzafe();kafle();konto().finally(ZPStart.czekaj());imperium();ZP.registerSW();
 </script>
 <script>(function(){const i=document.getElementById("ikonaProfil");if(!i)return;let n=0,t=0;
  i.addEventListener("click",async()=>{const d=Date.now();n=d-t<1500?n+1:1;t=d;if(n<5)return;n=0;
