@@ -82,10 +82,22 @@
   <button type="button" class="lacze usun" id="usun">Usuń konto i wszystkie dane</button>
 </section>
 
+<section class="pole" id="przeniesienie" aria-labelledby="przeniesienieTytul">
+  <h2 id="przeniesienieTytul">Zachowaj swój postęp</h2>
+  <p>Inny adres lub urządzenie to osobny zapis gościa. Nie usuwaj jeszcze starej aplikacji ani danych.</p>
+  <ol style="padding-left:22px;margin:0 0 14px;font-size:14px;line-height:1.55">
+    <li>Na obecnym adresie zaloguj się lub załóż konto. Gość w rankingu powinien użyć nowego konta: dwa profile rankingowe nie łączą się automatycznie.</li>
+    <li>Sprawdź zapis przyciskiem poniżej po zalogowaniu.</li>
+    <li>Na nowym adresie użyj tego samego konta. Sprawdź album kart, gwiazdki, ranking i Podbój. Nie wszystkie ustawienia lokalne są synchronizowane.</li>
+  </ol>
+  <p id="przeniesienieGosc">Jesteś gościem lub trwa weryfikacja konta. Nie przenosimy danych ani sekretów urządzenia automatycznie.</p>
+  <button class="klocek jasny" type="button" id="potwierdzZapis" hidden>Sprawdź zapis na koncie</button>
+  <p id="przeniesienieStan" role="status" aria-live="polite" style="font-size:14px;margin:12px 0 0" hidden></p>
+</section>
 <p id="stan" role="status" aria-live="polite" style="text-align:center">Łączę z serwerem kont…</p>
 <p class="drobne">Inni gracze widzą tylko Twój pseudonim, nigdy e-mail. Grać możesz też bez konta. <a href="informacje.html#prywatnosc">Prywatność</a></p>
 </main></div>
-<script src="online-config.js"></script><script src="online.js?v=13"></script><script src="postep.js?v=3"></script>
+<script src="online-config.js"></script><script src="online.js?v=13"></script><script src="postep.js?v=3"></script><script src="przenosiny.js?v=1"></script>
 <script src="przejscie.js?v=5"></script><script src="instaluj.js?v=4"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -113,6 +125,7 @@ async function poZalogowaniu(){
   const ret=sessionStorage.getItem("login-return");sessionStorage.removeItem("login-return");
   if(!problem&&ret&&ret.startsWith("/")&&!ret.startsWith("//")){location.replace(ret);return true;}
   $("wejscie").hidden=true;$("zalogowany").hidden=false;
+  $("przeniesienieGosc").hidden=true;$("potwierdzZapis").hidden=false;
   $("kto").textContent=(s.user&&s.user.email)||"Konto gracza";
   const k=Postep.stan().kiedy;
   $("zapis").textContent=problem?"Postęp jest na razie tylko na tym urządzeniu.":"Postęp zapisany"+(k?" o "+new Date(k).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"}):"")+". Zapisuje się sam podczas gry.";
@@ -135,9 +148,14 @@ $("wyloguj").onclick=()=>zrob(async()=>{
   if(!zapisane&&!confirm("Nie udało się zapisać ostatnich zmian na koncie. Wylogować mimo to? Niezapisany postęp zniknie z tego urządzenia."))return stan("");
   await Online.logout();Postep.wyczysc();location.href="logowanie.html";
 },"Zapisuję i wylogowuję…");
+$("potwierdzZapis").onclick=()=>zrob(async()=>{
+  const p=$("przeniesienieStan");p.hidden=false;p.textContent="Sprawdzam rzeczywisty zapis na koncie…";p.style.color="";
+  const wynik=await Przenosiny.potwierdz(Online,Postep,localStorage);
+  p.textContent=Przenosiny.komunikat(wynik);p.style.color=wynik.ok?"#285B37":"#A32417";
+});
 $("usun").onclick=()=>{
   if(!confirm("Usunąć konto? Znikną karty, gwiazdki, rekordy, wiadomości i powiaty w Podboju. Tego nie da się cofnąć."))return;
-  zrob(async()=>{await Online.usunKonto();Postep.wyczysc();$("zalogowany").hidden=true;stan("Konto i dane zostały usunięte.");},"Usuwam konto…");
+  zrob(async()=>{await Online.usunKonto();Postep.wyczysc();$("zalogowany").hidden=true;$("przeniesienieGosc").hidden=false;$("potwierdzZapis").hidden=true;$("przeniesienieStan").hidden=true;stan("Konto i dane zostały usunięte.");},"Usuwam konto…");
 };
 zrob(async()=>{
   if(!Online.enabled()){stan("Konta nie są jeszcze włączone. Możesz grać bez konta.");return;}
