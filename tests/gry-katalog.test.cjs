@@ -26,7 +26,7 @@ test("ulubione i ostatnie zachowują rozróżnienie wariantów, filtrują złe i
 });
 test("katalog działa offline i zachowuje nawigację oraz dostępne kontrolki",()=>{
  const html=fs.readFileSync("gry.html","utf8"),js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8"),sw=fs.readFileSync("sw.js","utf8");
- for(const asset of ["gry-katalog.js?v=8","gry-katalog.css?v=5"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
+ for(const asset of ["gry-katalog.js?v=9","gry-katalog.css?v=6"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
  assert.match(js,/cell\.append\(a\)/);assert.match(js,/cell\.append\(button\)/);assert.match(html,/role="status" aria-live="polite"/);
  assert.match(js,/state\.recent\).*recentGrid\.append\(r\.cell\)/);assert.match(css,/\.katalog-gwiazda\{[^}]*width:44px;height:44px/);
  assert.match(css,/\.siatka\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -43,7 +43,7 @@ test("Każda gra ma własną miniaturę mechaniki, w tym prawdziwe herby, zdjęc
  const sceny=Object.keys(K.GRY).map(K.miniatura);assert.equal(new Set(sceny).size,sceny.length);
  for(const mini of sceny){assert.match(mini,/viewBox="0 0 100 70"/);assert.match(mini,/aria-hidden="true"/);assert.match(mini,/class="mk-/);for(const [,href] of mini.matchAll(/<image href="([^"]+)"/g))assert.ok(fs.existsSync(href),href);}
  assert.match(K.miniatura("herb.html"),/herby\/tychy\.webp/);assert.match(K.miniatura("zdjecie.html"),/podglad\/zdjecie\.webp/);
- assert.equal(K.miniatura("https://obca.strona/"),""); assert.match(K.miniatura("podroz.html"),/Gdańsk.*Toruń.*Łódź/);
+ assert.equal(K.miniatura("https://obca.strona/"),""); assert.match(K.miniatura("podroz.html"),/Warszawa.*Kutno.*Poznań/);
  assert.ok(K.matches({key:"podroz.html",name:"Polska w podróży",category:"Minigry"},"kolej autostrada", "all",K.read(null)));
 });
 test("Animacja ograniczona do widocznych kafelków, pauza zakładki i ruch ograniczony",()=>{
@@ -67,4 +67,27 @@ test("Rzut kostką korzysta z realnych kategorii Saga i zamyka przerwany rzut",(
  assert.match(h,/data-pb="W co dziś gramy\?"[\s\S]*?id="katalog-rzut"/);
  assert.match(h,/saga.js\?v=24/);assert.match(js,/glob.Saga\?\.KOSTKA/);assert.match(js,/wyzwanie.html\?tryb=kostka&kat=/);
  assert.match(js,/dialog.addEventListener\("close",\(\)=>\{clearTimeout\(timer\)/);
+});
+
+test("Podbój i trasa korzystają z prawdziwych granic i sąsiedztw PRG",()=>{
+ const dane=require("../podboj-mini.json").p,by=new Map(dane.map(p=>[p.k,p]));
+ assert.ok(K.POWIATY_KADR.length>30);
+ for(const [kod,c,d] of K.POWIATY_KADR){assert.deepEqual(c,by.get(kod).c);assert.equal(d,by.get(kod).d);}
+ assert.equal(K.TRASA_POWIATY.length,5);
+ const l=K.TRASA_POWIATY;
+ for(let i=1;i<l.length;i++)assert.ok(by.get(l[i-1]).nb.includes(l[i]));
+ assert.equal(require("../trasa-logika.js").opis(dane,l[0],l.at(-1)).kroki,l.length-1);
+ const conquest=K.miniatura("podboj.html"),route=K.miniatura("trasa.html?trening=1"),svg=fs.readFileSync("podboj-pionki.svg","utf8");
+ for(const country of ['pl','cz']){assert.ok(conquest.includes('podboj-pionki.svg?v=1#ball-'+country));assert.ok(svg.includes('id="ball-'+country+'"'));}
+ assert.match(conquest,/class="mk-kij"/);assert.match(conquest,/class="mk-gwiazdki"/);assert.match(conquest,/class="mk-przejecie"/);
+ assert.match(route,/class="mk-droga"/);assert.match(route,/4 kroki/);assert.doesNotMatch(route,/mk-kij|mk-potwierdz/);
+ const css=fs.readFileSync("gry-katalog.css","utf8");assert.match(css,/\.miniatura-kafla\.mk-widoczna :is\(\.mk-kij[^}]*animation-play-state:running/);
+});
+test("Podróż na rzeczywistej linii LK3, etykiety Nowy tryb i radosne oczy w miejsce zielonego ptaszka",()=>{
+ const lk3=require('../podroz-dane.json').routes.find(r=>r.id==='lk3'),s=K.miniatura('podroz.html');
+ assert.match(s,/LK 3/);assert.ok(lk3.points.findIndex(x=>x.startsWith('Warszawa'))<lk3.points.indexOf('Kutno'));assert.ok(lk3.points.indexOf('Kutno')<lk3.points.findIndex(x=>x.startsWith('Poznań')));
+ assert.match(s,/class="mk-pociag"/);
+ assert.deepEqual([...K.NOWE_TRYBY],['podboj.html','podroz.html','trasa.html?trening=1']);
+ const mini=K.miniatura('gdzie.html');assert.match(mini,/class="mk-potwierdz"/);assert.match(mini,/fill="#e23b3b"/);assert.doesNotMatch(mini,/l2\.8 3\.2 5-6/);
+ assert.match(fs.readFileSync('gry-katalog.js','utf8'),/badge\.textContent="Nowy tryb"/);
 });

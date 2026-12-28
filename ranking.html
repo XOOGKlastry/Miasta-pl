@@ -29,18 +29,41 @@
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400..900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="plansza.css?v=8" />
 <link rel="stylesheet" href="plansza-formularze.css?v=2" />
-<link rel="stylesheet" href="ranking-spolecznosc.css?v=6" />
+<link rel="stylesheet" href="ranking-spolecznosc.css?v=7" />
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
 </head>
 <body class="ekran-ranking z-menu">
 <div class="wrap">
-  <header class="gora pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b>0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg></a></div><!--/pa-global--><div class="pa-context-row"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Znajomi<small>ranking odkrywców z całej Polski</small></h1><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
+  <header class="gora pa-common-header"><!--pa-global--><div class="pa-global-row"><img class="pa-game-wordmark" src="logo-gry-kompakt.svg?v=1" width="348" height="64" alt="Polski Atlas: The Game"><button type="button" class="zp-jk" title="Podpowiedzi 50/50 · otwórz skarbiec" aria-label="Podpowiedzi 50/50 · otwórz skarbiec"><svg class="ik5050 pa-waluta pa-waluta-hint" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#hint"/></svg><b>0</b></button><a class="zp-kol" href="karty.html" aria-label="Kolekcja kart" title="Kolekcja kart"><svg class="pa-stat-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="stat-icons.svg?v=1#cards"/></svg></a></div><!--/pa-global--><div class="pa-context-row"><a href="gry.html" class="klocek jasny" style="min-height:40px;padding:0 12px" aria-label="Wróć">‹</a><h1>Ranking<small>odkrywcy z całej Polski</small></h1><button type="button" class="zp-mon" hidden><span class="ik" aria-hidden="true"><svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></span><b class="mon-pel"></b><b class="mon-kr"></b></button><a class="zp-mapa" data-przejscie="#306078" href="https://xoogklastry.github.io/plots/"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a></div></header><script>ZPStart.naglowek()</script>
   <main class="tresc">
-    <div data-pb="Kto zna Polskę najlepiej?"></div>
-    <section class="liczniki" aria-label="Twój postęp">
-      <div class="pole"><b id="local-points">–</b><span>Twoje punkty</span></div>
-      <div class="pole"><b id="local-cards">–</b><span>Twoje karty</span></div>
+    <section class="pole rank-entry" aria-labelledby="entry-title">
+      <div class="rank-entry-main">
+        <div class="rank-entry-avatar" id="entry-avatar" aria-hidden="true"><img src="kulka.svg" alt=""></div>
+        <div class="rank-entry-copy">
+          <span class="rank-eyebrow" id="entry-state">Twoje miejsce w Polsce</span>
+          <h2 id="entry-title">Zostań odkrywcą w rankingu</h2>
+          <p id="entry-description">Własny Polandball, wyniki i pojedynki z innymi graczami.</p>
+        </div>
+      </div>
+      <div class="rank-self-stats" aria-label="Twój postęp">
+        <div><b id="local-points">–</b><span>pkt</span></div>
+        <div><b id="local-cards">–</b><span>kart</span></div>
+        <button type="button" id="entry-edit" class="klocek" aria-expanded="false" aria-controls="publish">Dołącz do rankingu <span aria-hidden="true">›</span></button>
+      </div>
+      <form id="publish" hidden>
+        <h3 id="publish-tytul">Twoja wizytówka</h3>
+        <label for="nick">Pseudonim</label><input id="nick" minlength="3" maxlength="24" autocomplete="nickname" required placeholder="Jak Cię nazywać?">
+        <fieldset class="rank-privacy"><legend>Widoczność</legend>
+          <label class="rank-choice"><input id="visible" name="rank-visible" type="radio" checked><span><b>Publicznie</b><small>Pseudonim i wynik w rankingu.</small></span></label>
+          <label class="rank-choice"><input id="private" name="rank-visible" type="radio"><span><b>Prywatnie</b><small>Bez publicznego miejsca w rankingu.</small></span></label>
+        </fieldset>
+        <label class="check-label rank-check"><input id="avatar" type="checkbox"><span><b>Pokazuj mój wygląd Polandballa</b><small>Inni gracze zobaczą wybrane dodatki i fryzurę. Możesz to wyłączyć.</small></span></label>
+        <label class="check-label rank-check"><input id="dm" type="checkbox" checked><span><b>Przyjmuj wiadomości</b><small>Wyzwania na pojedynek przychodzą zawsze.</small></span></label>
+        <button class="klocek rank-save" id="rank-save">Dołącz i zapisz wynik</button>
+        <p id="publish-status" class="rank-save-status" role="status" aria-live="polite"></p>
+        <p id="sign-in" class="rank-login">Możesz grać na tym urządzeniu bez konta. <a href="logowanie.html">Zaloguj się lub załóż konto</a>, żeby mieć postęp na innych urządzeniach.</p>
+      </form>
     </section>
     <button type="button" class="klocek wiad-przycisk" id="skrzynka" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>Wiadomości i wyzwania<span class="odznaka" id="nieprz" hidden>0</span></button>
     <div class="przelacznik cztery" role="group" aria-label="Rodzaj rankingu">
@@ -51,19 +74,8 @@
     </div>
     <p id="status" class="stan" role="status" aria-live="polite"></p>
     <section class="pole tabela">
-      <table class="ranking-table"><thead><tr><th>Miejsce</th><th>Odkrywca</th><th id="value">Punkty</th></tr></thead><tbody id="rows"></tbody></table>
+      <table class="ranking-table"><thead><tr><th scope="col" aria-label="Miejsce">#</th><th scope="col">Odkrywca</th><th id="value" scope="col">Punkty</th></tr></thead><tbody id="rows"></tbody></table>
       <p class="podpowiedz-tabeli">Stuknij gracza: zobaczysz jego karty i statystyki, napiszesz albo wyzwiesz go na pojedynek.</p>
-    </section>
-    <section class="pole formularz">
-      <div id="sign-in"><h2>Dołącz do rankingu</h2><p>Bez logowania: wpisz pseudonim, a Twój wynik zapisze się pod tym telefonem. <a href="logowanie.html" style="text-decoration:underline">Konto</a> przeniesie wynik i karty na inne urządzenia.</p></div>
-      <form id="publish">
-        <h2 id="publish-tytul">Twój pseudonim</h2>
-        <label>Pseudonim<input id="nick" minlength="3" maxlength="24" autocomplete="nickname" required></label>
-        <label class="check-label"><input id="visible" type="checkbox" checked><span>Pokaż mój pseudonim i wynik w rankingu</span></label>
-        <label class="check-label"><input id="avatar" type="checkbox"><span>Udostępnij również wygląd mojego Polandballa w publicznym profilu</span></label>
-        <label class="check-label"><input id="dm" type="checkbox" checked><span>Przyjmuj wiadomości od innych graczy (wyzwania na pojedynek przychodzą zawsze)</span></label>
-        <button class="klocek">Zapisz aktualny wynik</button>
-      </form>
     </section>
     <p class="drobne">Każde trafienie to 10 punktów. Ranking rekreacyjny: wyniki pochodzą z urządzenia gracza, a e-mail pozostaje prywatny. Wiadomości bez linków, znikają po 60 dniach. Kogoś, kto przeszkadza, możesz zablokować.</p>
   </main>
@@ -71,13 +83,13 @@
   <nav class="dol">
   <a href="./" data-n="plansza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-4 3-4 3-8s-3-4-3-8"/><circle cx="16" cy="6" r="2.5"/><circle cx="16" cy="18" r="2.5"/><path d="M16 8.5v7"/></svg>Plansza</a>
   <a href="codzienne.html" data-n="codzienne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Codzienne</a>
-  <a href="ranking.html" class="akt" data-n="znajomi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 20c0-2.5 1.5-4.5 4-4.5"/></svg>Znajomi</a>
+  <a href="ranking.html" class="akt" data-n="znajomi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="6" height="9" rx="1.5"/><rect x="9" y="3" width="6" height="18" rx="1.5"/><rect x="15" y="8" width="6" height="13" rx="1.5"/></svg>Ranking</a>
   <a href="gry.html" data-n="gry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Gry</a>
   <a href="profil.html" data-n="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>Profil</a>
   <a href="https://xoogklastry.github.io/plots/" data-n="mapa" data-przejscie="#306078"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a>
 </nav>
 </div>
 <script src="polandball.js?v=11"></script>
-<script src="naglowek.js?v=9"></script>
-<script src="saga.js?v=24"></script><script src="karty.js?v=52"></script><script src="online-config.js"></script><script src="online.js?v=13"></script><script src="ranking-spolecznosc.js?v=6"></script><script src="pierwsze-kroki.js?v=4"></script>
+<script src="naglowek.js?v=10"></script>
+<script src="saga.js?v=24"></script><script src="karty.js?v=52"></script><script src="online-config.js"></script><script src="online.js?v=13"></script><script src="ranking-spolecznosc.js?v=7"></script><script src="pierwsze-kroki.js?v=5"></script>
 </body></html>

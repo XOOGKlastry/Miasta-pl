@@ -1,5 +1,5 @@
 /* Stała belka gry. HTML zawiera wspólną markę, kolekcję i licznik 50/50;
-   skrypt jedynie podpina sklep oraz aktualizuje saldo / odznakę Znajomych. */
+   skrypt jedynie podpina sklep oraz aktualizuje saldo / odznakę Rankingu. */
 (function(){
   function dodaj(){
     // Starszy cache może jeszcze mieć duplikat rankingu; nowy HTML go nie zawiera.
@@ -18,14 +18,14 @@
     if(!b){b=document.createElement("span");b.className="zp-dzien";b.setAttribute("aria-hidden","true");b.textContent="!";a.appendChild(b);}
     a.setAttribute("aria-label","Codzienne · Wyzwanie dnia czeka");
   }
-  // Dzięki temu jeden odnośnik Znajomi obejmuje ranking i skrzynkę wiadomości.
+  // Dzięki temu jeden odnośnik Ranking obejmuje ranking i skrzynkę wiadomości.
   function odznaka(n){
     const p=document.querySelector('nav.dol a[data-n="znajomi"]');if(!p)return;
     n=Math.max(0,Number(n)||0);let b=p.querySelector(".zp-wiad");
-    if(!n){if(b)b.remove();p.setAttribute("aria-label","Znajomi");p.href="ranking.html";return;}
+    if(!n){if(b)b.remove();p.setAttribute("aria-label","Ranking");p.href="ranking.html";return;}
     if(!b){b=document.createElement("span");b.className="zp-wiad";p.appendChild(b);}
-    b.textContent=n>9?"9+":n;p.setAttribute("aria-label","Znajomi, nowe wiadomości: "+n);
-    p.href="ranking.html?wiadomosci";
+    b.textContent=n>9?"9+":n;p.setAttribute("aria-label","Ranking, nowe wiadomości: "+n);
+    p.href="ranking.html";
   }
   // wspólne wywołanie funkcji bazy jako ten gracz (urządzenie albo konto)
   async function rpc(fn,body){

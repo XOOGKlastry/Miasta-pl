@@ -117,3 +117,25 @@ body.ekran-gry #katalog-gier>.katalog-glowna .katalog-gwiazda{bottom:50%;transfo
 .katalog-rzut-dialog [hidden]{display:none!important}
 @media(max-width:359px){.katalog-kostka{gap:4px;padding:4px}.katalog-kostka svg{width:28px;height:28px}.katalog-kostka span{max-width:53px;font-size:11px}.katalog-powitanie .pb{gap:5px}.katalog-powitanie .pb-kula{width:36px;height:auto}.katalog-powitanie .pb-dymek{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.rzut-kostka{transition:none}}
+
+/* Nowe tryby: dwa zajęte terytoria i humorystyczny, niegroźny pojedynek. */
+.katalog-nowosc{align-self:flex-start;border-radius:4px;padding:2px 6px;background:#d6e5ed;color:#244b5d;font-size:10px;font-weight:800;line-height:1.2}
+.mk-zdobywca,.mk-rywal,.mk-gwiazdki{transform-box:fill-box;transform-origin:center}
+.mk-kij{transform-box:fill-box;transform-origin:45% 96%;transform:rotate(58deg)}
+@media(prefers-reduced-motion:no-preference){
+ .miniatura-kafla .mk-kij{animation:mkKij 5.2s ease-in-out infinite paused}
+ .miniatura-kafla .mk-zdobywca{animation:mkZdobywca 5.2s ease-in-out infinite paused}
+ .miniatura-kafla .mk-rywal{animation:mkRywal 5.2s ease-in-out infinite paused}
+ .miniatura-kafla .mk-gwiazdki{animation:mkGwiazdki 5.2s ease-in-out infinite paused}
+ .miniatura-kafla .mk-przejecie{animation:mkPrzejecie 5.2s linear infinite paused}
+ .miniatura-kafla .mk-pociag{animation:mkPociag 5.7s ease-in-out infinite paused}
+ .miniatura-kafla .mk-droga{animation:mkDroga 5.7s ease-in-out infinite paused}
+ .tresc:not(.mk-pauza) .miniatura-kafla.mk-widoczna :is(.mk-kij,.mk-zdobywca,.mk-rywal,.mk-gwiazdki,.mk-przejecie,.mk-pociag,.mk-droga){animation-play-state:running}
+ @keyframes mkKij{0%,20%{transform:rotate(-30deg)}36%{transform:rotate(-47deg)}46%,51%{transform:rotate(70deg)}65%,88%{transform:rotate(15deg)}100%{transform:rotate(-30deg)}}
+ @keyframes mkZdobywca{0%,25%,100%{transform:translateX(0)}40%,50%{transform:translateX(1.7px) rotate(7deg)}60%,88%{transform:translateX(1.2px)}}
+ @keyframes mkRywal{0%,44%,100%{transform:none}49%{transform:translate(1.5px,2px) rotate(13deg)}59%{transform:translate(5px,-1px) rotate(12deg)}68%,89%{transform:translateX(4px)}}
+ @keyframes mkGwiazdki{0%,43%,100%{opacity:0;transform:scale(.6)}48%{opacity:1;transform:scale(1.15)}56%,64%{opacity:1;transform:scale(1)}78%{opacity:0;transform:scale(.95)}}
+ @keyframes mkPrzejecie{0%,47%,100%{opacity:0}51%,93%{opacity:1}}
+ @keyframes mkPociag{0%,10%,100%{transform:translateX(0);opacity:1}46%{transform:translateX(33px)}83%,93%{transform:translateX(64px);opacity:1}97%{transform:translateX(64px);opacity:0}}
+ @keyframes mkDroga{0%,10%{stroke-dashoffset:100}72%,94%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
+}

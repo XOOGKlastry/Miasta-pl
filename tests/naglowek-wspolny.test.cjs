@@ -18,7 +18,7 @@ test("Jedna statyczna belka marki i zasobów we wszystkich ekranach gracza",()=>
    assert.match(h,/class="zp-kol" href="karty\.html"/);
    assert.match(h,/pa-context-row/);
    assert.match(s,/<\/header><script>ZPStart.naglowek\(\)<\/script>/);
-   assert.match(s,/naglowek\.js\?v=9/);
+   assert.match(s,/naglowek\.js\?v=10/);
    assert.match(s,/naglowek\.css\?v=7/);
  }
  assert.match(read("index.html"),/id="jokery"/);
@@ -27,14 +27,14 @@ test("Jedna statyczna belka marki i zasobów we wszystkich ekranach gracza",()=>
  assert.match(first(read("tablice.html")),/id="hudStreakCell"/);
  assert.match(first(read("gdzie.html")),/id="round"/);
  assert.match(first(read("trasa.html")),/id="wroc"/);
- assert.match(first(read("ranking.html")),/<h1>Znajomi<small>ranking/);
+ assert.match(first(read("ranking.html")),/<h1>Ranking<small>odkrywcy/);
  for(const p of ["index.html","codzienne.html","gry.html","ranking.html","profil.html","podboj.html"])
-   assert.match(read(p),/<a href="ranking\.html"[^>]*data-n="znajomi"/);
+   assert.match(read(p),/<a href="ranking\.html"[^>]*data-n="znajomi"[^>]*><svg[^>]*>[\s\S]*?<\/svg>Ranking<\/a>/);
  assert.match(read("sw.js"),/naglowek\.css\?v=7/);
- assert.match(read("sw.js"),/naglowek\.js\?v=9/);
- assert.match(read("wspolne.js"),/naglowek\.js\?v=9/);
+ assert.match(read("sw.js"),/naglowek\.js\?v=10/);
+ assert.match(read("wspolne.js"),/naglowek\.js\?v=10/);
 });
-test("Odznaka wiadomości na Znajomych, 50/50 otwiera skarbiec bez salda i bez podwójnego zdarzenia",()=>{
+test("Odznaka wiadomości na Rankingu, 50/50 otwiera skarbiec bez salda i bez podwójnego zdarzenia",()=>{
  let badge=null,rankRemoved=0,labels={};
  const events=[];
  const hint={tagName:"BUTTON",dataset:{},addEventListener:(type,fn)=>events.push(type)};
@@ -45,7 +45,7 @@ test("Odznaka wiadomości na Znajomych, 50/50 otwiera skarbiec bez salda i bez p
  vm.runInNewContext(read("naglowek.js"),{window:win,document:d,location:{pathname:"/gry.html",search:""}});
  win.ZPNaglowek.dodaj();win.ZPNaglowek.dodaj();
  assert.equal(rankRemoved,2);assert.deepEqual(events,["click"]);
- win.ZPNaglowek.odznaka(3);assert.equal(badge.textContent,3);assert.equal(nav.href,"ranking.html?wiadomosci");assert.match(labels["aria-label"],/Znajomi.*3/);
+ win.ZPNaglowek.odznaka(3);assert.equal(badge.textContent,3);assert.equal(nav.href,"ranking.html");assert.match(labels["aria-label"],/Ranking.*3/);
  win.ZPNaglowek.odznaka(12);assert.equal(badge.textContent,"9+");
  win.ZPNaglowek.odznaka(0);assert.equal(badge,null);assert.equal(nav.href,"ranking.html");
 });

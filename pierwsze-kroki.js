@@ -11,7 +11,7 @@ window.PK=(function(){
  const stary=()=>czyt("tm-od")==="?"||czyt("pk-wszystko")==="1";
  // menu odkrywane stopniowo: ile poziomów planszy trzeba, żeby pokazać zakładkę
  const PROGI={codzienne:1,gry:2,znajomi:3};
- const NAZWY={codzienne:"Codzienne",gry:"Gry",znajomi:"Znajomi"};
+ const NAZWY={codzienne:"Codzienne",gry:"Gry",znajomi:"Ranking"};
  function odkryte(n){if(stary())return true;const p=PROGI[n];return p==null||poziomy()>=p;}
  function styl(){
   if(document.getElementById("pk-styl"))return;const s=document.createElement("style");s.id="pk-styl";

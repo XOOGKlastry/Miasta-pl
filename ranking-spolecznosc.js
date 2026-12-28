@@ -42,18 +42,58 @@
  setInterval(()=>{if(!document.hidden)kropkiOnline();},30000);
  for(const x of ['points','cards','duels','week'])$(x).onclick=()=>{mode=x;load();};
 
- $('publish').onsubmit=async e=>{
-  e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
+ // Zwijana wizytówka nie zasłania rankingu. Pokazuje prawdziwe statystyki i lokalny wygląd,
+ // natomiast publiczność i publikacja awatara są wyborem potwierdzanym zapisem.
+ const edycja=$('entry-edit'),formularz=$('publish'),zapis=$('rank-save');
+ function odswiezWizytowke(){
+  const p=Online.profilLokalny(),dolaczyl=!!p.nick;
+  $('entry-avatar').innerHTML=window.PB?.gracz?PB.gracz('zwykla'):'<img src="kulka.svg" alt="">';
+  $('entry-state').textContent=dolaczyl?(p.visible!==false?'Twój profil publiczny':'Twój profil prywatny'):'Twoje miejsce w Polsce';
+  $('entry-title').textContent=dolaczyl?p.nick:'Zostań odkrywcą w rankingu';
+  $('entry-description').textContent=dolaczyl?(Online.avatarAllowed()?'Inni gracze widzą Twój Polandball.':'Ten wygląd to Twój podgląd. Możesz go udostępnić.'):'Własny Polandball, wyniki i pojedynki z innymi graczami.';
+  zapis.textContent=dolaczyl?'Zapisz profil i wynik':'Dołącz i zapisz wynik';
+  edycja.innerHTML=(formularz.hidden?(dolaczyl?'Edytuj profil':'Dołącz do rankingu'):'Zwiń ustawienia')+' <span aria-hidden="true">'+(formularz.hidden?'›':'⌃')+'</span>';
+  edycja.setAttribute('aria-expanded',String(!formularz.hidden));
+ }
+ function pokazFormularz(open=true,focus=true){
+  formularz.hidden=!open;odswiezWizytowke();
+  if(open&&focus)$('nick').focus({preventScroll:true});
+  if(!open&&focus)edycja.focus({preventScroll:true});
+ }
+ edycja.onclick=()=>pokazFormularz(formularz.hidden);
+ function prywatnosc(){
+  $('avatar').disabled=!$('visible').checked;
+  zapis.textContent=Online.dolaczony()?'Zapisz profil i wynik':$('visible').checked?'Dołącz i zapisz wynik':'Zapisz wynik prywatnie';
+ }
+ $('visible').onchange=$('private').onchange=prywatnosc;
+ formularz.onsubmit=async e=>{
+  e.preventDefault();zapis.disabled=true;$('publish-status').textContent='Zapisywanie…';
+  let previous=null,owner='',avatar=false,stored=false;
   try{
-   const nick=$('nick').value,visible=$('visible').checked,dm=$('dm').checked,avatar=visible&&$('avatar').checked;
+   const nick=$('nick').value.trim(),visible=$('visible').checked,dm=$('dm').checked;
+   avatar=visible&&$('avatar').checked;
+   if(nick.length<3||nick.length>24)throw Error('Pseudonim musi mieć od 3 do 24 znaków.');
    const s=await Online.session();if(!s)Online.urzadzenie();
-   const avatarOwner=Online.avatarOwner(s);
-   localStorage.setItem('ranking-profile',JSON.stringify({nick,visible,dm,avatar:avatar&&!!avatarOwner,avatarOwner}));
+   owner=Online.avatarOwner(s);
+   previous=localStorage.getItem('ranking-profile');
+   // Istniejący schemat publikuje wyłącznie allowlistę identyfikatorów; zgoda przypisana do właściciela.
+   localStorage.setItem('ranking-profile',JSON.stringify({nick,visible,dm,avatar:avatar&&!!owner,avatarOwner:owner}));stored=true;
    if(s)await Online.publish(nick,visible,dm);else await Online.publishGuest(nick,visible,dm);
    const id=publicID(Online.ja());avCache.delete(id);avRevision.set(id,(avRevision.get(id)||0)+1);
    await load();status.textContent=visible?'Profil zapisany w rankingu.':'Wynik zapisany prywatnie.';
-   $('skrzynka').hidden=false;
-  }catch(e){status.textContent=e.message;}finally{b.disabled=false;}
+   $('publish-status').textContent='';$('skrzynka').hidden=false;pokazFormularz(false);
+  }catch(e){
+   // Nie udajemy skutecznego zapisu po błędzie sieci. Cofnij lokalną zmianę
+   // profilu, ale zachowaj wycofanie zgody na przyszłe publikacje awatara.
+   if(stored)try{
+    if(previous){
+     const prior=JSON.parse(previous);
+     if(!avatar&&prior.avatarOwner===owner)prior.avatar=false;
+     localStorage.setItem('ranking-profile',JSON.stringify(prior));
+    }else localStorage.removeItem('ranking-profile');
+   }catch(err){}
+   $('publish-status').textContent=e.message||'Nie udało się zapisać. Spróbuj ponownie.';
+  }finally{zapis.disabled=false;}
  };
 
  /* ---------- arkusz (profil, skrzynka, rozmowa) ---------- */
@@ -144,7 +184,7 @@
   try{Karty.podepnijMapy(tresc);}catch(e){}
   if($('napisz'))$('napisz').onclick=()=>pokazWatek(id,p.nickname);
   tresc.querySelectorAll('[data-walka]').forEach(b=>b.onclick=async()=>{
-   if(!Online.dolaczony()){$('walka-info').textContent='Najpierw zapisz swój pseudonim w rankingu (formularz pod tabelą).';return;}
+   if(!Online.dolaczony()){$('walka-info').textContent='Najpierw zapisz swój pseudonim w rankingu (wizytówka nad rankingiem).';return;}
    tresc.querySelectorAll('[data-walka]').forEach(x=>x.disabled=true);$('walka-info').textContent='Wysyłam zaproszenie…';
    try{const m=await Online.walka.zapros(id,b.dataset.walka,'w1');location.href='wyzwanie.html?tryb=walka&mecz='+encodeURIComponent(m);}
    catch(e){$('walka-info').textContent=e.message;tresc.querySelectorAll('[data-walka]').forEach(x=>x.disabled=false);}
@@ -163,8 +203,8 @@
  }
 
  /* ---------- skrzynka i rozmowy ---------- */
- function niedolaczony(){return '<div class="dolacz-info"><p>Żeby pisać i wysyłać wyzwania, zapisz najpierw swój pseudonim w rankingu (formularz pod tabelą).</p><button type="button" class="klocek" id="do-formularza">Przejdź do formularza</button></div>';}
- function podepnijDolacz(){const b=$('do-formularza');if(b)b.onclick=()=>{zamknij();$('nick').focus();$('publish').scrollIntoView({behavior:'smooth',block:'center'});};}
+ function niedolaczony(){return '<div class="dolacz-info"><p>Żeby pisać i wysyłać wyzwania, zapisz najpierw swój pseudonim w rankingu (wizytówka nad rankingiem).</p><button type="button" class="klocek" id="do-formularza">Przejdź do formularza</button></div>';}
+ function podepnijDolacz(){const b=$('do-formularza');if(b)b.onclick=()=>{zamknij();pokazFormularz(true);$('publish').scrollIntoView({behavior:'smooth',block:'center'});};}
  async function pokazSkrzynke(){
   otworzArkusz('<div class="ark-glowa"><h2 id="ark-tytul">Wiadomości</h2></div><p class="uwaga">Wczytywanie…</p>');
   if(!Online.dolaczony()){tresc.innerHTML='<div class="ark-glowa"><h2 id="ark-tytul">Wiadomości</h2></div>'+niedolaczony();podepnijDolacz();return;}
@@ -241,11 +281,14 @@
  (async()=>{
   $('local-points').textContent=liczba(Online.points());
   try{await Karty.zaladuj();Karty.migracja();Karty.styl();$('local-cards').textContent=liczba(Karty.zdobyte().mam.size);}catch(e){status.textContent=e.message;}
-  const s=await Online.session();$('sign-in').hidden=!!s;$('publish-tytul').textContent=s?'Twój profil':'Twój pseudonim';
+  const s=await Online.session();$('sign-in').hidden=!!s;
   try{const pr=JSON.parse(localStorage.getItem('profil-v1')||'{}');if(pr.nick&&!$('nick').value)$('nick').value=pr.nick;}catch(e){}
-  const p=Online.profilLokalny();if(p.nick)$('nick').value=p.nick;$('visible').checked=p.visible!==false;$('dm').checked=p.dm!==false;
-  $('avatar').checked=Online.avatarAllowed();$('avatar').disabled=!$('visible').checked;
-  $('visible').onchange=()=>{$('avatar').disabled=!$('visible').checked;};
+  const p=Online.profilLokalny();if(p.nick)$('nick').value=p.nick;
+  $('visible').checked=p.visible!==false;$('private').checked=p.visible===false;$('dm').checked=p.dm!==false;
+  // Domyślna propozycja wyłącznie przy tworzeniu pierwszego profilu; zapis świadomie
+  // potwierdza ją w formularzu. Nigdy nie zmieniamy dotychczasowej zgody ani jej właściciela.
+  $('avatar').checked=Online.avatarAllowed()||(!p.nick&&!p.avatarOwner&&!Online.ja());
+  odswiezWizytowke();prywatnosc();
   $('skrzynka').hidden=!Online.enabled();
   // gracz już w rankingu: po cichu odśwież wynik i statystyki profilu
   if(Online.enabled()&&Online.dolaczony()){try{await Online.odswiezProfil();}catch(e){}}
@@ -254,7 +297,7 @@
   // wejście z linku: ranking.html?gracz=<id>&n=<pseudonim> albo ?wiadomosci
   const q=new URLSearchParams(location.search);
   if(q.has('tydzien')){mode='week';load();}
-  if(q.has('avatar')){const a=$('avatar');$('publish').scrollIntoView({block:'center'});if(!$('visible').checked)$('visible').focus({preventScroll:true});else a.focus({preventScroll:true});}
+  if(q.has('avatar')){pokazFormularz(true,false);const a=$('avatar');$('publish').scrollIntoView({block:'center'});if(!$('visible').checked)$('visible').focus({preventScroll:true});else a.focus({preventScroll:true});}
   if(q.has('wiadomosci'))pokazSkrzynke();
   else if(q.get('gracz'))pokazProfil(q.get('gracz'),q.get('n')||'Gracz');
  })();

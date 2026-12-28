@@ -711,7 +711,7 @@ window.Wstep=(function(){
  }
  // ikony prosto z dolnego menu, żeby wyglądały tak samo jak na planszy
  const ikona=n=>{const s=document.querySelector('nav.dol a[data-n="'+n+'"] :is(svg,img)');return s?s.outerHTML:"";};
- const MENU=()=>'<div class="ws-menu">'+[["plansza","Plansza","poziomy przez całą Polskę"],["codzienne","Codzienne","zagadki na dziś"],["znajomi","Znajomi","ranking i pojedynki"],["gry","Gry","wszystkie gry i Podbój Polski"],["profil","Profil","wyniki i album kart"],["mapa","polskiatlas.pl","każda gmina na mapie"]]
+ const MENU=()=>'<div class="ws-menu">'+[["plansza","Plansza","poziomy przez całą Polskę"],["codzienne","Codzienne","zagadki na dziś"],["znajomi","Ranking","ranking i pojedynki"],["gry","Gry","wszystkie gry i Podbój Polski"],["profil","Profil","wyniki i album kart"],["mapa","polskiatlas.pl","każda gmina na mapie"]]
   .map(m=>'<div><i aria-hidden="true">'+ikona(m[0])+'</i><span><b>'+m[1]+'</b>'+m[2]+'</span></div>').join("")+'</div>';
  let box=null,nr=0,opcje={},reszta=[];
  const q=s=>box.querySelector(s);

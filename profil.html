@@ -236,7 +236,7 @@
   <nav class="dol">
   <a href="./" data-n="plansza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-4 3-4 3-8s-3-4-3-8"/><circle cx="16" cy="6" r="2.5"/><circle cx="16" cy="18" r="2.5"/><path d="M16 8.5v7"/></svg>Plansza</a>
   <a href="codzienne.html" data-n="codzienne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Codzienne</a>
-  <a href="ranking.html" data-n="znajomi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 20c0-2.5 1.5-4.5 4-4.5"/></svg>Znajomi</a>
+  <a href="ranking.html" data-n="znajomi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="6" height="9" rx="1.5"/><rect x="9" y="3" width="6" height="18" rx="1.5"/><rect x="15" y="8" width="6" height="13" rx="1.5"/></svg>Ranking</a>
   <a href="gry.html" data-n="gry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Gry</a>
   <a href="profil.html" class="akt" data-n="profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>Profil</a>
   <a href="https://xoogklastry.github.io/plots/" data-n="mapa" data-przejscie="#306078"><img class="ik-mapa" src="mapapolski.svg?v=1" alt="" width="26" height="26">polskiatlas.pl</a>
@@ -245,7 +245,7 @@
 <script src="instaluj.js?v=4"></script>
 <script src="online-config.js"></script><script src="online.js?v=13"></script><script src="konto.js"></script>
 <script src="wardrobe.js?v=2"></script><script src="polandball.js?v=11"></script><script src="wspolne.js?v=55"></script>
-<script src="naglowek.js?v=9"></script>
+<script src="naglowek.js?v=10"></script>
 <script src="topojson-client.min.js?v=17"></script><script src="saga.js?v=24"></script><script src="gablota-model.js?v=5"></script><script src="gablota.js?v=6"></script>
 <script>
 const {$,fmt}=ZP;
@@ -393,6 +393,6 @@ gracz();kafle();konto().finally(ZPStart.czekaj());imperium();ZP.registerSW();
    const c=window.ONLINE_CONFIG||{},u=window.Online&&Online.urzadzenie?Online.urzadzenie():null;if(!c.url||!u)return;
    const r=await fetch(c.url+"/rest/v1/rpc/app_odbierz",{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify({p_device:u.id,p_token:u.sekret,p_kod:"nb100"})});
    const ok=await r.json().catch(()=>false);localStorage.setItem("kk-o-nb-ok","1");if(ok===true&&window.ZP)ZP.dodajJoker(100);}catch(e){}});})();</script>
-<script src="pierwsze-kroki.js?v=4"></script>
+<script src="pierwsze-kroki.js?v=5"></script>
 </body>
 </html>
