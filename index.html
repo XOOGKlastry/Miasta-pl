@@ -234,7 +234,7 @@ function rysujMalowana(W,uk,pl){
   Saga.SWIATY.forEach((sw,s)=>{
     const t=top[s],ph=panele[s].h;
     PASY.push({s,top:t,bottom:t+ph+BANER_M});
-    h+='<div class="malowany" data-s="'+s+'" style="top:'+t+'px;height:'+ph.toFixed(1)+'px" data-tlo="grafiki/plansza/'+panele[s].r.id+'.webp?v='+(panele[s].r.id==='zachodniopomorskie'?4:2)+'">'+PlanszaZywa.dekoracje(panele[s].r.id)+'</div>';
+    h+='<div class="malowany" data-s="'+s+'" style="top:'+t+'px;height:'+ph.toFixed(1)+'px" data-tlo="grafiki/plansza/'+panele[s].r.id+'.webp?v='+(panele[s].r.id==='zachodniopomorskie'?4:panele[s].r.id==='slaskie'?3:2)+'">'+PlanszaZywa.dekoracje(panele[s].r.id)+'</div>';
     const postep=Saga.postepKrainy(s,stan,SEZON),gw=postep.gwiazdy,otw=Saga.odblokowany(s*Saga.NA_SWIAT,stan,SEZON);
     h+='<div class="separator" style="top:'+(t+ph)+'px;height:'+BANER_M+'px"></div>';
     const wyd=s===TYDZ.kraina;
