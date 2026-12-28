@@ -124,7 +124,7 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
  // Zamiast zielonego znaku potwierdzenia – wesoła maskotka z przymrużonymi z radości oczami.
  const ok=(x,y)=>grupa(`<g transform="translate(${x} ${y})"><circle r="7.4" fill="#fffdf6"/><path d="M-7.4 0Q0 .8 7.4 0A7.4 7.4 0 0 1-7.4 0Z" fill="#e23b3b"/><circle r="7.4" fill="none" stroke="${KRESKA}" stroke-width="1"/><path d="M-5 -2.4Q-3.1 -5 -1.5 -2.4M1.5 -2.4Q3.1 -5 5 -2.4" stroke="${KRESKA}" fill="none" stroke-width="1.25" stroke-linecap="round"/><path d="M-9 -6l-2 -2m20 -3 1 -3m0 7 3 -2" stroke="#dba52b" stroke-width="1.35" stroke-linecap="round"/></g>`,'mk-potwierdz');
  const pin=(x,y)=>grupa(`<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${ZIELEN}" stroke-width="2" class="mk-puls"/><path d="M${x} ${y}c-2-3-7-7-7-11a7 7 0 0 1 14 0c0 4-5 8-7 11Z" fill="#d84a3e" stroke="${KRESKA}" stroke-width="1.5"/><circle cx="${x}" cy="${y-11}" r="2.4" fill="white"/>`,'mk-stuk');
- const bar=(txt,active=false)=>rect(8,51,84,13,active?'#e1efd5':'#fff8e7',4)+t(14,60,txt,8)+ (active?ok(83,57):'');
+ const bar=(txt,active=false,feedback=active)=>rect(8,51,84,13,active?'#e1efd5':'#fff8e7',4)+t(14,60,txt,8)+(feedback?ok(83,57):'');
  const maska=(x,y,w=24)=>img(x,y,w,w,'kulka.svg');
  const pole=(x,y,w,txt,cls='')=>grupa(rect(x,y,w,13,PAPIER,3)+t(x+w/2,y+9,txt,8,KRESKA,'text-anchor="middle"'),cls);
  const miniMapa=(p,hi=-1)=>grupa(obszary(p,hi),'','transform="translate(1 1) scale(.8)"');
@@ -170,9 +170,19 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
    ball('pl',19,28,'mk-zdobywca')+ball('cz',55,28,'mk-rywal')+bat+stars;
  };
 
+ // Poddębicki i łowicki (PRG), rozdzielone m.in. przez łęczycki i zgierski.
+ const SASIEDZI_NIE=['1011','1005'];
+ const bezSasiedztwa=()=>{
+  const colors=['#e3aa55','#75a9c5'];
+  const labels=SASIEDZI_NIE.map((k,i)=>{const [,c]=POWIATY_KADR.find(p=>p[0]===k);return `<circle cx="${c[0]}" cy="${c[1]}" r="3.3" fill="#fffdf3" stroke="#675239" stroke-width=".8"/>`+t(c[0],c[1]+1.6,i?'B':'A',4.4,KRESKA,'text-anchor="middle"');}).join('');
+  return powiatScene(k=>SASIEDZI_NIE.includes(k)?colors[SASIEDZI_NIE.indexOf(k)]:'#d7e4ca','124 117 67 46',labels)
+   +grupa(rect(51,50,21,13,'#fff8e7',4)+t(61.5,59,'TAK',7.4,KRESKA,'text-anchor="middle"'))
+   +grupa(rect(74,50,22,13,ZLOT,4)+t(85,59,'NIE',7.4,KRESKA,'text-anchor="middle"'),'mk-odpowiedz-nie')
+   +ok(88,15);
+ };
  const miniatury={
   'wyzwanie.html?tryb=turniej':()=>rect(12,6,76,15,'#dbe8c7')+t(19,17,'5 pytań',10)+pole(8,28,40,'Herby','mk-wybor')+pole(52,28,40,'Mapy','mk-wybor mk-pozniej')+pole(8,44,40,'Rzeki')+pole(52,44,40,'Start','mk-wybor'),
-  'gdzie.html':()=>miniMapa(MAPA_WOJ)+pin(PUNKT_TYCHY[0]*.8+1,PUNKT_TYCHY[1]*.8+1)+ok(88,16)+bar('Tychy',true),
+  'gdzie.html':()=>miniMapa(MAPA_WOJ)+pin(PUNKT_TYCHY[0]*.8+1,PUNKT_TYCHY[1]*.8+1)+ok(88,16)+bar('Tychy',true,false),
   'zdjecie.html':()=>foto('zdjecie','Nazwa miasta…',true),
   'miasto.html':()=>foto('miasto','Nazwa miasta…'),
   'miasta.html':()=>rect(7,7,86,9,'#d7e8c2',4)+`<rect x="7" y="7" width="86" height="9" rx="4" fill="${ZLOT}" class="mk-czas"/>`+pole(8,22,82,'Warszawa')+pole(8,37,82,'Kraków')+grupa(pole(8,52,82,'Łódź'),'mk-dopisz')+ok(84,58),
@@ -182,11 +192,11 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
   'konturowka.html':()=>rect(4,4,58,43,'#e3edd6')+grupa(obszary(MAPA_WOJ)+`<path d="${WISLA_MAP}" stroke="${NIEB}" stroke-width="3.6" fill="none" class="mk-skresl"/>`,'','transform="translate(4 4) scale(.62)"')+rect(5,50,90,16,'#406648')+t(13,61,'Wisła',8,'#fff')+t(57,61,'Odra',8,'#fff')+`<path d="M12 57h24" stroke="${ZLOT}" stroke-width="2" stroke-linecap="round" class="mk-skresl"/>`+ok(84,21),
   'rzeki.html':()=>`<path d="${WISLA}" stroke="#b2cfda" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${WISLA}" stroke="${NIEB}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="140" class="mk-rysuj"/>`+pole(58,10,37,'Wisła','mk-wybor')+pole(58,25,37,'Odra')+ok(79,50),
   'wiecej.html':()=>rect(8,8,40,40,'#e8ead7')+rect(52,8,40,40,'#e8ead7')+t(28,18,'Tychy',8,KRESKA,'text-anchor="middle"')+t(72,18,'Katowice',8,KRESKA,'text-anchor="middle"')+rect(24,33,8,12,NIEB,2)+rect(68,23,8,22,NIEB,2)+grupa(rect(53,8,38,40,'none',5,'stroke-width="2.5" class="mk-wybor"'))+bar('Większa ludność?',true),
-  'ksztalt.html?rodzaj=p':()=>grupa(path(KSZTALT_P,'#9cc085'),'mk-stuk')+ok(86,15)+bar('Powiat?',true),
-  'ksztalt.html?rodzaj=g':()=>grupa(path(KSZTALT_G,'#9cc085'),'mk-stuk')+ok(86,15)+bar('Gmina?',true),
-  'slepa.html':()=>miniMapa(OKOLICA_P,1)+ok(87,15)+bar('Wskaż powiat',true),
-  'slepa.html?tryb=g':()=>miniMapa(OKOLICA_G,1)+ok(87,15)+bar('Wskaż gminę',true),
-  'sasiedzi.html':()=>grupa(path(OKOLICA_S[0],ZLOT)+path(OKOLICA_S[1],'#9cc085'),'mk-stuk')+grupa(rect(60,12,32,14,'#dcf0d7')+t(76,22,'Tak',9,KRESKA,'text-anchor="middle"'),'mk-wybor')+pole(60,29,32,'Nie')+ok(86,51),
+  'ksztalt.html?rodzaj=p':()=>grupa(path(KSZTALT_P,'#9cc085'),'mk-stuk')+ok(86,15)+bar('Powiat?',true,false),
+  'ksztalt.html?rodzaj=g':()=>grupa(path(KSZTALT_G,'#9cc085'),'mk-stuk')+ok(86,15)+bar('Gmina?',true,false),
+  'slepa.html':()=>miniMapa(OKOLICA_P,1)+ok(87,15)+bar('Wskaż powiat',true,false),
+  'slepa.html?tryb=g':()=>miniMapa(OKOLICA_G,1)+ok(87,15)+bar('Wskaż gminę',true,false),
+  'sasiedzi.html':bezSasiedztwa,
   'powiaty.html':()=>miniMapa(OKOLICA_P,1)+rect(7,52,86,13,'#fff')+t(12,61,'wołomiński',8)+grupa(`<path d="M57 5v43" stroke="#fff8e7" stroke-width=".8"/>`)+ok(88,56),
   'wyzwanie.html?tryb=mini&gra=o':()=>rect(4,6,92,28,'#fffdf3')+t(50,17,'F. Nowowiejski',9,KRESKA,'text-anchor="middle"')+t(50,28,'Kompozytor',8,NIEB,'text-anchor="middle"')+pole(6,43,42,'Barczewo','mk-wybor')+pole(52,43,42,'Elbląg')+ok(86,62),
   'wyzwanie.html?tryb=mini&gra=y':()=>miniMapa(MAPA_WOJ)+pin(37,36)+bar('Wskaż zabytek',true),
@@ -319,7 +329,7 @@ const WISLA_MAP="M47.2,57.7L46.1,54.8L48.5,54.1L48.8,53.1L52,54L55.4,53.3L64.2,4
     if(root.classList.contains("zp-start")){const observer=new MutationObserver(()=>{if(!root.classList.contains("zp-start")){observer.disconnect();focus();}});observer.observe(root,{attributes:true,attributeFilter:["class"]});}else focus();
    }}else render();
  }
- const API={GRY,POWIATY_KADR,TRASA_POWIATY,NOWE_TRYBY,norm,read,favorite,recent,matches,MAX_RECENT,readView,miniatura};
+ const API={GRY,POWIATY_KADR,TRASA_POWIATY,SASIEDZI_NIE,NOWE_TRYBY,norm,read,favorite,recent,matches,MAX_RECENT,readView,miniatura};
  if(typeof module!=="undefined")module.exports=API;
  else if(glob.document)init();
 })(typeof window!=="undefined"?window:globalThis);

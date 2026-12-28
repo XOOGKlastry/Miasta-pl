@@ -26,7 +26,7 @@ test("ulubione i ostatnie zachowują rozróżnienie wariantów, filtrują złe i
 });
 test("katalog działa offline i zachowuje nawigację oraz dostępne kontrolki",()=>{
  const html=fs.readFileSync("gry.html","utf8"),js=fs.readFileSync("gry-katalog.js","utf8"),css=fs.readFileSync("gry-katalog.css","utf8"),sw=fs.readFileSync("sw.js","utf8");
- for(const asset of ["gry-katalog.js?v=9","gry-katalog.css?v=6"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
+ for(const asset of ["gry-katalog.js?v=10","gry-katalog.css?v=6"]){assert.ok(html.includes(asset));assert.ok(sw.includes("./"+asset));}
  assert.match(js,/cell\.append\(a\)/);assert.match(js,/cell\.append\(button\)/);assert.match(html,/role="status" aria-live="polite"/);
  assert.match(js,/state\.recent\).*recentGrid\.append\(r\.cell\)/);assert.match(css,/\.katalog-gwiazda\{[^}]*width:44px;height:44px/);
  assert.match(css,/\.siatka\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -52,9 +52,11 @@ test("Animacja ograniczona do widocznych kafelków, pauza zakładki i ruch ogran
  assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);assert.match(css,/infinite paused/);assert.match(css,/\.tresc:not\(\.mk-pauza\) \.miniatura-kafla\.mk-widoczna/);assert.match(css,/animation-play-state:running/);
 });
 
-test("Podbój ma osobną najwyższą kartę, a podróże są przed pozostałymi kategoriami",()=>{
+test("Podbój pozostaje wyróżniony, obie trasy wracają do Minigier",()=>{
  const h=fs.readFileSync("gry.html","utf8");
- assert.match(h,/trening-skrot[\s\S]*?href="podboj.html"[\s\S]*?class="naglowek">Podróże<\/div>[\s\S]*?href="podroz.html"[\s\S]*?class="naglowek">Mapa i miasta/);
+ assert.match(h,/trening-skrot[\s\S]*?href="podboj.html"[\s\S]*?class="naglowek">Mapa i miasta/);
+ assert.doesNotMatch(h,/class="naglowek">Podróże/);
+ assert.match(h,/class="naglowek">Minigry<\/div>[\s\S]*?href="podroz.html"[\s\S]*?href="trasa.html\?trening=1"[\s\S]*?class="naglowek">Wiedza/);
  assert.equal([...h.matchAll(/href="podboj.html"/g)].length,1);assert.equal([...h.matchAll(/href="podroz.html"/g)].length,1);
 });
 test("Tablica pokazuje wyróżnik i 12 gwiazd UE, bez przykładowego numeru",()=>{
@@ -90,4 +92,17 @@ test("Podróż na rzeczywistej linii LK3, etykiety Nowy tryb i radosne oczy w mi
  assert.deepEqual([...K.NOWE_TRYBY],['podboj.html','podroz.html','trasa.html?trening=1']);
  const mini=K.miniatura('gdzie.html');assert.match(mini,/class="mk-potwierdz"/);assert.match(mini,/fill="#e23b3b"/);assert.doesNotMatch(mini,/l2\.8 3\.2 5-6/);
  assert.match(fs.readFileSync('gry-katalog.js','utf8'),/badge\.textContent="Nowy tryb"/);
+});
+
+test("Jedna radosna maskotka na każdej miniaturze; Podbój zachowuje dwóch różnych graczy",()=>{
+ for(const key of Object.keys(K.GRY)){
+  const s=K.miniatura(key);assert.ok((s.match(/class="mk-potwierdz"/g)||[]).length<=1,key);
+ }
+ for(const key of ['gdzie.html','ksztalt.html?rodzaj=p','ksztalt.html?rodzaj=g','slepa.html','slepa.html?tryb=g'])assert.equal((K.miniatura(key).match(/class="mk-potwierdz"/g)||[]).length,1,key);
+ assert.equal((K.miniatura('podboj.html').match(/#ball-(pl|cz)/g)||[]).length,2);
+});
+test("Graniczą czy nie: dwie rzeczywiste jednostki oddzielone innymi powiatami, odpowiedź NIE",()=>{
+ const by=new Map(require('../podboj-mini.json').p.map(p=>[p.k,p])),[a,b]=K.SASIEDZI_NIE.map(k=>by.get(k));
+ assert.ok(a&&b);assert.ok(!a.nb.includes(b.k)&&!b.nb.includes(a.k));assert.ok(a.nb.some(k=>b.nb.includes(k)));
+ const s=K.miniatura('sasiedzi.html');assert.match(s,/data-powiat="1011"/);assert.match(s,/data-powiat="1005"/);assert.match(s,/class="mk-odpowiedz-nie"[^>]*>[^]+?>NIE<\/text>/);assert.equal((s.match(/class="mk-potwierdz"/g)||[]).length,1);
 });
