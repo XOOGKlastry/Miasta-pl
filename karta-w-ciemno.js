@@ -133,11 +133,20 @@
  }
  // zapis przebiegu rund u odbiorcy (do linku z wynikiem)
  function zapiszRunde(){if(game&&game.o.mode==='wyzwanie'&&game.rola==='odbiorca'&&game.picks[0]&&game.picks[1]){const k=game.metrics[game.round];game.rundy[game.round]={m:Karty.nazwaGry(k),a:game.picks[1].n,av:Z.value(game.picks[1],k),b:game.picks[0].n,bv:Z.value(game.picks[0],k)};}}
+ // Wynik z linku/wiadomości może pochodzić od dowolnego gracza.
+ function cleanSharedResult(w){
+  const validScore=n=>Number.isSafeInteger(n)&&n>=0&&n<=5;
+  const validRating=n=>n===null||(Number.isSafeInteger(n)&&n>=0&&n<=99);
+  const text=(s,max)=>typeof s==='string'&&s.length<=max;
+  if(!w||typeof w!=='object'||!text(w.o,80)||!validScore(w.a)||!validScore(w.b)||!Array.isArray(w.r)||w.r.length>5)throw Error('Nieprawidłowy wynik');
+  if(w.r.some(r=>!r||!text(r.m,100)||!text(r.a,100)||!text(r.b,100)||!validRating(r.av)||!validRating(r.bv)))throw Error('Nieprawidłowa runda');
+  return w;
+ }
  function wejscieZLinku(){
   const q=new URLSearchParams(location.search),box=$('wyzwanie-info');
   if(q.get('wynik')){
-   try{const w=z64(q.get('wynik'));
-    box.innerHTML='<h2>'+escape(w.o)+' odpowiedział na Twoje wyzwanie</h2><p class="wynik-duzy">Ty '+w.a+' : '+w.b+' '+escape(w.o)+'</p><p>'+(w.a>w.b?'Wygrywasz!':w.a<w.b?escape(w.o)+' wygrywa.':'Remis!')+'</p><table><thead><tr><th>Wskaźnik</th><th>Ty</th><th>'+escape(w.o)+'</th></tr></thead><tbody>'+(w.r||[]).map(r=>'<tr><td>'+escape(r.m)+'</td><td class="'+(r.av>r.bv?'lepsza':'')+'">'+escape(r.a)+' · '+r.av+'</td><td class="'+(r.bv>r.av?'lepsza':'')+'">'+escape(r.b)+' · '+r.bv+'</td></tr>').join('')+'</tbody></table>';
+   try{const w=cleanSharedResult(z64(q.get('wynik')));
+    box.innerHTML='<h2>'+escape(w.o)+' odpowiedział na Twoje wyzwanie</h2><p class="wynik-duzy">Ty '+escape(w.a)+' : '+escape(w.b)+' '+escape(w.o)+'</p><p>'+(w.a>w.b?'Wygrywasz!':w.a<w.b?escape(w.o)+' wygrywa.':'Remis!')+'</p><table><thead><tr><th>Wskaźnik</th><th>Ty</th><th>'+escape(w.o)+'</th></tr></thead><tbody>'+(w.r||[]).map(r=>'<tr><td>'+escape(r.m)+'</td><td class="'+(r.av>r.bv?'lepsza':'')+'">'+escape(r.a)+' · '+escape(r.av)+'</td><td class="'+(r.bv>r.av?'lepsza':'')+'">'+escape(r.b)+' · '+escape(r.bv)+'</td></tr>').join('')+'</tbody></table>';
     box.hidden=false;}catch(e){status('Nie udało się odczytać wyniku.');}
    return;
   }

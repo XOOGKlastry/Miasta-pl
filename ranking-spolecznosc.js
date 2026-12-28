@@ -5,6 +5,17 @@
  const medal=n=>['medal-gold','medal-silver','medal-bronze'][n-1];
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const liczba=n=>Number(n||0).toLocaleString('pl-PL');
+ // Statystyki publiczne są danymi użytkownika, nie zaufanym HTML z backendu.
+ const cleanStats=(raw,rarities)=>{
+  const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v:{};
+  const num=(v,max=1000000000)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=max?v:0;
+  const st=obj(raw),rz=obj(st.rz),woj=obj(st.woj),kd=obj(st.kd);
+  return {v:num(st.v,1),rz:Object.fromEntries(rarities.map(r=>[r,num(rz[r],2479)])),
+   naj:Array.isArray(st.naj)?st.naj.filter(k=>typeof k==='string'&&/^\d{7}$/.test(k)).slice(0,3):[],
+   woj:typeof woj.n==='string'&&woj.n.length<=80?{n:woj.n,ile:num(woj.ile,2479),z:num(woj.z,2479)}:null,
+   kd:{w:num(kd.w),r:num(kd.r),p:num(kd.p)},poz:num(st.poz),gw:num(st.gw),lan:num(st.lan),ser:num(st.ser),odz:num(st.odz)};
+ };
+
  const status=$('status'),rows=$('rows');
  let mode='points',sequence=0,watek=null,odswiezanie=null,sheetEpoch=0;
 
@@ -145,12 +156,12 @@
   if(epoch!==sheetEpoch)return;
   const key=publicID(id),outfit=avatarZProfilu(key,p);avRevision.set(key,(avRevision.get(key)||0)+1);zapamietajAwatar(key,outfit);
   if(!p){tresc.querySelector('small').textContent='Ten gracz ukrył swój profil.';return;}
-  const st=p.stats||{},D=Karty.dane(),RZ=Karty.RZ,KOL=Karty.KOLEJ,ja=id===Online.ja();
+  const D=Karty.dane(),RZ=Karty.RZ,KOL=Karty.KOLEJ,st=cleanStats(p.stats,KOL),ja=id===Online.ja();
   const mojeKarty=Karty.zdobyte().mam.size,mojePkt=Online.points();
   const rz=st.rz||{},sumaRz=KOL.reduce((a,r)=>a+(+rz[r]||0),0)||1;
   const pasek=KOL.filter(r=>rz[r]>0).map(r=>'<i style="width:'+(100*rz[r]/sumaRz).toFixed(2)+'%;background:'+RZ_KOL[r]+'"></i>').join('');
   const chipy=KOL.filter(r=>rz[r]>0).map(r=>'<span class="chip"><i style="background:'+RZ_KOL[r]+'"></i>'+rz[r]+' '+esc(RZ[r].toLowerCase())+'</span>').join('');
-  const naj=(st.naj||[]).map(k=>D&&D.PO_K[k]).filter(Boolean);
+  const naj=st.naj.map(k=>D&&D.PO_K[k]).filter(Boolean);
   const kd=st.kd||{},gier=(kd.w||0)+(kd.r||0)+(kd.p||0);
   const miejsce=(n,t)=>'<div class="miejsce"><b>'+(medal(n)?ik(medal(n),'Miejsce '+Number(n)):'#'+n)+'</b><span>'+t+'</span></div>';
   const porownaj=(jego,moje)=>ja?'':'<small class="vs '+(moje>jego?'lepiej':moje<jego?'gorzej':'')+'">Ty: '+liczba(moje)+'</small>';
