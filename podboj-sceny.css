@@ -1,0 +1,48 @@
+/* Samodzielna scenka po wyniku, bez zmieniania skali i geometrii mapy. */
+.pcs-scene{position:relative;max-width:440px;margin:12px auto;border:2px solid #6c5139;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#c8e0db 0%,#e9ead3 56%,#d1d6a8 100%);box-shadow:0 5px 0 #59402c;text-align:left;color:#3d2c20}
+.pcs-label{position:absolute;z-index:1;left:12px;right:12px;top:10px;display:grid;gap:3px;pointer-events:none}
+.pcs-label b{font:400 clamp(12px,4vw,16px)/1.2 Bungee,BungeeZ,Rubik,sans-serif}
+.pcs-label span{font:700 12px/1.2 Rubik,sans-serif;overflow-wrap:break-word}
+.pcs-stage{display:block;width:100%;height:auto;overflow:hidden}
+.pcs-nicks{min-height:26px;padding:4px 14px 7px;display:flex;justify-content:space-between;gap:8px;font:700 12px/1.2 Rubik,sans-serif;background:#f8efd9;border-top:1px solid #b5a183}
+.pcs-nicks span{max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcs-loss,.pcs-siege{background:linear-gradient(#e4c9a7,#ead8ba 53%,#bcba94)}
+.pcs-attacker,.pcs-fly,.pcs-arrive,.pcs-tower-ball,.pcs-ignite,.pcs-guard{transform-box:view-box;transform-origin:50px 90px}
+.pcs-attacker{animation:pcs-attack 3s both}
+.pcs-fly{animation:pcs-fly 3s both}
+.pcs-bat{transform-box:view-box;transform-origin:0 20px;animation:pcs-swing 3s both}
+.pcs-impact{transform-origin:205px 94px;animation:pcs-pow 3s both}
+.pcs-arrive{animation:pcs-arrive 2.7s both}
+.pcs-flag{transform-origin:218px 181px;animation:pcs-plant 2.7s both}
+.pcs-castle{transform-origin:180px 175px;animation:pcs-build 3s both}
+.pcs-tower-ball{animation:pcs-tower 3s both}
+.pcs-fortress .pcs-flag{animation-delay:.7s}
+.pcs-ignite{animation:pcs-arrive 2.3s both}
+.pcs-torch{transform-origin:130px 136px;animation:pcs-torch 3.2s both}
+.pcs-flames{transform-origin:225px 178px;animation:pcs-fire 3.2s both}
+.pcs-smoke{animation:pcs-smoke 3.2s both}
+@keyframes pcs-attack{0%{transform:translateX(-96px) rotate(-35deg)}24%{transform:translateX(10px) rotate(5deg)}42%{transform:translateX(0) rotate(-13deg) scale(.96,1.05)}50%{transform:translateX(47px) rotate(17deg) scale(1.1,.95)}60%{transform:translateX(40px) rotate(-7deg)}75%{transform:translate(62px,-15px) rotate(8deg)}100%{transform:translateX(50px)}}
+@keyframes pcs-swing{0%,20%{opacity:0;transform:translate(-22px,35px) rotate(-85deg) scale(.3)}33%{opacity:1;transform:rotate(-82deg)}44%{transform:rotate(-110deg)}49%{transform:rotate(94deg)}60%{transform:rotate(124deg)}75%,100%{opacity:0;transform:translate(-18px,25px) rotate(140deg) scale(.2)}}
+@keyframes pcs-fly{0%,46%{transform:none;opacity:1}50%{transform:translate(10px,-10px) rotate(18deg) scale(.94,1.07)}62%{transform:translate(45px,-84px) rotate(152deg)}77%{transform:translate(93px,-156px) rotate(310deg) scale(.8)}100%{transform:translate(170px,-180px) rotate(600deg) scale(.35);opacity:0}}
+@keyframes pcs-pow{0%,46%,85%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.25)}58%{opacity:1;transform:scale(.88) rotate(-7deg)}73%{opacity:.7;transform:translateY(-30px) scale(1.07)}}
+@keyframes pcs-arrive{0%{transform:translateX(-125px) rotate(-80deg)}30%{transform:translateX(0) rotate(10deg)}45%{transform:translate(22px,-18px) scale(.97,1.03)}60%{transform:translate(24px,3px) scale(1.1,.9)}75%,100%{transform:translateX(24px)}}
+@keyframes pcs-plant{0%,23%{transform:translate(-82px,-35px) rotate(-48deg);opacity:0}40%{transform:translate(-45px,-38px) rotate(-20deg);opacity:1}58%{transform:translateY(-30px) rotate(8deg)}65%{transform:translateY(4px) rotate(-4deg)}75%,100%{transform:none;opacity:1}}
+@keyframes pcs-build{0%{transform:translateY(78px);opacity:0}25%{opacity:1}62%{transform:translateY(-5px)}78%,100%{transform:none}}
+@keyframes pcs-tower{0%{transform:translateY(52px)}32%{transform:translateY(-25px)}54%{transform:translateY(-44px)}75%,100%{transform:translateY(-27px)}}
+@keyframes pcs-torch{0%,27%{opacity:0;transform:rotate(-35deg)}42%{opacity:1;transform:rotate(35deg)}70%,100%{opacity:1;transform:rotate(20deg)}}
+@keyframes pcs-fire{0%,47%{opacity:0;transform:scale(.1)}60%{opacity:1;transform:scale(1.14)}75%{transform:scale(.88,1.08)}90%{transform:scale(1.07,.97)}100%{opacity:1;transform:none}}
+@keyframes pcs-smoke{0%,60%{opacity:0;transform:translateY(40px) scale(.8)}80%{opacity:.6}100%{opacity:.4;transform:translateY(-12px)}}
+.pcs-event-dialog{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid #493523;border-radius:20px;padding:13px;background:#fff7e2;color:#392b1b;box-shadow:0 8px 0 #493523}
+.pcs-event-dialog::backdrop{background:#29201699}
+.pcs-event-dialog .klocek{width:100%;margin-top:8px}
+.pcs-event-dialog h2{font:400 16px Bungee,Rubik,sans-serif;margin:3px 0}
+.pcs-event-dialog p{font:600 14px Rubik,sans-serif;margin:8px 0}
+@media(prefers-reduced-motion:reduce){.pcs-scene *{animation:none!important}.pcs-fly{opacity:0}.pcs-bat,.pcs-impact{opacity:0}.pcs-tower-ball{transform:translateY(-27px)}}
+.pcs-next{display:block;width:min(440px,100%);margin:10px auto 4px;padding:8px 12px;border:2px solid #6c5139;border-radius:12px;background:#fff2ce;color:#493523;font:700 13px Rubik,sans-serif;cursor:pointer}
+.pcs-dizzy{animation:pcs-dizzy 3s both}
+@keyframes pcs-dizzy{0%,46%{opacity:0}50%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pcs-dizzy{opacity:0}}
+.pcs-progress{display:inline-block;width:max-content;background:#ffedc7;border:1px solid #765534;border-radius:8px;padding:3px 8px;font-weight:800!important}
+.pcs-stage{box-sizing:border-box;padding-top:45px}
+.pcs-capital .pcs-stage{padding-top:65px}
+.pcs-fortress .pcs-stage{padding-top:46px}

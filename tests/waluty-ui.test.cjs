@@ -75,7 +75,7 @@ test("animacja żetonów i podpowiedzi jest wyłącznie po zapisanej nagrodzie",
 });
 test("Podbój nie animuje już rozliczonego wyniku po ponownym otwarciu, a stara cena/nagroda nie uległa zmianie",()=>{
  assert.match(read("podboj-gra.js"),/if\(zap&&zap\.wynik\)\{pokazKoniec\(zap\.wynik,zap\.res\|\|\[\]\);return;\}/);
- assert.match(read("podboj-gra.js"),/if\(swiezy&&w\.wynik!=='juz'&&window\.ZPWaluty\)/);
+ assert.match(read("podboj-gra.js"),/if\(swiezy&&!w\.powtorka&&w\.wynik!=='juz'&&window\.ZPWaluty\)/);
  assert.match(read("podboj.js"),/ZPNaglowek\.saldo\(JA\.monety\)/);
  assert.match(read("naglowek.js"),/if\(!isNaN\(poprz\)&&ile>poprz/);
  assert.match(read("karty.js"),/const DUPLIKAT=2/);

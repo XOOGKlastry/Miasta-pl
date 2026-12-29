@@ -8,9 +8,11 @@
  const KOLORY=['#E84A3C','#2E86DE','#8E5CC9','#E67E22','#16A3A3','#C2185B','#7F8C8D','#B7950B','#5D6D7E','#D35400','#3949AB','#AD1457'];
  const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
  const kolor=id=>KOLORY[hash(id)%KOLORY.length];
+ const rywalNazwa=()=> 'Rywal';
  const PIONKI=window.PodbojPionki;
  let SKIN=PIONKI.current(),SKINS=new Map(),skinZapis=false,skinEpoch=0;
  const skin=(id,moj)=>moj?SKIN:SKINS.get(String(id))||'neutral';
+ const SCENY=window.PodbojSceny;
  const awatar=(id,nick,moj)=>PIONKI.svg(skin(id,moj),moj?'#27AE60':kolor(id));
  const URLP=new URLSearchParams(location.search);
  const status=$('status'),svg=$('mapa'),ark=$('arkusz'),tresc=$('ark-tresc');
@@ -44,7 +46,7 @@
  let WOJ_SRODEK={},captureActive=null;
  const wybor=$('pd-pionki-panel'),zmien=$('pd-zmien-pionek'),pionekInfo=$('pd-pionek-info');
  function pokazPionek(){
-  $('pd-pionek-podglad').innerHTML=PIONKI.svg(SKIN);
+  $('pd-pionek-podglad').innerHTML='<svg class="pd-ball" viewBox="-8 -10 116 120" aria-hidden="true">'+SCENY.actor({skin:SKIN,outfit:SCENY.own()},'pcs-pawn',0,0,100)+'</svg>';
   $('pd-pionek-nazwa').textContent=PIONKI.name(SKIN);
   wybor.querySelectorAll('[data-pionek]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pionek===SKIN)));
  }
@@ -215,6 +217,78 @@
   return true;
  }
 
+ // Zdalny strój wyłącznie z opublikowanego profilu. Prywatne stroje pozostają prywatne.
+ const garderoby=new Map();
+ async function wyglad(id){
+  if(!id)return {};
+  if(JA&&id===JA.me)return {skin:SKIN,outfit:SCENY.own(),nick:Online.profilLokalny()?.nick||'Ty',color:'#27AE60'};
+  const key=String(id);let p=garderoby.get(key);
+  if(!p||Date.now()-p.at>60000){let outfit={};try{const profile=await Promise.race([Online.profil(id),new Promise(r=>setTimeout(()=>r(null),1600))]);outfit=SCENY.publicOutfit(profile);}catch(e){}p={at:Date.now(),outfit};garderoby.set(key,p);}
+  return {skin:skin(id,false),outfit:p.outfit,color:kolor(id)};
+ }
+ let eventCheck=false,sceneDialog=null;
+ const cursorKey=me=>'pcs-cursor:'+me;
+ const getCursor=me=>{try{return Math.max(0,Number(localStorage.getItem(cursorKey(me)))||0);}catch(e){return 0;}};
+ const putCursor=(me,id)=>{try{localStorage.setItem(cursorKey(me),String(id));}catch(e){}};
+ async function wydarzeniaScen(){
+  if(eventCheck||sceneDialog?.open||!JA||document.hidden)return;
+  eventCheck=true;const me=JA.me;
+  try{
+   let rows;
+   try{rows=await SCENY.feed(getCursor(me));}catch(e){return await fallbackScen(me);}
+   if(!Array.isArray(rows)||JA?.me!==me)return;
+   zapiszMigawke(me);
+   const kolej=rows.filter(e=>e&&Number.isSafeInteger(+e.id)&&+e.id>getCursor(me)).sort((a,b)=>+a.id-+b.id);
+   for(let i=0;i<kolej.length;i++){
+    const e=kolej[i];if(JA?.me!==me||document.hidden)break;
+    const batch=[e];
+    // Jeden pożar dla wielu jednocześnie odciętych powiatów, nie lawina okien.
+    if(e.kind==='siege')while(i+1<kolej.length){const b=kolej[i+1];if(b.kind!==e.kind||b.attacker!==e.attacker||b.defender!==e.defender||Math.abs(new Date(b.created)-new Date(e.created))>2000)break;batch.push(b);i++;}
+    const fresh=SCENY.unseen(me,batch);
+    if(fresh.length){const v=await SCENY.fromEvent(fresh[0],me,wyglad);
+     if(v&&JA?.me===me)await dialogSceny({...v,label:fresh.map(x=>PO.get(x.k)?.full||x.k).join(', ')},fresh[0].k);
+     SCENY.markShown(me,fresh.map(x=>x.id));
+    }
+    putCursor(me,+batch.at(-1).id);
+   }
+  }catch(e){/* kolejna synchronizacja ponowi odczyt */}finally{eventCheck=false;}
+ }
+ function dialogSceny(v,k){
+  return new Promise(resolve=>{
+   if(sceneDialog?.open){resolve();return;}
+   const d=document.createElement('dialog');d.className='pcs-event-dialog';d.setAttribute('aria-label','Wiadomość z Podboju');
+   const isLoss=v.kind==='loss'||v.defending;
+   const title=isLoss?'Wieści z frontu':v.kind==='capital'?'Walka o stolicę':'Twoje imperium';
+   const opis=v.kind==='loss'?(v.attacker?.nick||'Rywal')+' przejął Twój powiat.':v.kind==='siege'?(v.defending?'Twoje terytorium zostało odcięte.':'Odciąłeś powiaty rywala.'):v.kind==='capital'?(v.defending?'Rywal przełamał obronę Twojej stolicy.':'Przełamałeś obronę stolicy rywala.'):'';
+   d.innerHTML='<h2>'+title+'</h2>'+(opis?'<p>'+esc(opis)+'</p>':'')+SCENY.scene(v)+'<button class="klocek" type="button" data-scene-close>Rozumiem</button><button class="klocek jasny" type="button" data-scene-map>Pokaż powiat</button>';
+   document.body.appendChild(d);sceneDialog=d;
+   d.querySelector('[data-scene-close]').onclick=()=>d.close();
+   d.querySelector('[data-scene-map]').onclick=()=>{d.close();if(PO.has(k)){przybliz([PO.get(k)]);pokazPowiat(k);$('mapaBox').scrollIntoView?.({block:'nearest'});}};
+   d.addEventListener('close',()=>{d.remove();sceneDialog=null;resolve();},{once:true});
+   if(typeof d.showModal==='function')d.showModal();else{d.setAttribute('open','');d.close=()=>{d.remove();sceneDialog=null;resolve();};}
+  });
+ }
+ // Zgodność ze starszym serwerem: powiadomienia z porównania dwóch potwierdzonych
+ // migawek mapy, także po powrocie na telefonie. Nie odgadujemy nieznanego wydarzenia.
+ function migawka(me){
+  const own=Object.fromEntries([...STAN].filter(([,v])=>v.owner===me).map(([k,v])=>[k,v.score]));
+  const siege=Object.fromEntries((TYG?.oblezenia||[]).filter(e=>e.owner===me||e.oblegajacy===me).map(e=>[e.k,{owner:e.owner,by:e.oblegajacy,end:e.koniec}]));
+  return {own,siege,at:Date.now()};
+ }
+ function zapiszMigawke(me){try{localStorage.setItem('pcs-state:'+me,JSON.stringify(migawka(me)));}catch(e){}}
+ async function fallbackScen(me){
+  let old;try{old=JSON.parse(localStorage.getItem('pcs-state:'+me)||'null');}catch(e){}
+  const now=migawka(me);zapiszMigawke(me);
+  if(!old||!old.own||!old.siege||JA?.me!==me)return;
+  for(const [k] of Object.entries(old.own)){
+   const a=STAN.get(k);if(now.own[k]!=null||!a?.owner||a.owner===me)continue;
+   await dialogSceny({kind:'loss',attacker:{...await wyglad(a.owner),nick:a.nick},defender:await wyglad(me),label:PO.get(k)?.full||k},k);
+  }
+  for(const [k,o] of Object.entries(now.siege)){
+   if(old.siege[k]?.by===o.by&&old.siege[k]?.end===o.end)continue;
+   await dialogSceny({kind:'siege',defending:o.owner===me,attacker:await wyglad(o.by),defender:await wyglad(o.owner),label:PO.get(k)?.full||k},k);
+  }
+ }
  /* ---------- dane z serwera ---------- */
  async function odswiez(){
   if(!Online.enabled()){status.textContent='Podbój wymaga połączenia z rankingiem online.';return;}
@@ -228,6 +302,7 @@
   const zarobek=JA?Math.max(0,+JA.zarobek||0)+Math.max(0,+JA.zadania_monety||0):0;
   if(zarobek&&window.ZPWaluty)ZPWaluty.lot("coin",zarobek,document.querySelector("#skarbiec .pd-moneta"));
   if(wybrany&&!ark.hidden)pokazPowiat(wybrany,true);
+  if(JA)void wydarzeniaScen();
  }
  function liczniki(){
   const m=moje();
@@ -293,7 +368,7 @@
    if(JA.stolica&&JA.stolica_bezpieczna)html.push('<div class="pole pd-alert zloto"><div><b>'+ik('capital')+' Bezpieczna stolica</b><small>Wszystkie powiaty dookoła stolicy są Twoje: potrójny dochód ze stolicy i +1 atak każdego dnia.</small></div></div>');
    if(JA.wojewoda&&JA.wojewoda.length)html.push('<div class="pole pd-alert zloto"><div><b>'+ik('crown')+' Jesteś wojewodą: '+JA.wojewoda.map(WOJ_NAZWA).map(esc).join(', ')+'</b><small>Masz wszystkie powiaty tego województwa: podwójny dochód z każdego z nich. Pilnuj granic!</small></div></div>');
    (JA.obrony||[]).forEach(d=>{const p=PO.get(d.k);html.push('<div class="pole pd-alert pilne"><div><b>'+ik('swords')+' '+esc(d.nick)+' atakuje twierdzę</b><small>'+esc(p?p.full:d.k)+': rywal ma '+d.wynik+' z 8. Zostało '+zostalo(d.expires)+'.</small></div><button class="klocek" data-obrona="'+esc(d.id)+'" data-k="'+esc(d.k)+'" data-cel="'+d.wynik+'" data-rywal="'+esc(d.nick)+'">Broń</button></div>');});
-   (JA.moje_pojedynki||[]).forEach(d=>{const p=PO.get(d.k);html.push('<div class="pole pd-alert"><div><b>'+ik('hourglass')+' Czekasz na '+esc(d.nick)+'</b><small>'+esc(p?p.full:d.k)+': Twój wynik '+d.wynik+' z 8. Jeśli nie odpowie w '+zostalo(d.expires)+', twierdza jest Twoja.</small></div></div>');});
+   (JA.moje_pojedynki||[]).forEach(d=>{const p=PO.get(d.k);html.push('<div class="pole pd-alert"><div><b>'+ik('hourglass')+' Czekasz na '+esc(d.nick)+'</b><small>'+esc(p?p.full:d.k)+': Twój wynik '+d.wynik+' z 8. Jeśli nie odpowie w '+zostalo(d.expires)+', '+(stolice().has(d.k)&&JA.stolice_ataki?'zyskasz jedno z trzech zwycięstw nad stolicą.':'twierdza jest Twoja.')+'</small></div></div>');});
    // oblężenia: grupujemy odcięte powiaty po rywalu i czasie końca
    const grupy=(l,nick)=>{const g={};(l||[]).forEach(o=>{const kl=o.nick+'|'+o.koniec;(g[kl]=g[kl]||{nick:o.nick,koniec:o.koniec,odsiecz:o.odsiecz,k:[]}).k.push(o.k);});return Object.values(g);};
    grupy(JA.oblezony).forEach(o=>{const n=o.k.map(k=>PO.get(k)?PO.get(k).short:k),dr=droga(o.k);
@@ -341,8 +416,8 @@
    if(atakiZostalo<=0&&(m.zdobadz||m.umocnij||m.przebij||m.pojedynek))akcje.push('<button class="klocek jasny dwulinia" id="kupAtak2"'+(monety()<JA.koszt_ataku?' disabled':'')+'><span class="pa-ikona-tytul">'+ik('plus')+' Dodatkowy atak</span><small>'+fmtM(JA.koszt_ataku)+' '+MONETA+' · masz '+fmtM(monety())+'</small></button>');
    if(m.moj&&JA.powiaty>=10&&JA.stolica!==k)akcje.push('<button class="klocek jasny dwulinia" id="stolica"'+(JA.stolica&&monety()<JA.koszt_stolicy?' disabled':'')+'><span class="pa-ikona-tytul">'+ik('capital')+' '+(JA.stolica?'Przenieś tu stolicę':'Ustaw stolicę')+'</span><small>'+(JA.stolica?JA.koszt_stolicy+' '+MONETA+' · masz '+monety():'za darmo · podwójny dochód i +1 obrony')+'</small></button>');
    if(m.moj&&JA.stolica===k){const br=brakDookola(k);
-    akcje.unshift('<p class="uwaga">'+ik('capital')+' To Twoja stolica: +1 do obrony i '+(br.length?'podwójny dochód. Zajmij wszystkie powiaty dookoła (brakuje: '+esc(br.map(n=>PO.get(n).short).join(', '))+'), a będzie bezpieczna: potrójny dochód i +1 atak dziennie.':'<b>bezpieczna</b>: wszystko dookoła jest Twoje, więc potrójny dochód i +1 atak dziennie.')+' Jeśli ją stracisz, zdobywca zabierze 20% Twoich monet.</p>');}
-   if(!m.moj&&!m.wolny&&stolice().get(k)===s.owner)akcje.unshift('<p class="uwaga">'+ik('capital')+' Stolica gracza '+esc(s.nick)+': potrzeba o 1 dobrą odpowiedź więcej, a zdobycie da łup 20% jego monet.</p>');
+    akcje.unshift('<p class="uwaga">'+ik('capital')+' To Twoja stolica: +1 do obrony i '+(br.length?'podwójny dochód. Zajmij wszystkie powiaty dookoła (brakuje: '+esc(br.map(n=>PO.get(n).short).join(', '))+'), a będzie bezpieczna: potrójny dochód i +1 atak dziennie.':'<b>bezpieczna</b>: wszystko dookoła jest Twoje, więc potrójny dochód i +1 atak dziennie.')+' '+(JA.stolice_ataki?'Przeciwnik musi wygrać trzy razy, by ją zdobyć. ':'')+'Jeśli ją stracisz, zdobywca zabierze 20% Twoich monet.</p>');}
+   if(!m.moj&&!m.wolny&&stolice().get(k)===s.owner){const post=JA.stolice_ataki?.[k];akcje.unshift('<p class="uwaga">'+ik('capital')+' Stolica gracza '+esc(s.nick)+': '+(JA.stolice_ataki?'zwycięstwa '+(+(post?.wygrane||post)||0)+' / 3. ':'')+'Potrzeba o 1 dobrą odpowiedź więcej, a zdobycie da łup 20% jego monet.</p>');}
    if(stoliceWoj().has(k)){const zd=(JA.stolice_woj_zdobyte||[]).includes(k);
     akcje.unshift('<p class="uwaga">'+ik('city')+' Stolica województwa: właściciel ma +'+UST('stolica_woj_szanse')+' atak dziennie i +'+fmtM(UST('stolica_woj_dzienne'))+' monet codziennie (w weekend '+fmtM(UST('stolica_woj_dzienne_weekend'))+'). '+(zd?'Premię za pierwsze dojście już masz.':'Za pierwsze zdobycie: +'+fmtM(UST('stolica_woj_odkrycie'))+' monet.')+'</p>');}
    if(granica().has(k))akcje.push('<p class="uwaga">'+ik('passport')+' Powiat przy granicy Polski: podwójna stawka co godzinę dla właściciela.</p>');
@@ -376,9 +451,9 @@
   try{
    const r=await Online.podboj.start(k,rodzaj,pojedynek);
    const s=STAN.get(k)||{};
-   if(JA)PIONKI.remember(r.id,k,JA.me,s.owner,kolor(s.owner),skin(s.owner,false),SKIN);
+   if(JA){const enemyId=rodzaj==='obrona'?r.rywal_id:s.owner;const enemy=await wyglad(enemyId);PIONKI.remember(r.id,k,JA.me,s.owner,kolor(enemyId),enemyId?skin(enemyId,false):'neutral',SKIN,{ownOutfit:SCENY.own(),enemyOutfit:enemy.outfit,ownNick:Online.profilLokalny()?.nick||'Ty',enemyNick:r.rywal||btn?.dataset.rywal||s.nick||rywalNazwa(s.owner)});}
    const u=new URLSearchParams({tryb:'podboj',proba:r.id,k:r.k,seed:r.seed,rodzaj:r.rodzaj});
-   if(r.cel!=null)u.set('cel',r.cel);const rywal=r.rywal||(btn&&btn.dataset.rywal);if(rywal)u.set('rywal',rywal);if(r.wlasny)u.set('obecny',s.score||0);
+   if(r.cel!=null)u.set('cel',r.cel);if(r.stolica_postep){u.set('stolica',r.stolica_postep.wygrane||0);}const rywal=r.rywal||(btn&&btn.dataset.rywal);if(rywal)u.set('rywal',rywal);if(r.wlasny)u.set('obecny',s.score||0);
    location.href='wyzwanie.html?'+u.toString();
   }catch(e){if(btn)btn.disabled=false;blad(e.message);odswiez();}
  }

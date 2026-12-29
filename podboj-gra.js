@@ -3,7 +3,7 @@
    Przeładowanie strony w trakcie nie daje drugiej szansy: wysyłamy to, co było już odpowiedziane. */
 window.Podboj=(function(){
  const P=new URLSearchParams(location.search);
- const S={id:P.get('proba')||'',k:P.get('k')||'',seed:P.get('seed')||'',rodzaj:P.get('rodzaj')||'atak',cel:+P.get('cel')||0,rywal:(P.get('rywal')||'').slice(0,24),obecny:+P.get('obecny')||0};
+ const S={id:P.get('proba')||'',k:P.get('k')||'',seed:P.get('seed')||'',rodzaj:P.get('rodzaj')||'atak',cel:+P.get('cel')||0,rywal:(P.get('rywal')||'').slice(0,24),obecny:+P.get('obecny')||0,stolica:P.has('stolica')?Math.max(0,Math.min(2,+P.get('stolica')||0)):null};
  const KLUCZ='podboj-proba-'+S.id;
  let powiat=null,pytania=null;
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -14,10 +14,11 @@ window.Podboj=(function(){
  const nazwa=()=>powiat?powiat.full:'powiat';
 
  function opisCelu(){
+  const stol=S.stolica===null?'':'<br><b>Stolica: '+S.stolica+'/3 zwycięstw.</b> Do przejęcia potrzeba trzech wygranych prób.';
   if(S.rodzaj==='obrona')return 'Obrona twierdzy przed '+esc(S.rywal||'rywalem')+'. Musisz zdobyć co najmniej <b>'+S.cel+'</b> z 8, żeby ją utrzymać.';
-  if(S.rodzaj==='pojedynek')return 'Pojedynek o twierdzę gracza '+esc(S.rywal||'rywala')+'. Twój wynik zobaczy obrońca i będzie miał dobę, żeby go wyrównać.';
+  if(S.rodzaj==='pojedynek')return 'Pojedynek o twierdzę gracza '+esc(S.rywal||'rywala')+'. Twój wynik zobaczy obrońca i będzie miał dobę, żeby go wyrównać.'+stol;
   if(S.obecny&&!S.rywal)return 'Umacniasz swój powiat. Masz '+S.obecny+' z 8; lepszy wynik podniesie obronę.';
-  if(S.rywal)return 'Powiat należy do '+esc(S.rywal)+' ('+(S.cel-1)+' z 8). Potrzebujesz co najmniej <b>'+S.cel+'</b> dobrych odpowiedzi.';
+  if(S.rywal)return 'Powiat należy do '+esc(S.rywal)+' ('+(S.cel-1)+' z 8). Potrzebujesz co najmniej <b>'+S.cel+'</b> dobrych odpowiedzi.'+stol;
   return 'Wolny powiat. Zdobędziesz go, gdy odpowiesz dobrze na co najmniej <b>5</b> z 8 pytań.';
  }
 
@@ -54,21 +55,36 @@ window.Podboj=(function(){
   pisz({res,wynik:w});
   // skarb tygodnia: paczka kart do albumu (monety dopisał już serwer)
   if(w.skarb&&ZP.modulKart)ZP.modulKart().then(K=>K.nagrodaZa('podboj-skarb:'+w.skarb.tydzien+(w.skarb.k?':'+w.skarb.k:''),w.skarb.paczka)).then(g=>{if(g)ZP.komunikat('Paczka za skarb trafiła do albumu kart!',3600);}).catch(()=>{});
-  const scena=window.PodbojPionki&&PodbojPionki.confirmCapture(S.id,S.k,w.wynik);
-  pokazKoniec(w,res,scena,true);
+  const kontekst=window.PodbojPionki?.pending(S.id,S.k);
+  let sceny=window.PodbojSceny?.fromResult(kontekst,w)||[];
+  // Jeśli jest już nowa wersja serwera, faktyczni uczestnicy zdarzeń mają pierwszeństwo
+  // przed migawką mapy sprzed gry, np. przy rozstrzygnięciu obrony twierdzy.
+  if(!w.powtorka&&kontekst&&Array.isArray(w.events)){
+   const events=w.events.filter(e=>e.k===S.k&&e.kind!=='siege'&&e.kind!=='siege_capture'&&[e.attacker,e.defender].includes(kontekst.me));
+   const resolved=await Promise.all(events.map(e=>PodbojSceny.fromEvent(e,kontekst.me,async id=>{
+    if(id===kontekst.me)return {outfit:PodbojSceny.own(),color:'#27ae60'};
+    const p=await Promise.race([Online.profil(id),new Promise(r=>setTimeout(()=>r(null),1600))]).catch(()=>null);
+    return {outfit:PodbojSceny.publicOutfit(p),color:kontekst.barwa};
+   })));
+   if(resolved.some(Boolean)){sceny=resolved.filter(Boolean);PodbojSceny.markShown(kontekst.me,events.filter((_,i)=>resolved[i]).map(e=>e.id));}
+  }
+  if(!w.powtorka&&window.PodbojPionki)PodbojPionki.confirmCapture(S.id,S.k,w.wynik);
+  pokazKoniec(w,res,sceny,true);
  }
  function koniec(res){if(!czytaj()||!(czytaj()||{}).wynik)wyslij(res,false);else pokazKoniec(czytaj().wynik,res);}
 
- function pokazKoniec(w,res,scena,swiezy=false){
+ function pokazKoniec(w,res,sceny=[],swiezy=false){
   schowaj();['segmenty','gora','pytanie','stage','start','lobby'].forEach(id=>$(id).classList.add('hidden'));
   const n=dobre(res),pw=esc(nazwa());
+  const sp=w.stolica_postep;
   const T={
+   stolica_uszkodzona:['Obrona stolicy przełamana',sp?('Zwycięstwa: '+(+sp.wygrane||0)+' / '+(+sp.wymagane||3)+'. Stolica nadal należy do obrońcy.'):('To jeszcze nie koniec walki o stolicę.'),0],
    zdobyty:['🏴 Powiat zdobyty!',pw+' jest Twój ('+n+' z 8). Inni mogą go przebić lepszym wynikiem, chyba że zrobisz z niego twierdzę (8 z 8).',1],
    przejety:['⚔️ Przejęty!','Odbierasz '+pw+' graczowi '+esc(S.rywal)+' ('+n+' z 8). Dostanie o tym wiadomość.',1],
    umocniony:[n>=8?'🏰 Twierdza!':'🛡️ Umocniony',n>=8?pw+' ma teraz 8 z 8: nikt go już nie przebije zwykłym atakiem.':'Obrona powiatu wynosi teraz '+n+' z 8.',1],
    bez_zmian:['Bez zmian','Masz '+n+' z 8, a obrona powiatu jest już taka sama albo wyższa.',0],
    za_malo:['Tym razem nie','Masz '+n+' z 8, a potrzeba było '+(S.cel||5)+'. Spróbuj jutro albo zaatakuj inny powiat.',-1],
-   wyzwanie:['⚔️ Wyzwanie wysłane','Twój wynik: '+n+' z 8. '+esc(S.rywal||'Obrońca')+' ma 24 godziny, żeby zdobyć co najmniej tyle samo. Jeśli nie zagra, twierdza jest Twoja.',1],
+   wyzwanie:['⚔️ Wyzwanie wysłane','Twój wynik: '+n+' z 8. '+esc(S.rywal||'Obrońca')+' ma 24 godziny, żeby zdobyć co najmniej tyle samo. '+(S.stolica===null?'Jeśli nie zagra, twierdza jest Twoja.':'Jeśli wygrasz, dopiszesz jedno z trzech zwycięstw nad stolicą.') ,1],
    obronione:['🏰 Twierdza obroniona!','Masz '+n+' z 8, rywal miał '+(w.rywal_wynik!=null?w.rywal_wynik:S.cel)+'. Powiat zostaje Twój.',1],
    stracony:['Twierdza stracona','Masz '+n+' z 8, rywal miał '+(w.rywal_wynik!=null?w.rywal_wynik:S.cel)+'. Powiat przechodzi do niego, ale możesz go odbić.',-1],
    czas:['Próba wygasła','Od rozpoczęcia minęło ponad 20 minut, więc wynik się nie liczy.',-1],
@@ -78,11 +94,12 @@ window.Podboj=(function(){
    blad:['Nie zapisano',esc(w.tekst||'Spróbuj jeszcze raz z mapy.'),-1]
   }[w.wynik]||['Koniec','Wynik: '+n+' z 8.',0];
   const box=$('wynik');
-  box.innerHTML='<div class="saga-wynik podboj-ekran">'+(scena?PodbojPionki.scene(scena):'')+'<div class="pd-licznik"><b>'+n+'</b><span>/ 8</span></div>'
+  box.innerHTML='<div class="saga-wynik podboj-ekran">'+(sceny.length?'<div id="pcs-result-scene"></div>':'')+'<div class="pd-licznik"><b>'+n+'</b><span>/ 8</span></div>'
    +'<h2>'+T[0]+'</h2><div class="saga-odbl'+(T[2]<0?' nie':'')+'">'+T[1]+'</div>'
    +(w.skarb?'<div class="saga-odbl pd-skarb-wyn">💰 <b>Skarb tygodnia!</b> '+w.skarb.miejsce+'. miejsce: +'+w.skarb.monety+' monet i '+({legenda:'legendarna',zloto:'złota',srebro:'srebrna',braz:'brązowa'}[w.skarb.paczka]||'nowa')+' paczka kart.</div>':'')
    +(w.nowy_start?'<div class="saga-odbl pd-skarb-wyn">🐣 <b>'+(w.nowy_start.powrot?'Nowy start!':'Dobry początek!')+'</b> Przez 48 h nikt nie zaatakuje Twoich powiatów (chyba że sam zaatakujesz innego gracza). Zajmij wolne powiaty dookoła.'+(w.nowy_start.monety>0?' Na odbudowę: +'+w.nowy_start.monety+' monet.':'')+'</div>':'')
    +(w.stolica_woj?'<div class="saga-odbl pd-skarb-wyn">🏙️ <b>Stolica województwa!</b> Za pierwsze dojście +'+w.stolica_woj.monety+' monet, a dopóki ją trzymasz: +'+w.stolica_woj.szanse+' atak i +'+w.stolica_woj.dzienne+' monet każdego dnia.</div>':'')
+   +(sp&&+sp.wygrane===3?'<div class="saga-odbl"><b>3/3 zwycięstw nad stolicą</b></div>':'')
    +(w.lup>0?'<div class="saga-odbl pd-skarb-wyn">🏛️ <b>Zdobyłeś stolicę rywala!</b> Łup: +'+w.lup+' monet.</div>':'')
    +(w.zadania_monety>0?'<div class="saga-odbl">📜 Zadania dnia: +'+w.zadania_monety+' monet</div>':'')
    +(w.monety!=null?'<p class="pd-skarbiec-wyn">'+(window.ZPWaluty?.svg("coin")||"")+' W skarbcu Podboju: <b>'+w.monety+'</b> monet</p>':'')
@@ -93,12 +110,13 @@ window.Podboj=(function(){
    d.querySelector('b').textContent=!q?TYPY[r.t][1]:q.t==='k'?q.p.full:q.t==='t'?q.p.kod+': '+q.p.nazwa:q.t==='s'||q.t==='w'?(q.a.label||q.a.n)+' i '+(q.b.label||q.b.n):q.t==='p'?q.c.n+': '+q.pw.label:q.t==='r'?q.c.n+': '+q.c.rzeka:q.c.n;
    d.querySelector('small').textContent=TYPY[r.t][1];const ok=PodbojPytania.dobra(r),pt=d.querySelector('.pt');pt.textContent=ok?'✓':'✗';pt.className='pt '+(ok?'ok':'no');rows.appendChild(d);});
   box.classList.remove('hidden');
+  if(sceny.length)window.PodbojSceny?.playSequence(box.querySelector('#pcs-result-scene'),sceny.map(x=>({...x,label:nazwa()})));
   // Nie powtarzaj po przeładowaniu, tylko odpowiedź serwera z tej próby.
-  if(swiezy&&w.wynik!=='juz'&&window.ZPWaluty){
+  if(swiezy&&!w.powtorka&&w.wynik!=='juz'&&window.ZPWaluty){
    const przychody=[w.skarb?.monety,w.nowy_start?.monety,w.stolica_woj?.monety,w.lup,w.zadania_monety].reduce((a,v)=>a+Math.max(0,+v||0),0);
    if(przychody)ZPWaluty.lot("coin",przychody,box.querySelector(".pd-skarbiec-wyn"),box.querySelector(".pd-skarb-wyn"));
   }
-  if(T[2]>0||w.skarb)setTimeout(ZP.fanfary,500);
+  if(swiezy&&!w.powtorka&&(T[2]>0||w.skarb))setTimeout(ZP.fanfary,500);
  }
  return {start,rozpocznij,postep,koniec,get powiat(){return powiat;}};
 })();
