@@ -61,13 +61,14 @@
   opts=opts||{};const dir=opts.dir<0?-1:1;
   return '<div class="pd-scene-wrap"><svg class="pd-battle" viewBox="0 0 320 158" role="img" aria-label="Kreskówkowe przejęcie powiatu: Twój pionek wygrywa, pionek rywala się wycofuje"><ellipse cx="160" cy="127" rx="130" ry="15" fill="#936832" opacity=".11"/><g transform="translate(160 0) scale('+dir+' 1) translate(-160 0)"><g transform="translate(34 33)"><g class="pd-victor">'+art(v&&v.skin||current(),dir,false)+'<g transform="translate(75 60)">'+bat+'</g></g></g><g transform="translate(182 33)"><g class="pd-loser" style="color:'+kolor(v&&v.barwa)+'">'+art(v&&META.has(v.enemy)?v.enemy:'neutral',dir,true)+'</g></g><g class="pd-impact"><path d="M198 58l-13 -21 -7 16 -18 -14 3 19 -17 -1 8 16 -13 8 19 5 3 18 13 -15 10 16 6 -19 20 -1 -13 -14 9 -10z" fill="#FFE989" stroke="#BC7D21" stroke-width="3" stroke-linejoin="round"/><path d="M159 32l-7 -10M207 34l9 -12M223 74l18 -4" stroke="#895A31" stroke-width="3.5" stroke-linecap="round"/>'+star(204,27,.85,'pd-st1')+star(230,52,.65,'pd-st2')+star(174,24,.55,'pd-st3')+'</g></g></svg><span class="pd-scene-label">Przejęty!</span></div>';
  }
- function mapScene(v,loc,dest,scale){
+ function mapScene(v,loc,dest,scale,renderActor){
   const dir=dest&&dest.x<loc.x?-1:1,dx=dest?(dest.x-loc.x)*dir/scale:125,dy=dest?(dest.y-loc.y)/scale:5;
+  const dressed=(id,losing)=>typeof renderActor==='function'?'<g'+(dir<0?' transform="translate(100 0) scale(-1 1)"':'')+'>'+renderActor({skin:id,outfit:losing?v.enemyOutfit:v.ownOutfit,cosmetics:losing?v.enemyCosmetics:v.ownCosmetics,color:losing?v.barwa:'#27AE60'},'pcs-pawn',0,0,100)+(losing?hurt:'')+'</g>':art(id,dir,losing);
   // Kierunek realnego sąsiada; pionek nie zmienia stanu mapy, efekt jest tylko wizualny.
   const ex=Math.max(-500,Math.min(500,dx)),ey=Math.max(-500,Math.min(500,dy));
   return '<g transform="translate('+loc.x+' '+loc.y+') scale('+(scale*dir)+' '+scale+')" class="pd-map-battle" aria-hidden="true">'
-   +'<g transform="translate(-100 -90)"><g class="pd-victor">'+art(v.skin,dir,false)+'<g transform="translate(75 60)">'+bat+'</g></g></g>'
-   +'<g transform="translate(-50 -90)"><g class="pd-loser" style="color:'+kolor(v.barwa)+';--pd-out-x:'+ex+'px;--pd-out-y:'+ey+'px">'+art(META.has(v.enemy)?v.enemy:'neutral',dir,true)+'</g></g>'
+   +'<g transform="translate(-100 -90)"><g class="pd-victor">'+dressed(v.skin,false)+'<g transform="translate(75 60)">'+bat+'</g></g></g>'
+   +'<g transform="translate(-50 -90)"><g class="pd-loser" style="color:'+kolor(v.barwa)+';--pd-out-x:'+ex+'px;--pd-out-y:'+ey+'px">'+dressed(META.has(v.enemy)?v.enemy:'neutral',true)+'</g></g>'
    +'<g class="pd-impact"><path d="M2 -50l-12 -19 -5 16 -15 -10 3 14 -14 1 7 11 -10 9 15 3 2 15 11 -11 9 11 5 -15 14 -2 -12 -10 6 -8z" fill="#FFE989" stroke="#BC7D21" stroke-width="2.5"/>'+star(6,-64,.7,'pd-st1')+star(27,-46,.48,'pd-st2')+star(-18,-72,.48,'pd-st3')+'</g></g>';
  }
  return {KRAJE,current,save,name,valid,kolor,use,svg,scene,remember,pending,confirmCapture,takeCapture,retreat,mapScene,clear};

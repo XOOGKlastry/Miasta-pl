@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="plansza-formularze.css?v=2" />
 <link rel="stylesheet" href="ranking-spolecznosc.css?v=7" />
 <link rel="stylesheet" href="podboj.css?v=6" />
-<link rel="stylesheet" href="podboj-pionki.css?v=1" />
+<link rel="stylesheet" href="podboj-pionki.css?v=2" />
 <link rel="stylesheet" href="podboj-sceny.css?v=2">
 <link rel="stylesheet" href="podboj-sklep.css?v=1">
 <link rel="stylesheet" href="podboj-kontratak.css?v=1">
@@ -68,9 +68,9 @@
         <button class="klocek" type="button" id="kupAtak">+1 atak<small id="kosztAtaku">50 <svg class="pa-waluta pa-waluta-coin" viewBox="0 0 32 32" role="img" aria-label="Monety Podboju" focusable="false"><use href="waluty.svg?v=1#coin"/></svg></small></button></div>
     </section>
     <section class="pole pd-mapa-pole">
-      <div class="pd-map-head"><div><span class="pd-eyebrow">Pole gry</span><h2>Mapa Podboju</h2></div><span>380 powiatów</span></div>
+      <div class="pd-map-head"><div><span class="pd-eyebrow">Pole gry</span><h2>Mapa Podboju</h2></div><div class="pd-map-tools"><span>380 powiatów</span><button id="pd-pionki-mapa" type="button" class="pd-map-toggle" aria-pressed="true" title="Pokaż albo ukryj pionki">Pionki</button></div></div>
       <div class="pd-mapa" id="mapaBox"><svg id="mapa" role="group" aria-label="Mapa powiatów Polski z ich właścicielami; możesz wybrać powiat z klawiatury"></svg><p class="pd-laduje" id="laduje">Wczytywanie mapy…</p></div>
-      <p class="pd-map-tip">Stuknij powiat, aby zobaczyć jego obronę. Pionki pokazują wybór graczy; bez wybranego motywu są neutralne.</p>
+      <p class="pd-map-tip">Stuknij powiat, aby zobaczyć jego obronę. Pionki mają stroje graczy. Przybliż, aby zobaczyć sztandary i wygląd twierdz. Kolor powiatu nadal oznacza właściciela.</p>
       <div class="pd-legenda" aria-label="Legenda mapy" role="group">
         <span><i style="background:var(--pd-moj)"></i>Twoje</span>
         <span><i style="background:var(--pd-wolny-cel)"></i>Do zdobycia</span>
@@ -134,9 +134,9 @@
 <script src="wspolne.js?v=56"></script>
 <script src="naglowek.js?v=10"></script>
 <script src="online-config.js"></script><script src="online.js?v=13"></script>
-<script src="podboj-pionki.js?v=3"></script><script src="podboj-sklep.js?v=1"></script><script src="podboj-sceny.js?v=2"></script>
+<script src="podboj-pionki.js?v=4"></script><script src="podboj-sklep.js?v=1"></script><script src="podboj-sceny.js?v=2"></script>
 <script src="podboj-kontratak.js?v=1"></script>
-<script src="podboj.js?v=14"></script>
+<script src="podboj-plansza.js?v=1"></script><script src="podboj.js?v=15"></script>
 <script src="pierwsze-kroki.js?v=5"></script>
 </body>
 </html>

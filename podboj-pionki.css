@@ -55,3 +55,14 @@
 .pd-hurt{animation:pd-hurt 2.45s both}
 @keyframes pd-hurt{0%,44%{opacity:0}46%,100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.pd-hurt{animation:none;opacity:0}}
+
+/* Pionki dekoracyjne nie przechwytują kliknięć w granice powiatów. */
+.pd-map-tools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.pd-map-tools>span{font-size:10px;font-weight:800;color:#68553e}
+.pd-map-toggle{min-height:34px;padding:4px 11px;border:2px solid #6c5739;border-radius:10px;background:#fff9e9;color:#493720;font:800 12px Rubik,RubikZ,sans-serif;cursor:pointer}
+.pd-map-toggle[aria-pressed=true]{background:#f8cc62;box-shadow:0 2px 0 #785323}
+.pd-map-toggle:focus-visible{outline:3px solid #286399;outline-offset:3px}
+#gPionki .pd-map-pawn{pointer-events:none;filter:none}
+#gPionki .pd-map-pawn-selected{filter:drop-shadow(0 1px 2px #4c331f88)}
+.pd-ranking-ball{height:34px;width:31px}
+.pd-ranking-ball .pd-dressed-ball{width:31px}

@@ -12,9 +12,10 @@
  const PIONKI=window.PodbojPionki;
  let SKIN=PIONKI.current(),SKINS=new Map(),skinZapis=false,skinEpoch=0;
  const skin=(id,moj)=>moj?SKIN:SKINS.get(String(id))||'neutral';
- const SCENY=window.PodbojSceny,SKLEP=window.PodbojSklep;
+ const SCENY=window.PodbojSceny,SKLEP=window.PodbojSklep,PLANSZA=window.PodbojPlansza;
  const KONTRATAK=window.PodbojKontratak;
- const awatar=(id,nick,moj)=>PIONKI.svg(skin(id,moj),moj?'#27AE60':kolor(id));
+ const wygladPlanszy=(id,moj)=>({...(moj?{outfit:SCENY.own(),cosmetics:SKLEP?.own(id)}:GARDEROBA_MAPY.get(id)),skin:skin(id,moj),color:moj?'#27AE60':kolor(id)});
+ const awatar=(id,nick,moj)=>PLANSZA.portrait(wygladPlanszy(id,moj));
  const URLP=new URLSearchParams(location.search);
  const status=$('status'),svg=$('mapa'),ark=$('arkusz'),tresc=$('ark-tresc');
  let POW=[],PO=new Map(),PATH=new Map(),STAN=new Map(),JA=null,TYG=null,wybrany=null,PROJ=null;
@@ -44,7 +45,17 @@
  // sąsiedzi stolicy, którzy jeszcze nie są Twoi
  const brakDookola=k=>{const p=PO.get(k);return p?(p.nb||[]).filter(n=>n!==k&&PO.has(n)&&!(STAN.get(n)&&JA&&STAN.get(n).owner===JA.me)):[];};
  const WOJ_NAZWA=k=>ZP.WOJ_KOD[k]||k;
- let WOJ_SRODEK={},captureActive=null;
+ let WOJ_SRODEK={},captureActive=null,pionkiWidoczne=true,mapLookRaf=0;
+ const GARDEROBA_MAPY=PLANSZA.createCache(wyglad,()=>{
+  if(!mapLookRaf)mapLookRaf=requestAnimationFrame(()=>{mapLookRaf=0;rysujPionki();odswiezPortrety();});
+ });
+ const przelaczPionki=$('pd-pionki-mapa');
+ przelaczPionki.onclick=()=>{pionkiWidoczne=!pionkiWidoczne;przelaczPionki.setAttribute('aria-pressed',String(pionkiWidoczne));rysujPionki();};
+ function odswiezPortrety(){
+  const p=STAN.get(wybrany),el=tresc.querySelector('.pd-wlasciciel .pd-ball');
+  if(p?.owner&&el&&!ark.hidden)el.outerHTML=awatar(p.owner,p.nick,JA?.me===p.owner);
+  $('rows')?.querySelectorAll('tr[data-id] .pd-ranking-ball').forEach(el=>{const id=el.closest('tr').dataset.id;el.innerHTML=awatar(id,'',JA?.me===id);});
+ }
  const wybor=$('pd-pionki-panel'),zmien=$('pd-zmien-pionek'),pionekInfo=$('pd-pionek-info');
  function pokazPionek(){
   $('pd-pionek-podglad').innerHTML='<svg class="pd-ball" viewBox="-8 -10 116 120" aria-hidden="true">'+SCENY.actor({skin:SKIN,outfit:SCENY.own(),cosmetics:SKLEP?.own(JA?.me)},'pcs-pawn',0,0,100)+'</svg>';
@@ -69,7 +80,7 @@
   }}catch(e){pionekInfo.textContent='Wybrano lokalnie. Nie udało się zsynchronizować z grą online.';}
   finally{skinZapis=false;ranking();}
  });
- SKLEP?.mount({getSkin:()=>SKIN,onChanged:monety=>{if(JA){JA.monety=monety;skarbiec();pokazPionek();}}});
+ SKLEP?.mount({getSkin:()=>SKIN,onChanged:monety=>{if(JA){JA.monety=monety;skarbiec();pokazPionek();rysujPionki();odswiezPortrety();}}});
  pokazPionek();
  async function wczytajPionki(){
   const epoch=skinEpoch;
@@ -190,19 +201,13 @@
   const g=$('gPionki');if(!g||!PROJ)return;
   const v=svg.getAttribute('viewBox').split(/[ ,]+/).map(Number);
   const ctm=svg.getScreenCTM();if(!ctm||!ctm.a||!ctm.d)return;
-  // Ogólnopolska mapa: zgrupowane znaczniki; po przybliżeniu gęściejsze, ale nigdy na sobie.
-  const candidates=POW.filter(p=>STAN.get(p.k)?.owner).map(p=>({p,s:STAN.get(p.k),x:PROJ.x(p.lon),y:PROJ.y(p.lat)})).filter(o=>o.x>=v[0]&&o.x<=v[0]+v[2]&&o.y>=v[1]&&o.y<=v[1]+v[3]);
-  candidates.sort((a,b)=>Number(b.p.k===wybrany)-Number(a.p.k===wybrany)||Number(b.s.owner===JA?.me)-Number(a.s.owner===JA?.me)||b.s.score-a.s.score||a.p.k.localeCompare(b.p.k));
-  const size=28/Math.abs(ctm.a),seen=[],owners=new Set(),out=[];
-  for(const a of candidates){
-   if(a.p.k===captureActive)continue;
-   if(v[2]>300&&owners.has(a.s.owner)&&a.p.k!==wybrany)continue;
-   if(seen.some(q=>Math.hypot((q.x-a.x)*ctm.a,(q.y-a.y)*ctm.d)<35))continue;
-   const own=JA&&a.s.owner===JA.me;
-   seen.push(a);owners.add(a.s.owner);
-   out.push('<g class="pd-map-pawn" data-pionek-k="'+a.p.k+'" transform="translate('+ (a.x-size/2).toFixed(2)+' '+(a.y-size*.89).toFixed(2)+')" style="color:'+PIONKI.kolor(own?'#27AE60':kolor(a.s.owner))+'">'+PIONKI.use(skin(a.s.owner,own),'width="'+size.toFixed(2)+'" height="'+(size*1.1).toFixed(2)+'"')+'</g>');
-  }
-  g.innerHTML=out.join('');
+  GARDEROBA_MAPY.setScope(JA?.me);
+  const items=POW.filter(p=>STAN.get(p.k)?.owner).map(p=>{const s=STAN.get(p.k);return {k:p.k,owner:s.owner,score:s.score,x:PROJ.x(p.lon),y:PROJ.y(p.lat)};});
+  const visible=pionkiWidoczne?PLANSZA.select(items,{view:v,scaleX:ctm.a,scaleY:ctm.d,selected:wybrany,me:JA?.me,skip:captureActive,capitals:stolice()}):[];
+  // Tylko unikalni właściciele widocznych pionków i otwartego arkusza, bez lawiny RPC.
+  const selectedOwner=STAN.get(wybrany)?.owner;
+  GARDEROBA_MAPY.update([selectedOwner,...visible.map(a=>a.owner)]);
+  g.innerHTML=visible.map(a=>PLANSZA.marker(a,wygladPlanszy(a.owner,a.own))).join('');
  }
  function pokazPrzejecie(k){
   if(!JA||!k||!PO.has(k))return false;
@@ -211,8 +216,8 @@
   const p=PO.get(k),q=PIONKI.retreat(p,PO,STAN,v.oldOwner),g=$('gAnim');
   const ct=svg.getScreenCTM();if(!g||!ct||!ct.a)return false;
   const loc={x:PROJ.x(p.lon),y:PROJ.y(p.lat)},dest=q?{x:PROJ.x(q.lon),y:PROJ.y(q.lat)}:null;
-  const zoomScale=56/Math.abs(ct.a);
-  captureActive=k;g.innerHTML=PIONKI.mapScene(v,loc,dest,zoomScale);
+  const zoomScale=(56/100)/Math.abs(ct.a);
+  captureActive=k;g.innerHTML=PIONKI.mapScene(v,loc,dest,zoomScale,SCENY.actor);
   // Przez moment odłóż docelowy pionek, zwycięzca z animacji zajmie jego miejsce.
   const pawn=$('gPionki').querySelector('[data-pionek-k="'+k+'"]');if(pawn)pawn.style.visibility='hidden';
   setTimeout(()=>{captureActive=null;g.innerHTML='';rysujPionki();},2550);
@@ -332,6 +337,7 @@
    if(JA&&(JA.zarobek>0||JA.zadania_monety>0))ZP.komunikat([JA.zarobek>0?'Od ostatniej wizyty: +'+fmtM(JA.zarobek):'',JA.zadania_monety>0?'zadania dnia: +'+fmtM(JA.zadania_monety):''].filter(Boolean).join(', ')+' monet',4500);
   }catch(e){status.textContent=/conq_|function|schema/i.test(e.message)?'Podbój jeszcze się uruchamia. Spróbuj za chwilę.':'Brak połączenia: '+e.message;return;}
   await wczytajPionki();
+  GARDEROBA_MAPY.setScope(JA?.me);
   SKLEP?.sync(JA?.me);
   liczniki();skarbiec();skarbTygodnia();zadania();komunikaty();koloruj();
   const zarobek=JA?Math.max(0,+JA.zarobek||0)+Math.max(0,+JA.zadania_monety||0):0;
