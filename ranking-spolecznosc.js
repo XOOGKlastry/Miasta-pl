@@ -90,6 +90,10 @@
    // Istniejący schemat publikuje wyłącznie allowlistę identyfikatorów; zgoda przypisana do właściciela.
    localStorage.setItem('ranking-profile',JSON.stringify({nick,visible,dm,avatar:avatar&&!!owner,avatarOwner:owner}));stored=true;
    if(s)await Online.publish(nick,visible,dm);else await Online.publishGuest(nick,visible,dm);
+   if(await RankingNick.konflikt().catch(()=>false)){
+    $('publish-status').textContent='Ten pseudonim jest współdzielony przez starsze profile. Wybierz nowy, aby się wyróżnić.';
+    odswiezWizytowke();return;
+   }
    const id=publicID(Online.ja());avCache.delete(id);avRevision.set(id,(avRevision.get(id)||0)+1);
    await load();status.textContent=visible?'Profil zapisany w rankingu.':'Wynik zapisany prywatnie.';
    $('publish-status').textContent='';$('skrzynka').hidden=false;pokazFormularz(false);
@@ -104,6 +108,7 @@
     }else localStorage.removeItem('ranking-profile');
    }catch(err){}
    $('publish-status').textContent=e.message||'Nie udało się zapisać. Spróbuj ponownie.';
+   if(/pseudonim.*zajęty/i.test(e.message||''))$('nick').focus({preventScroll:true});
   }finally{zapis.disabled=false;}
  };
 
@@ -304,6 +309,10 @@
   // gracz już w rankingu: po cichu odśwież wynik i statystyki profilu
   if(Online.enabled()&&Online.dolaczony()){try{await Online.odswiezProfil();}catch(e){}}
   await load();
+  if(Online.enabled()&&Online.dolaczony()&&await RankingNick.konflikt().catch(()=>false)){
+   pokazFormularz(true,false);
+   $('publish-status').textContent='Twój dotychczasowy pseudonim jest współdzielony. Wybierz nowy, unikalny pseudonim. Twój postęp zostanie zachowany.';
+  }
   licznikNieprzeczytanych();
   // wejście z linku: ranking.html?gracz=<id>&n=<pseudonim> albo ?wiadomosci
   const q=new URLSearchParams(location.search);

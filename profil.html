@@ -139,8 +139,8 @@
     <section class="pole gracz" aria-label="Twój gracz">
       <button class="awatar" id="awatar" type="button" aria-label="Zmień wygląd Polandballa" aria-controls="gab-outfits" aria-haspopup="dialog" title="Otwórz szafę"><span class="prof-ball" id="profBall" aria-hidden="true"><img src="kulka.svg" alt=""></span><svg class="prof-ico prof-avatar-edit" aria-hidden="true" viewBox="0 0 24 24"><use href="stat-icons.svg?v=1#edit"/></svg></button>
       <div style="min-width:0">
-        <label class="nick" aria-label="Twój pseudonim"><input id="nick" maxlength="24" placeholder="Twój pseudonim" autocomplete="nickname" /><span aria-hidden="true">✎</span></label>
-        <small class="od" id="od"></small>
+        <label class="nick" aria-label="Twój pseudonim"><input id="nick" maxlength="24" aria-describedby="nickStatus" placeholder="Twój pseudonim" autocomplete="nickname" /><span aria-hidden="true">✎</span></label>
+        <small class="od" id="od"></small><small id="nickStatus" role="status" aria-live="polite" style="color:#9e291c;display:block;line-height:1.3"></small>
       </div>
       <div class="poziom"><b id="poziom"></b><i role="progressbar" aria-label="Postęp do kolejnego poziomu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="profPoziomPasek"><span id="pasek"></span></i><small id="doNast"></small></div>
       <div class="prof-guide"><p><b id="profPowitanie">Twoja przygoda z Polską</b><span id="profRada">Każda odpowiedź to kolejny krok!</span></p></div>
@@ -244,7 +244,7 @@
 </nav>
 </div>
 <script src="instaluj.js?v=4"></script>
-<script src="online-config.js"></script><script src="online.js?v=13"></script><script src="konto.js"></script>
+<script src="online-config.js"></script><script src="online.js?v=13"></script><script src="ranking-nick.js?v=1"></script><script src="konto.js"></script>
 <script src="wardrobe.js?v=2"></script><script src="polandball.js?v=11"></script><script src="wspolne.js?v=56"></script>
 <script src="naglowek.js?v=10"></script>
 <script src="topojson-client.min.js?v=17"></script><script src="saga.js?v=24"></script><script src="gablota-model.js?v=5"></script><script src="gablota.js?v=7"></script>
@@ -271,13 +271,30 @@ function gracz(){
   profMascot(poz);
 }
 $("awatar").onclick=()=>{profMascot(Konto.poziom(),"radosc");profOtworzSzafe();};
+let sprawdzNick=0;
+async function sprawdzPseudonim(){
+  const rev=++sprawdzNick;
+  if(!wRankingu())return;
+  const konflikt=await RankingNick.konflikt().catch(()=>false);
+  if(rev===sprawdzNick&&konflikt)$("nickStatus").textContent="Pseudonim jest współdzielony. Wybierz nowy, a postęp zostanie zachowany.";
+}
 $("nick").onchange=async()=>{
+  ++sprawdzNick;$("nickStatus").textContent="";
   const n=$("nick").value.trim().slice(0,24);if(!n)return gracz();
-  Konto.ustaw({nick:n});
-  if(!wRankingu()){ZP.komunikat("Zapisano pseudonim.");return gracz();}
-  const r=Online.profilLokalny();
-  try{localStorage.setItem("ranking-profile",JSON.stringify({...r,nick:n}));await Online.odswiezProfil();ZP.komunikat("Zapisano pseudonim, także w rankingu.");}
-  catch(e){localStorage.setItem("ranking-profile",JSON.stringify(r));ZP.komunikat(e.message||"Nie udało się zmienić pseudonimu w rankingu.",4200);}
+  if(!wRankingu()){Konto.ustaw({nick:n});ZP.komunikat("Zapisano pseudonim lokalnie. Jego dostępność sprawdzimy przy dołączeniu do rankingu.");return gracz();}
+  if(n.length<3){$("nickStatus").textContent="Pseudonim w rankingu musi mieć od 3 do 24 znaków.";return;}
+  const r=Online.profilLokalny();$("nick").disabled=true;
+  try{
+    // Nie zapisujemy odrzuconego nicku ani w profilu, ani w rankingu.
+    const s=await Online.session();
+    if(s)await Online.publish(n,r.visible!==false,r.dm);else await Online.publishGuest(n,r.visible!==false,r.dm);
+    localStorage.setItem("ranking-profile",JSON.stringify({...r,nick:n}));Konto.ustaw({nick:n});
+    ZP.komunikat("Zapisano pseudonim, także w rankingu.");
+    await sprawdzPseudonim();
+  }catch(e){
+    $("nickStatus").textContent=e.message||"Nie udało się zmienić pseudonimu w rankingu.";
+    ZP.komunikat($("nickStatus").textContent,4200);
+  }finally{$("nick").disabled=false;}
   gracz();
 };
 
@@ -381,7 +398,7 @@ $("motywNazwa").textContent=mot()==="plansza"?"jasny, jak plansza (stuknij, żeb
 $("motyw").onclick=()=>{localStorage.setItem("motyw",mot()==="plansza"?"ciemny":"plansza");location.reload();};
 $("usun").onclick=()=>{if(confirm(localStorage.getItem("online-session")?"Usunąć dane z tego urządzenia i wylogować? Postęp zapisany na koncie zostanie.":"Usunąć profil, postęp, kolekcję i rekordy z tego urządzenia? Tego nie da się cofnąć.")){Konto.usunDane();location.href="./";}};
 $("wersja").textContent="Polski Atlas: The Game"+(/\/test\//.test(location.pathname)?" · wersja testowa":"");
-gracz();if(new URLSearchParams(location.search).get("wyglad")==="1")profOtworzSzafe();kafle();konto().finally(ZPStart.czekaj());imperium();ZP.registerSW();
+gracz();sprawdzPseudonim();if(new URLSearchParams(location.search).get("wyglad")==="1")profOtworzSzafe();kafle();konto().finally(ZPStart.czekaj());imperium();ZP.registerSW();
 </script>
 <script>(function(){const i=document.getElementById("ikonaProfil");if(!i)return;let n=0,t=0;
  i.addEventListener("click",async()=>{const d=Date.now();n=d-t<1500?n+1:1;t=d;if(n<5)return;n=0;
