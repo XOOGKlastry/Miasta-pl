@@ -1,0 +1,164 @@
+{
+  "counties": {
+    "2410": {
+      "image": "map-2410.png",
+      "width": 870,
+      "height": 725,
+      "points": {
+        "ratusz": [
+          525,
+          390
+        ],
+        "tartak": [
+          388,
+          232
+        ],
+        "farma": [
+          363,
+          330
+        ],
+        "warsztat": [
+          276,
+          225
+        ]
+      },
+      "source": "GUGiK BDOT10k / NMT; granica PRG z gry; 2026-12-30; EPSG:2180; punkty budynków są przykładowe, nie lokalizacje rzeczywistych zakładów",
+      "source_layers": [
+        "forest",
+        "farm",
+        "water",
+        "industry",
+        "roads",
+        "NMT"
+      ],
+      "bbox": [
+        470120.3358598801,
+        218066.67330389802,
+        512801.010355877,
+        253633.90205056203
+      ],
+      "projection": "EPSG:2180",
+      "city": "Pszczyna"
+    },
+    "2477": {
+      "image": "map-2477.png",
+      "width": 870,
+      "height": 725,
+      "points": {
+        "ratusz": [
+          389,
+          441
+        ],
+        "tartak": [
+          320,
+          137
+        ],
+        "farma": [
+          582,
+          336
+        ],
+        "warsztat": [
+          739,
+          506
+        ]
+      },
+      "source": "GUGiK BDOT10k / NMT; granica PRG z gry; 2026-12-30; EPSG:2180; punkty budynków są przykładowe, nie lokalizacje rzeczywistych zakładów",
+      "source_layers": [
+        "forest",
+        "farm",
+        "water",
+        "industry",
+        "roads",
+        "NMT"
+      ],
+      "bbox": [
+        493108.3747935844,
+        244834.73506080356,
+        507969.62090405665,
+        257219.10681953045
+      ],
+      "projection": "EPSG:2180",
+      "city": "Tychy"
+    },
+    "2408": {
+      "image": "map-2408.png",
+      "width": 870,
+      "height": 725,
+      "points": {
+        "ratusz": [
+          578,
+          304
+        ],
+        "tartak": [
+          381,
+          636
+        ],
+        "farma": [
+          457,
+          282
+        ],
+        "warsztat": [
+          262,
+          283
+        ]
+      },
+      "source": "GUGiK BDOT10k / NMT; granica PRG z gry; 2026-12-30; EPSG:2180; punkty budynków są przykładowe, nie lokalizacje rzeczywistych zakładów",
+      "source_layers": [
+        "forest",
+        "farm",
+        "water",
+        "industry",
+        "roads",
+        "NMT"
+      ],
+      "bbox": [
+        473703.26135712175,
+        241582.60272736454,
+        503008.63226998725,
+        266003.7451547525
+      ],
+      "projection": "EPSG:2180",
+      "city": "Mikołów"
+    },
+    "2414": {
+      "image": "map-2414.png",
+      "width": 870,
+      "height": 725,
+      "points": {
+        "ratusz": [
+          297,
+          363
+        ],
+        "tartak": [
+          482,
+          235
+        ],
+        "farma": [
+          425,
+          522
+        ],
+        "warsztat": [
+          281,
+          440
+        ]
+      },
+      "source": "GUGiK BDOT10k / NMT; granica PRG z gry; 2026-12-30; EPSG:2180; punkty budynków są przykładowe, nie lokalizacje rzeczywistych zakładów",
+      "source_layers": [
+        "forest",
+        "farm",
+        "water",
+        "industry",
+        "roads",
+        "NMT"
+      ],
+      "bbox": [
+        498717.76035613543,
+        237766.39399057897,
+        521699.3180686175,
+        256917.69208431404
+      ],
+      "projection": "EPSG:2180",
+      "city": "Bieruń"
+    }
+  }
+}
