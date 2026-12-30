@@ -95,8 +95,9 @@ window.Podboj=(function(){
    blad:['Nie zapisano',esc(w.tekst||'Spróbuj jeszcze raz z mapy.'),-1]
   }[w.wynik]||['Koniec','Wynik: '+n+' z 8.',0];
   const box=$('wynik');
-  box.innerHTML='<div class="saga-wynik podboj-ekran">'+(sceny.length?'<div id="pcs-result-scene"></div>':'')+'<div class="pd-licznik"><b>'+n+'</b><span>/ 8</span></div>'
+  box.innerHTML='<div class="saga-wynik podboj-ekran"><div class="pd-licznik"><b>'+n+'</b><span>/ 8</span></div>'
    +'<h2>'+T[0]+'</h2><div class="saga-odbl'+(T[2]<0?' nie':'')+'">'+T[1]+'</div>'
+   +(sceny.length?'<div id="pcs-result-scene"></div>':'')
    +(swiezy&&kontratakOdbity?window.PodbojKontratak.resultBanner(nazwa()):'')
    +(w.skarb?'<div class="saga-odbl pd-skarb-wyn">💰 <b>Skarb tygodnia!</b> '+w.skarb.miejsce+'. miejsce: +'+w.skarb.monety+' monet i '+({legenda:'legendarna',zloto:'złota',srebro:'srebrna',braz:'brązowa'}[w.skarb.paczka]||'nowa')+' paczka kart.</div>':'')
    +(w.nowy_start?'<div class="saga-odbl pd-skarb-wyn">🐣 <b>'+(w.nowy_start.powrot?'Nowy start!':'Dobry początek!')+'</b> Przez 48 h nikt nie zaatakuje Twoich powiatów (chyba że sam zaatakujesz innego gracza). Zajmij wolne powiaty dookoła.'+(w.nowy_start.monety>0?' Na odbudowę: +'+w.nowy_start.monety+' monet.':'')+'</div>':'')
@@ -111,7 +112,11 @@ window.Podboj=(function(){
    d.innerHTML='<span class="nm"><b></b><small></small></span><span class="pt"></span>';
    d.querySelector('b').textContent=!q?TYPY[r.t][1]:q.t==='k'?q.p.full:q.t==='t'?q.p.kod+': '+q.p.nazwa:q.t==='s'||q.t==='w'?(q.a.label||q.a.n)+' i '+(q.b.label||q.b.n):q.t==='p'?q.c.n+': '+q.pw.label:q.t==='r'?q.c.n+': '+q.c.rzeka:q.c.n;
    d.querySelector('small').textContent=TYPY[r.t][1];const ok=PodbojPytania.dobra(r),pt=d.querySelector('.pt');pt.textContent=ok?'✓':'✗';pt.className='pt '+(ok?'ok':'no');rows.appendChild(d);});
-  box.classList.remove('hidden');
+  box.classList.remove('hidden');box.scrollTop=0;
+  // Nagłówek jest widoczny także na niskim telefonie, gdy długa scenka
+  // i lista odpowiedzi nie mieszczą się na pierwszym ekranie.
+  const back=document.querySelector('header .back');
+  if(back){back.href=mapaUrl();back.setAttribute('aria-label','Wróć do mapy Podboju');}
   if(sceny.length)window.PodbojSceny?.playSequence(box.querySelector('#pcs-result-scene'),sceny.map(x=>({...x,label:nazwa()})));
   // Nie powtarzaj po przeładowaniu, tylko odpowiedź serwera z tej próby.
   if(swiezy&&!w.powtorka&&w.wynik!=='juz'&&window.ZPWaluty){

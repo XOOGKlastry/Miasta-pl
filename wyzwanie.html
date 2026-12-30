@@ -116,7 +116,18 @@ svg path{fill-rule:evenodd}
 .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .meta div{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:12px;color:var(--dim)}
 .meta b{display:block;font-family:Rubik,RubikZ,system-ui,sans-serif;font-size:22px;color:var(--paper)}
-.wynik .rows{flex:1}
+/* Wysokość ekranu zajmuje nagłówek i jedna przewijana sekcja wyniku.
+   Wewnętrzny wynik Sagi/Podboju nie może się skurczyć pod dołączanym
+   przez wspólny silnik podsumowaniem, przyciskiem Atlasu i listą odpowiedzi. */
+#wynik{overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;padding:2px 2px 10px}
+#wynik>*{flex:none;min-width:0}
+#wynik>.saga-wynik{flex:none;min-height:auto}
+#wynik>.saga-wynik>*{flex-shrink:0}
+#wynik .rows{flex:none;min-height:auto;overflow:visible}
+#wynik .rows .r{flex:none}
+#wynik .btnrow>*{min-width:0}
+#pcs-result-scene .pcs-scene{margin:0 auto 5px}
+@media(max-height:650px){#wynik .pd-licznik{margin-top:0}#wynik .pd-licznik b{font-size:clamp(42px,12vw,56px)}#wynik .podboj-ekran h2{font-size:clamp(20px,5.5vw,28px)}}
 .mp-kod{font-family:Rubik,RubikZ,system-ui,sans-serif;font-weight:900;font-size:64px;letter-spacing:.14em;text-align:center;color:var(--gold);line-height:1}
 .mp-gracze{display:flex;flex-direction:column;gap:6px}
 .mp-gracz{display:flex;align-items:center;gap:10px;background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:9px 12px;animation:wejscie .3s both}
@@ -256,7 +267,7 @@ svg path{fill-rule:evenodd}
   <button class="big hidden" id="okBtn" disabled>Zatwierdź</button>
   <div class="feedback hidden" id="feedback"></div>
 
-  <section class="wynik hidden" id="wynik"></section>
+  <section class="wynik hidden" id="wynik" aria-label="Wynik gry" tabindex="0"></section>
   <section class="start hidden" id="lobby"></section>
   <section class="konfig hidden" id="konfig"></section>
 </main>
@@ -269,7 +280,7 @@ svg path{fill-rule:evenodd}
 <script src="topojson-client.min.js?v=17"></script>
 <script src="efekty.js?v=17"></script>
 <script src="wspolne.js?v=56"></script><script src="wynik-share.js?v=2"></script>
-<script src="pierwsze-kroki.js?v=5"></script><script src="online-config.js"></script><script src="online.js?v=13"></script><script src="walka.js?v=8"></script><script src="odkrycia-pytania.js?v=2"></script><script src="podboj-pytania.js?v=3"></script><script src="podboj-pionki.js?v=3"></script><script src="podboj-sklep.js?v=1"></script><script src="podboj-sceny.js?v=2"></script><script src="podboj-kontratak.js?v=1"></script><script src="podboj-gra.js?v=9"></script>
+<script src="pierwsze-kroki.js?v=5"></script><script src="online-config.js"></script><script src="online.js?v=13"></script><script src="walka.js?v=8"></script><script src="odkrycia-pytania.js?v=2"></script><script src="podboj-pytania.js?v=3"></script><script src="podboj-pionki.js?v=3"></script><script src="podboj-sklep.js?v=1"></script><script src="podboj-sceny.js?v=2"></script><script src="podboj-kontratak.js?v=1"></script><script src="podboj-gra.js?v=10"></script>
 <script>
 const {$,fmt}=ZP;
 const URLP=new URLSearchParams(location.search);
