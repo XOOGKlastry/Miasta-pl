@@ -140,6 +140,53 @@ await assertOwner('9901',A,4);assert.equal(await progress(A,'9901'),0);
 assert.deepEqual((await feed(A)).map(e=>[e.kind,e.capital_hits]),[['siege',null],['capital_hit',1],['capital_hit',2],['siege_capture',3]]);
 console.log('PASS cut-off starts once, only full 48h cycles hit, third cycle captures');
 
+
+// Odsiecz: poprzednia składowa jest zapamiętana, same zmiany oblegającego,
+// wygaśnięcie i zniknięcie odcięcia NIE oznaczają odbudowy.
+await exec("insert into public.conq_sasiedzi(k,nb) values('9911','9911'),('9911','9912'),('9912','9911'),('9912','9912'),('9912','9913'),('9913','9912'),('9913','9913'),('9913','9914'),('9914','9913'),('9914','9914') on conflict do nothing;");
+async function reliefFixture(){
+ await reset();await place('9911',B,6);await place('9912',A,5);await place('9913',B,5);await place('9914',B,5);
+ await tick();
+ assert.deepEqual((await q("select relief_anchor from public.conq_oblezenia where k='9911'"))[0].relief_anchor,['9913','9914']);
+ assert.equal((await feed(B)).filter(e=>e.kind==='siege').length,1);
+}
+const relieved=async p=>(await feed(p)).filter(e=>e.kind==='relief');
+await reliefFixture();
+r=await result(B,(await start(B,'9912')).id,6);assert.equal(r.wynik,'przejety');
+await tick();await tick();
+const re=await relieved(B);assert.equal(re.length,1);assert.equal(re[0].k,'9911');assert.equal(re[0].attacker,A);assert.equal(re[0].defender,B);assert.equal(re[0].score,6);
+assert.equal((await relieved(A))[0].id,re[0].id);assert.deepEqual(await relieved(C),[]);await assertOwner('9911',B,6);
+assert.equal((await q("select aktywne from public.conq_oblezenia where k='9911'"))[0].aktywne,false);
+assert.equal((await q("select count(*)::int as n from public.conq_stolica_ataki"))[0].n,0);
+console.log('PASS relief requires genuine reconnection and emits one persistent event to original participants');
+
+await reliefFixture();await q("delete from public.conq_powiaty where k='9912'");await tick();assert.deepEqual(await relieved(B),[]);
+await reliefFixture();await q("delete from public.conq_powiaty where k in ('9913','9914')");await tick();assert.deepEqual(await relieved(B),[]);
+await reliefFixture();await q("update public.conq_powiaty set owner=$1 where k='9912'",[C]);await tick();assert.deepEqual(await relieved(B),[]);
+assert.equal((await q("select oblegajacy from public.conq_oblezenia where k='9911'"))[0].oblegajacy,C);
+await reliefFixture();await q("update public.conq_oblezenia set koniec=now()-interval '1 second' where k='9911'");await tick();
+assert.deepEqual(await relieved(B),[]);assert.ok((await feed(B)).some(e=>e.kind==='siege_capture'));await assertOwner('9911',A,4);
+await reliefFixture();r=await result(A,(await start(A,'9911')).id,7);assert.equal(r.wynik,'przejety');await tick();assert.deepEqual(await relieved(B),[]);
+console.log('PASS no false relief for released neighbor, mainland lost, new besieger, expired siege or captured county');
+
+// Backfill tylko nadal potwierdzonych, aktywnych oblężeń, bez odtwarzania historii.
+const reliefMigration=readFileSync(root+'/migrations/'+readdirSync(root+'/migrations').find(f=>f.includes('podboj_odbudowa_odciecia')),'utf8');
+await reliefFixture();await q("update public.conq_oblezenia set relief_anchor='{}' where k='9911'");await exec(reliefMigration);
+assert.deepEqual((await q("select relief_anchor from public.conq_oblezenia where k='9911'"))[0].relief_anchor,['9913','9914']);assert.deepEqual(await relieved(B),[]);
+await reliefFixture();await q("update public.conq_oblezenia set relief_anchor='{}' where k='9911'");
+await q("update public.conq_powiaty set owner=$1 where k='9912'",[B]);await exec(reliefMigration);await tick();assert.deepEqual(await relieved(B),[]);
+assert.equal((await q("select has_function_privilege('anon','public._conq_relief_emit()','execute') as yes"))[0].yes,false);
+console.log('PASS cautious existing-siege metadata backfill and private trigger privileges');
+
+await reset();
+await q("insert into public.conq_powiaty(k,owner,score) select distinct k,$1::uuid,5 from public.conq_sasiedzi where k not like '99%' on conflict do nothing",[A]);
+const nationwideStart=performance.now();
+const mainland=(await q("select public._conq_relief_mainland($1) as ks",[A]))[0].ks;
+assert.equal(mainland.length,(await q('select count(*)::int as n from public.conq_powiaty'))[0].n);
+console.log('PASS nationwide bounded component search:',mainland.length,'counties,',Math.round(performance.now()-nationwideStart),'ms in local PGlite');
+
+
+await reliefFixture();
 const perms=(await q("select has_table_privilege('anon','public.conq_zdarzenia','select') as direct_feed, has_table_privilege('authenticated','public.conq_stolica_ataki','insert') as direct_progress, has_function_privilege('anon','public._conq_stolica_wygrana(text,uuid,uuid,int)','execute') as direct_hit, has_function_privilege('anon','public.conq_wydarzenia(uuid,text,bigint)','execute') as rpc_feed"))[0];
 assert.deepEqual(perms,{direct_feed:false,direct_progress:false,direct_hit:false,rpc_feed:true});
 console.log('PASS security grants');

@@ -5,7 +5,7 @@ window.Podboj=(function(){
  const P=new URLSearchParams(location.search);
  const S={id:P.get('proba')||'',k:P.get('k')||'',seed:P.get('seed')||'',rodzaj:P.get('rodzaj')||'atak',cel:+P.get('cel')||0,rywal:(P.get('rywal')||'').slice(0,24),obecny:+P.get('obecny')||0,stolica:P.has('stolica')?Math.max(0,Math.min(2,+P.get('stolica')||0)):null};
  const KLUCZ='podboj-proba-'+S.id;
- let powiat=null,pytania=null;
+ let powiat=null,pytania=null,kontratakOdbity=false;
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  const czytaj=()=>{try{return JSON.parse(localStorage.getItem(KLUCZ)||'null');}catch(e){return null;}};
  const pisz=v=>{try{localStorage.setItem(KLUCZ,JSON.stringify(v));}catch(e){}};
@@ -62,12 +62,13 @@ window.Podboj=(function(){
   if(!w.powtorka&&kontekst&&Array.isArray(w.events)){
    const events=w.events.filter(e=>e.k===S.k&&e.kind!=='siege'&&e.kind!=='siege_capture'&&[e.attacker,e.defender].includes(kontekst.me));
    const resolved=await Promise.all(events.map(e=>PodbojSceny.fromEvent(e,kontekst.me,async id=>{
-    if(id===kontekst.me)return {outfit:PodbojSceny.own(),color:'#27ae60'};
+    if(id===kontekst.me)return {outfit:PodbojSceny.own(),cosmetics:await window.PodbojSklep?.look(id),color:'#27ae60'};
     const p=await Promise.race([Online.profil(id),new Promise(r=>setTimeout(()=>r(null),1600))]).catch(()=>null);
-    return {outfit:PodbojSceny.publicOutfit(p),color:kontekst.barwa};
+    return {outfit:PodbojSceny.publicOutfit(p),cosmetics:await window.PodbojSklep?.look(id),color:kontekst.barwa};
    })));
    if(resolved.some(Boolean)){sceny=resolved.filter(Boolean);PodbojSceny.markShown(kontekst.me,events.filter((_,i)=>resolved[i]).map(e=>e.id));}
   }
+  kontratakOdbity=!!window.PodbojKontratak?.finished(S.id,S.k,kontekst?.me,w);
   if(!w.powtorka&&window.PodbojPionki)PodbojPionki.confirmCapture(S.id,S.k,w.wynik);
   pokazKoniec(w,res,sceny,true);
  }
@@ -96,6 +97,7 @@ window.Podboj=(function(){
   const box=$('wynik');
   box.innerHTML='<div class="saga-wynik podboj-ekran">'+(sceny.length?'<div id="pcs-result-scene"></div>':'')+'<div class="pd-licznik"><b>'+n+'</b><span>/ 8</span></div>'
    +'<h2>'+T[0]+'</h2><div class="saga-odbl'+(T[2]<0?' nie':'')+'">'+T[1]+'</div>'
+   +(swiezy&&kontratakOdbity?window.PodbojKontratak.resultBanner(nazwa()):'')
    +(w.skarb?'<div class="saga-odbl pd-skarb-wyn">💰 <b>Skarb tygodnia!</b> '+w.skarb.miejsce+'. miejsce: +'+w.skarb.monety+' monet i '+({legenda:'legendarna',zloto:'złota',srebro:'srebrna',braz:'brązowa'}[w.skarb.paczka]||'nowa')+' paczka kart.</div>':'')
    +(w.nowy_start?'<div class="saga-odbl pd-skarb-wyn">🐣 <b>'+(w.nowy_start.powrot?'Nowy start!':'Dobry początek!')+'</b> Przez 48 h nikt nie zaatakuje Twoich powiatów (chyba że sam zaatakujesz innego gracza). Zajmij wolne powiaty dookoła.'+(w.nowy_start.monety>0?' Na odbudowę: +'+w.nowy_start.monety+' monet.':'')+'</div>':'')
    +(w.stolica_woj?'<div class="saga-odbl pd-skarb-wyn">🏙️ <b>Stolica województwa!</b> Za pierwsze dojście +'+w.stolica_woj.monety+' monet, a dopóki ją trzymasz: +'+w.stolica_woj.szanse+' atak i +'+w.stolica_woj.dzienne+' monet każdego dnia.</div>':'')

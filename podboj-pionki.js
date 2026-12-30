@@ -30,7 +30,7 @@
  // Tylko własna próba z tej zakładki, z kontekstem mapy sprzed gry.
  function remember(id,k,me,oldOwner,barwa,enemy,ownSkin,context){
   if(typeof id!=='string'||!id||typeof k!=='string'||!/^\d{4}$/.test(k)||!me)return clear();
-  write({id,k,me:String(me),oldOwner:oldOwner?String(oldOwner):null,barwa:kolor(barwa),enemy:META.has(enemy)?enemy:'neutral',skin:ownSkin?valid(ownSkin):current(),ownOutfit:context?.ownOutfit||null,enemyOutfit:context?.enemyOutfit||null,ownNick:context?.ownNick||"",enemyNick:context?.enemyNick||"",at:Date.now(),confirmed:false});
+  write({id,k,me:String(me),oldOwner:oldOwner?String(oldOwner):null,barwa:kolor(barwa),enemy:META.has(enemy)?enemy:'neutral',skin:ownSkin?valid(ownSkin):current(),ownOutfit:context?.ownOutfit||null,enemyOutfit:context?.enemyOutfit||null,ownCosmetics:context?.ownCosmetics||null,enemyCosmetics:context?.enemyCosmetics||null,ownNick:context?.ownNick||"",enemyNick:context?.enemyNick||"",at:Date.now(),confirmed:false});
  }
  function pending(id,k){const v=read();return v&&v.id===id&&v.k===k&&Date.now()-v.at<TTL&&Date.now()>=v.at?v:null;}
  // Rzeczywista odpowiedź serwera; replay nie może wywołać nowej animacji.

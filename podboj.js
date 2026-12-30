@@ -12,7 +12,8 @@
  const PIONKI=window.PodbojPionki;
  let SKIN=PIONKI.current(),SKINS=new Map(),skinZapis=false,skinEpoch=0;
  const skin=(id,moj)=>moj?SKIN:SKINS.get(String(id))||'neutral';
- const SCENY=window.PodbojSceny;
+ const SCENY=window.PodbojSceny,SKLEP=window.PodbojSklep;
+ const KONTRATAK=window.PodbojKontratak;
  const awatar=(id,nick,moj)=>PIONKI.svg(skin(id,moj),moj?'#27AE60':kolor(id));
  const URLP=new URLSearchParams(location.search);
  const status=$('status'),svg=$('mapa'),ark=$('arkusz'),tresc=$('ark-tresc');
@@ -46,7 +47,7 @@
  let WOJ_SRODEK={},captureActive=null;
  const wybor=$('pd-pionki-panel'),zmien=$('pd-zmien-pionek'),pionekInfo=$('pd-pionek-info');
  function pokazPionek(){
-  $('pd-pionek-podglad').innerHTML='<svg class="pd-ball" viewBox="-8 -10 116 120" aria-hidden="true">'+SCENY.actor({skin:SKIN,outfit:SCENY.own()},'pcs-pawn',0,0,100)+'</svg>';
+  $('pd-pionek-podglad').innerHTML='<svg class="pd-ball" viewBox="-8 -10 116 120" aria-hidden="true">'+SCENY.actor({skin:SKIN,outfit:SCENY.own(),cosmetics:SKLEP?.own(JA?.me)},'pcs-pawn',0,0,100)+'</svg>';
   $('pd-pionek-nazwa').textContent=PIONKI.name(SKIN);
   wybor.querySelectorAll('[data-pionek]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pionek===SKIN)));
  }
@@ -68,6 +69,7 @@
   }}catch(e){pionekInfo.textContent='Wybrano lokalnie. Nie udało się zsynchronizować z grą online.';}
   finally{skinZapis=false;ranking();}
  });
+ SKLEP?.mount({getSkin:()=>SKIN,onChanged:monety=>{if(JA){JA.monety=monety;skarbiec();pokazPionek();}}});
  pokazPionek();
  async function wczytajPionki(){
   const epoch=skinEpoch;
@@ -221,10 +223,40 @@
  const garderoby=new Map();
  async function wyglad(id){
   if(!id)return {};
-  if(JA&&id===JA.me)return {skin:SKIN,outfit:SCENY.own(),nick:Online.profilLokalny()?.nick||'Ty',color:'#27AE60'};
+  if(JA&&id===JA.me)return {skin:SKIN,outfit:SCENY.own(),cosmetics:SKLEP?.own(id),nick:Online.profilLokalny()?.nick||'Ty',color:'#27AE60'};
   const key=String(id);let p=garderoby.get(key);
   if(!p||Date.now()-p.at>60000){let outfit={};try{const profile=await Promise.race([Online.profil(id),new Promise(r=>setTimeout(()=>r(null),1600))]);outfit=SCENY.publicOutfit(profile);}catch(e){}p={at:Date.now(),outfit};garderoby.set(key,p);}
-  return {skin:skin(id,false),outfit:p.outfit,color:kolor(id)};
+  return {skin:skin(id,false),outfit:p.outfit,cosmetics:await SKLEP?.look(id),color:kolor(id)};
+ }
+ // Odczyt misji jest niezależny od potwierdzonego kursora scen.
+ const kontrHistoria=KONTRATAK?.createHistory(after=>SCENY.feed(after),renderKontratak);
+ let kontrStartBusy=false;
+ function kontrOcena(k){
+  if(!JA||!PO.has(k)||!TYG)return KONTRATAK?.decide(null,null)||{kind:null,reason:'Ładowanie mapy.'};
+  const m=mozliwosci(PO.get(k)),ocena=KONTRATAK.decide(m,JA);
+  if(m.stolicaRywala&&JA.stolice_ataki){
+   const post=JA.stolice_ataki[k];ocena.desc='Stolica: '+(+(post?.wygrane||post)||0)+'/3 zwycięstw. '+(m.pojedynek?'Twierdza: pojedynek 24 h.':'');
+  }
+  return ocena;
+ }
+ function kontrMapa(k){
+  if(!PO.has(k))return;
+  przybliz([PO.get(k)]);pokazPowiat(k);$('mapaBox').scrollIntoView?.({block:'nearest'});
+ }
+ function kontrIdz(k){
+  const box=$('pdKontratak');
+  if(box&&!box.hidden&&box.querySelector('[data-pko-map="'+k+'"]')){box.scrollIntoView?.({block:'start'});box.querySelector('[data-pko-map="'+k+'"]')?.focus({preventScroll:true});}
+  else kontrMapa(k);
+ }
+ function renderKontratak(){
+  if(!KONTRATAK||!kontrHistoria)return;
+  KONTRATAK.render($('pdKontratak'),kontrHistoria,{me:JA?.me,state:STAN,byCounty:PO,eligibility:kontrOcena,avatar:id=>awatar(id,'',false)},{
+   navigate:kontrMapa,
+   attack:async(k,b)=>{if(kontrStartBusy)return;const ocena=kontrOcena(k),m=kontrHistoria.map.get(k);
+    if(!ocena.kind||!m?.loss||m.recovered||STAN.get(k)?.owner===JA?.me){ZP.komunikat(ocena.reason||'Misja nie jest już dostępna.');renderKontratak();return;}
+    kontrStartBusy=true;try{await graj(k,ocena.kind,null,b);}finally{kontrStartBusy=false;}
+   }
+  });
  }
  let eventCheck=false,sceneDialog=null;
  const cursorKey=me=>'pcs-cursor:'+me;
@@ -234,19 +266,20 @@
   if(eventCheck||sceneDialog?.open||!JA||document.hidden)return;
   eventCheck=true;const me=JA.me;
   try{
-   let rows;
-   try{rows=await SCENY.feed(getCursor(me));}catch(e){return await fallbackScen(me);}
+   let rows;const after=getCursor(me);
+   try{rows=await SCENY.feed(after);}catch(e){return await fallbackScen(me);}
    if(!Array.isArray(rows)||JA?.me!==me)return;
    zapiszMigawke(me);
+   kontrHistoria?.observe(me,rows,after);
    const kolej=rows.filter(e=>e&&Number.isSafeInteger(+e.id)&&+e.id>getCursor(me)).sort((a,b)=>+a.id-+b.id);
    for(let i=0;i<kolej.length;i++){
     const e=kolej[i];if(JA?.me!==me||document.hidden)break;
     const batch=[e];
     // Jeden pożar dla wielu jednocześnie odciętych powiatów, nie lawina okien.
-    if(e.kind==='siege')while(i+1<kolej.length){const b=kolej[i+1];if(b.kind!==e.kind||b.attacker!==e.attacker||b.defender!==e.defender||Math.abs(new Date(b.created)-new Date(e.created))>2000)break;batch.push(b);i++;}
+    if(['siege','relief'].includes(e.kind))while(i+1<kolej.length){const b=kolej[i+1];if(b.kind!==e.kind||b.attacker!==e.attacker||b.defender!==e.defender||Math.abs(new Date(b.created)-new Date(e.created))>2000)break;batch.push(b);i++;}
     const fresh=SCENY.unseen(me,batch);
     if(fresh.length){const v=await SCENY.fromEvent(fresh[0],me,wyglad);
-     if(v&&JA?.me===me)await dialogSceny({...v,label:fresh.map(x=>PO.get(x.k)?.full||x.k).join(', ')},fresh[0].k);
+     if(v&&JA?.me===me){const mk=kontrHistoria?.map.get(fresh[0].k);await dialogSceny({...v,kontratak:mk?.recovery===+fresh[0].id,label:fresh.map(x=>PO.get(x.k)?.full||x.k).join(', ')},fresh[0].k);}
      SCENY.markShown(me,fresh.map(x=>x.id));
     }
     putCursor(me,+batch.at(-1).id);
@@ -257,12 +290,13 @@
   return new Promise(resolve=>{
    if(sceneDialog?.open){resolve();return;}
    const d=document.createElement('dialog');d.className='pcs-event-dialog';d.setAttribute('aria-label','Wiadomość z Podboju');
-   const isLoss=v.kind==='loss'||v.defending;
-   const title=isLoss?'Wieści z frontu':v.kind==='capital'?'Walka o stolicę':'Twoje imperium';
-   const opis=v.kind==='loss'?(v.attacker?.nick||'Rywal')+' przejął Twój powiat.':v.kind==='siege'?(v.defending?'Twoje terytorium zostało odcięte.':'Odciąłeś powiaty rywala.'):v.kind==='capital'?(v.defending?'Rywal przełamał obronę Twojej stolicy.':'Przełamałeś obronę stolicy rywala.'):'';
-   d.innerHTML='<h2>'+title+'</h2>'+(opis?'<p>'+esc(opis)+'</p>':'')+SCENY.scene(v)+'<button class="klocek" type="button" data-scene-close>Rozumiem</button><button class="klocek jasny" type="button" data-scene-map>Pokaż powiat</button>';
+   const isLoss=v.kind==='loss'||(v.defending&&v.kind!=='relief')||(v.kind==='relief'&&!v.defending);
+   const title=v.kind==='relief'?'Odsiecz i odbudowa':isLoss?'Wieści z frontu':v.kontratak?'Kontratak zakończony':v.kind==='capital'?'Walka o stolicę':'Twoje imperium';
+   const opis=v.kind==='loss'?(v.attacker?.nick||'Rywal')+' przejął Twój powiat.':v.kind==='siege'?(v.defending?'Twoje terytorium zostało odcięte.':'Odciąłeś powiaty rywala.'):v.kind==='capital'?(v.defending?'Rywal przełamał obronę Twojej stolicy.':'Przełamałeś obronę stolicy rywala.'):v.kind==='relief'?(v.defending?'Połączyłeś odcięte tereny z resztą swojego kraju. Czas odbudować domy!':(v.attacker?.nick||'Rywal')+' połączył odcięty teren z resztą kraju. Odbudowuje domy.') :'';
+   d.innerHTML='<h2>'+title+'</h2>'+(opis?'<p>'+esc(opis)+'</p>':'')+SCENY.scene(v)+(v.kontratak&&KONTRATAK?KONTRATAK.resultBanner(v.label):'')+(v.kind==='loss'&&KONTRATAK?'<button class="klocek" type="button" data-scene-counter>Kontratak · odbij powiat</button>':'')+'<button class="klocek" type="button" data-scene-close>Rozumiem</button><button class="klocek jasny" type="button" data-scene-map>Pokaż powiat</button>';
    document.body.appendChild(d);sceneDialog=d;
    d.querySelector('[data-scene-close]').onclick=()=>d.close();
+   const counterBtn=d.querySelector('[data-scene-counter]');if(counterBtn)counterBtn.onclick=()=>{d.close();kontrIdz(k);};
    d.querySelector('[data-scene-map]').onclick=()=>{d.close();if(PO.has(k)){przybliz([PO.get(k)]);pokazPowiat(k);$('mapaBox').scrollIntoView?.({block:'nearest'});}};
    d.addEventListener('close',()=>{d.remove();sceneDialog=null;resolve();},{once:true});
    if(typeof d.showModal==='function')d.showModal();else{d.setAttribute('open','');d.close=()=>{d.remove();sceneDialog=null;resolve();};}
@@ -298,10 +332,12 @@
    if(JA&&(JA.zarobek>0||JA.zadania_monety>0))ZP.komunikat([JA.zarobek>0?'Od ostatniej wizyty: +'+fmtM(JA.zarobek):'',JA.zadania_monety>0?'zadania dnia: +'+fmtM(JA.zadania_monety):''].filter(Boolean).join(', ')+' monet',4500);
   }catch(e){status.textContent=/conq_|function|schema/i.test(e.message)?'Podbój jeszcze się uruchamia. Spróbuj za chwilę.':'Brak połączenia: '+e.message;return;}
   await wczytajPionki();
+  SKLEP?.sync(JA?.me);
   liczniki();skarbiec();skarbTygodnia();zadania();komunikaty();koloruj();
   const zarobek=JA?Math.max(0,+JA.zarobek||0)+Math.max(0,+JA.zadania_monety||0):0;
   if(zarobek&&window.ZPWaluty)ZPWaluty.lot("coin",zarobek,document.querySelector("#skarbiec .pd-moneta"));
   if(wybrany&&!ark.hidden)pokazPowiat(wybrany,true);
+  if(kontrHistoria){renderKontratak();void kontrHistoria.sync(JA?.me);}
   if(JA)void wydarzeniaScen();
  }
  function liczniki(){
@@ -450,8 +486,9 @@
   if(rodzaj==='pojedynek'&&!confirm('Zagrasz 8 pytań. Obrońca dostanie te same i dobę na wyrównanie Twojego wyniku. Zaczynamy?')){if(btn)btn.disabled=false;return;}
   try{
    const r=await Online.podboj.start(k,rodzaj,pojedynek);
+   if(JA&&rodzaj!=='obrona'&&kontrHistoria?.ready&&kontrHistoria.me===JA.me)KONTRATAK.rememberAttempt(r.id,k,JA.me,kontrHistoria.map.get(k));
    const s=STAN.get(k)||{};
-   if(JA){const enemyId=rodzaj==='obrona'?r.rywal_id:s.owner;const enemy=await wyglad(enemyId);PIONKI.remember(r.id,k,JA.me,s.owner,kolor(enemyId),enemyId?skin(enemyId,false):'neutral',SKIN,{ownOutfit:SCENY.own(),enemyOutfit:enemy.outfit,ownNick:Online.profilLokalny()?.nick||'Ty',enemyNick:r.rywal||btn?.dataset.rywal||s.nick||rywalNazwa(s.owner)});}
+   if(JA){const enemyId=rodzaj==='obrona'?r.rywal_id:s.owner;const enemy=await wyglad(enemyId);PIONKI.remember(r.id,k,JA.me,s.owner,kolor(enemyId),enemyId?skin(enemyId,false):'neutral',SKIN,{ownOutfit:SCENY.own(),enemyOutfit:enemy.outfit,ownCosmetics:SKLEP?.own(JA.me),enemyCosmetics:enemy.cosmetics,ownNick:Online.profilLokalny()?.nick||'Ty',enemyNick:r.rywal||btn?.dataset.rywal||s.nick||rywalNazwa(s.owner)});}
    const u=new URLSearchParams({tryb:'podboj',proba:r.id,k:r.k,seed:r.seed,rodzaj:r.rodzaj});
    if(r.cel!=null)u.set('cel',r.cel);if(r.stolica_postep){u.set('stolica',r.stolica_postep.wygrane||0);}const rywal=r.rywal||(btn&&btn.dataset.rywal);if(rywal)u.set('rywal',rywal);if(r.wlasny)u.set('obecny',s.score||0);
    location.href='wyzwanie.html?'+u.toString();

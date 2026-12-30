@@ -46,3 +46,23 @@
 .pcs-stage{box-sizing:border-box;padding-top:45px}
 .pcs-capital .pcs-stage{padding-top:65px}
 .pcs-fortress .pcs-stage{padding-top:46px}
+
+/* Naprawa po potwierdzonej odsieczy: ruiny → konstrukcja → odbudowany dom. */
+.pcs-relief{background:linear-gradient(#c4e3df,#eff0d4 52%,#c6d7a1)}
+.pcs-rebuild-ruins{animation:pcs-clear-ruins 3.2s both}
+.pcs-rebuild-beams{transform-box:view-box;transform-origin:230px 175px;animation:pcs-beams 3.2s both}
+.pcs-rebuilt-one{animation:pcs-home-one 3.2s both}
+.pcs-rebuilt-two{animation:pcs-home-two 3.2s both}
+.pcs-rebuild-worker{transform-box:view-box;transform-origin:50px 90px;animation:pcs-worker 3.2s both}
+.pcs-rebuild-hammer{transform-box:view-box;transform-origin:0 5px;animation:pcs-hammer 3.2s both}
+.pcs-rebuild-dust{animation:pcs-clear-dust 3.2s both}
+.pcs-rebuild-spark{animation:pcs-rebuild-spark 3.2s both}
+@keyframes pcs-clear-ruins{0%,24%{opacity:1}46%,100%{opacity:0}}
+@keyframes pcs-beams{0%,20%{opacity:0;transform:scaleY(.5)}37%,62%{opacity:1;transform:none}85%,100%{opacity:0;transform:none}}
+@keyframes pcs-home-one{0%,53%{opacity:0}67%,100%{opacity:1}}
+@keyframes pcs-home-two{0%,68%{opacity:0}84%,100%{opacity:1}}
+@keyframes pcs-worker{0%{transform:translateX(-22px)}15%,24%,48%,68%{transform:translateX(0) rotate(-8deg)}34%,58%{transform:translateX(5px) rotate(9deg)}83%{transform:translateY(-9px) rotate(-7deg)}100%{transform:none}}
+@keyframes pcs-hammer{0%,18%{opacity:0;transform:rotate(-30deg)}24%,48%,68%{opacity:1;transform:rotate(-35deg)}34%,58%{opacity:1;transform:rotate(46deg)}78%,100%{opacity:0;transform:rotate(8deg)}}
+@keyframes pcs-clear-dust{0%,24%,70%,100%{opacity:0}35%,54%{opacity:.8}60%{opacity:.25;transform:translateY(-15px)}}
+@keyframes pcs-rebuild-spark{0%,74%{opacity:0}86%{opacity:1}100%{opacity:.85}}
+@media(prefers-reduced-motion:reduce){.pcs-rebuild-ruins,.pcs-rebuild-beams,.pcs-rebuild-hammer,.pcs-rebuild-dust{opacity:0}.pcs-rebuilt-one,.pcs-rebuilt-two,.pcs-rebuild-spark{opacity:1}}

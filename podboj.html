@@ -33,7 +33,9 @@
 <link rel="stylesheet" href="ranking-spolecznosc.css?v=7" />
 <link rel="stylesheet" href="podboj.css?v=6" />
 <link rel="stylesheet" href="podboj-pionki.css?v=1" />
-<link rel="stylesheet" href="podboj-sceny.css?v=1">
+<link rel="stylesheet" href="podboj-sceny.css?v=2">
+<link rel="stylesheet" href="podboj-sklep.css?v=1">
+<link rel="stylesheet" href="podboj-kontratak.css?v=1">
 
 <link rel="stylesheet" href="naglowek.css?v=7"><link rel="stylesheet" href="ruch.css?v=1"><script defer src="ruch.js?v=1"></script>
 <link rel="stylesheet" href="komputer.css?v=3">
@@ -54,6 +56,8 @@
         <p id="pd-pionek-info" class="pd-pionek-info" role="status" aria-live="polite"></p>
       </div>
     </section>
+    <button id="pds-open" class="pds-open" type="button" aria-controls="pds-panel" aria-expanded="false" hidden><span><strong>Sklep dowódcy</strong><small>Ubierz swój countryball i udekoruj twierdzę</small></span><span aria-hidden="true">›</span></button>
+    <section class="pole pds-panel" id="pds-panel" hidden aria-label="Sklep dowódcy"><div class="pds-head"><h2>Wyposażenie</h2><b class="pds-balance" id="pds-balance">–</b></div><p class="pds-note">Za monety Podboju. Kupujesz raz, zakładasz i zdejmujesz bezpłatnie. Wybrany wygląd zobaczą inni gracze; nie wpływa na bitwy.</p><div class="pds-filters" id="pds-filters" role="group" aria-label="Kategorie"></div><div class="pds-items" id="pds-items"></div><p class="pds-status" id="pds-status" role="status" aria-live="polite"></p></section>
     <section class="pd-staty" aria-label="Twoje imperium">
       <div class="pole"><b id="ileMoich">–</b><span>powiaty</span></div>
       <div class="pole"><b id="ileTwierdz">–</b><span>twierdze</span></div>
@@ -82,6 +86,7 @@
         <span><b><svg class="pa-gra-ikona" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="plansza-ikony.svg?v=1#crown"/></svg></b>Wojewoda</span>
       </div>
     </section>
+    <section class="pole" id="pdKontratak" aria-label="Misje kontrataku" hidden></section>
     <div id="komunikaty" class="pd-komunikaty"></div>
     <section class="pole pd-tydzien" id="skarbTyg" hidden></section>
     <section class="pole pd-zadania" id="zadania" hidden></section>
@@ -129,8 +134,9 @@
 <script src="wspolne.js?v=56"></script>
 <script src="naglowek.js?v=10"></script>
 <script src="online-config.js"></script><script src="online.js?v=13"></script>
-<script src="podboj-pionki.js?v=2"></script><script src="podboj-sceny.js?v=1"></script>
-<script src="podboj.js?v=13"></script>
+<script src="podboj-pionki.js?v=3"></script><script src="podboj-sklep.js?v=1"></script><script src="podboj-sceny.js?v=2"></script>
+<script src="podboj-kontratak.js?v=1"></script>
+<script src="podboj.js?v=14"></script>
 <script src="pierwsze-kroki.js?v=5"></script>
 </body>
 </html>

@@ -51,8 +51,8 @@ test('Każdy flagowy motyw pionka ma odpowiadający mu symbol flagi; sceny obsł
  P.KRAJE.forEach(k=>assert.ok(f.includes('id="flag-'+k.id+'"'),k.id));
  const css=fs.readFileSync('podboj-sceny.css','utf8'),sw=fs.readFileSync('sw.js','utf8');
  assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/translate\(93px,-156px\)/);
- for(const p of ['podboj-sceny.js?v=1','podboj-sceny.css?v=1','podboj-flagi.svg?v=1'])assert.ok(sw.includes(p),p);
- for(const file of ['podboj.html','wyzwanie.html'])assert.match(fs.readFileSync(file,'utf8'),/podboj-sceny\.js\?v=1/);
+ for(const p of ['podboj-sceny.js?v=2','podboj-sceny.css?v=2','podboj-flagi.svg?v=1'])assert.ok(sw.includes(p),p);
+ for(const file of ['podboj.html','wyzwanie.html'])assert.match(fs.readFileSync(file,'utf8'),/podboj-sceny\.js\?v=2/);
 });
 test('Odczyt dziennika przekazuje kursor i dane uwierzytelniające jedynie do skonfigurowanego RPC',async()=>{
  const originalFetch=global.fetch;
@@ -74,4 +74,19 @@ test('Sekwencja pokazuje wpierw zdobycie, potem twierdzę; przycisk nie opuszcza
  assert.match(target.innerHTML,/Powiat zdobyty/);assert.doesNotMatch(target.innerHTML,/Twierdza gotowa/);
  target.button.onclick();
  assert.match(target.innerHTML,/Twierdza gotowa/);assert.doesNotMatch(target.innerHTML,/pcs-next/);
+});
+
+test('Odbudowa tylko po potwierdzonym zdarzeniu odsieczy: role graczy, strój, ruiny, belki i domy',async()=>{
+ const base={id:99,k:'2477',attacker:'a',defender:'d',attacker_pionek:'cz',defender_pionek:'pl'};
+ const lookup=async id=>({outfit:{hat:id==='d'?'beret':'beanie',medal:'order'}});
+ const e=await S.fromEvent({...base,kind:'relief'},'d',lookup);
+ assert.equal(e.kind,'relief');assert.equal(e.attacker.skin,'pl');assert.equal(e.defending,true);
+ assert.equal((await S.fromEvent({...base,kind:'relief'},'a',lookup)).defending,false);
+ const html=S.scene(e);
+ for(const x of ['pcs-rebuild-ruins','pcs-rebuild-beams','pcs-rebuilt-one','pcs-rebuilt-two','pcs-rebuild-hammer','ball-pl','beret','order']) assert.ok(html.includes(x),x);
+ assert.doesNotMatch(html,/ball-cz|pcs-flames|pcs-bat/);
+ assert.match(S.scene({kind:'relief',attacker:{skin:'pl'}}),/helmet/);
+ assert.deepEqual(S.fromResult(v,{wynik:'relief',score:8}),[]);
+ const css=fs.readFileSync('podboj-sceny.css','utf8');
+ assert.match(css,/pcs-clear-ruins/);assert.match(css,/pcs-home-two/);assert.match(css,/prefers-reduced-motion:reduce[^{]*\{[^\n]*pcs-rebuild-ruins/);
 });
