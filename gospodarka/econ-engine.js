@@ -3,6 +3,12 @@
 'use strict';
 const HOUR=3600000,MIN=60000,DAY=24*HOUR,VERSION=1,MAX_LEVEL=5,MAX_ARMY=8,DAILY_ATTACKS=10,MAX_SHIELDS=2;
 const RES=['gold','wood','food','stone','metal'];
+// Balance constants for the local sandbox. Rarity refers only to the
+// evidence-backed tier in immutable potential data, never raw deposit count.
+const ECON_BALANCE=Object.freeze({
+ rarity:[1,1.35,1.95,2.7],fortressMultiplier:2.4,capitalMultiplier:1.55,campaignStep:0.15,
+ recruitBase:{gold:70,food:32,wood:12,metal:14},recruitSlotStep:0.15,fortifyBase:{gold:80,stone:28,wood:18,metal:8},fortifyExponent:1.8
+});
 const BUILDINGS=Object.freeze({
  ratusz:{name:'Ratusz',icon:'🏛️',description:'Zwiększa limit zakładów, energię i dostępne poziomy zabudowy.',cost:{gold:120,wood:50,stone:35},minutes:0},
  tartak:{name:'Tartak',icon:'🪵',description:'Produkuje drewno, zależnie od lesistości powiatu.',resource:'wood',cost:{gold:90,wood:30,stone:20},minutes:0},
@@ -11,7 +17,7 @@ const BUILDINGS=Object.freeze({
  warsztat:{name:'Warsztat',icon:'⚙️',description:'Metal – potencjał przemysłowy.',resource:'metal',cost:{gold:140,wood:45,stone:40},minutes:0},
  elektrownia:{name:'Elektrownia',icon:'⚡',description:'Energia potrzebna do funkcjonowania zakładów.',cost:{gold:170,stone:50,metal:35},minutes:0},
  magazyn:{name:'Magazyn',icon:'📦',description:'Zwiększa pojemność każdego surowca.',cost:{gold:100,wood:40,stone:30},minutes:0},
- koszary:{name:'Koszary',icon:'🏰',description:'Natychmiastowa rekrutacja. Każdy kolejny poziom obniża jej koszt o 5%.',cost:{gold:130,wood:45,stone:40,metal:10},minutes:0},
+ koszary:{name:'Koszary',icon:'🏰',description:'Natychmiastowa rekrutacja. Każdy kolejny poziom obniża jej koszt o 5%.',cost:{gold:200,wood:75,stone:65,metal:30},minutes:0},
  targ:{name:'Targ',icon:'⚖️',description:'Wymiana surowców w lokalnym prototypie.',cost:{gold:120,wood:50,stone:20},minutes:0}
 });
 const PLANTS=Object.keys(BUILDINGS).filter(k=>!!BUILDINGS[k].resource);
@@ -38,6 +44,24 @@ function normalizePotential(src){
  out.rare=Array.isArray(src.rare)?copy(src.rare):[];
  out.raw=src.raw&&typeof src.raw==='object'?copy(src.raw):{};
  return out;
+}
+// Old paid journeys are not repriced when we refresh immutable geography.
+function ensureAttackPricing(s){
+ for(const j of s.queue)if(j.type==='attack'&&!j.pricing){
+  const c=s.counties[j.countyId];
+  if(c)j.pricing={required:needStrength(c),rareTier:c.potential.rareTier??null};
+ }
+}
+function refreshPotentials(s,freshCounties){
+ if(!s||s.version!==VERSION||!freshCounties||typeof freshCounties!=='object')throw new Error('Brak aktualnych danych potencjału.');
+ const ids=sortedIds(s.counties),fresh=sortedIds(freshCounties);
+ if(ids.length!==fresh.length||!ids.every((id,i)=>id===fresh[i]&&freshCounties[id]&&typeof freshCounties[id]==='object'))throw new Error('Niezgodny komplet powiatów.');
+ // Prepare everything first, so an invalid dataset cannot partly alter a save.
+ const potentials=Object.fromEntries(ids.map(id=>[id,normalizePotential(freshCounties[id])]));
+ ensureAttackPricing(s);
+ let updated=0;
+ for(const id of ids){const c=s.counties[id],p=potentials[id];if(JSON.stringify(c.potential)!==JSON.stringify(p)){c.potential=p;updated++;}}
+ return {ok:true,updated};
 }
 function newGame(cfg){
  if(!cfg||!cfg.counties||typeof cfg.counties!=='object')throw new Error('Brak danych powiatów.');
@@ -71,11 +95,15 @@ function newGame(cfg){
  return s;
 }
 function stats(s){
- const ownList=owned(s), production=zero();let activePlants=0,used=0,capacityEnergy=0,storage=800,maxPlants=3;
+ const ownList=owned(s), production=zero();let activePlants=0,used=0,capacityEnergy=0,storage=800,maxPlants=3,rareGoldBonus=0;
  const maxTown=ownList.reduce((m,c)=>Math.max(m,c.buildings.ratusz||0),0);
  maxPlants=Math.min(7,3+Math.max(0,maxTown-1));
  for(const c of ownList){
   const b=c.buildings; production.gold+=5*(c.capital?2:1);
+  // Only current, explicitly matched mining areas give the game bonus.
+  // Legacy deposit-only classifications have no entitlement; capitals do not multiply it.
+  const ogBonus=c.potential.rare?.some(r=>r?.economicEligible===true)?([0,1,3,6][c.potential.rareTier??0]||0):0;
+  rareGoldBonus+=ogBonus;production.gold+=ogBonus;
   storage+=250*(b.magazyn||0);
   capacityEnergy+=(b.ratusz?5+2*(b.ratusz-1):0)+(b.elektrownia||0)*(3+Math.max(0,c.potential.energy||0));
   for(const key of PLANTS){
@@ -88,7 +116,7 @@ function stats(s){
  }
  // Power loss is possible when a power-producing county is captured by the mock opponent.
  if(used>capacityEnergy&&used>0)for(const r of RES)if(r!=='gold')production[r]=Math.floor(production[r]*capacityEnergy/used);
- return {stock:{...s.stock},capacity:{gold:Math.max(3000,storage*3),wood:storage,food:storage,stone:storage,metal:storage},production,energy:{capacity:capacityEnergy,used},army:s.army,armyMax:MAX_ARMY,activePlants,maxPlants,inactivePlants:Math.max(0,activePlants-maxPlants),owned:ownList.length,attacksLeft:Math.max(0,DAILY_ATTACKS-s.attacksUsed),queue:s.queue.map(x=>({...x})),day:s.day};
+ return {stock:{...s.stock},capacity:{gold:Math.max(3000,storage*3),wood:storage,food:storage,stone:storage,metal:storage},production,rareGoldBonus,energy:{capacity:capacityEnergy,used},army:s.army,armyMax:MAX_ARMY,activePlants,maxPlants,inactivePlants:Math.max(0,activePlants-maxPlants),owned:ownList.length,attacksLeft:Math.max(0,DAILY_ATTACKS-s.attacksUsed),queue:s.queue.map(x=>({...x})),day:s.day};
 }
 function summary(s){return stats(s);}
 function clipStock(s){const c=stats(s).capacity;for(const r of RES)s.stock[r]=clamp(s.stock[r],0,c[r]);}
@@ -104,7 +132,7 @@ function syncSieges(s){for(const [id,p] of Object.entries(s.sieges)){const c=s.c
 function tick(s,now){
  if(!s||s.version!==VERSION)throw new Error('Nieobsługiwana wersja gospodarki.');
  if(!validTime(now)||now<s.now)return s; // no backwards time; no repeated production
- syncSieges(s);
+ ensureAttackPricing(s);syncSieges(s);
  // Migrate only legacy paid build/recruit jobs; settle at their original
  // deadline if due, otherwise complete now. Attacks keep their deadlines.
  for(const j of s.queue)if(j.type==='build'||j.type==='recruit')j.readyAt=Math.min(j.readyAt,now);
@@ -142,7 +170,7 @@ function quoteBuild(s,id,key){
   if(current===0&&q.activePlants>=q.maxPlants)return fail('Limit zakładów. Ulepsz ratusz lub rozwijaj istniejące.');
   if(q.energy.used+1>q.energy.capacity)return fail('Brakuje energii – rozbuduj źródło energii.');
  }
- const cost=costWith(meta.cost,1.55**current),durationMs=0;
+ const cost=costWith(meta.cost,(key==='koszary'?1.7:1.55)**current),durationMs=0;
  if(!canPay(s,cost))return {...fail('Brakuje surowców.'),cost,durationMs,level,building:key,countyId:id};
  return {ok:true,cost,durationMs,level,building:key,countyId:id};
 }
@@ -159,7 +187,14 @@ function recruitQuote(s,id,strength){
  if(!Number.isInteger(strength)||strength<1||strength>MAX_ARMY)return fail('Wybierz 1–8 jednostek.');
  const away=s.queue.filter(j=>j.type==='attack').reduce((n,j)=>n+j.strength,0);
  if(s.army+away+strength>MAX_ARMY)return fail('Limit armii: 8, wliczając oddziały w drodze.');
- const discount=1-.05*((c.buildings.koszary||1)-1),cost=costWith({gold:45,food:24,wood:8,metal:10},strength*discount),durationMs=0;
+ const discount=1-.05*((c.buildings.koszary||1)-1),cost=zero(),durationMs=0;
+ // Charge per marginal unit, including units in transit; splitting a purchase
+ // into smaller clicks must not produce a cheaper full army.
+ for(let i=1;i<=strength;i++){
+  const slot=s.army+away+i,m=(1+ECON_BALANCE.recruitSlotStep*Math.max(0,slot-4))*discount;
+  for(const [k,v] of Object.entries(costWith(ECON_BALANCE.recruitBase,m)))cost[k]+=v;
+ }
+ delete cost.stone;
  if(!canPay(s,cost))return {...fail('Brakuje surowców do rekrutacji.'),cost,durationMs,strength,countyId:id};
  return {ok:true,cost,durationMs,strength,countyId:id};
 }
@@ -184,8 +219,8 @@ function attackQuote(s,fromId,toId,strength){
  if(!Number.isInteger(strength)||strength<1||strength>MAX_ARMY)return fail('Wybierz siłę 1–8.');
  const rareTier=to.potential.rareTier,tier=rareTier??0,fortress=to.defense===8,capital=!!to.capital,steps=campaignSteps(to),stage=progressFor(s,to)+1;
  const required=needStrength(to);
- const multiplier=1+tier*.5+(fortress?1.8:0)+(capital?.7:0);
- const cost=costWith({gold:35+12*strength,food:12+5*strength,wood:8+3*strength,stone:6+2*strength,metal:3+2*strength},multiplier);
+ const multiplier=ECON_BALANCE.rarity[tier]*(fortress?ECON_BALANCE.fortressMultiplier:1)*(capital?ECON_BALANCE.capitalMultiplier:1)*(1+ECON_BALANCE.campaignStep*(stage-1));
+ const cost=costWith({gold:90+30*strength,food:25+10*strength,wood:18+7*strength,stone:10+5*strength,metal:8+4*strength},multiplier);
  const durationMs=Math.ceil((20+strength*3)*(1+tier*.55+(fortress?2:0)+(capital?.6:0)))*MIN;
  const details={cost,durationMs,required,minStrength:required,rareTier,rareKnown:rareTier!==null,fortress,capital,stage,steps,strength,fromId,toId,countyId:toId};
  if(strength<required)return {...fail('Wymagana siła '+required+'. '+(fortress?'Twierdza 8/8 wymaga trzech etapów.':rareTier?'To powiat o rzadkich zasobach.':'')),...details};
@@ -198,7 +233,7 @@ function attack(s,fromId,toId,strength,now){
  if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
  const q=attackQuote(s,fromId,toId,strength);if(!q.ok)return q;debit(s,q.cost);s.army-=strength;s.attacksUsed++;
  const c=s.counties[toId];if(c.owner==='bot')breakFirstProtection(s);
- const j=enqueue(s,{type:'attack',countyId:toId,fromId,strength,readyAt:s.now+q.durationMs,cost:q.cost,targetOwner:c.owner,targetKey:campaignKey(c),stage:q.stage,steps:q.steps});
+ const j=enqueue(s,{type:'attack',countyId:toId,fromId,strength,readyAt:s.now+q.durationMs,cost:q.cost,targetOwner:c.owner,targetKey:campaignKey(c),pricing:{required:q.required,rareTier:q.rareTier},stage:q.stage,steps:q.steps});
  event(s,'order','Oddział wyruszył: '+c.name+(q.steps>1?' – etap '+q.stage+'/'+q.steps:'')+'.',toId);return ok('Rozpoczęto podbój gospodarczy.',{job:j});
 }
 function returnArmy(s,j,loss){s.army=Math.min(MAX_ARMY,s.army+Math.max(0,j.strength-loss));}
@@ -214,10 +249,10 @@ function resolveAttack(s,j){
  if(!c||!own(s,j.fromId)||!neighbors(s,j.fromId,j.countyId)||c.owner!==j.targetOwner||campaignKey(c)!==j.targetKey||isProtected(s,c)){
   returnArmy(s,j,1);event(s,'cancel','Wyprawa przerwana – zmieniła się własność lub ochrona powiatu.',j.countyId);return;
  }
- if(j.strength<needStrength(c)){returnArmy(s,j,Math.min(j.strength,3));event(s,'loss','Obrona wzrosła. Oddział wycofał się.',j.countyId);return;}
+ if(j.strength<(j.pricing?.required??needStrength(c))){returnArmy(s,j,Math.min(j.strength,3));event(s,'loss','Obrona wzrosła. Oddział wycofał się.',j.countyId);return;}
  const steps=campaignSteps(c),completed=progressFor(s,c)+1;
  // Each stage consumes a full attack and loses units; no one-shot fortress capture.
- const loss=Math.min(j.strength,Math.max(1,c.defense===8?4:Math.ceil(j.strength*.22)+(c.potential.rareTier||0)));
+ const loss=Math.min(j.strength,Math.max(1,c.defense===8?4:Math.ceil(j.strength*.22)+(j.pricing?j.pricing.rareTier??0:c.potential.rareTier||0)));
  returnArmy(s,j,loss);
  if(completed<steps){s.sieges[c.id]={owner:c.owner,key:campaignKey(c),completed,required:steps,updatedAt:s.now};event(s,'siege','Postęp oblężenia: '+completed+'/'+steps+'. Pozostało '+(steps-completed)+' zwycięstw.',c.id);}
  else capture(s,c,j.strength);
@@ -239,12 +274,16 @@ function resolveBotAttack(s,j){
  c.revision=(c.revision||0)+1;c.owner='bot';c.defense=j.strength;c.capital=false;c.shieldUntil=0;c.protectedUntil=0;c.buildings=emptyBuildings();c.buildings.ratusz=1;c.buildings.koszary=1;delete s.sieges[c.id];
  event(s,'loss','Bot demonstracyjny zdobył powiat. Możesz go odbić.',c.id);
 }
-function fortify(s,id,now){
- if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
+function fortifyQuote(s,id){
  if(!own(s,id))return fail('Umocnij własny powiat.');const c=s.counties[id];
  if(c.defense>=8)return fail('To już twierdza 8/8.');
- const next=c.defense+1,cost=costWith({gold:60,stone:20,wood:12},next/3);
- if(!canPay(s,cost))return {...fail('Brakuje surowców na fortyfikacje.'),cost};
+ const next=c.defense+1,cost=costWith(ECON_BALANCE.fortifyBase,(next/3)**ECON_BALANCE.fortifyExponent);
+ if(!canPay(s,cost))return {...fail('Brakuje surowców na fortyfikacje.'),cost,next};
+ return {ok:true,cost,next};
+}
+function fortify(s,id,now){
+ if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
+ const q=fortifyQuote(s,id);if(!q.ok)return q;const c=s.counties[id],{cost,next}=q;
  debit(s,cost);c.revision=(c.revision||0)+1;c.defense=next;event(s,next===8?'fortress':'defense',next===8?'Twierdza 8/8 gotowa!':'Obrona '+next+'/8.',id);return ok('Obrona '+next+'/8.',{cost,defense:next});
 }
 function shield(s,id,now){
@@ -291,5 +330,5 @@ function quizClaim(s,id,score,now){
  if(completed<steps){s.sieges[id]={owner:c.owner,key:campaignKey(c),completed,required:steps,updatedAt:s.now};event(s,'siege','Symulowany pojedynek: '+completed+'/'+steps+'.',id);return ok('Postęp '+completed+'/'+steps+'.');}
  capture(s,c,score);return ok('Powiat zdobyty w symulacji quizu.');
 }
-return Object.freeze({VERSION,HOUR,MIN,DAY,BUILDINGS,RES,MAX_LEVEL,MAX_ARMY,DAILY_ATTACKS,newGame,tick,summary,buildQuote:quoteBuild,recruitQuote,attackQuote,build,recruit,attack,fortify,shield,trade,quizReward,quizClaim,needStrength,campaignSteps});
+return Object.freeze({VERSION,HOUR,MIN,DAY,BUILDINGS,RES,MAX_LEVEL,MAX_ARMY,DAILY_ATTACKS,newGame,tick,summary,refreshPotentials,buildQuote:quoteBuild,recruitQuote,attackQuote,build,recruit,attack,fortifyQuote,fortify,shield,trade,quizReward,quizClaim,needStrength,campaignSteps});
 });

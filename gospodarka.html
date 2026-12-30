@@ -4,28 +4,29 @@
 <header class="header"><div class="header-inner"><img class="logo" src="logo-gry-kompakt.svg" alt="Polski Atlas The Game"><div class="header-actions"><span class="test-tag">EKSPERYMENT</span><button id="restart" class="icon-btn" title="Rozpocznij od nowa" aria-label="Rozpocznij od nowa"><span>↻</span></button></div></div><div class="title-row"><a href="podboj.html" class="icon-btn back" aria-label="Wróć do Podboju">‹</a><h1>Podbój <span>Królestwa</span></h1><span class="tag">Tryb lokalny</span></div></header>
 <main id="app">
 <div class="intro"><strong>Buduj. Rozwijaj. Zdobywaj.</strong><span>Prawdziwe powiaty, geografia i symulowana gospodarka. Stan zapisuje się tylko w tej przeglądarce.</span></div>
-<section class="resources" aria-label="Twoje zasoby" id="resources"></section>
-<div class="dashboard">
-<section class="panel map-panel">
+<div class="game-hud"><section class="resources" aria-label="Twoje zasoby" id="resources"></section><nav class="view-switch" aria-label="Widoki Królestw"><button type="button" class="view-tab" data-view="map" aria-pressed="true">Mapa</button><button type="button" class="view-tab" data-view="county" aria-pressed="false">Powiat</button><button type="button" class="view-tab" data-view="timeline" aria-pressed="false">Wyprawy <span id="queue-count"></span></button><button type="button" class="view-tab" data-view="events" aria-pressed="false">Dziennik</button></nav></div>
+<div class="dashboard" data-view="map">
+<section class="panel map-panel" id="map-panel">
 <div class="panel-head"><div class="eyebrow">01 / STRATEGIA</div><h2>Mapa Polski</h2><p>Wybierz powiat na mapie. Zajęte przez Ciebie terytoria są zielone.</p></div>
 <div class="map-tools"><label class="sr-only" for="county-search">Wyszukaj powiat</label><input id="county-search" type="search" placeholder="🔎 Szukaj powiatu..." autocomplete="off"><button id="toggle-pawns" class="btn secondary" aria-pressed="true" type="button">Pionki</button></div>
+<div class="rare-layer"><label for="rare-filter">Obszary górnicze <span>· poziom trudności 1–3</span></label><select id="rare-filter" aria-label="Rodzaj złóż na mapie"><option value="all">Wszystkie rodzaje</option><option value="coal">Węgiel kamienny (WK)</option><option value="lignite">Węgiel brunatny (WB)</option><option value="copper">Rudy miedzi (Cu)</option><option value="salt">Sól kamienna (NaCl)</option><option value="gas">Gaz ziemny (GZ)</option><option value="oil">Ropa naftowa (RN)</option><option value="sulfur">Siarka (S)</option><option value="off">Ukryj obszary</option></select></div><div class="geo-toggle"><label><input id="rare-geology" type="checkbox"> Też złoża geologiczne (bez bonusu)</label></div>
 <div id="search-results" class="results" hidden></div>
 <div class="map-stage pd-mapa" id="mapaBox"><svg id="mapa" role="group" aria-label="Mapa 380 powiatów Polski"><g id="gPow"></g><g id="gWoj"></g><g id="gPionki" aria-hidden="true"></g><g id="gOzn" aria-hidden="true"></g><g id="gAnim" aria-hidden="true"></g></svg><div id="map-toast" hidden></div></div>
-<div class="legend"><span><i class="swatch own"></i>Twoje</span><span><i class="swatch goal"></i>Do zdobycia</span><span><i class="swatch neutral"></i>Wolne</span><span><i class="swatch rival"></i>Rywal (bot)</span><span><i class="swatch fort"></i>Twierdza 8/8</span><span><i class="diamond"></i>Rzadkie zasoby</span></div>
-<div class="map-foot"><span>Granice PRG • mapa Podboju</span><span id="county-count"></span></div>
+<div class="legend"><span><i class="swatch own"></i>Twoje</span><span><i class="swatch goal"></i>Do zdobycia</span><span><i class="swatch neutral"></i>Wolne</span><span><i class="swatch rival"></i>Rywal (bot)</span><span><i class="swatch fort"></i>Twierdza 8/8</span><span><i class="rare-tier-sample t1">1</i><i class="rare-tier-sample t2">2</i><i class="rare-tier-sample t3">3</i>Poziom gospodarczy</span></div>
+<div id="rare-selected" class="rare-selected" aria-live="polite"></div><button id="open-county" class="btn open-county" data-view="county" type="button">Otwórz powiat ›</button><div class="map-foot"><span>Granice PRG • mapa Podboju</span><span id="county-count"></span></div>
 </section>
 <section class="panel county-panel" id="county-panel" aria-live="polite">
 <div id="county-heading" class="panel-head"></div><div id="county-details"></div>
 </section>
-<section class="panel timeline">
+<section class="panel timeline" id="timeline-panel">
 <div class="panel-head compact"><div><div class="eyebrow">03 / UPŁYW CZASU</div><h2>Wyprawy i produkcja</h2></div><span class="time-chip" id="clock"></span></div>
 <div class="time-controls"><button class="btn secondary" data-time="900000">+15 min</button><button class="btn secondary" data-time="3600000">+1 godz.</button><button class="btn" id="next-event">Zakończ wyprawę</button></div>
 <p class="muted note">Budowa i rekrutacja są natychmiastowe. Czas demo służy wyłącznie do produkcji i zakończenia wypraw. Nie zmienia prawdziwej gry.</p>
 <div id="queue"></div>
 </section>
-<section class="panel events"><div class="panel-head compact"><div><div class="eyebrow">04 / DZIENNIK</div><h2>Co się wydarzyło?</h2></div></div><div id="events"></div></section>
+<section class="panel events" id="events-panel"><div class="panel-head compact"><div><div class="eyebrow">04 / DZIENNIK</div><h2>Co się wydarzyło?</h2></div></div><div id="events"></div></section>
 </div>
-<footer>Tryb eksperymentalny • <a href="gospodarka/econ-icons-LICENSE.md">Ikony: Game-icons.net</a> • Dane geograficzne: GUGiK / Polski Atlas / PIG • Mechanika eksperymentalna, bez połączenia z kontem i rankingiem.</footer>
+<footer>Tryb eksperymentalny • <a href="gospodarka/econ-icons-LICENSE.md">Ikony: Game-icons.net</a> · <a href="gospodarka/sprites/ATTRIBUTION.md">Modele i sprite’y: Kenney / OpenClipart</a> • Dane geograficzne: GUGiK / Polski Atlas / PIG • Mechanika eksperymentalna, bez połączenia z kontem i rankingiem.</footer>
 </main>
 <div id="toast" role="status" hidden></div>
 <div id="dialog" class="dialog-backdrop" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button id="close-modal" class="icon-btn modal-close" aria-label="Zamknij">×</button><div id="modal-content"></div></section></div>

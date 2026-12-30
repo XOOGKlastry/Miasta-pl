@@ -125,3 +125,101 @@ test('natychmiastowa rekrutacja zużywa surowce raz i rabat rozbudowanych koszar
  const s=setup(),q=E.recruitQuote(s,'2410',3);assert(q.ok);assert.equal(q.durationMs,0);const before={...s.stock};assert(E.recruit(s,'2410',3,T).ok);assert.equal(s.army,8);assert.equal(s.queue.length,0);for(const [k,v] of Object.entries(q.cost))assert.equal(s.stock[k],before[k]-v);assert(!E.recruit(s,'2410',1,T).ok);
  const b=setup();fill(b);assert(E.build(b,'2410','ratusz',T).ok);assert(E.build(b,'2410','koszary',T).ok);assert(E.recruitQuote(b,'2410',3).cost.gold<q.cost.gold);
 });
+
+test('balans: wyższa rekrutacja marginalna bez oszczędzania przez dzielenie zakupów',()=>{
+ const s=setup(),one=E.recruitQuote(s,'2410',1),three=E.recruitQuote(s,'2410',3);assert.equal(one.cost.gold,91);assert.equal(three.cost.gold,305);
+ const a={...s.stock};assert(E.recruit(s,'2410',3,T).ok);
+ const bulk={...s.stock};const t=setup();for(let i=0;i<3;i++)assert(E.recruit(t,'2410',1,T).ok);
+ assert.deepEqual(t.stock,bulk);assert.equal(bulk.gold,a.gold-305);
+ assert.equal(three.durationMs,0);
+ const b=setup();fill(b);assert(E.build(b,'2410','ratusz',T).ok);const barracks=E.buildQuote(b,'2410','koszary');assert.equal(barracks.cost.gold,340);assert.equal(barracks.durationMs,0);assert(E.build(b,'2410','koszary',T).ok);assert(E.recruitQuote(b,'2410',3).cost.gold<three.cost.gold);
+});
+test('wolny zwykły powiat: atak kosztuje 240 złota i jest osiągalny na uczciwym starcie',()=>{
+ const s=setup(),q=E.attackQuote(s,'2410','2401',5);assert(q.ok);assert.deepEqual(q.cost,{gold:240,wood:53,food:75,stone:35,metal:28});assert.equal(q.durationMs,35*M);
+ const before={...s.stock};assert(E.attack(s,'2410','2401',5,T).ok);assert.equal(s.stock.gold,before.gold-240);finish(s,'attack');assert.equal(s.counties['2401'].owner,'player');assert.equal(s.army,3);assert(E.recruit(s,'2410',2,s.now).ok);
+});
+test('rywalizacja o rzadkie OG: tier 2/3 droższe od 0/1 i od siebie, zwykłe złoże nic nie podbija',()=>{
+ const cs={...countyInput,'2402':{...basic,rareTier:1},'2403':{...basic,rareTier:2},'2404':{...basic,rareTier:3},'2405':{...basic,rareTier:0,rare:[{type:'coal',economicEligible:false}]}};
+ const s=setup({counties:cs});hire8(s);fill(s);
+ const q=[1,2,3,4,5].map(i=>E.attackQuote(s,'2410','240'+i,8));
+ assert(q.every(x=>x.ok));assert(q[0].cost.gold<q[1].cost.gold&&q[1].cost.gold<q[2].cost.gold&&q[2].cost.gold<q[3].cost.gold);
+ assert.deepEqual(q[0].cost,q[4].cost);assert.equal(q[0].durationMs,q[4].durationMs);assert.equal(q[0].required,q[4].required);
+});
+test('twierdza i stolica: trzy etapy, każdy następny droższy, realne zapotrzebowanie na magazyn',()=>{
+ for(const def of [{defense:8},{defense:6,capital:true}]){
+  const s=setup({opponents:{'2402':def}}),costs=[];
+  for(let i=1;i<=3;i++){hire8(s);fill(s);const q=E.attackQuote(s,'2410','2402',8);assert(q.ok,q.error);assert.equal(q.stage,i);assert.equal(q.steps,3);costs.push(q.cost.gold);assert(E.attack(s,'2410','2402',8,s.now).ok);finish(s,'attack');if(i<3)assert.equal(s.counties['2402'].owner,'bot');}
+  assert.equal(s.counties['2402'].owner,'player');assert(costs[0]<costs[1]&&costs[1]<costs[2]);
+ }
+ const s=setup({counties:{...countyInput,'2402':{...basic,rareTier:3}},opponents:{'2402':{defense:8}}});
+ for(let i=1;i<=2;i++){forceAttack(s,'2402');assert.equal(s.counties['2402'].owner,'bot');}
+ hire8(s);fill(s);const expensive=E.attackQuote(s,'2410','2402',8);assert.equal(expensive.stage,3);assert(!expensive.ok);assert(expensive.cost.food>E.summary(s).capacity.food);
+ fill(s);assert(E.build(s,'2410','magazyn',s.now).ok);fill(s);assert(E.attackQuote(s,'2410','2402',8).ok);assert(E.attack(s,'2410','2402',8,s.now).ok);finish(s,'attack');assert.equal(s.counties['2402'].owner,'player');
+});
+test('fortyfikacja wycena zgodna z pobraniem, każdy poziom droższy, tarcza nie zmieniona',()=>{
+ const s=setup(),quotes=[];
+ for(let i=6;i<=8;i++){fill(s);const q=E.fortifyQuote(s,'2410');const before={...s.stock};assert(q.ok);assert.equal(q.next,i);const r=E.fortify(s,'2410',T);assert(r.ok);assert.deepEqual(q.cost,r.cost);for(const [k,v] of Object.entries(q.cost))assert.equal(s.stock[k],before[k]-v);quotes.push(q.cost.gold);}
+ assert(quotes[0]<quotes[1]&&quotes[1]<quotes[2]);assert.equal(s.counties['2410'].defense,8);assert(!E.fortifyQuote(s,'2410').ok);
+ fill(s);assert.deepEqual(E.shield(s,'2410',T).cost,{gold:300});
+});
+test('migracja aktualnych OG zachowuje stan, legacy snapshot zapewnia brak dopłaty i nowych wymagań',()=>{
+ let s=setup();assert(E.attack(s,'2410','2401',5,T).ok);const job=s.queue[0];delete job.pricing; // prawdziwy dawny kształt zapisu
+ s=JSON.parse(JSON.stringify(s));const saved=structuredClone(s);
+ const migrated={...countyInput,'2401':{...basic,rareTier:3,rare:[{type:'coal',economicEligible:true}]}};
+ assert.throws(()=>E.refreshPotentials(s,{'2410':basic}));assert.deepEqual(s,saved);
+ assert(E.refreshPotentials(s,migrated).ok);assert.equal(s.counties['2401'].potential.rareTier,3);assert.deepEqual(s.stock,saved.stock);assert.equal(s.army,saved.army);assert.equal(s.counties['2410'].owner,'player');assert.equal(s.now,saved.now);
+ const q=s.queue[0];assert.equal(q.readyAt,saved.queue[0].readyAt);assert.deepEqual(q.cost,saved.queue[0].cost);assert.equal(q.pricing.required,5);assert.equal(q.pricing.rareTier,0);
+ E.tick(s,q.readyAt);assert.equal(s.counties['2401'].owner,'player');assert.equal(s.army,3);assert.deepEqual(s.stock,saved.stock);assert.equal(s.attacksUsed,1);
+});
+test('odświeżenie geologii nie psuje trwającej kampanii ani odczytu nowej ceny',()=>{
+ const initial={...countyInput,'2402':{...basic,rareTier:3}};
+ const s=setup({counties:initial,opponents:{'2402':{defense:8}}});forceAttack(s,'2402');assert.equal(s.sieges['2402'].completed,1);
+ const prevProgress=structuredClone(s.sieges),before={...s.stock};const newData={...countyInput,'2402':{...basic,rareTier:0,rare:[{type:'coal',economicEligible:false}]}};
+ const result=E.refreshPotentials(s,newData);assert(result.ok);assert.deepEqual(s.sieges,prevProgress);assert.deepEqual(s.stock,before);assert.equal(s.counties['2402'].owner,'bot');assert.equal(E.attackQuote(s,'2410','2402',8).rareTier,0);
+ hire8(s);fill(s);const q=E.attackQuote(s,'2410','2402',8);assert(q.ok);assert.equal(q.stage,2);assert.equal(q.steps,3);
+});
+test('Pszczyna – osiągalna ścieżka rozwoju do Tychów bez nadpisywania zasobów',()=>{
+ // Realna adjacency oraz indeksy bazowe Pszczyny; tier2 to trudniejszy
+ // przypadek demonstracyjny, także po przyszłej zmianie danych OG.
+ const r=require('../gospodarka/resources.json');const topo=require('../topojson-client.min.js');
+ const shapes=require('../powiaty-lekkie.json').objects.powiaty.geometries,nb=topo.neighbors(shapes);
+ const adjacency=Object.fromEntries(shapes.map((g,i)=>[g.properties.k,nb[i].map(j=>shapes[j].properties.k)]));
+ const s=E.newGame({counties:{...r.counties,'2477':{...r.counties['2477'],rareTier:2}},adjacency,start:'2410',now:T,botEnabled:false});
+ assert.equal(s.counties['2477'].owner,null);assert.equal(s.stock.gold,850);assert.equal(s.stock.food,240);assert.equal(s.army,5);assert(!E.attackQuote(s,'2410','2477',5).ok);assert(E.recruit(s,'2410',2,T).ok);assert.equal(s.stock.gold,657);assert(!E.attackQuote(s,'2410','2477',7).ok);
+ for(let h=0;h<6;h++)E.tick(s,s.now+H);
+ const q=E.attackQuote(s,'2410','2477',7);assert(q.ok,q.error);assert.deepEqual(q.cost,{gold:585,wood:131,food:186,stone:88,metal:71});assert(E.attack(s,'2410','2477',7,s.now).ok);finish(s,'attack');assert.equal(s.counties['2477'].owner,'player');assert.equal(s.army,3);
+});
+test('Pszczyna/Tychy: aktualne dane obszarów górniczych pozwalają rozpocząć rozwój bez zastrzyku zasobów',()=>{
+ const r=require('../gospodarka/resources.json'),topo=require('../topojson-client.min.js');
+ const shapes=require('../powiaty-lekkie.json').objects.powiaty.geometries,nb=topo.neighbors(shapes);
+ const adjacency=Object.fromEntries(shapes.map((g,i)=>[g.properties.k,nb[i].map(j=>shapes[j].properties.k)]));
+ const s=E.newGame({counties:r.counties,adjacency,start:'2410',now:T,botEnabled:false});
+ const target=s.counties['2477'],strength=E.needStrength(target);
+ assert.equal(target.owner,null);assert([1,2].includes(target.potential.rareTier)); // 1 aktualne OG, 2 przed weryfikacją
+ const recruit=E.recruit(s,'2410',strength-s.army,T);assert(recruit.ok);assert.equal(s.army,strength);
+ let hours=0;while(!E.attackQuote(s,'2410','2477',strength).ok&&hours<6){E.tick(s,s.now+H);hours++;}
+ const q=E.attackQuote(s,'2410','2477',strength);assert(q.ok,q.error);
+ if(target.potential.rareTier===1){assert.equal(hours,0);assert.deepEqual(q.cost,{gold:365,wood:81,food:115,stone:54,metal:44});assert.equal(q.durationMs,59*M);}
+ assert(E.attack(s,'2410','2477',strength,s.now).ok);finish(s,'attack');assert.equal(target.owner,'player');assert.equal(s.army,3);assert(s.stock.gold<425);
+ if(target.potential.rareTier===1){
+  assert.deepEqual(s.stock,{gold:394,wood:203,food:83,stone:126,metal:67});
+  assert(E.build(s,'2410','warsztat',s.now).ok);assert(E.summary(s).production.metal>0);
+  assert(E.build(s,'2410','ratusz',s.now).ok); // no direct resource mutation
+  E.tick(s,s.now+10*H);assert(E.build(s,'2410','kamieniolom',s.now).ok);assert(E.summary(s).production.stone>0);
+ }
+});
+test('premia OG tylko za jawne economicEligible; stolica nie mnoży bonusu i utracony powiat go nie daje',()=>{
+ const cs={...countyInput,'2410':{...basic,rareTier:3,rare:[{type:'coal',economicEligible:true}]},'2401':{...basic,rareTier:1,rare:[{economicEligible:true}]},'2402':{...basic,rareTier:2,rare:[{economicEligible:true}]},'2403':{...basic,rareTier:3,rare:[{economicEligible:false}]},'2404':{...basic,rareTier:3,rare:[{type:'copper'}]},'2405':{...basic,rareTier:null,rare:[{economicEligible:true}]}};
+ const s=setup({counties:cs});assert.equal(E.summary(s).rareGoldBonus,6);assert.equal(E.summary(s).production.gold,11);
+ for(const id of ['2401','2402','2403','2404','2405'])s.counties[id].owner='player';
+ s.counties['2410'].capital=true;assert.equal(E.summary(s).rareGoldBonus,10);assert.equal(E.summary(s).production.gold,45);
+ E.tick(s,T+H);assert.equal(s.stock.gold,895);s.counties['2402'].owner='bot';assert.equal(E.summary(s).rareGoldBonus,7);
+ E.tick(s,T+2*H);assert.equal(s.stock.gold,932);assert.equal(E.summary(s).production.gold,37);
+});
+test('migration legacy: stare złoża nie dają wstecz premii OG; nowe punkty produkcji dopiero po refresh',()=>{
+ const legacy={...countyInput,'2410':{...basic,rareTier:3,rare:[{type:'coal'}]}};
+ let s=setup({counties:legacy});s=JSON.parse(JSON.stringify(s));E.tick(s,T+2*H);assert.equal(E.summary(s).rareGoldBonus,0);assert.equal(s.stock.gold,860);
+ const fresh={...legacy,'2410':{...basic,rareTier:3,rare:[{type:'coal',economicEligible:true}]}};
+ E.refreshPotentials(s,fresh);assert.equal(s.stock.gold,860);assert.equal(E.summary(s).rareGoldBonus,6);assert.equal(E.summary(s).production.gold,11);
+ E.tick(s,s.now+H);assert.equal(s.stock.gold,871);E.tick(s,s.now);assert.equal(s.stock.gold,871);
+});

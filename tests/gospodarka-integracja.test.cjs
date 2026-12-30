@@ -34,13 +34,29 @@ test('tryb gospodarczy jest osiągalny z Podboju i nie ładuje kodu kont/ranking
  for(const src of [app,adapter,engine])assert.doesNotMatch(src,/\b(?:Online|Supabase|XMLHttpRequest|sendBeacon|WebSocket)\b|\/rest\/v1\/rpc/);
  assert.match(app,/pionki\.current\(\)/);assert.match(app,/scenes\.own\(\)/);assert.doesNotMatch(app,/PodbojSklep\.(?:mount|sync|look)|pionki\.save\(/);
 });
-test('ikony są lokalnym zestawem Game-icons.net z atrybucją, bez żądań sieciowych',()=>{
- const html=read('gospodarka.html'),icons=read('gospodarka/econ-icons.js'),lic=read('gospodarka/econ-icons-LICENSE.md');
- assert.match(html,/gospodarka\/econ-icons-LICENSE\.md/);
+test('gotowe sprite’y i lokalne ikony mają pliki i atrybucję; brak sieci',()=>{
+ const html=read('gospodarka.html'),icons=read('gospodarka/econ-icons.js'),lic=read('gospodarka/econ-icons-LICENSE.md'),spriteLic=read('gospodarka/sprites/ATTRIBUTION.md');
+ assert.match(html,/gospodarka\/econ-icons-LICENSE\.md/);assert.match(html,/gospodarka\/sprites\/ATTRIBUTION\.md/);
  assert.ok(html.indexOf('gospodarka/econ-icons.js')<html.indexOf('gospodarka/app.js'));
  const ctx=vm.createContext({window:{}});vm.runInContext(icons,ctx);const I=ctx.window.EconIcons;
- for(const k of ['gold','wood','food','stone','metal','energy','ratusz','tartak','farma','kamieniolom','warsztat','elektrownia','magazyn','koszary','targ','army','shield','rare']){
-  const svg=I.icon(k);assert.match(svg,/<svg .*viewBox=/);assert.match(svg,/<(path|g) /);
+ for(const k of ['wood','food','stone','metal','energy','ratusz','tartak','farma','kamieniolom','warsztat','elektrownia','magazyn','koszary','targ']){
+  const markup=I.icon(k);assert.match(markup,/<img /);assert.ok(markup.includes('gospodarka/sprites/'+k+'.webp'));assert.ok(fs.statSync(path.join(root,'gospodarka/sprites/'+k+'.webp')).size>100);
  }
- assert.match(lic,/Game-icons\.net/i);assert.match(lic,/CC BY 3\.0/i);assert.doesNotMatch(icons,/\bfetch\(|https?:\/\//);
+ assert.match(I.icon('gold'),/waluty\.svg\?v=1#coin/);
+ for(const k of ['army','shield','rare']){const svg=I.icon(k);assert.match(svg,/<svg .*viewBox=/);assert.match(svg,/<(path|g) /);}
+ assert.match(lic,/Game-icons\.net/i);assert.match(lic,/CC BY 3\.0/i);assert.match(spriteLic,/CC0 1\.0/i);assert.match(spriteLic,/Kenney/);assert.doesNotMatch(icons,/\bfetch\(|https?:\/\//);
+});
+test('warstwa ekonomiczna bazuje wyłącznie na potwierdzonych OG, geologia jest opcjonalna; logiczne widoki map-first',()=>{
+ const html=read('gospodarka.html'),app=read('gospodarka/app.js'),resources=JSON.parse(read('gospodarka/resources.json'));
+ assert.match(html,/id="rare-filter"/);assert.match(html,/id="rare-geology"/);
+ assert.equal(Object.values(resources.counties).filter(c=>c.rareTier>0).length,113);
+ for(const c of Object.values(resources.counties))assert.equal(c.rareTier>0,c.rare.some(e=>e.economicEligible===true));
+ assert.equal(resources.counties['2477'].rareTier,1);
+ assert.match(app,/function economicEntry\(e\)\{return e.economicEligible===true;\}/);
+ assert.match(app,/E.refreshPotentials\(state,resourceData.counties\)/);
+ assert.match(app,/E.fortifyQuote\(state,c.id\)/);
+ assert.match(app,/rareGoldBonus/);assert.match(app,/showGeology=false/);
+ for(const view of ['map','county','timeline','events'])assert.match(html,new RegExp('data-view="'+view+'"'));
+ assert.match(app,/tab==='build'\?landscape\(c\)\+potential\(c\):tab==='attack'\?potential\(c\):''/);
+ assert.match(app,/data-action="building-focus"/);
 });

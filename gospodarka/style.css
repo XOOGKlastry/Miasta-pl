@@ -21,3 +21,60 @@
 footer a{color:inherit;text-decoration:underline}
 @media(max-width:850px){#mapa{max-height:380px}}
 @media(max-width:520px){#mapa{max-height:315px}.title-row{gap:7px}.title-row h1{font-size:clamp(16px,5vw,20px)}.title-row .tag{font-size:9px}}
+/* Warstwa złóż: stan gry i wypełnienie terytoriów pozostają niezmienione. */
+.rare-layer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 9px;font-size:12px}
+.rare-layer label{font-weight:800;min-width:0}.rare-layer label span{display:block;color:#807055;font-weight:500;font-size:10px}
+.rare-layer select{background:#fffcf2;border:2px solid #ad9470;border-radius:8px;min-width:0;max-width:57%;min-height:39px;padding:5px;font-weight:650;font-size:12px}
+.rare-selected{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 12px;padding:8px 10px;background:#efe4c8;border:1px solid #c8b087;border-radius:10px;font-size:11px}
+.rare-selected small{width:100%;font-size:10px;color:#695843}.rare-kind{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:5px;background:#fffae9;border:1px solid #c6b28b}.rare-kind i{width:9px;height:9px;background:var(--rare-kind);border:1px solid #6c5a45;border-radius:50%}
+.rare-tier-sample{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;padding:1px 3px;border-radius:4px;color:#352a20;font:800 9px Rubik,sans-serif;font-style:normal}.rare-tier-sample.t1{background:#f2d89e}.rare-tier-sample.t2{background:#ed9c47}.rare-tier-sample.t3{background:#c24b39;color:#fff}
+#mapa #gPow path.rare-matched{stroke:#ad592b;stroke-width:2.6;stroke-dasharray:3 2}
+#mapa #gPow path.rare-matched.wyb{stroke:#bd432b;stroke-width:3;stroke-dasharray:none}
+#mapa #gOzn text{font-family:Rubik,sans-serif}
+.geo-toggle{margin:-2px 12px 8px;font-size:10px;color:#614f39}.geo-toggle label{display:flex;align-items:center;gap:6px;min-height:32px}.geo-toggle input{width:18px;height:18px;accent-color:#537c49;margin:0;flex:none}
+.rare-selected details{width:100%;margin:1px 0}.rare-selected details summary{cursor:pointer;font-weight:650;font-size:11px}.rare-kind.geological{background:#efede7;border-color:#aaa49a;opacity:.85}
+.rare-info.geological{background:#efede6;border-color:#aaa49a;color:#635f55}.rare-info.geological summary{font-weight:750;cursor:pointer}
+.rare-detail{display:grid;gap:4px;margin:6px 0}.rare-detail>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rare-detail small{display:block;width:100%;font-size:10px}
+/* Tryb gry: mapa jako ekran główny; zakładki zastępują bardzo długą roletę. */
+.game-hud{position:sticky;top:0;padding:5px 0 7px;background:var(--green);z-index:10}
+.game-hud .resources{margin-bottom:7px}.view-switch{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.view-tab{min-width:0;min-height:37px;border:2px solid var(--ink);border-radius:8px;font-size:12px;font-weight:800;background:#fff2d6;box-shadow:0 2px 0 var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view-tab[aria-pressed=true]{background:#f2c044}.view-tab span:not(:empty){display:inline-block;background:#7c2d20;color:#fff;padding:1px 5px;border-radius:6px;margin-left:2px}
+.dashboard[data-view=map] .timeline,.dashboard[data-view=map] .events,.dashboard[data-view=county] .timeline,.dashboard[data-view=county] .events,.dashboard[data-view=timeline] .map-panel,.dashboard[data-view=timeline] .county-panel,.dashboard[data-view=timeline] .events,.dashboard[data-view=events] .map-panel,.dashboard[data-view=events] .county-panel,.dashboard[data-view=events] .timeline{display:none}
+.dashboard[data-view=map],.dashboard[data-view=county]{grid-template-areas:"map county";align-items:start}
+.dashboard[data-view=timeline],.dashboard[data-view=events]{grid-template-columns:1fr;grid-template-areas:"timeline"} .dashboard[data-view=events]{grid-template-areas:"events"}
+.dashboard .timeline,.dashboard .events{max-width:850px;width:100%;margin:auto}
+.back-map{display:none}.open-county{display:none}.county-body .tabs{margin:0 0 10px}.county-body .landscape{margin-bottom:10px}
+@media(max-width:850px){
+ .dashboard[data-view=map],.dashboard[data-view=county]{grid-template-columns:1fr;grid-template-areas:"map"} .dashboard[data-view=county]{grid-template-areas:"county"}
+ .dashboard[data-view=map] .county-panel,.dashboard[data-view=county] .map-panel{display:none}
+ .game-hud{margin:0 -4px;padding:4px 4px 8px}.game-hud .resources{margin-bottom:5px}
+ .game-hud .resource{padding:5px 4px}.game-hud .resource-bottom{white-space:nowrap;font-size:8px}
+ .game-hud .resource small{font-size:10px}.game-hud .resource strong{font-size:16px}
+ .view-tab{font-size:11px;min-height:36px}
+ .back-map{display:inline-flex;float:right;align-items:center;min-height:34px;background:#fff2d6;border:1.5px solid var(--ink);border-radius:8px;font-weight:800;font-size:12px;padding:4px 9px;margin-left:6px}
+ .open-county{display:block;width:calc(100% - 24px);margin:7px 12px 0;min-height:42px}
+ .intro{display:none}.header-inner{padding-top:8px}.title-row{padding-top:6px;padding-bottom:8px}
+ #mapa{max-height:min(350px,48vh)} .map-panel .panel-head p{display:none}
+ .map-panel .panel-head{padding-bottom:7px}.map-panel .panel-head .eyebrow{display:none}
+}
+.rare-detail details{width:100%;font-size:10px}.rare-detail details summary{font-weight:750;cursor:pointer}.og-evidence{padding:5px 0;border-top:1px solid #d5bd90}
+/* Gotowe obiekty 3D Kenney, nie naklejki/piktogramy. Punkt mapowy pozostaje kotwicą. */
+.eco-sprite{object-fit:contain;display:inline-block;vertical-align:middle}
+.land-map-wrap{container-type:inline-size}
+.map-building{border:0;background:transparent;padding:0;box-shadow:none;pointer-events:auto;min-width:44px;min-height:44px;transform:translate(-50%,-70%);gap:0;animation:none}
+.map-building .eco-sprite{display:block;width:clamp(44px,12cqw,76px);height:clamp(44px,12cqw,76px);object-fit:contain;max-height:none;background:none;filter:drop-shadow(1px 3px 1.5px #37281775)}
+.map-building small{font-size:10px;line-height:1.15;background:#fffae9;border:1px solid #6c573a;border-radius:4px;padding:2px 3px;box-shadow:0 1px 2px #3d31204a}
+.map-building:active:not(:disabled){transform:translate(-50%,-70%) scale(.96);box-shadow:none}
+.map-building:hover,.map-building:focus-visible{z-index:5;filter:none}
+.map-building:focus-visible{outline:2px solid #306078;outline-offset:3px}
+.building .eco-sprite{width:44px;height:44px}
+.building-selected{outline:3px solid #be8d18;outline-offset:2px}.resource .eco-sprite{filter:drop-shadow(0 1px 1px #4e39183a)}
+.rare-income{color:#8e480b;font-weight:850}
+@media(max-width:520px){.map-building .eco-sprite{width:clamp(44px,12cqw,54px);height:clamp(44px,12cqw,54px)}.map-building small{font-size:9px}.building .eco-sprite{width:34px;height:34px}.resource .eco-sprite{width:29px;height:29px}.rare-income{display:none}}
+/* Kotwica to stopa modelu; label tartaku ponad budynkiem, aby nie zakrywał pobliskiej farmy. */
+.map-building{display:block;width:clamp(44px,12cqw,76px);height:clamp(44px,12cqw,76px);transform:translate(-50%,-88%)}
+.map-building:active:not(:disabled){transform:translate(-50%,-88%) scale(.96)}
+.map-building small{position:absolute;top:95%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.map-building[data-key=tartak] small{top:auto;bottom:94%}
+@media(max-width:520px){.map-building{width:clamp(44px,12cqw,54px);height:clamp(44px,12cqw,54px)}.resource[data-resource=gold] .resource-max{display:none}.rare-income{display:inline}.geo-toggle label{min-height:28px}.rare-layer{gap:4px}.rare-layer select{max-width:58%}}
