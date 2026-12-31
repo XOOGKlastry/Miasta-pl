@@ -13,12 +13,13 @@ const BUILDINGS=Object.freeze({
  ratusz:{name:'Ratusz',icon:'🏛️',description:'Zwiększa limit zakładów, energię i dostępne poziomy zabudowy.',cost:{gold:120,wood:50,stone:35},minutes:0},
  tartak:{name:'Tartak',icon:'🪵',description:'Produkuje drewno, zależnie od lesistości powiatu.',resource:'wood',cost:{gold:90,wood:30,stone:20},minutes:0},
  farma:{name:'Gospodarstwo',icon:'🌾',description:'Żywność – potencjał użytków rolnych.',resource:'food',cost:{gold:90,wood:30,stone:15},minutes:0},
- kamieniolom:{name:'Kamieniołom',icon:'🪨',description:'Kamień – potwierdzony potencjał mineralny.',resource:'stone',cost:{gold:110,wood:40,metal:15},minutes:0},
+ kamieniolom:{name:'Kamieniołom',icon:'🪨',description:'Kamień – umowny potencjał materiałów, skala dróg utwardzonych.',resource:'stone',cost:{gold:110,wood:40,metal:15},minutes:0},
  warsztat:{name:'Warsztat',icon:'⚙️',description:'Metal – potencjał przemysłowy.',resource:'metal',cost:{gold:140,wood:45,stone:40},minutes:0},
- elektrownia:{name:'Elektrownia',icon:'⚡',description:'Moc w punktach gry zależy od potencjału PV i wiatru, poziomu elektrowni i ratusza. Nie są to MW.',cost:{gold:170,stone:50,metal:35},minutes:0},
+ elektrownia:{name:'Elektrownia',icon:'⚡',description:'Punkty energii w grze: wskaźnik zużycia energii elektrycznej gospodarstw domowych, poziom elektrowni i ratusza. Nie są to MW.',cost:{gold:170,stone:50,metal:35},minutes:0},
  magazyn:{name:'Magazyn',icon:'📦',description:'Zwiększa pojemność każdego surowca.',cost:{gold:100,wood:40,stone:30},minutes:0},
  koszary:{name:'Koszary',icon:'🏰',description:'Rekrutacja jednego oddziału trwa 2–8 h. Kolejny poziom obniża koszt o 5% i skraca czas o 30 min (minimum 2 h).',cost:{gold:200,wood:75,stone:65,metal:30},minutes:0},
- targ:{name:'Targ',icon:'⚖️',description:'Wymiana surowców w lokalnym prototypie.',cost:{gold:120,wood:50,stone:20},minutes:0}
+ targ:{name:'Targ',icon:'⚖️',description:'Wymiana lokalna 3:1 w powiecie śródlądowym.',cost:{gold:120,wood:50,stone:20},minutes:0},
+ port:{name:'Port',icon:'⚓',description:'Na wybrzeżu zastępuje targ: wymiana 1:1 przez otwarty rynek morski i dostęp do rozgrywki morskiej.',cost:{gold:120,wood:50,stone:20},minutes:0}
 });
 const PLANTS=Object.keys(BUILDINGS).filter(k=>!!BUILDINGS[k].resource);
 const emptyBuildings=()=>Object.fromEntries(Object.keys(BUILDINGS).map(k=>[k,0]));
@@ -40,6 +41,7 @@ function event(s,type,message,countyId,at=s.now){s.events.unshift({at,type,messa
 function normalizePotential(src){
  const out={};
  for(const k of ['wood','food','stone','metal','energy'])out[k]=src[k]===null||src[k]===undefined?null:int(src[k],0,5,null);
+ out.coastal=src.coastal===true;
  out.rareTier=src.rareTier===null||src.rareTier===undefined?null:int(src.rareTier,0,3,null);
  out.rare=Array.isArray(src.rare)?copy(src.rare):[];
  out.raw=src.raw&&typeof src.raw==='object'?copy(src.raw):{};
@@ -62,7 +64,7 @@ function refreshPotentials(s,freshCounties){
  const potentials=Object.fromEntries(ids.map(id=>[id,normalizePotential(freshCounties[id])]));
  migrateLocal(s);ensureAttackPricing(s);
  let updated=0;
- for(const id of ids){const c=s.counties[id],p=potentials[id];if(JSON.stringify(c.potential)!==JSON.stringify(p)){c.potential=p;updated++;}}
+ for(const id of ids){const c=s.counties[id],p=potentials[id];if(JSON.stringify(c.potential)!==JSON.stringify(p)){c.potential=p;updated++;} normalizeHarbor(s,c);}
  return {ok:true,updated};
 }
 function newGame(cfg){
@@ -119,9 +121,14 @@ function freeArmy(s,id){const c=s.counties[id];return Math.max(0,MAX_ARMY-c.army
 function availableCapacity(s,c,r,exclude=null){return Math.max(0,budget(c)[r]-c.stock[r]-supplyReservation(s,c.id,r,exclude));}
 function safeBalance(v){if(!Number.isSafeInteger(v)||v<0)throw new Error('Nieprawidłowe saldo zapisu.');return v;}
 function safeArmy(v){if(!Number.isSafeInteger(v)||v<0)throw new Error('Nieprawidłowy garnizon zapisu.');return v;}
+function normalizeHarbor(s,c){
+ if(c.potential?.coastal===true){c.buildings.port=Math.max(c.buildings.port||0,c.buildings.targ||0);c.buildings.targ=0;
+  for(const j of s.queue)if(j.type==='build'&&j.countyId===c.id&&j.building==='targ')j.building='port';
+ }else{c.buildings.port=c.buildings.port||0;}
+}
 function migrateLocal(s){
  if(!s||s.version!==VERSION)throw new Error('Nieobsługiwana wersja gospodarki.');
- if(s.localEconomyVersion===LOCAL_VERSION)return s;
+ if(s.localEconomyVersion===LOCAL_VERSION){if(s.maritimeVersion!==1){for(const c of Object.values(s.counties))normalizeHarbor(s,c);s.maritimeVersion=1;}return s;}
  if(s.localEconomyVersion!==undefined)throw new Error('Nieobsługiwana wersja lokalnych magazynów.');
  const legacyStock=Object.fromEntries(RES.map(r=>[r,safeBalance(s.stock?.[r])])),legacyArmy=safeArmy(s.army);
  const localOwners=orderedOwned(s);if(!localOwners.length&&(Object.values(legacyStock).some(Boolean)||legacyArmy))throw new Error('Nie można przenieść skarbca zapisu bez własnego powiatu.');
@@ -144,25 +151,53 @@ function migrateLocal(s){
  if(remaining&&localOwners.length)localOwners[0].army+=remaining;
  if(!s.startCounty&&localOwners.length)s.startCounty=localOwners[0].id;
  delete s.stock;delete s.army;delete s.lastProduction;
- s.nextId=Math.max(s.nextId||1,...s.queue.map(j=>(Number.isSafeInteger(j.id)?j.id+1:1)));s.localEconomyVersion=LOCAL_VERSION;return s;
+ s.nextId=Math.max(s.nextId||1,...s.queue.map(j=>(Number.isSafeInteger(j.id)?j.id+1:1)));s.localEconomyVersion=LOCAL_VERSION;for(const c of Object.values(s.counties))normalizeHarbor(s,c);s.maritimeVersion=1;return s;
+}
+// Every owned county has a modest baseline; minimum materials are simulated
+// household recovery/commerce, not evidence for actual local deposits.
+const REBUILD_COST=BUILDINGS.ratusz.cost;
+function baseline(c){
+ const out=zero();if(c.owner!=='player')return out;
+ out.gold=4+(c.potential.recruitment?.tier??1);
+ for(const r of ['wood','food','stone','metal'])out[r]=Math.max(1,2*(c.potential[r]||0));
+ return out;
+}
+function rebuildStatus(s,c){
+ if(c.owner!=='player'||!c.burnt)return null;
+ const rate=baseline(c),cost={...REBUILD_COST},remainingByResource={};
+ let work=0,total=0,hours=0;
+ for(const [r,n] of Object.entries(cost)){const left=Math.max(0,n-c.stock[r]);remainingByResource[r]=left;total+=n;work+=n-left;hours=Math.max(hours,Math.ceil(left/rate[r]));}
+ const readyAt=hours?Math.max(s.now,c.lastProduction+hours*HOUR):s.now;
+ return {cost,progress:work,required:total,remaining:total-work,remainingByResource,rate,hours,etaMs:readyAt-s.now,readyAt};
+}
+function rebuildCounty(s,c,at,free=false){
+ if(!own(s,c.id)||!c.burnt||(!free&&!canPay(c,REBUILD_COST)))return false;
+ if(!free)debit(c,REBUILD_COST);
+ c.buildings.ratusz=Math.max(1,c.buildings.ratusz||0);c.burnt=false;
+ event(s,'rebuild',free?'Perfekcyjny quiz: ratusz odbudowany bez kosztu.':'Ratusz odbudowany automatycznie z miejscowych zasobów.',c.id,at);return true;
 }
 function countyStats(s,c){
  if(!c)throw new Error('Nieznany powiat.');
- const production=zero(),capacity=budget(c),b=c.buildings||{};let activePlants=0,used=0,capacityEnergy=0,rareGoldBonus=0;
+ const base=baseline(c),production={...base},capacity=budget(c),b=c.buildings||{};
+ // Gameplay energy points derive from verified household consumption tier;
+ // unknown tier has a modest 2-point baseline, not a fictional measurement.
+ const baseEnergy=own(s,c.id)?2+(c.potential.energy??0):0;
+ let activePlants=0,used=0,capacityEnergy=baseEnergy,rareGoldBonus=0,ratuszEnergyBonus=0;
  const inhabited=c.owner==='player'&&!c.burnt&&!!b.ratusz,maxPlants=inhabited?Math.min(7,3+Math.max(0,b.ratusz-1)):0;
  if(inhabited){
-  production.gold=5*(c.capital?2:1);
+  production.gold+=5*(c.capital?2:1);
   rareGoldBonus=c.potential.rare?.some(r=>r?.economicEligible===true)?([0,1,3,6][c.potential.rareTier??0]||0):0;
   production.gold+=rareGoldBonus;
-  capacityEnergy=5+2*(b.ratusz-1)+(b.elektrownia||0)*(3+Math.max(0,c.potential.energy||0));
+  ratuszEnergyBonus=2*(b.ratusz-1);
+  capacityEnergy+=ratuszEnergyBonus+(b.elektrownia||0)*(3+Math.max(0,c.potential.energy||0));
   for(const key of PLANTS){
    const lv=b[key]||0;if(lv>0){activePlants++;if(activePlants>maxPlants)continue;used+=lv;
     const r=BUILDINGS[key].resource,potential=c.potential[r];if(potential>0)production[r]+=3*lv*potential;
    }
   }
-  if(used>capacityEnergy&&used>0)for(const r of RES)if(r!=='gold')production[r]=Math.floor(production[r]*capacityEnergy/used);
+  if(used>capacityEnergy&&used>0)for(const r of RES)if(r!=='gold')production[r]=base[r]+Math.floor((production[r]-base[r])*capacityEnergy/used);
  }
- return {countyId:c.id,burnt:!!c.burnt,stock:{...c.stock},capacity,production,rareGoldBonus,energy:{capacity:capacityEnergy,used,potential:c.potential.energy??null,base:inhabited?5+2*(b.ratusz-1):0,plantLevel:b.elektrownia||0,plantPointsPerLevel:3+Math.max(0,c.potential.energy||0),unit:'punkty gry'},army:c.army,armyMax:MAX_ARMY,armyReserved:reservation(s,c.id),activePlants,maxPlants,inactivePlants:Math.max(0,activePlants-maxPlants),owned:own(s,c.id)?1:0,attacksLeft:Math.max(0,DAILY_ATTACKS-s.attacksUsed),queue:s.queue.filter(j=>j.countyId===c.id||j.fromId===c.id).map(copy),day:s.day,recruitment:c.potential.recruitment};
+ return {countyId:c.id,burnt:!!c.burnt,stock:{...c.stock},capacity,production,baseline:base,rebuild:rebuildStatus(s,c),coastal:c.potential.coastal===true,portOperational:portOperational(s,c.id),rareGoldBonus,energy:{capacity:capacityEnergy,used,potential:c.potential.energy??null,base:baseEnergy,ratuszBonus:ratuszEnergyBonus,plantLevel:inhabited?b.elektrownia||0:0,plantPointsPerLevel:3+Math.max(0,c.potential.energy||0),unit:'punkty gry'},army:c.army,armyMax:MAX_ARMY,armyReserved:reservation(s,c.id),activePlants,maxPlants,inactivePlants:Math.max(0,activePlants-maxPlants),owned:own(s,c.id)?1:0,attacksLeft:Math.max(0,DAILY_ATTACKS-s.attacksUsed),queue:s.queue.filter(j=>j.countyId===c.id||j.fromId===c.id).map(copy),day:s.day,recruitment:c.potential.recruitment};
 }
 function countySummary(s,id){migrateLocal(s);return countyStats(s,s.counties[id]);}
 function stats(s){
@@ -178,9 +213,20 @@ function summary(s,id){migrateLocal(s);return id===undefined?stats(s):countyStat
 // capacity refresh or generated above capacity by passive accrual.
 function accrue(s,until){
  for(const c of owned(s)){
-  const hours=Math.floor((until-c.lastProduction)/HOUR);if(hours<=0)continue;const q=countyStats(s,c);
-  for(const r of RES){const room=availableCapacity(s,c,r);if(room>0)c.stock[r]+=Math.min(room,q.production[r]*hours);}
-  c.lastProduction+=hours*HOUR;
+  // Resolve the automatic threshold at its exact hour, including long offline
+  // periods, then accrue ordinary production for remaining complete hours.
+  rebuildCounty(s,c,s.now);
+  let hours=Math.floor((until-c.lastProduction)/HOUR);if(hours<=0)continue;
+  if(c.burnt){
+   const work=rebuildStatus(s,c),phase=Math.min(hours,work.hours),q=countyStats(s,c);
+   for(const r of RES){const room=availableCapacity(s,c,r);if(room>0)c.stock[r]+=Math.min(room,q.production[r]*phase);}
+   c.lastProduction+=phase*HOUR;hours-=phase;
+   rebuildCounty(s,c,c.lastProduction);
+  }
+  if(hours>0){const q=countyStats(s,c);
+   for(const r of RES){const room=availableCapacity(s,c,r);if(room>0)c.stock[r]+=Math.min(room,q.production[r]*hours);}
+   c.lastProduction+=hours*HOUR;
+  }
  }
 }
 const isProtected=(s,c)=>c.shieldUntil>s.now||c.protectedUntil>s.now;
@@ -211,7 +257,7 @@ function tick(s,now){
   else if(j.type==='transfer')resolveTransfer(s,j);
   else if(j.type==='supply')resolveSupply(s,j);
  }
- accrue(s,now);s.now=now;rollover(s);syncSieges(s);return s;
+ accrue(s,now);s.now=now;for(const c of owned(s))rebuildCounty(s,c,now);rollover(s);syncSieges(s);return s;
 }
 function rollover(s){const d=day(s.now);if(d!==s.day){s.day=d;s.attacksUsed=0;}}
 function validMutate(s,now){if(!validTime(now)||now<s.now)return false;tick(s,now);return true;}
@@ -220,7 +266,9 @@ function quoteBuild(s,id,key){
  if(!own(s,id))return fail('Można budować tylko we własnym powiecie.');
  const current=c.buildings[key]||0,level=current+1;
  if(level>MAX_LEVEL)return fail('Maksymalny poziom budynku.');
- if(c.burnt&&key!=='ratusz')return fail('Powiat spalony. Dostarcz surowce i odbuduj ratusz.');
+ if(c.burnt)return {...fail('Powiat spalony. Ratusz odbuduje się automatycznie; przyspiesz dostawami lub quizem 8/8.'),cost:key==='ratusz'?{...REBUILD_COST}:undefined,rebuild:rebuildStatus(s,c)};
+ if(key==='port'&&!c.potential.coastal)return fail('Port można zbudować tylko na wybrzeżu.');
+ if(key==='targ'&&c.potential.coastal)return fail('Na wybrzeżu zamiast targu zbuduj port.');
  if(key!=='ratusz'&&level>(c.buildings.ratusz||0))return fail('Podnieś poziom ratusza.');
  const q=countyStats(s,c);
  if(meta.resource){
@@ -259,6 +307,18 @@ function recruit(s,id,strength,now){
  event(s,'order','Rozpoczęto rekrutację w '+c.name+'.',id);return ok('Rozpoczęto rekrutację jednego oddziału.',{strength:1,cost:q.cost,job});
 }
 function neighbors(s,a,b){return !!s.adjacency[a]?.includes(b);}
+function portOperational(s,id){const c=s.counties[id];return !!(own(s,id)&&c.potential.coastal===true&&!c.burnt&&c.buildings.ratusz&&c.buildings.port);}
+function routeMode(s,a,b){
+ if(a===b||!s.counties[a]||!s.counties[b])return null;
+ if(neighbors(s,a,b))return 'land';
+ return portOperational(s,a)&&s.counties[b].potential.coastal===true?'sea':null;
+}
+function seaTradePartners(s,id){
+ if(!portOperational(s,id))return [];
+ // Each other maritime county denotes an abstract open market in this game,
+ // not a real port or an interaction with that county's actual local stock.
+ return Object.values(s.counties).filter(c=>c.id!==id&&c.potential.coastal===true).map(c=>c.id).sort();
+}
 function needStrength(c){const fortress=c.defense===8,rareTier=c.potential.rareTier||0;
  return fortress?8:Math.min(8,(c.owner?Math.max(1,c.defense+1):5)+rareTier);
 }
@@ -266,17 +326,18 @@ function campaignSteps(c){return c.defense===8||c.capital?3:1;}
 function progressFor(s,c){const p=s.sieges[c.id];return p&&p.key===campaignKey(c)?p.completed:0;}
 function attackQuote(s,fromId,toId,strength){
  migrateLocal(s);const from=s.counties[fromId],to=s.counties[toId];
- if(!from||!to||!own(s,fromId)||to.owner==='player'||!neighbors(s,fromId,toId))return fail('Możesz zaatakować tylko sąsiada własnego powiatu.');
+ const mode=routeMode(s,fromId,toId);
+ if(!from||!to||!own(s,fromId)||to.owner==='player'||!mode)return fail('Możesz zaatakować sąsiada lub popłynąć z działającego portu do powiatu nadmorskiego.');
  if(s.attacksUsed>=DAILY_ATTACKS)return fail('Wykorzystano limit ataków na dziś.');
  if(s.queue.some(q=>q.type==='attack'))return fail('Jeden oddział jest już w drodze.');
  if(isProtected(s,to))return fail('Powiat jest chroniony tarczą lub ochroną.');
  if(!Number.isInteger(strength)||strength<1||strength>MAX_ARMY)return fail('Wybierz siłę 1–8.');
  const rareTier=to.potential.rareTier,tier=rareTier??0,fortress=to.defense===8,capital=!!to.capital,steps=campaignSteps(to),stage=progressFor(s,to)+1;
  const required=needStrength(to);
- const multiplier=ECON_BALANCE.rarity[tier]*(fortress?ECON_BALANCE.fortressMultiplier:1)*(capital?ECON_BALANCE.capitalMultiplier:1)*(1+ECON_BALANCE.campaignStep*(stage-1));
+ const multiplier=ECON_BALANCE.rarity[tier]*(fortress?ECON_BALANCE.fortressMultiplier:1)*(capital?ECON_BALANCE.capitalMultiplier:1)*(1+ECON_BALANCE.campaignStep*(stage-1))*(mode==='sea'?1.4:1);
  const cost=costWith({gold:90+30*strength,food:25+10*strength,wood:18+7*strength,stone:10+5*strength,metal:8+4*strength},multiplier);
- const durationMs=Math.ceil((20+strength*3)*(1+tier*.55+(fortress?2:0)+(capital?.6:0)))*MIN;
- const details={cost,durationMs,required,minStrength:required,rareTier,rareKnown:rareTier!==null,fortress,capital,stage,steps,strength,fromId,toId,countyId:toId};
+ const durationMs=Math.ceil((20+strength*3)*(1+tier*.55+(fortress?2:0)+(capital?.6:0))*(mode==='sea'?2:1))*MIN;
+ const details={cost,durationMs,required,minStrength:required,rareTier,rareKnown:rareTier!==null,routeMode:mode,fortress,capital,stage,steps,strength,fromId,toId,countyId:toId};
  if(strength<required)return {...fail('Wymagana siła '+required+'. '+(fortress?'Twierdza 8/8 wymaga trzech etapów.':rareTier?'To powiat o rzadkich zasobach.':'')),...details};
  if(from.burnt||!from.buildings.ratusz)return {...fail('Najpierw odbuduj powiat źródłowy.'),...details};
  if(from.army<strength)return {...fail('Brakuje jednostek w garnizonie wybranego powiatu.'),...details};
@@ -288,7 +349,7 @@ function attack(s,fromId,toId,strength,now){
  if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
  const q=attackQuote(s,fromId,toId,strength);if(!q.ok)return q;const from=s.counties[fromId];debit(from,q.cost);from.army-=strength;s.attacksUsed++;
  const c=s.counties[toId];if(c.owner==='bot')breakFirstProtection(s);
- const j=enqueue(s,{type:'attack',countyId:toId,fromId,strength,readyAt:s.now+q.durationMs,cost:q.cost,fromOccupation:from.occupation,targetOwner:c.owner,targetKey:campaignKey(c),pricing:{required:q.required,rareTier:q.rareTier},stage:q.stage,steps:q.steps});
+ const j=enqueue(s,{type:'attack',countyId:toId,fromId,strength,readyAt:s.now+q.durationMs,cost:q.cost,fromOccupation:from.occupation,routeMode:q.routeMode,targetOwner:c.owner,targetKey:campaignKey(c),pricing:{required:q.required,rareTier:q.rareTier},stage:q.stage,steps:q.steps});
  event(s,'order','Oddział wyruszył: '+c.name+(q.steps>1?' – etap '+q.stage+'/'+q.steps:'')+'.',toId);return ok('Rozpoczęto podbój gospodarczy.',{job:j});
 }
 function unchangedOwn(s,id,occupation){return own(s,id)&&s.counties[id].occupation===(occupation??0);}
@@ -311,7 +372,7 @@ function capture(s,c,defense,survivors=0){
 }
 function resolveAttack(s,j){
  const c=s.counties[j.countyId];
- if(!c||!unchangedOwn(s,j.fromId,j.fromOccupation)||!neighbors(s,j.fromId,j.countyId)||c.owner!==j.targetOwner||campaignKey(c)!==j.targetKey||isProtected(s,c)){
+ if(!c||!unchangedOwn(s,j.fromId,j.fromOccupation)||((j.routeMode||'land')==='sea'?!portOperational(s,j.fromId)||c.potential.coastal!==true:!neighbors(s,j.fromId,j.countyId))||c.owner!==j.targetOwner||campaignKey(c)!==j.targetKey||isProtected(s,c)){
   returnArmy(s,j,1);event(s,'cancel','Wyprawa przerwana – zmieniła się własność lub ochrona powiatu.',j.countyId);return;
  }
  if(j.strength<(j.pricing?.required??needStrength(c))){returnArmy(s,j,Math.min(j.strength,3));event(s,'loss','Obrona wzrosła. Oddział wycofał się.',j.countyId);return;}
@@ -418,13 +479,25 @@ function shield(s,id,now){
  const cost={gold:300};if(!canPay(c,cost))return {...fail('Brakuje miejscowego złota na tarczę.'),cost};
  debit(c,cost);c.revision=(c.revision||0)+1;c.shieldAt=s.now;c.shieldUntil=s.now+DAY;event(s,'shield','Tarcza aktywna przez dobę.',id);return ok('Tarcza aktywna.',{cost,until:c.shieldUntil});
 }
-function trade(s,id,from,to,amount,now){
- if(!validMutate(s,now))return fail('Nieprawidłowy czas.');const c=s.counties[id];
- if(!own(s,id)||c.burnt||!c.buildings.targ)return fail('Najpierw wybuduj targ w tym powiecie.');
- if(!RES.includes(from)||!RES.includes(to)||from===to||!Number.isInteger(amount)||amount<3||amount>300)return fail('Wybierz różne surowce i ilość 3–300.');
- const out=Math.floor(amount/3);if(c.stock[from]<amount)return fail('Brakuje miejscowego surowca.');
- if(availableCapacity(s,c,to)<out)return fail('Brak miejsca w magazynie.');
- c.stock[from]-=amount;c.stock[to]+=out;event(s,'trade','Wymiana na targu: '+amount+' → '+out+'.',id);return ok('Wymiana 3:1 zakończona.',{received:out});
+function tradeQuote(s,id,from,to,amount,partnerId){
+ migrateLocal(s);const c=s.counties[id];
+ if(!own(s,id)||c.burnt)return fail('Wymiana tylko w odbudowanym własnym powiecie.');
+ const port=c.potential.coastal===true,partners=port?seaTradePartners(s,id):[],rate=port?1:3;
+ if(port&&!portOperational(s,id))return fail('Najpierw zbuduj port.');
+ if(port&&!partners.length)return fail('Brak innego powiatu nadmorskiego.');
+ if(port&&partnerId!==undefined&&!partners.includes(partnerId))return fail('Wybierz inny powiat nadmorski.');
+ if(!port&&partnerId!==undefined&&partnerId!==null)return fail('Targ śródlądowy nie wybiera partnera morskiego.');
+ if(!port&&!c.buildings.targ)return fail('Najpierw wybuduj targ w tym powiecie.');
+ if(!RES.includes(from)||!RES.includes(to)||from===to||!Number.isInteger(amount)||amount<rate||amount>300)return fail('Wybierz różne surowce i ilość '+rate+'–300.');
+ const out=Math.floor(amount/rate),details={rate,received:out,partners,partnerId:port?(partnerId??partners[0]):null,mode:port?'sea':'land'};
+ if(c.stock[from]<amount)return {...fail('Brakuje miejscowego surowca.'),...details};
+ if(availableCapacity(s,c,to)<out)return {...fail('Brak miejsca w magazynie.'),...details};
+ return {ok:true,...details};
+}
+function trade(s,id,from,to,amount,now,partnerId){
+ if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
+ const q=tradeQuote(s,id,from,to,amount,partnerId);if(!q.ok)return q;const c=s.counties[id];
+ c.stock[from]-=amount;c.stock[to]+=q.received;event(s,'trade','Wymiana '+q.rate+':1: '+amount+' → '+q.received+'.',id);return ok('Wymiana '+q.rate+':1 zakończona.',q);
 }
 function quizReward(s,id,now){
  if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
@@ -438,9 +511,12 @@ function quizReward(s,id,now){
 function quizClaim(s,id,score,now){
  if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
  const c=s.counties[id];if(!c||!Number.isInteger(score)||score<0||score>8)return fail('Nieprawidłowy wynik symulacji.');
+ if(c.owner==='player'&&c.burnt){
+  if(score!==8)return fail('Do natychmiastowej odbudowy potrzebujesz 8/8.');
+  rebuildCounty(s,c,s.now,true);return ok('Perfekcyjny quiz – ratusz odbudowany bez kosztu.',{rebuilt:true});
+ }
  if(s.attacksUsed>=DAILY_ATTACKS)return fail('Limit ataków na dziś.');
  if(c.owner==='player'){
-  if(c.burnt)return fail('Najpierw odbuduj ratusz.');
   if(score<=c.defense)return fail('Potrzeba lepszego wyniku.');
   s.attacksUsed++;c.revision=(c.revision||0)+1;c.defense=score;event(s,'defense','Symulacja quizu: obrona '+score+'/8.',id);return ok('Obrona wzmocniona.');
  }
@@ -455,5 +531,5 @@ function quizClaim(s,id,score,now){
  if(completed<steps){s.sieges[id]={owner:c.owner,key:campaignKey(c),completed,required:steps,updatedAt:s.now};event(s,'siege','Symulowany pojedynek: '+completed+'/'+steps+'.',id);return ok('Postęp '+completed+'/'+steps+'.');}
  capture(s,c,score,0);return ok('Powiat zdobyty w symulacji quizu. Odbuduj zabudowę i sprowadź garnizon.');
 }
-return Object.freeze({VERSION,HOUR,MIN,DAY,BUILDINGS,RES,MAX_LEVEL,MAX_ARMY,DAILY_ATTACKS,newGame,tick,summary,countySummary,migrateLocal,refreshPotentials,buildQuote:quoteBuild,recruitQuote,attackQuote,build,recruit,attack,transferQuote,transfer,supplyQuote,supply,ownedRoute,fortifyQuote,fortify,shield,trade,quizReward,quizClaim,needStrength,campaignSteps});
+return Object.freeze({VERSION,HOUR,MIN,DAY,BUILDINGS,RES,MAX_LEVEL,MAX_ARMY,DAILY_ATTACKS,newGame,tick,summary,countySummary,migrateLocal,refreshPotentials,buildQuote:quoteBuild,recruitQuote,attackQuote,build,recruit,attack,transferQuote,transfer,supplyQuote,supply,ownedRoute,fortifyQuote,fortify,shield,tradeQuote,trade,portOperational,seaTradePartners,routeMode,quizReward,quizClaim,needStrength,campaignSteps});
 });

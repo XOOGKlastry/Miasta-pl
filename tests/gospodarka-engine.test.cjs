@@ -18,31 +18,32 @@ function claim(s,id){assert(E.quizClaim(s,id,8,s.now).ok)}
 function buildTest(s,id,key){fill(s,id);assert(E.build(s,id,key,s.now).ok);}
 function hire8(s,id='2410'){while(c(s,id).army<8){fill(s,id);assert(E.recruit(s,id,1,s.now).ok);finish(s,'recruit')}assert.equal(c(s,id).army,8)}
 function forceAttack(s,to,strength=8){hire8(s);fill(s);const r=E.attack(s,'2410',to,strength,s.now);assert(r.ok,r.error);finish(s,'attack');return r}
-function ownedBuilt(s,id){claim(s,id);buildTest(s,id,'ratusz')}
+function ownedBuilt(s,id){claim(s,id);assert(E.quizClaim(s,id,8,s.now).ok);}
 function oldSave(s,pool,army){const t=clone(s);delete t.localEconomyVersion;delete t.startCounty;for(const x of Object.values(t.counties)){delete x.stock;delete x.army;delete x.burnt;delete x.occupation;delete x.lastProduction;}t.stock=clone(pool);t.army=army;t.lastProduction=t.now;return t}
 test('deterministyczny start: tylko pierwszy powiat ma zasoby i 5 armii, realna adjacency',()=>{
  const a=setup(),b=setup();assert.deepEqual(a,b);assert.equal(c(a).army,5);assert.equal(c(a).owner,'player');assert.equal(c(a).defense,5);assert.deepEqual(c(a).stock,{gold:850,wood:300,food:240,stone:180,metal:130});assert.deepEqual(c(a,'2401').stock,zeros());assert.equal(c(a,'2401').army,0);assert(a.adjacency['2401'].includes('2410'));assert(!a.adjacency['2410'].includes('2410'));assert(!a.adjacency['2410'].includes('1999'));assert.equal(a.stock,undefined);assert.equal(a.army,undefined);
  assert.throws(()=>E.newGame({counties:{bad:{}},now:T}));
 });
 test('lokalna produkcja godzinowa, bez duplikacji przez JSON i cofanie czasu',()=>{
- let s=setup();let before=clone(c(s).stock);assert.deepEqual(q(s).production,{gold:5,wood:9,food:12,stone:0,metal:0});E.tick(s,T+H-1);assert.deepEqual(c(s).stock,before);E.tick(s,T+H);const a=clone(c(s).stock);assert.equal(a.gold,before.gold+5);assert.equal(a.wood,before.wood+9);E.tick(s,T+H);E.tick(s,T);assert.deepEqual(c(s).stock,a);s=clone(s);E.tick(s,T+2*H);assert.equal(c(s).stock.wood,a.wood+9);
+ let s=setup();let before=clone(c(s).stock);assert.deepEqual(q(s).production,{gold:12,wood:15,food:20,stone:4,metal:6});E.tick(s,T+H-1);assert.deepEqual(c(s).stock,before);E.tick(s,T+H);const a=clone(c(s).stock);assert.equal(a.gold,before.gold+12);assert.equal(a.wood,before.wood+15);E.tick(s,T+H);E.tick(s,T);assert.deepEqual(c(s).stock,a);s=clone(s);E.tick(s,T+2*H);assert.equal(c(s).stock.wood,a.wood+15);
 });
 test('produkcja dwóch powiatów nie zasila jednego magazynu, energia również lokalna',()=>{
  const s=setup();ownedBuilt(s,'2401');buildTest(s,'2401','farma');c(s,'2401').stock=zeros();const before=clone(c(s).stock);
- E.tick(s,s.now+H);assert.equal(c(s).stock.food,before.food+12);assert.equal(c(s,'2401').stock.food,12);assert.equal(q(s).energy.used,2);assert.equal(q(s,'2401').energy.used,1);assert.equal(q(s,'2401').energy.capacity,5);assert.equal(E.summary(s).production.food,24);
+ E.tick(s,s.now+H);assert.equal(c(s).stock.food,before.food+20);assert.equal(c(s,'2401').stock.food,20);assert.equal(q(s).energy.used,2);assert.equal(q(s,'2401').energy.used,1);assert.equal(q(s,'2401').energy.capacity,5);assert.equal(E.summary(s).production.food,40);
 });
 test('magazyn ogranicza nowe saldo po długiej przerwie, oddzielnie',()=>{
  const s=setup();E.tick(s,T+3650*DAY);assert.equal(c(s).stock.wood,q(s).capacity.wood);assert.equal(c(s).stock.food,q(s).capacity.food);assert.equal(c(s).stock.gold,q(s).capacity.gold);assert.equal(s.queue.length,0);
 });
 test('budowa pobiera lokalny koszt raz, jest natychmiastowa i zachowuje limity',()=>{
- const s=setup(),quote=E.buildQuote(s,'2410','kamieniolom');assert(quote.ok);assert.equal(quote.durationMs,0);assert(!E.buildQuote(s,'2401','kamieniolom').ok);const before=clone(c(s).stock);assert(E.build(s,'2410','kamieniolom',T).ok);for(const [r,v] of Object.entries(quote.cost))assert.equal(c(s).stock[r],before[r]-v);assert.equal(c(s).buildings.kamieniolom,1);assert.equal(s.queue.length,0);assert.equal(q(s).production.stone,6);assert(!E.buildQuote(s,'2410','warsztat').ok);fill(s);assert(E.build(s,'2410','ratusz',T).ok);assert.equal(q(s).maxPlants,4);assert(E.buildQuote(s,'2410','warsztat').ok);
+ const s=setup(),quote=E.buildQuote(s,'2410','kamieniolom');assert(quote.ok);assert.equal(quote.durationMs,0);assert(!E.buildQuote(s,'2401','kamieniolom').ok);const before=clone(c(s).stock);assert(E.build(s,'2410','kamieniolom',T).ok);for(const [r,v] of Object.entries(quote.cost))assert.equal(c(s).stock[r],before[r]-v);assert.equal(c(s).buildings.kamieniolom,1);assert.equal(s.queue.length,0);assert.equal(q(s).production.stone,10);assert(!E.buildQuote(s,'2410','warsztat').ok);fill(s);assert(E.build(s,'2410','ratusz',T).ok);assert.equal(q(s).maxPlants,4);assert(E.buildQuote(s,'2410','warsztat').ok);
 });
-test('energia jest punktem gry, potencjał PV/wiatru zwiększa moc elektrowni, nie produkuje sam',()=>{
- const s=setup();assert.equal(q(s).energy.capacity,5);assert.equal(q(s).energy.unit,'punkty gry');assert.equal(q(s).energy.potential,3);buildTest(s,'2410','elektrownia');assert.equal(q(s).energy.capacity,11);assert.equal(q(s).energy.used,2);
- const t=setup({counties:{...countyInput,'2410':{...basic,energy:5}}});buildTest(t,'2410','elektrownia');assert.equal(q(t).energy.capacity,13);
+test('energia jest punktem gry, wskaźnik zużycia zwiększa bazę i moc elektrowni',()=>{
+ const s=setup();assert.equal(q(s).energy.capacity,5);assert.equal(q(s).energy.unit,'punkty gry');assert.equal(q(s).energy.potential,3);assert.equal(q(s).energy.base,5);buildTest(s,'2410','elektrownia');assert.equal(q(s).energy.capacity,11);assert.equal(q(s).energy.used,2);
+ const t=setup({counties:{...countyInput,'2410':{...basic,energy:5}}});assert.equal(q(t).energy.base,7);assert.equal(q(t).energy.capacity,7);buildTest(t,'2410','elektrownia');assert.equal(q(t).energy.capacity,15);buildTest(t,'2410','ratusz');assert.equal(q(t).energy.ratuszBonus,2);assert.equal(q(t).energy.capacity,17);
+ const u=setup({counties:{...countyInput,'2401':{...basic,energy:null}}});assert.equal(q(u,'2401').energy.capacity,0);claim(u,'2401');assert.equal(q(u,'2401').energy.potential,null);assert.equal(q(u,'2401').energy.base,2);assert.equal(q(u,'2401').energy.capacity,2);assert.equal(q(u,'2401').energy.used,0);
 });
-test('brak danych lub zero nie produkują fikcyjnego surowca',()=>{
- const s=setup({counties:{...countyInput,'2410':{...basic,stone:null,wood:0,food:4}}});assert.equal(c(s).potential.stone,null);assert.equal(c(s).buildings.tartak,0);assert(!E.buildQuote(s,'2410','kamieniolom').ok);assert(!E.buildQuote(s,'2410','tartak').ok);assert.equal(q(s).production.wood,0);
+test('brak danych lub zero daje tylko umowny minimalny obrót, bez zakładu',()=>{
+ const s=setup({counties:{...countyInput,'2410':{...basic,stone:null,wood:0,food:4}}});assert.equal(c(s).potential.stone,null);assert.equal(c(s).buildings.tartak,0);assert(!E.buildQuote(s,'2410','kamieniolom').ok);assert(!E.buildQuote(s,'2410','tartak').ok);assert.equal(q(s).production.wood,1);
 });
 test('rekrutacja jeden oddział – koszt od razu, jednostka dopiero po terminie',()=>{
  const s=setup(),quote=E.recruitQuote(s,'2410',1),before=clone(c(s).stock);assert(quote.ok);assert.equal(quote.durationMs,5*H);assert.equal(quote.cost.gold,91);assert(!E.recruitQuote(s,'2410',2).ok);const r=E.recruit(s,'2410',1,T);assert(r.ok);assert.equal(c(s).army,5);assert.equal(s.queue.length,1);assert.equal(c(s).stock.gold,before.gold-91);assert(!E.recruit(s,'2410',1,T).ok);E.tick(s,r.job.readyAt-1);assert.equal(c(s).army,5);E.tick(s,r.job.readyAt);assert.equal(c(s).army,6);E.tick(s,r.job.readyAt);assert.equal(c(s).army,6);
@@ -56,10 +57,10 @@ test('lokalny limit armii wlicza rekrutację, atak i nie pozwala dublować',()=>
  const s=setup();hire8(s);assert(!E.recruitQuote(s,'2410',1).ok);const a=E.attack(s,'2410','2401',5,s.now);assert(a.ok);assert.equal(c(s).army,3);assert.equal(q(s).armyReserved,5);assert(!E.recruitQuote(s,'2410').ok);finish(s,'attack');assert.equal(c(s).army,3);assert.equal(c(s,'2401').army,3);assert.equal(E.summary(s).army,6);assert.equal(q(s).armyReserved,0);
 });
 test('sąsiedni neutralny powiat: atak kosztuje zasoby źródła, trwa, spala zabudowę i przenosi ocalałych',()=>{
- const s=setup();assert(!E.attackQuote(s,'2410','2406',5).ok);assert(!E.attackQuote(s,'2410','2401',4).ok);const before=clone(c(s).stock),a=E.attack(s,'2410','2401',5,T);assert(a.ok);assert.equal(s.attacksUsed,1);assert.equal(c(s,'2401').owner,null);for(const [r,v] of Object.entries(a.job.cost))assert.equal(c(s).stock[r],before[r]-v);E.tick(s,a.job.readyAt-1);assert.equal(c(s,'2401').owner,null);E.tick(s,a.job.readyAt);assert.equal(c(s,'2401').owner,'player');assert.equal(c(s,'2401').defense,5);assert.equal(c(s,'2401').army,3);assert.equal(c(s).army,0);assert(c(s,'2401').burnt);assert(Object.values(c(s,'2401').buildings).every(x=>x===0));assert.deepEqual(c(s,'2401').stock,zeros());assert.deepEqual(q(s,'2401').production,zeros());assert(!E.recruitQuote(s,'2401').ok);assert(!E.attackQuote(s,'2401','2406',5).ok);
+ const s=setup();assert(!E.attackQuote(s,'2410','2406',5).ok);assert(!E.attackQuote(s,'2410','2401',4).ok);const before=clone(c(s).stock),a=E.attack(s,'2410','2401',5,T);assert(a.ok);assert.equal(s.attacksUsed,1);assert.equal(c(s,'2401').owner,null);for(const [r,v] of Object.entries(a.job.cost))assert.equal(c(s).stock[r],before[r]-v);E.tick(s,a.job.readyAt-1);assert.equal(c(s,'2401').owner,null);E.tick(s,a.job.readyAt);assert.equal(c(s,'2401').owner,'player');assert.equal(c(s,'2401').defense,5);assert.equal(c(s,'2401').army,3);assert.equal(c(s).army,0);assert(c(s,'2401').burnt);assert(Object.values(c(s,'2401').buildings).every(x=>x===0));assert.deepEqual(c(s,'2401').stock,zeros());assert.deepEqual(q(s,'2401').production,{gold:7,wood:6,food:8,stone:4,metal:6});assert(!E.recruitQuote(s,'2401').ok);assert(!E.attackQuote(s,'2401','2406',5).ok);
 });
 test('zdobyty powiat odbudowuje się po prawdziwych dostawach – bez darmowych zasobów',()=>{
- const s=setup();assert(E.attack(s,'2410','2401',5,T).ok);finish(s,'attack');assert(!E.buildQuote(s,'2401','ratusz').ok);const cost=E.buildQuote(s,'2401','ratusz').cost;for(const [r,n] of Object.entries(cost)){assert(E.supply(s,'2410','2401',r,n,s.now).ok)}assert.deepEqual(c(s,'2401').stock,zeros());while(nextJob(s,'supply'))finish(s,'supply');assert(E.build(s,'2401','ratusz',s.now).ok);assert(!c(s,'2401').burnt);assert.equal(q(s,'2401').production.gold,5);assert(!E.recruitQuote(s,'2401').ok);assert.equal(c(s,'2401').army,3);assert.deepEqual(c(s,'2401').stock,zeros());
+ const s=setup();assert(E.attack(s,'2410','2401',5,T).ok);finish(s,'attack');assert(!E.buildQuote(s,'2401','ratusz').ok);const cost=E.buildQuote(s,'2401','ratusz').cost;for(const [r,n] of Object.entries(cost)){assert(E.supply(s,'2410','2401',r,n,s.now).ok)}assert.deepEqual(c(s,'2401').stock,zeros());while(nextJob(s,'supply'))finish(s,'supply');assert(!c(s,'2401').burnt);assert.equal(q(s,'2401').production.gold,12);assert(!E.recruitQuote(s,'2401').ok);assert.equal(c(s,'2401').army,3);assert.deepEqual(c(s,'2401').stock,zeros());
 });
 test('atak zwykłego przeciwnika wymaga przewagi; po zdobyciu obie strony bez starej infrastruktury',()=>{
  const s=setup({opponents:{'2402':{defense:6}}});hire8(s);fill(s);assert(!E.attackQuote(s,'2410','2402',6).ok);assert(E.attack(s,'2410','2402',7,s.now).ok);finish(s,'attack');assert.equal(c(s,'2402').owner,'player');assert.equal(c(s,'2402').defense,7);assert(c(s,'2402').burnt);assert.equal(c(s,'2402').buildings.koszary,0);
@@ -139,7 +140,7 @@ test('minigry – nagroda miejscowa i limit, brak premii za spalony powiat',()=>
  const s=setup();const before=clone(c(s).stock);assert(E.quizReward(s,'2410',T).ok);assert.equal(c(s).stock.gold,before.gold);assert.equal(c(s).stock.wood,before.wood+8);assert(!E.quizReward(s,'2410',T).ok);claim(s,'2401');assert(!E.quizReward(s,'2401',T+5*M).ok);assert(E.quizReward(s,'2410',T+5*M).ok);assert(E.quizReward(s,'2410',T+10*M).ok);assert(!E.quizReward(s,'2410',T+15*M).ok);
 });
 test('quiz demonstracyjny używa istniejącego progu 5; zdobycie spala, nie tworzy jednostek',()=>{
- const s=setup();assert(!E.quizClaim(s,'2401',4,T).ok);assert(E.quizClaim(s,'2401',5,T).ok);assert.equal(c(s,'2401').owner,'player');assert.equal(c(s,'2401').army,0);assert(c(s,'2401').burnt);assert(!E.quizClaim(s,'2401',8,T).ok);buildTest(s,'2401','ratusz');assert(E.quizClaim(s,'2401',8,T).ok);assert.equal(c(s,'2401').defense,8);
+ const s=setup();assert(!E.quizClaim(s,'2401',4,T).ok);assert(E.quizClaim(s,'2401',5,T).ok);assert.equal(c(s,'2401').owner,'player');assert.equal(c(s,'2401').army,0);assert(c(s,'2401').burnt);assert(!E.quizClaim(s,'2401',7,T).ok);assert(E.quizClaim(s,'2401',8,T).ok);assert.equal(c(s,'2401').defense,5);assert(!c(s,'2401').burnt);assert(E.quizClaim(s,'2401',8,T).ok);assert.equal(c(s,'2401').defense,8);
 });
 test('limit ataków reset w dobie UTC, minigra nie zmienia limitów',()=>{
  const s=setup();s.attacksUsed=10;assert(!E.attackQuote(s,'2410','2401',5).ok);assert(!E.quizClaim(s,'2401',8,T).ok);E.tick(s,(Math.floor(T/DAY)+1)*DAY);assert.equal(s.attacksUsed,0);assert.equal(E.summary(s).attacksLeft,10);
@@ -147,8 +148,8 @@ test('limit ataków reset w dobie UTC, minigra nie zmienia limitów',()=>{
 test('nieznany rareTier pozostaje null; złoże bez aktualnego OG nie daje premii',()=>{
  const s=setup({counties:{...countyInput,'2410':{...basic,rareTier:3,rare:[{economicEligible:false}]},'2401':{...basic,rareTier:null}}});assert.equal(c(s,'2401').potential.rareTier,null);assert.equal(E.attackQuote(s,'2410','2401',5).rareKnown,false);assert.equal(q(s).rareGoldBonus,0);
 });
-test('premia OG lokalna, nie mnoży jej stolica, spalony powiat nie produkuje do odbudowy',()=>{
- const s=setup({counties:{...countyInput,'2410':{...basic,rareTier:3,rare:[{economicEligible:true}]},'2401':{...basic,rareTier:1,rare:[{economicEligible:true}]}}});assert.equal(q(s).rareGoldBonus,6);assert.equal(q(s).production.gold,11);c(s).capital=true;assert.equal(q(s).production.gold,16);claim(s,'2401');assert.equal(q(s,'2401').rareGoldBonus,0);buildTest(s,'2401','ratusz');assert.equal(q(s,'2401').rareGoldBonus,1);assert.equal(E.summary(s).rareGoldBonus,7);
+test('premia OG lokalna, nie mnoży jej stolica, spalony powiat produkuje tylko bazę do odbudowy',()=>{
+ const s=setup({counties:{...countyInput,'2410':{...basic,rareTier:3,rare:[{economicEligible:true}]},'2401':{...basic,rareTier:1,rare:[{economicEligible:true}]}}});assert.equal(q(s).rareGoldBonus,6);assert.equal(q(s).production.gold,18);c(s).capital=true;assert.equal(q(s).production.gold,23);claim(s,'2401');assert.equal(q(s,'2401').rareGoldBonus,0);assert(E.quizClaim(s,'2401',8,T).ok);assert.equal(q(s,'2401').rareGoldBonus,1);assert.equal(E.summary(s).rareGoldBonus,7);
 });
 test('odtworzenie podczas ataku, rekrutacji i dostawy bez podwójnego pobrania / zakończenia',()=>{
  const s=setup();claim(s,'2401');assert(E.supply(s,'2410','2401','wood',30,T).ok);assert(E.recruit(s,'2410',1,T).ok);assert(E.attack(s,'2410','2402',5,T).ok);const saved=clone(s),end=T+8*H;E.tick(s,end);E.tick(saved,end);assert.deepEqual(saved,clone(s));const before=clone(saved);E.tick(saved,end);assert.deepEqual(saved,before);
@@ -159,10 +160,75 @@ test('odświeżenie geologii zachowuje garnizon, zapasy, terminy i zachowuje now
 test('Pszczyna/Tychy: prawdziwe dane i sąsiedztwo – droga do zdobycia oraz odbudowy bez zastrzyku',()=>{
  const dataPath=process.env.KROLESTWA_RESOURCES||require('node:path').resolve(__dirname,'../gospodarka/resources.json'),topoPath=process.env.KROLESTWA_TOPO||require('node:path').resolve(__dirname,'../topojson-client.min.js'),shapePath=process.env.KROLESTWA_SHAPES||require('node:path').resolve(__dirname,'../powiaty-lekkie.json');
  const raw=require(dataPath),topo=require(topoPath),shapes=require(shapePath).objects.powiaty.geometries,nb=topo.neighbors(shapes),adj=Object.fromEntries(shapes.map((g,i)=>[g.properties.k,nb[i].map(j=>shapes[j].properties.k)]));
- const s=E.newGame({counties:raw.counties,adjacency:adj,start:'2410',now:T,botEnabled:false});assert(adj['2410'].includes('2477'));const target=c(s,'2477'),strength=E.needStrength(target);
+ const s=E.newGame({counties:raw.counties,adjacency:adj,start:'2410',now:T,botEnabled:false});assert(adj['2410'].includes('2477'));assert.equal(q(s).energy.base,2+raw.counties['2410'].energy);assert.equal(q(s,'2477').energy.capacity,0);const target=c(s,'2477'),strength=E.needStrength(target);
  while(c(s).army<strength){const r=E.recruit(s,'2410',1,s.now);assert(r.ok,r.error);finish(s,'recruit');}
  let hours=0;while(!E.attackQuote(s,'2410','2477',strength).ok&&hours<24){E.tick(s,s.now+H);hours++}
- const qq=E.attackQuote(s,'2410','2477',strength);assert(qq.ok,qq.error);assert(E.attack(s,'2410','2477',strength,s.now).ok);finish(s,'attack');assert.equal(target.owner,'player');assert(target.burnt);assert(target.army>0);assert.equal(c(s).army,0);const rebuild=E.buildQuote(s,'2477','ratusz').cost;
+ const qq=E.attackQuote(s,'2410','2477',strength);assert(qq.ok,qq.error);assert(E.attack(s,'2410','2477',strength,s.now).ok);finish(s,'attack');assert.equal(target.owner,'player');assert(target.burnt);assert.equal(q(s,'2477').energy.base,2+raw.counties['2477'].energy);assert.equal(q(s,'2477').energy.capacity,q(s,'2477').energy.base);assert.equal(q(s,'2477').energy.used,0);assert(target.army>0);assert.equal(c(s).army,0);const rebuild=E.buildQuote(s,'2477','ratusz').cost;
  for(const [r,n] of Object.entries(rebuild)){const shipment=E.supply(s,'2410','2477',r,n,s.now);assert(shipment.ok,shipment.error);}
- while(nextJob(s,'supply'))finish(s,'supply');assert(E.build(s,'2477','ratusz',s.now).ok);assert(!target.burnt);assert(!E.recruitQuote(s,'2477').ok);
+ while(nextJob(s,'supply'))finish(s,'supply');assert(!target.burnt);assert(!E.recruitQuote(s,'2477').ok);
+});
+
+test('automatyczna odbudowa: prognoza, próg, koszty, brak rekrutacji, zachowanie nadwyżki',()=>{
+ const s=setup();claim(s,'2401');const p=c(s,'2401'),eta=q(s,'2401').rebuild;
+ assert.equal(eta.hours,18);assert.equal(eta.readyAt,T+18*H);assert.equal(eta.progress,0);
+ E.tick(s,T+17*H);assert(p.burnt);assert.equal(p.stock.gold,119);assert(!E.recruitQuote(s,'2401').ok);
+ E.tick(s,T+18*H);assert(!p.burnt);assert.equal(p.stock.gold,6);assert.equal(p.stock.wood,58);assert.equal(p.stock.stone,37);assert.equal(p.buildings.ratusz,1);assert.equal(p.buildings.koszary,0);
+ assert.equal(q(s,'2401').rebuild,null);assert(!E.recruitQuote(s,'2401').ok);
+ E.tick(s,T+19*H);assert.equal(p.stock.gold,18);
+});
+test('8/8 odbudowuje darmowo bez obrony, kosztów i zmiany garnizonu; 7/8 nie',()=>{
+ const s=setup();assert(E.quizClaim(s,'2401',5,T).ok);E.tick(s,T+3*H);const p=c(s,'2401'),before=clone(p.stock),used=s.attacksUsed;
+ assert(!E.quizClaim(s,'2401',7,s.now).ok);assert.deepEqual(p.stock,before);assert(p.burnt);
+ assert(E.quizClaim(s,'2401',8,s.now).rebuilt);assert(!p.burnt);assert.deepEqual(p.stock,before);assert.equal(p.army,0);assert.equal(p.defense,5);assert.equal(s.attacksUsed,used);assert(!E.recruitQuote(s,'2401').ok);
+});
+test('powiat z zerem i brakami danych sam odbuduje się; długie offline = kroki godzinowe',()=>{
+ const s=setup({counties:{...countyInput,'2401':{...basic,stone:null,wood:0,food:null,metal:0,recruitment:null}}});
+ claim(s,'2401');const t=clone(s),eta=q(s,'2401').rebuild;assert.equal(eta.hours,50);assert.equal(eta.rate.wood,1);
+ for(let i=1;i<=53;i++)E.tick(s,T+i*H);E.tick(t,T+53*H);
+ assert.deepEqual(t,clone(s));assert(!c(s,'2401').burnt);assert.equal(c(s,'2401').stock.wood,3);
+});
+const coastalInput={...countyInput,'2410':{...basic,coastal:true},'2401':{...basic,coastal:true},'2406':{...basic,coastal:true}};
+test('port zastępuje targ tylko nad morzem, wszyscy inni nadmorscy partnerami, wymiana 1:1',()=>{
+ const s=setup({counties:coastalInput});assert(!E.buildQuote(s,'2410','targ').ok);assert(E.buildQuote(s,'2410','port').ok);
+ assert(!E.portOperational(s,'2410'));buildTest(s,'2410','port');assert(E.portOperational(s,'2410'));assert.deepEqual(E.seaTradePartners(s,'2410'),['2401','2406']);
+ c(s).stock.metal=0;const before=clone(c(s).stock);assert.equal(E.tradeQuote(s,'2410','wood','metal',30).rate,1);assert(E.trade(s,'2410','wood','metal',30,T).ok);assert.equal(c(s).stock.wood,before.wood-30);assert.equal(c(s).stock.metal,30);
+ assert(!E.buildQuote(s,'2402','port').ok);claim(s,'2401');assert.deepEqual(E.seaTradePartners(s,'2410'),['2401','2406']);c(s,'2406').owner='bot';c(s,'2406').stock.wood=47;c(s,'2406').stock.metal=82;const rivalBefore=clone(c(s,'2406').stock),burntBefore=clone(c(s,'2401').stock);
+ assert(E.tradeQuote(s,'2410','wood','metal',30,'2406').ok);assert(!E.tradeQuote(s,'2410','wood','metal',30,'2402').ok);assert(!E.tradeQuote(s,'2410','wood','metal',30,'2410').ok);assert(E.trade(s,'2410','wood','metal',30,T,'2406').ok);assert.deepEqual(c(s,'2406').stock,rivalBefore);assert(E.trade(s,'2410','wood','metal',30,T,'2401').ok);assert.deepEqual(c(s,'2401').stock,burntBefore);
+ assert(E.quizClaim(s,'2401',8,T).ok);buildTest(s,'2401','port');assert.deepEqual(E.seaTradePartners(s,'2410'),['2401','2406']);
+});
+test('stary targ nad morzem migruje do portu zachowując poziom, zasoby i armie',()=>{
+ const s=setup();buildTest(s,'2410','targ');const before=clone(c(s).stock);
+ assert(E.refreshPotentials(s,coastalInput).ok);assert.equal(c(s).buildings.targ,0);assert.equal(c(s).buildings.port,1);assert(E.portOperational(s,'2410'));assert.deepEqual(c(s).stock,before);assert.equal(c(s).army,5);
+ const again=clone(s);E.refreshPotentials(s,coastalInput);assert.deepEqual(clone(s),again);
+});
+test('morska wyprawa tylko z działającego portu na wybrzeże, wyższy koszt/czas, bez teleportacji przed końcem',()=>{
+ const s=setup({counties:coastalInput});assert(!E.attackQuote(s,'2410','2406',5).ok);buildTest(s,'2410','port');fill(s);
+ const land=E.attackQuote(s,'2410','2401',5),sea=E.attackQuote(s,'2410','2406',5);assert(land.ok&&sea.ok);assert.equal(land.routeMode,'land');assert.equal(sea.routeMode,'sea');assert.equal(sea.cost.gold,Math.ceil(land.cost.gold*1.4));assert.equal(sea.durationMs,2*land.durationMs);
+ assert(!E.attackQuote(s,'2410','2405',4).ok);assert(E.attack(s,'2410','2406',5,T).ok);assert.equal(nextJob(s,'attack').routeMode,'sea');assert.equal(c(s,'2406').owner,null);finish(s,'attack');assert.equal(c(s,'2406').owner,'player');assert(c(s,'2406').burnt);
+});
+test('utrata portu podczas wyprawy morskiej przerywa ją, nie zdobywa celu',()=>{
+ const s=setup({counties:coastalInput});buildTest(s,'2410','port');fill(s);assert(E.attack(s,'2410','2406',5,T).ok);c(s).buildings.port=0;finish(s,'attack');assert.notEqual(c(s,'2406').owner,'player');assert.equal(c(s).army,4);
+});
+test('ochrona i trzy etapy twierdzy działają też na morzu',()=>{
+ const s=setup({counties:coastalInput,opponents:{'2406':{defense:8,shieldUntil:T+H}}});buildTest(s,'2410','port');hire8(s);fill(s);const v=E.attackQuote(s,'2410','2406',8);assert(v.ok,v.error);assert.equal(v.steps,3);assert.equal(v.required,8);assert.equal(v.routeMode,'sea');
+});
+
+test('maksymalna trzecia runda nadmorskiej twierdzy-stolicy nie przekracza najwyższych magazynów',()=>{
+ const s=setup({counties:{...coastalInput,'2406':{...basic,coastal:true,rareTier:3}},opponents:{'2406':{defense:8,capital:true}}});
+ for(let i=1;i<=5;i++){if(i>1)buildTest(s,'2410','ratusz');buildTest(s,'2410','magazyn');}
+ buildTest(s,'2410','port');hire8(s);fill(s);
+ for(let i=1;i<=3;i++){hire8(s);fill(s);const v=E.attackQuote(s,'2410','2406',8);assert(v.ok,v.error);assert.equal(v.stage,i);for(const [r,n] of Object.entries(v.cost))assert(n<=q(s).capacity[r],r+': '+n);assert(E.attack(s,'2410','2406',8,s.now).ok);finish(s,'attack');}
+ assert.equal(c(s,'2406').owner,'player');
+});
+test('prawdziwa geografia morska: Gdańsk–Świnoujście, a nie Tychy',()=>{
+ const path=process.env.KROLESTWA_RESOURCES||require('node:path').resolve(__dirname,'../gospodarka/resources.json'),topoPath=process.env.KROLESTWA_TOPO||require('node:path').resolve(__dirname,'../topojson-client.min.js'),shapePath=process.env.KROLESTWA_SHAPES||require('node:path').resolve(__dirname,'../powiaty-lekkie.json');
+ const raw=require(path),topo=require(topoPath),shapes=require(shapePath).objects.powiaty.geometries,nb=topo.neighbors(shapes),adj=Object.fromEntries(shapes.map((g,i)=>[g.properties.k,nb[i].map(j=>shapes[j].properties.k)]));
+ assert.equal(Object.values(raw.counties).filter(c=>c.coastal===true).length,20);assert.equal(raw.counties['2261'].coastal,true);assert.equal(raw.counties['3263'].coastal,true);assert.equal(raw.counties['2477'].coastal,false);
+ const s=E.newGame({counties:raw.counties,adjacency:adj,start:'2261',now:T,opponents:{},botEnabled:false});
+ assert(!adj['2261'].includes('3263'));assert.equal(E.routeMode(s,'2261','3263'),null);
+ buildTest(s,'2261','port');fill(s,'2261');assert(E.portOperational(s,'2261'));assert.equal(E.routeMode(s,'2261','3263'),'sea');assert.equal(E.routeMode(s,'2261','2477'),null);assert(E.seaTradePartners(s,'2261').includes('3263'));
+ const strength=E.needStrength(c(s,'3263'));hire8(s,'2261');fill(s,'2261');
+ const quote=E.attackQuote(s,'2261','3263',strength);assert(quote.ok,quote.error);assert.equal(quote.routeMode,'sea');
+ assert(E.attack(s,'2261','3263',strength,s.now).ok);finish(s,'attack');assert(c(s,'3263').burnt);assert.equal(c(s,'3263').owner,'player');
+ const eta=q(s,'3263').rebuild;E.tick(s,eta.readyAt);assert(!c(s,'3263').burnt);assert.equal(c(s,'3263').buildings.port,0);assert(!E.portOperational(s,'3263'));
 });

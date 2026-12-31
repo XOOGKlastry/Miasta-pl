@@ -29,10 +29,10 @@ test('tryb gospodarczy jest osiągalny z Podboju i nie ładuje kodu kont/ranking
  assert.ok(scripts.every(x=>fs.existsSync(path.join(root,x))));
  assert.match(app,/saveKey='pa-krolestwa-sandbox-v1'/);
  assert.deepEqual([...app.matchAll(/localStorage\.setItem\(([^,]+),/g)].map(m=>m[1]),['saveKey']);
- assert.match(app,/fetch\(['"]gospodarka\/resources\.json['"]\)/);
+ assert.match(app,/fetch\(['"]gospodarka\/resources\.json\?v=4['"]\)/);
  assert.match(app,/fetch\(['"]gospodarka\/maps\.json['"]\)/);
- assert.match(app,/fetch\(['"]gospodarka\/geography\.json['"]\)/);
- assert.match(app,/fetch\('gospodarka\/geography-coverage\/'\+r\+'\.json'\)/);
+ assert.match(app,/fetch\(['"]gospodarka\/geography\.json\?v=4['"]\)/);
+ assert.match(app,/fetch\('gospodarka\/geography-coverage\/'\+r\+'\.json\?v=4'\)/);
  assert.match(app,/fetch\(geography\.factsUrl\|\|'gospodarka\/geography-facts\.json'\)/);
  assert.deepEqual([...adapter.matchAll(/fetch\("([^"]+)"/g)].map(m=>m[1]),['woj-lekkie.json?v=1','powiaty-lekkie.json?v=1']);
  for(const src of [app,adapter,engine])assert.doesNotMatch(src,/\b(?:Online|Supabase|XMLHttpRequest|sendBeacon|WebSocket)\b|\/rest\/v1\/rpc/);
@@ -43,12 +43,12 @@ test('gotowe sprite’y i lokalne ikony mają pliki i atrybucję; brak sieci',()
  assert.match(html,/gospodarka\/econ-icons-LICENSE\.md/);assert.match(html,/gospodarka\/sprites\/ATTRIBUTION\.md/);
  assert.ok(html.indexOf('gospodarka/econ-icons.js')<html.indexOf('gospodarka/app.js'));
  const ctx=vm.createContext({window:{}});vm.runInContext(icons,ctx);const I=ctx.window.EconIcons;
- for(const k of ['wood','food','stone','metal','energy','ratusz','tartak','farma','kamieniolom','warsztat','elektrownia','magazyn','koszary','targ']){
+ for(const k of ['wood','food','stone','metal','energy','ratusz','tartak','farma','kamieniolom','warsztat','elektrownia','magazyn','koszary','targ','port']){
   const markup=I.icon(k);assert.match(markup,/<img /);assert.ok(markup.includes('gospodarka/sprites/'+k+'.webp'));assert.ok(fs.statSync(path.join(root,'gospodarka/sprites/'+k+'.webp')).size>100);
  }
  assert.match(I.icon('gold'),/waluty\.svg\?v=1#coin/);
  for(const k of ['army','shield','rare']){const svg=I.icon(k);assert.match(svg,/<svg .*viewBox=/);assert.match(svg,/<(path|g) /);}
- assert.match(lic,/Game-icons\.net/i);assert.match(lic,/CC BY 3\.0/i);assert.match(spriteLic,/CC0 1\.0/i);assert.match(spriteLic,/Kenney/);assert.doesNotMatch(icons,/\bfetch\(|https?:\/\//);
+ assert.match(lic,/Game-icons\.net/i);assert.match(lic,/CC BY 3\.0/i);assert.match(spriteLic,/CC0 1\.0/i);assert.match(spriteLic,/Kenney/);assert.match(spriteLic,/Unknown Horizons/);assert.match(spriteLic,/CC BY-SA 3.0/);assert.ok(fs.existsSync(path.join(root,'gospodarka/sprites/CC-BY-SA-3.0.txt')));assert.doesNotMatch(icons,/\bfetch\(|https?:\/\//);
 });
 test('warstwa ekonomiczna bazuje wyłącznie na potwierdzonych OG, geologia jest opcjonalna; logiczne widoki map-first',()=>{
  const html=read('gospodarka.html'),app=read('gospodarka/app.js'),resources=JSON.parse(read('gospodarka/resources.json'));
@@ -61,7 +61,7 @@ test('warstwa ekonomiczna bazuje wyłącznie na potwierdzonych OG, geologia jest
  assert.match(app,/E.fortifyQuote\(state,c.id\)/);
  assert.match(app,/rareGoldBonus/);assert.match(app,/showGeology=false/);
  for(const view of ['map','county','timeline','events'])assert.match(html,new RegExp('data-view="'+view+'"'));
- assert.match(app,/tab==='build'\?landscape\(c\)\+builtList\(c\)\+potential\(c\):tab==='attack'\?potential\(c\):''/);
+ assert.match(app,/tab==='build'&&!c.burnt\?landscape\(c\):''/);assert.doesNotMatch(app,/function renderMapPotential|function miniPotential/);
  assert.match(app,/data-action="building-focus"/);
 });
 
@@ -70,18 +70,18 @@ test('lokalny magazyn i garnizon, natychmiastowy potencjał, transport i rzeteln
  assert.match(app,/E\.countySummary\(state,id\)/);
  assert.doesNotMatch(app,/state\.stock\b|state\.army\b/);
  assert.match(app,/function select\(id,open=false\)/);
- assert.match(html,/id="map-potential"/);
+ assert.match(html,/id="resources"/);assert.doesNotMatch(html,/id="map-potential"/);assert.match(app,/data-action="rare"/);assert.match(app,/E\.routeMode\(state,id,c.id\)/);assert.match(app,/E\.tradeQuote\(state,c.id,tradeFrom,tradeTo,tradeAmount,tradePartner/);assert.match(app,/data-ready=/);assert.match(app,/startRebuildQuiz\(/);
  assert.match(app,/E\.recruitQuote\(state,c.id,1\)/);
  assert.match(app,/E\.transferQuote\(state,c.id,transferTo,transferAmount\)/);
  assert.match(app,/E\.supplyQuote\(state,supplyFrom,c.id,supplyRes,supplyAmount\)/);
- assert.match(app,/case'trade':mutate\(E.trade,selected,/);
+ assert.match(app,/E\.trade\(s,id,fr,to,amount,at,tradePartner/);
  assert.match(app,/if\(c\.burnt\)|c\.burnt\?/);
  assert.equal(Object.keys(g.counties).length,380);
  assert.equal(Object.keys(g.gminas).length,2479);
  const coveredC=new Set(),coveredG=new Set();
  const files=fs.readdirSync(path.join(root,'gospodarka/geography-coverage')).filter(f=>f.endsWith('.json'));
  assert.equal(files.length,16);
- for(const file of files){const geo=JSON.parse(read('gospodarka/geography-coverage/'+file));assert.equal(geo.projection,'EPSG:2180');assert.ok(geo.overview?.bbox?.length===4&&geo.overview.source.includes('2018'));assert.match(geo.overview.image,/^gospodarka\/geography-coverage\/\d{2}\.webp$/);assert.ok(fs.statSync(path.join(root,geo.overview.image)).size>10000);
+ for(const file of files){const geo=JSON.parse(read('gospodarka/geography-coverage/'+file));assert.equal(geo.projection,'EPSG:2180');assert.ok(geo.overview?.bbox?.length===4&&/BDOT10k/.test(geo.overview.source)&&/BDOO/.test(geo.overview.source));assert.match(geo.overview.image,/^gospodarka\/geography-coverage\/\d{2}\.webp$/);assert.ok(fs.statSync(path.join(root,geo.overview.image)).size>10000);
   for(const [id,c] of Object.entries(geo.counties)){assert.ok(g.counties[id]&&!coveredC.has(id));coveredC.add(id);assert.equal(c.bbox.length,4);assert.match(c.path,/^M/);}
   for(const [id,c] of Object.entries(geo.gminas)){assert.ok(g.gminas[id]&&!coveredG.has(id));coveredG.add(id);assert.match(c.path,/^M/);}
  }
@@ -92,4 +92,21 @@ test('lokalny magazyn i garnizon, natychmiastowy potencjał, transport i rzeteln
  for(const [id,c] of Object.entries(g.gminas)){assert.equal(c.atlasUrl,'https://xoogklastry.github.io/plots/?q='+id+'&tab=przeglad');assert.ok(c.woodPct>=0&&c.woodPct<=100);assert.ok(Array.isArray(facts[id])&&facts[id].every(x=>x.t&&x.o&&/^https?:/.test(x.src)));}
  assert.match(app,/data-cover-base/);assert.match(app,/coverage\.overview/);assert.doesNotMatch(app,/geography-coverage\.json/);
  assert.ok(!fs.existsSync(path.join(root,'gospodarka/geography-coverage.json')));
+});
+
+test('rzeczywiste zużycie energii, drogi utwardzone i dostęp morski zachowują jednostki i pokrycie',()=>{
+ const r=JSON.parse(read('gospodarka/resources.json')),g=JSON.parse(read('gospodarka/geography.json'));
+ assert.equal(Object.values(r.counties).filter(c=>c.coastal===true).length,20);
+ for(const id of ['2261','3262','3263','2861'])assert.equal(r.counties[id].coastal,true);
+ for(const id of ['2477','2410','2469'])assert.equal(r.counties[id].coastal,false);
+ for(const [id,p] of Object.entries(r.counties)){
+  assert.ok(Number.isFinite(p.raw.electricityMWh)&&p.raw.electricityMWh>0,id);
+  assert.equal(p.raw.electricityYear,2025);assert.ok(Number.isFinite(p.raw.pavedRoadKm)&&p.raw.pavedRoadKm>=0,id);
+  assert.ok(p.raw.pavedRoadKm<=p.raw.allRoadKm&&p.raw.pavedRoadPct>=0&&p.raw.pavedRoadPct<=100,id);
+  assert.equal(p.raw.electricityMWh,g.counties[id].electricityMWh);
+  assert.equal(p.coastal,g.counties[id].coastal);assert.ok(p.energy>=1&&p.energy<=5&&p.stone>=1&&p.stone<=5,id);
+ }
+ assert.equal(Object.values(g.gminas).filter(c=>Number.isFinite(c.electricityMWh)).length,1020);
+ assert.ok(Object.values(g.gminas).every(c=>Number.isFinite(c.pavedRoadKm)&&c.pavedRoadKm>=0));
+ assert.ok(Object.values(g.counties).every(c=>c.waterPct==null||(c.waterPct>=0&&c.waterPct<=100)));
 });
