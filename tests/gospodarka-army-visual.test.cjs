@@ -24,3 +24,17 @@ test('transfer ma dokładny czas startu i scenę tylko po autorytatywnym zdarzen
  const t=E.transfer(s,'2410','2411',2,T);assert(t.ok);assert.equal(t.job.startedAt,T);assert.equal(A.garrison(s,'2410'),3);assert.equal(A.garrison(s,'2411'),0);assert.equal(F.changes(s,b,t)[0].kind,'march');
  const before=F.snapshot(s);E.tick(s,t.job.readyAt);assert.equal(A.garrison(s,'2411'),2);assert.equal(F.changes(s,before)[0].kind,'arrival');
 });
+test('świta bez tabliczki pozostaje przy dowódcy, szkolenie osobno od gotowych',()=>{
+ for(let n=0;n<=8;n++){
+  const slots=A.escortSlots(n,42);assert.equal(slots.length,n);
+  assert.equal(new Set(slots.map(x=>x.join(','))).size,n);
+  assert(slots.every(([x,y])=>Math.abs(x)<=34&&Math.abs(y)<=15));
+  const html=A.escort({skin:'pl'},n,42,n<8);
+  assert.equal((html.match(/data-unit="/g)||[]).length,n);
+  assert.equal((html.match(/data-training="1"/g)||[]).length,n<8?1:0);
+  assert.doesNotMatch(html,/<rect x="-20"|ks-label/);
+  const march=A.procession({skin:'pl'},n);
+  assert.equal((march.match(/data-unit="/g)||[]).length,n);
+  assert.equal((march.match(/class="ks-commander"/g)||[]).length,1);
+ }
+});

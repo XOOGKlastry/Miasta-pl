@@ -195,3 +195,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}main,.header-inner,.title-
 .ks-total strong{font-size:13px;color:#3e5035}.army-legend i{width:12px;height:12px;border:1px solid #624b33;border-radius:50%;background:linear-gradient(#fff9ef 50%,#cb4c3a 50%);position:relative}.army-legend i:after{content:"";position:absolute;width:2px;height:15px;background:#6c4a31;right:-3px;top:-4px;transform:rotate(12deg)}
 @media(max-width:350px){.army-map-summary{margin-inline:6px}.ks-strip{padding:5px}.ks-strip-main b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.ks-body,.ks-scene-march,.ks-spark{animation:none!important}}
+/* A countryball commander and its retinue form one marker, not a floating card. */
+.ks-guard{animation:ks-guard 3.4s ease-in-out infinite;animation-delay:var(--step-delay,0s)}
+@keyframes ks-guard{0%,75%,100%{transform:none}85%{transform:translateY(-1.6px) rotate(3deg)}}
+.ks-march .ks-commander{transform-box:fill-box;transform-origin:center 85%;animation:ks-walk .7s ease-in-out infinite}
+.ks-training-soldier{opacity:.68}
+@media(prefers-reduced-motion:reduce){.ks-guard,.ks-march .ks-commander{animation:none!important}}

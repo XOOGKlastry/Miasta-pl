@@ -58,49 +58,35 @@ function renderMarkers(){
  if(!state||!projection)return;const svg=$('mapa'),ct=svg.getScreenCTM();if(!ct||!ct.a||!ct.d)return;
  const view=svg.getAttribute('viewBox').split(/[ ,]+/).map(Number),caps=new Map(),items=[];
  for(const id of keys){const c=state.counties[id],p=shapes[id];if(c.capital)caps.set(id,c.owner);if(c.owner)items.push({k:id,owner:c.owner,score:c.defense,x:p.center[0],y:p.center[1]});}
- const visible=pawns?plansza.select(items,{view,scaleX:ct.a,scaleY:ct.d,selected,me:'player',capitals:caps}):[];
- $('gPionki').innerHTML=visible.map(a=>plansza.marker(a,appearance(a.owner))).join('');
- const size=1/Math.abs(ct.a),marks=[],fortMarks=[],badgeBoxes=[];
+ const picked=pawns?plansza.select(items,{view,scaleX:ct.a,scaleY:ct.d,selected,me:'player',capitals:caps}):[];
+ const size=1/Math.abs(ct.a),marks=[],fortMarks=[],badgeBoxes=[],visible=[],groups=[];
  const bounds=(x,y,w,h)=>[x-w/2,y-h/2,x+w/2,y+h/2];
  const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
  const sx=Math.abs(ct.a),sy=Math.abs(ct.d);
- // Fixed-size fortress insignia outrank optional mineral badges, without hiding the countryball.
- for(const a of visible){badgeBoxes.push(bounds(a.x*sx,(a.y-a.size*.48)*sy,a.size*sx+6,a.size*sy+4));}
  const inView=(x,y)=>x>=view[0]&&y>=view[1]&&x<=view[0]+view[2]&&y<=view[1]+view[3];
  const within=(box)=>box[0]>=view[0]*sx&&box[2]<=(view[0]+view[2])*sx&&box[1]>=view[1]*sy&&box[3]<=(view[1]+view[3])*sy;
+ // Entire formation belongs to its chief. Never detach a garrison from its pawn
+ // to fill empty space elsewhere on the map. Dense overview uses fewer leaders.
+ for(const a of picked){
+  const n=A.garrison(state,a.k),training=!!A.recruits(state,a.k).length,chief=a.size*sx,px=a.x*sx,py=a.y*sy,box=A.escortBounds(n,chief,training).map((v,i)=>v+(i%2?py:px));
+  if(a.k!==selected&&badgeBoxes.some(b=>intersects(b,box)))continue;
+  visible.push(a);badgeBoxes.push(box);
+  if(n||training)groups.push('<g class="ks-garrison" data-county="'+a.k+'" data-strength="'+n+'" transform="translate('+a.x+' '+a.y+') scale('+size+')" aria-hidden="true"><title>'+esc(shapes[a.k].name)+' · '+n+' gotowych oddziałów'+(training?' · szkolenie +1':'')+'</title>'+A.escort(appearance('player'),n,chief,training,a.k===selected?'ks-guard':'')+'</g>');
+ }
+ $('gPionki').innerHTML=visible.map(a=>plansza.marker(a,appearance(a.owner))).join('');
+ $('gArmy').innerHTML=groups.join('');
+ // Fort insignia have priority over optional mineral symbols but must not cover an escort.
+ for(const el of $('mapaBox').querySelectorAll('button,.county-map-cta')){const r=el.getBoundingClientRect();if(r.width&&r.height)badgeBoxes.push([r.left-ct.e-3,r.top-ct.f-3,r.right-ct.e+3,r.bottom-ct.f+3]);}
  const forts=fortressIds().filter(id=>inView(...shapes[id].center)).sort((a,b)=>Number(b===selected)-Number(a===selected)||a.localeCompare(b));
  for(const id of forts){const [x,y]=shapes[id].center,hasPawn=visible.some(p=>p.k===id),c=state.counties[id],w=43,h=29;
-  const offsets=hasPawn?[[0,18],[27,6],[-27,6],[24,22],[-24,22],[0,-46]]:[[0,0],[0,20],[23,0],[-23,0],[0,-20],[23,19],[-23,19]];
+  const offsets=hasPawn?[[0,18],[27,6],[-27,6],[24,22],[-24,22],[0,-46],[0,44],[46,12],[-46,12],[48,-35],[-48,-35],[0,-66]]:[[0,0],[0,20],[23,0],[-23,0],[0,-20],[23,19],[-23,19],[0,44],[46,12],[-46,12],[0,-44]];
   let spot=offsets.map(([dx,dy])=>({dx,dy,box:bounds(x*sx+dx,y*sy+dy,w+4,h+4)})).find(o=>within(o.box)&&!badgeBoxes.some(b=>intersects(o.box,b)));
   // In a dense overview the exact outline remains visible; use a compact castle if a full badge won't fit.
-  const compact=!spot;if(!spot){const px=x*sx,py=y*sy+(hasPawn?15:0),cx=Math.max(view[0]*sx+12,Math.min((view[0]+view[2])*sx-12,px)),cy=Math.max(view[1]*sy+12,Math.min((view[1]+view[3])*sy-12,py));spot={dx:cx-x*sx,dy:cy-y*sy,box:bounds(cx,cy,24,24)};}
+  const compact=!spot;if(!spot)spot=offsets.map(([dx,dy])=>({dx,dy,box:bounds(x*sx+dx,y*sy+dy,24,24)})).find(o=>within(o.box)&&!badgeBoxes.some(b=>intersects(o.box,b)));if(!spot){const px=x*sx,py=y*sy+(hasPawn?15:0),cx=Math.max(view[0]*sx+12,Math.min((view[0]+view[2])*sx-12,px)),cy=Math.max(view[1]*sy+12,Math.min((view[1]+view[3])*sy-12,py));spot={dx:cx-x*sx,dy:cy-y*sy,box:bounds(cx,cy,24,24)};}
   badgeBoxes.push(spot.box);const tx=x+spot.dx/sx,ty=y+spot.dy/sy;
   const leader=(!compact&&Math.hypot(spot.dx,spot.dy)>23)?'<path class="fort-leader" d="M'+x+' '+y+'L'+tx+' '+ty+'"/>':'';
   fortMarks.push(leader+'<g class="fort-mark'+(compact?' compact':'')+'" data-county="'+id+'" transform="translate('+tx+' '+ty+') scale('+size+')" aria-hidden="true"><title>'+esc(shapes[id].name)+' · Twierdza 8/8</title>'+(compact?'<rect x="-11" y="-11" width="22" height="22" rx="5" fill="#503a21" stroke="#f7cb5b" stroke-width="2"/><g transform="translate(-8 -10) scale(.53)">'+fortressArt+'</g><text x="0" y="9" fill="#fff7de" text-anchor="middle" font-size="8" font-weight="800">8/8</text>':'<rect x="-21.5" y="-14.5" width="43" height="29" rx="7" fill="'+(c.owner==='player'?'#345e43':'#743b32')+'" stroke="#f7cb5b" stroke-width="2.3"/><g transform="translate(-19 -13) scale(.74)">'+fortressArt+'</g><text x="10" y="4.5" fill="#fff7de" font-size="11" text-anchor="middle" font-weight="800">8/8</text>')+'</g>');
  }
- // The selected garrison takes priority; other visible groups fit without obscuring forts and leaders.
- const groups=[];
- const offsetOptions=(x,y,w,h)=>{
-  const raw=[[0,38],[52,-4],[-52,-4],[52,30],[-52,30],[0,-72],[80,0],[-80,0],[0,76],[75,55],[-75,55],[75,-60],[-75,-60],[0,-103],[110,0],[-110,0]];
-  return raw.map(([dx,dy])=>({dx,dy,box:bounds(x+dx,y+dy,w+4,h+4)}));
- };
- // Reserve the fixed zoom controls and county overlay so map miniatures never sit under buttons.
- for(const el of $('mapaBox').querySelectorAll('button,.county-map-cta')){const r=el.getBoundingClientRect();if(r.width&&r.height)badgeBoxes.push([r.left-ct.e-3,r.top-ct.f-3,r.right-ct.e+3,r.bottom-ct.f+3]);}
- if(pawns){
-  const armyIds=keys.filter(id=>(A.garrison(state,id)>0||A.recruits(state,id).length)&&inView(...shapes[id].center)).sort((a,b)=>Number(b===selected)-Number(a===selected)||Number(state.counties[b].capital)-Number(state.counties[a].capital)||a.localeCompare(b));
-  for(const id of armyIds){const n=A.garrison(state,id),hasTraining=!!A.recruits(state,id).length,[x,y]=shapes[id].center,base=A.formationSize(n),px=x*sx,py=y*sy;
-   let training=hasTraining,z=n?{width:base.width+(training?44:0),height:base.height}:{width:40,height:31};
-   const find=()=>offsetOptions(px,py,z.width,z.height).find(o=>within(o.box)&&!badgeBoxes.some(b=>intersects(o.box,b)));
-   let spot=find();
-   // If training and ready troops cannot share an uncluttered badge, preserve the
-   // ready formation; the separate, persistent training readout remains below.
-   if(!spot&&n&&training){training=false;z=base;spot=find();}
-   if(!spot)continue;
-   badgeBoxes.push(spot.box);const tx=x+spot.dx/sx,ty=y+(spot.dy-z.height/2+10)/sy;
-   groups.push('<path class="ks-garrison-leader" d="M'+x+' '+y+'L'+tx+' '+ty+'"/><g class="ks-garrison" data-county="'+id+'" data-strength="'+n+'" transform="translate('+tx+' '+ty+') scale('+size+')" aria-hidden="true"><title>'+esc(shapes[id].name)+' · '+n+' gotowych oddziałów'+(hasTraining?' · szkolenie +1':'')+'</title>'+(n?'<g transform="translate('+(training?-22:0)+' 0)">'+A.badge(appearance('player'),n)+'</g>':'')+(training?'<g transform="translate('+(n?base.width/2:0)+' 5)">'+A.trainingBadge(appearance('player'))+'</g>':'')+'</g>');
-  }
- }
- $('gArmy').innerHTML=groups.join('');
  const candidates=[];
  for(const id of keys){const c=state.counties[id],p=shapes[id],r=c.potential?.rareTier||0,[x,y]=p.center;
   if(!inView(x,y))continue;
@@ -109,28 +95,28 @@ function renderMarkers(){
  // Selected county first, then visible towns and rare tier. Text labels have a fixed screen size.
  candidates.sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)||b.r-a.r||b.entries.length-a.entries.length||a.id.localeCompare(b.id));
  for(const a of candidates){
-  const k=rareKinds[a.entries[0].type],hasPawn=visible.some(p=>p.k===a.id),near=view[2]<270,dx=hasPawn?14:0,dy=hasPawn?16:(isFortress(a.c)?26:0),x=a.x+dx/sx,y=a.y+dy/sy,large=(near||a.id===selected)&&a.r>0,box=bounds(x*sx+(large?8:0),y*sy,large?35:18,18);
+  const k=rareKinds[a.entries[0].type],hasPawn=visible.some(p=>p.k===a.id),near=view[2]<270,dx=hasPawn?14:0,dy=hasPawn?16:(isFortress(a.c)?26:0),large=(near||a.id===selected)&&a.r>0;
   if(!near&&rareFilter==='all'&&a.id!==selected&&a.r<3)continue;
-  if(badgeBoxes.some(b=>intersects(box,b)))continue;
-  badgeBoxes.push(box);
+  const offsets=a.id===selected?[[dx,dy],[0,37],[38,16],[-38,16],[36,-22],[-36,-22],[0,-54],[54,25],[-54,25]]:[[dx,dy]];const spot=offsets.map(([ox,oy])=>({x:a.x+ox/sx,y:a.y+oy/sy,box:bounds(a.x*sx+ox+(large?8:0),a.y*sy+oy,large?35:18,18)})).find(o=>within(o.box)&&!badgeBoxes.some(b=>intersects(o.box,b)));if(!spot)continue;
+  badgeBoxes.push(spot.box);
   const kind=a.entries[0].type,paths={coal:'M-5 2L-4 -3L0 -5L5 -2L4 4L-1 5Z',lignite:'M-5 3L-2 -4L4 -4L5 2L2 5Z',copper:'M0 -5L5 0L0 5L-5 0Z',salt:'M-4 -4H4V4H-4Z',gas:'M0 -5C4 -1 5 1 4 3C2 6 -4 5 -4 2C-4 0 -2 -1 0 -5Z',oil:'M0 -5C5 1 5 5 0 5S-5 1 0 -5Z',sulfur:'M-4 4L-2 -4L3 -5L5 2L2 5Z'};
-  marks.push('<g class="rare-map-mark tier-'+a.r+'" data-county="'+a.id+'" data-resource="'+kind+'" transform="translate('+x+' '+y+') scale('+size+')" aria-hidden="true"><title>'+esc(k.label)+(large?' · premia powiatu +'+rareBonus(a.c)+' zł/h':'')+'</title><rect x="-8" y="-8" width="'+(large?33:16)+'" height="16" rx="5" fill="#fff2cf" stroke="#9c793a" stroke-width="1.4"/><path d="'+paths[kind]+'" fill="'+k.color+'" stroke="'+(a.r===3?'#ac492a':'#6d5339')+'" stroke-width="1.5" stroke-linejoin="round"/>'+(large?'<text x="14" y="3" text-anchor="middle" fill="#593b1b" font-size="9" font-weight="800">+'+rareBonus(a.c)+'</text>':'')+'</g>');
+  marks.push('<g class="rare-map-mark tier-'+a.r+'" data-county="'+a.id+'" data-resource="'+kind+'" transform="translate('+spot.x+' '+spot.y+') scale('+size+')" aria-hidden="true"><title>'+esc(k.label)+(large?' · premia powiatu +'+rareBonus(a.c)+' zł/h':'')+'</title><rect x="-8" y="-8" width="'+(large?33:16)+'" height="16" rx="5" fill="#fff2cf" stroke="#9c793a" stroke-width="1.4"/><path d="'+paths[kind]+'" fill="'+k.color+'" stroke="'+(a.r===3?'#ac492a':'#6d5339')+'" stroke-width="1.5" stroke-linejoin="round"/>'+(large?'<text x="14" y="3" text-anchor="middle" fill="#593b1b" font-size="9" font-weight="800">+'+rareBonus(a.c)+'</text>':'')+'</g>');
  }
  $('gOzn').innerHTML=marks.join('');$('gFort').innerHTML=fortMarks.join('');mapBadgeBoxes=badgeBoxes.slice();renderMarches();
 }
 function renderMarches(){
  if(!state||!projection)return;const layer=$('gMarch'),ct=$('mapa').getScreenCTM();if(!ct||!ct.a||!ct.d)return;
  const list=pawns?A.marches(state,shapes):[],want=new Set(list.map(a=>String(a.job.id))),view=$('mapa').getAttribute('viewBox').split(/[ ,]+/).map(Number),sx=Math.abs(ct.a),sy=Math.abs(ct.d),boxes=mapBadgeBoxes.slice();
- const bounds=(x,y,w,h)=>[x-w/2,y-h/2,x+w/2,y+h/2],overlap=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],within=o=>o[0]>=view[0]*sx&&o[1]>=view[1]*sy&&o[2]<=(view[0]+view[2])*sx&&o[3]<=(view[1]+view[3])*sy;
+ const overlap=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],within=o=>o[0]>=view[0]*sx&&o[1]>=view[1]*sy&&o[2]<=(view[0]+view[2])*sx&&o[3]<=(view[1]+view[3])*sy;
  for(const node of Array.from(layer.children))if(!want.has(node.dataset.job))node.remove();
  for(const a of list){const j=a.job,progress=A.progress(j,state.now),point=A.position(a.points,progress);if(!point)continue;
   const key=String(j.id);let el=Array.from(layer.children).find(e=>e.dataset.job===key);
-  if(!el){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.job=key;g.dataset.strength=j.strength;g.setAttribute('class','ks-march');g.setAttribute('aria-hidden','true');g.innerHTML='<title>'+esc((a.owner==='bot'?'Rywal · ':'')+j.strength+' oddz. w drodze do '+shapes[j.countyId].name)+'</title><path class="ks-garrison-leader ks-march-leader"/><g class="ks-march-art">'+A.badge(appearance(a.owner),j.strength,'ks-march-bob',j.strength+' w drodze')+'</g>';layer.appendChild(g);el=g;}
-  const z=A.formationSize(j.strength),px=point[0]*sx,py=point[1]*sy;
-  const candidates=[[0,-(z.height/2+13)],[56,-20],[-56,-20],[0,z.height/2+13],[56,25],[-56,25],[85,-20],[-85,-20],[0,-88],[0,88]].map(([dx,dy])=>({dx,dy,box:bounds(px+dx,py+dy,z.width+4,z.height+4)}));
-  const opts=candidates.filter(o=>within(o.box)),spot=opts.find(o=>!boxes.some(b=>overlap(o.box,b)))||opts[0];
+  if(!el){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.job=key;g.dataset.strength=j.strength;g.setAttribute('class','ks-march');g.setAttribute('aria-hidden','true');g.innerHTML='<title>'+esc((a.owner==='bot'?'Rywal · ':'')+j.strength+' oddz. w drodze do '+shapes[j.countyId].name)+'</title><path class="ks-garrison-leader ks-march-leader"/><g class="ks-march-art">'+A.procession(appearance(a.owner),j.strength,28)+'</g>';layer.appendChild(g);el=g;}
+  const z=A.escortBounds(j.strength,28),px=point[0]*sx,py=point[1]*sy;
+  const options=[[0,0],[24,0],[-24,0],[0,24],[0,-24],[33,20],[-33,20],[33,-20],[-33,-20],[46,0],[-46,0],[0,45],[0,-45]].map(([dx,dy])=>({dx,dy,box:z.map((v,i)=>v+(i%2?py+dy:px+dx))}));
+  const opts=options.filter(o=>within(o.box)),spot=opts.find(o=>!boxes.some(b=>overlap(o.box,b)))||opts[0];
   const inView=point[0]>=view[0]&&point[1]>=view[1]&&point[0]<=view[0]+view[2]&&point[1]<=view[1]+view[3];el.style.display=spot&&inView?'':'none';
-  if(spot&&inView){boxes.push(spot.box);const tx=point[0]+spot.dx/sx,ty=point[1]+(spot.dy-z.height/2+10)/sy;el.setAttribute('transform','translate('+point[0]+' '+point[1]+')');el.querySelector('.ks-march-art').setAttribute('transform','translate('+(tx-point[0])+' '+(ty-point[1])+') scale('+1/sx+')');el.querySelector('.ks-march-leader').setAttribute('d','M0 0L'+(tx-point[0])+' '+(ty-point[1]));}
+  if(spot&&inView){boxes.push(spot.box);el.setAttribute('transform','translate('+point[0]+' '+point[1]+')');el.querySelector('.ks-march-art').setAttribute('transform','translate('+spot.dx/sx+' '+spot.dy/sy+') scale('+1/sx+')');el.querySelector('.ks-march-leader').setAttribute('d','M0 0L'+spot.dx/sx+' '+spot.dy/sy);}
   if(progress!==null)el.dataset.progress=progress.toFixed(5);else delete el.dataset.progress;
  }
 }

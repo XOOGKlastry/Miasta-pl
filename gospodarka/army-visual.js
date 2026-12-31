@@ -30,15 +30,36 @@ function formation(look,n,mode=''){
 function garrison(state,id){const c=state.counties[id];return c?.owner==='player'?unitCount(c.army):0;}
 function recruits(state,id){return state.queue.filter(j=>j.type==='recruit'&&j.countyId===id&&unitCount(j.strength)>0&&state.counties[id]?.owner==='player'&&state.counties[id].occupation===(j.occupation??0));}
 function marches(state,shapes){return state.queue.filter(j=>['attack','transfer','botAttack'].includes(j.type)&&unitCount(j.strength)>0).map(job=>({job,points:route(job,shapes),owner:job.type==='botAttack'?'bot':'player'})).filter(a=>a.points.length>=2);}
-function badge(look,n,mode='',label=''){
- const z=formationSize(n),bottom=(n>4?2:1)*row;return '<rect x="'+(-z.width/2)+'" y="-10" width="'+z.width+'" height="'+(bottom+23)+'" rx="8" fill="#fff5df" fill-opacity=".92" stroke="'+(mode==='ks-march-bob'?'#95632c':'#6b583c')+'" stroke-width="1.25"/>'+formation(look,n,mode)+'<text class="ks-label" y="'+(bottom+10)+'" text-anchor="middle" fill="#4a3825" font-size="9" font-weight="800">'+esc(label||n+' oddz.')+'</text>';
+// Coordinates are miniature centers relative to the main pawn's feet.
+function escortSlots(n,chief=42){
+ n=unitCount(n);if(!n)return [];const side=[[-29,-12],[29,-12]],front=Array.from({length:Math.max(0,Math.min(4,n-2))},(_,i)=>[(i-(Math.min(4,n-2)-1)/2)*16,10]),extra=[[-34,5],[34,5]];
+ const slots=n===1?[[0,10]]:n===2?side:[...side,...front,...extra.slice(0,Math.max(0,n-6))];
+ const factor=chief/42;return slots.map(([x,y])=>[x*factor,y*factor]);
 }
-function trainingBadge(look){return '<g class="ks-map-training" aria-hidden="true"><rect x="-20" y="-13" width="40" height="31" rx="6" fill="#fae2a6" stroke="#906f36" stroke-width="1.3"/>'+soldier(look,-15,-3,15,0,'ks-training')+'<text x="9" y="1" class="ks-label" font-size="9" font-weight="800" text-anchor="middle" fill="#765323">+1</text><text x="9" y="13" class="ks-label" font-size="7" text-anchor="middle" fill="#765323">szk.</text></g>';}
+function escort(look,n,chief=42,training=false,mode='ks-guard'){
+ n=unitCount(n);const ready=n+(training&&n<max?1:0),slots=escortSlots(ready,chief),size=14*chief/42;
+ return slots.map(([x,y],i)=>{
+  let svg=soldier(look,x-size/2,y-size*.5,size,i,i<n?mode:'ks-training');
+  if(i>=n)svg=svg.replace('class="ks-unit" data-unit="'+i+'"','class="ks-training-soldier" data-training="1"')+'<text x="'+(x+size*.20)+'" y="'+(y-size*.74)+'" text-anchor="middle" fill="#ffef9a" stroke="#573c21" stroke-width="2.2" paint-order="stroke" font-size="'+(11*chief/42)+'" font-weight="800">+</text>';
+  return svg;
+ }).join('');
+}
+function escortBounds(n,chief=42,training=false){
+ const slots=escortSlots(unitCount(n)+(training&&unitCount(n)<max?1:0),chief),size=14*chief/42;
+ const rect=[-chief/2-3,-chief-3,chief/2+3,4];
+ for(const [x,y] of slots){rect[0]=Math.min(rect[0],x-size*.6);rect[1]=Math.min(rect[1],y-size*1.1);rect[2]=Math.max(rect[2],x+size*.75);rect[3]=Math.max(rect[3],y+size*.8);}
+ return rect;
+}
+function procession(look,n,chief=28){
+ const actor=root.PodbojSceny||(typeof require==='function'?require('../podboj-sceny.js'):null);
+ return '<g class="ks-commander" aria-hidden="true">'+actor.actor(look,'pcs-pawn',-chief/2,-chief,chief)+'</g>'+escort(look,n,chief,false,'ks-march-bob');
+}
 function recruitIcon(look,mode='ks-training'){return '<svg viewBox="-4 -11 44 43" class="ks-recruit-icon" aria-hidden="true">'+soldier(look,4,0,26,0,mode)+'</svg>';}
 function scene(look,n,kind){
  n=unitCount(n);const size=43,dx=61,dy=56;let art='';
- for(let i=0;i<n;i++){const r=Math.floor(i/4),N=Math.min(4,n-r*4);art+=soldier(look,180-(N-1)*dx/2-size/2+i%4*dx,kind==='march'?50+r*dy:58+r*dy,size,i,kind==='march'?'ks-march-bob':kind==='recruit-ready'||kind==='arrival'?'ks-arrive':'ks-training');}
+ if(kind==='march'){art='<g transform="translate(180 127) scale(2.5)">'+procession(look,n,42)+'</g>';}
+ else for(let i=0;i<n;i++){const r=Math.floor(i/4),N=Math.min(4,n-r*4);art+=soldier(look,180-(N-1)*dx/2-size/2+i%4*dx,kind==='march'?50+r*dy:58+r*dy,size,i,kind==='march'?'ks-march-bob':kind==='recruit-ready'||kind==='arrival'?'ks-arrive':'ks-training');}
  return '<svg viewBox="0 0 360 180" role="img" aria-label="'+esc(n+' oddziałów')+'"><path d="M9 154L65 117 295 117 351 154 326 172 34 172Z" fill="#a2b17b" stroke="#606d48" stroke-width="3"/><g class="'+(kind==='march'?'ks-scene-march':'ks-scene-garrison')+'">'+art+'</g>'+(kind==='recruit-ready'||kind==='arrival'?'<g class="ks-spark" fill="#ffda54" stroke="#8b6232" stroke-width="1.6"><path d="M99 35l4 14 14 4-14 4-4 14-4-14-14-4 14-4zM261 27l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/></g>':'')+'</svg>';
 }
-return {unitCount,progress,route,position,formationSize,soldier,formation,garrison,recruits,marches,badge,trainingBadge,recruitIcon,scene};
+return {unitCount,progress,route,position,formationSize,soldier,formation,garrison,recruits,marches,escortSlots,escort,escortBounds,procession,recruitIcon,scene};
 });
