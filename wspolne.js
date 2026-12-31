@@ -478,6 +478,7 @@ function obserwujKoniec(){
 }
 // przycisk kolekcji kart w prawym górnym rogu każdej gry (z liczbą nowych kart)
 function przyciskKolekcji(){
+  if(window.PA_OFFLINE_KINGDOM)return;
   if(/karty\.html/.test(location.pathname))return;
   const h=document.querySelector("body header"),a=h&&h.querySelector(".zp-kol"),jk=h&&h.querySelector(".zp-jk");
   if(jk){const odsJk=()=>{jk.querySelector("b").textContent=jokery();};odsJk();ZP_JK_ODS=odsJk;}
@@ -1216,4 +1217,4 @@ window.ZP={$,pokazMigawkeWyniku,pasekPelny,poPrzerwie,linkMapy,powrotGry,modulKa
 })();
 
 // Konfiguracja i kontrola kont po załadowaniu strony.
-(async()=>{try{for(const src of ["online-config.js","online.js?v=13"]){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);});}await Online.gate();}catch(e){console.warn("Nie wczytano kont online",e);}})();
+(async()=>{if(window.PA_OFFLINE_KINGDOM)return;try{for(const src of ["online-config.js","online.js?v=13"]){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);});}await Online.gate();}catch(e){console.warn("Nie wczytano kont online",e);}})();

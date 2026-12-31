@@ -201,3 +201,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}main,.header-inner,.title-
 .ks-march .ks-commander{transform-box:fill-box;transform-origin:center 85%;animation:ks-walk .7s ease-in-out infinite}
 .ks-training-soldier{opacity:.68}
 @media(prefers-reduced-motion:reduce){.ks-guard,.ks-march .ks-commander{animation:none!important}}
+
+/* Castle miniature instead of a numeric fortress plaque. Other numerals are defense levels. */
+
+#mapa .fort-art{filter:drop-shadow(0 1px 1px #3a2c2266)}
+#mapa .fort-leader{stroke:#725a3c;stroke-dasharray:2 2;stroke-width:1.15}
+#mapa .defense-mark text{font-family:Rubik,sans-serif}
+.legend .legend-defense{display:inline-grid;place-items:center;width:15px;height:17px;font-style:normal;line-height:1;border:1px solid #fff4d8;border-radius:4px 4px 8px 8px;background:#416b4b;color:#fff4d8;font-weight:800;font-size:10px;box-shadow:0 0 0 1px #55452d}
+.county-map-cta .map-fort-selected{display:inline-flex;align-items:center;padding:0 2px;background:transparent;border:0;vertical-align:middle}
+.county-map-cta .map-fort-selected .fort-icon{width:26px;height:22px}
+.county-map-cta .map-defense-selected{box-shadow:none;max-width:none;overflow:visible;font-size:10px;background:#e6d9ba;color:#5e4d32;padding:2px 4px;border:1px solid #b7a481;border-radius:5px;white-space:nowrap}
+.neighbor-list .fort-icon{width:24px;height:21px}

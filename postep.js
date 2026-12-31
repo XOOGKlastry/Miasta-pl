@@ -120,7 +120,7 @@
   });}
   root.Postep={scal,nalezy,zapisany,synchronizuj,wyslij,wyczysc,stan};
 
-  if(!L||!root.document||!zalogowany()||/logowanie\.html/.test(root.location.pathname))return;
+  if(root.PA_OFFLINE_KINGDOM||!L||!root.document||!zalogowany()||/logowanie\.html/.test(root.location.pathname))return;
   const cicho=p=>p.catch(()=>{});
   ostatni=stan().konto?odcisk(zapisany()):"";
   // ekrany menu pobierają postęp z konta; w trakcie gry niczego nie podmieniamy

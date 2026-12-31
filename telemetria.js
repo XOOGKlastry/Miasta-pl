@@ -5,6 +5,7 @@
    3) „Zgłoś błąd w pytaniu” (okienko dla silnika i innych gier).
    Ładowany jako pierwszy skrypt na stronie, nie zależy od innych plików. */
 window.Telemetria=(function(){
+ if(window.PA_OFFLINE_KINGDOM)return null;
  const CFG=()=>window.ONLINE_CONFIG||{url:"https://dhzjqxhoiaroauimoepq.supabase.co",key:"sb_publishable_tfncaLD_9cjaDGmOZAbeaw_zyE4TX04"};
  // wersja testowa (/test/): błędy oznaczone „test/”, bez liczników ruchu
  const wTescie=/\/test\//.test(location.pathname);

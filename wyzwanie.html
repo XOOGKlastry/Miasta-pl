@@ -5,10 +5,10 @@
 <script src="wardrobe.js?v=2"></script>
 <link rel="stylesheet" href="gra-ikony.css?v=1"><script src="gra-ikony.js?v=1"></script>
 <meta charset="utf-8" />
-<script src="telemetria.js?v=3"></script>
+<script>window.PA_OFFLINE_KINGDOM=new URLSearchParams(location.search).get("tryb")==="podboj"&&new URLSearchParams(location.search).get("lokalna")==="1";</script><script src="telemetria.js?v=3&amp;lokalne=1"></script>
 <script src="start.js?v=3"></script>
 <script defer src="nawigacja-gier.js?v=4"></script>
-<script src="postep.js?v=3"></script>
+<script src="postep.js?v=3&amp;lokalne=1"></script>
 <script src="przejscie.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Wyzwanie · Polski Atlas: The Game</title>
@@ -97,6 +97,23 @@ svg path{fill-rule:evenodd}
 .cel-lbl{background:var(--gold);color:var(--gold-ink);border:none;font-family:Rubik,RubikZ,system-ui,sans-serif;font-weight:700;font-size:14px;padding:2px 8px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .cel-lbl::before{display:none}
 
+#gminaStage{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;padding:5px 8px;gap:4px;text-align:center}
+.gm-meta,.gm-legend{font-size:clamp(11px,3vw,15px);font-weight:700;line-height:1.2;flex:none;color:var(--paper)}
+.gm-map{flex:1;position:relative;min-height:0;margin-right:44px}.gm-map .zoom-przyciski{right:-43px}
+#gmSvg{width:100%;height:100%;display:block;touch-action:none}
+#gmSvg path{fill:#dfd3ad;stroke:#594c36;stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:pointer}
+#gmSvg path:focus-visible{stroke:#f6b92d;stroke-width:3;outline:none}
+#gmSvg path.gm-right{fill:#60a974;stroke:#275e3d}
+#gmSvg path.gm-wrong{fill:#d46b5e;stroke:#832f26}
+#gmSvg path[aria-disabled=true]{cursor:default}
+.gm-seat-dot{fill:#33281b;stroke:#fff8e6;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
+.gm-legend{display:flex;align-items:center;justify-content:center;gap:6px;min-height:19px}
+.gm-dot{width:10px;height:10px;border:2px solid #fff8e6;border-radius:50%;background:#33281b;box-shadow:0 0 0 1px #594c36;flex:none}
+body:has(#gminaStage:not(.hidden)) #pytanie{font-size:clamp(21px,5.7vw,32px)}
+@media(max-width:999px){
+html body .app main:has(>#stage #gminaStage:not(.hidden))>#feedback.hidden{display:none!important;height:0!important;min-height:0!important}
+.ekran-wyzwanie .app main:has(#gminaStage:not(.hidden))>#feedback:not(.hidden){height:auto;min-height:62px;max-height:105px}
+}
 /* ekran startowy */
 .start{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;justify-content:center;animation:wejscie .4s both}
 .odznaka-d{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:999px;
@@ -217,7 +234,7 @@ svg path{fill-rule:evenodd}
 <link rel="stylesheet" href="podboj-sceny.css?v=2">
 <link rel="stylesheet" href="podboj-kontratak.css?v=1">
 
-<script defer src="naglowek.js?v=10"></script>
+<script defer src="naglowek.js?v=10&amp;lokalne=1"></script>
 </head>
 <body class="ekran-wyzwanie">
 <div class="app">
@@ -255,6 +272,7 @@ svg path{fill-rule:evenodd}
   <div class="tbar hidden" id="tbar"><i id="tfill"></i></div>
   <section class="stage hidden" id="stage">
     <div id="mapa" class="hidden"></div>
+    <div id="gminaStage" class="hidden"><div class="gm-meta" id="gmMeta" aria-live="polite"></div><div class="gm-map" id="gmMap"><svg id="gmSvg" role="group" aria-label="Kontury gmin powiatu"></svg></div><div class="gm-legend"><span class="gm-dot" aria-hidden="true"></span><span id="gmSeat"></span></div></div>
     <div id="lot" class="hidden"></div>
     <div class="tablica hidden" id="tablica"><i>PL</i><span id="tablicaKod"></span></div>
     <div class="para hidden" id="para"></div>
@@ -283,11 +301,12 @@ svg path{fill-rule:evenodd}
 <script src="tablice-powiaty.js"></script>
 <script src="topojson-client.min.js?v=17"></script>
 <script src="efekty.js?v=17"></script>
-<script src="wspolne.js?v=56"></script><script src="wynik-share.js?v=2"></script>
-<script src="pierwsze-kroki.js?v=5"></script><script src="online-config.js"></script><script src="online.js?v=13"></script><script src="walka.js?v=8"></script><script src="odkrycia-pytania.js?v=2"></script><script src="podboj-pytania.js?v=3"></script><script src="podboj-pionki.js?v=4"></script><script src="podboj-sklep.js?v=1"></script><script src="podboj-sceny.js?v=2"></script><script src="podboj-kontratak.js?v=1"></script><script src="podboj-gra.js?v=10"></script>
+<script src="wspolne.js?v=56&amp;lokalne=1"></script><script src="wynik-share.js?v=2"></script>
+<script src="pierwsze-kroki.js?v=5"></script><script src="online-config.js"></script><script src="online.js?v=13"></script><script src="walka.js?v=8"></script><script src="odkrycia-pytania.js?v=2"></script><script src="podboj-pytania.js?v=4"></script><script src="podboj-pionki.js?v=4"></script><script src="podboj-sklep.js?v=1"></script><script src="podboj-sceny.js?v=2"></script><script src="podboj-kontratak.js?v=1"></script><script src="gospodarka/quiz-ticket.js?v=1"></script><script src="podboj-gra.js?v=11"></script>
 <script>
 const {$,fmt}=ZP;
 const URLP=new URLSearchParams(location.search);
+if(window.PA_OFFLINE_KINGDOM){const hint=document.querySelector("header .zp-jk");if(hint){hint.disabled=true;hint.title="Podpowiedzi 50/50 są dostępne w zwykłym Podboju";}}
 if(new URLSearchParams(location.search).get("tryb")==="pojedynek")location.replace("ranking.html");
 const TRYB=["turniej","saga","kostka","walka","podboj","mini"].indexOf(URLP.get("tryb"))>=0?URLP.get("tryb"):"dzien";
 // wyzwanie od znajomego: te same pytania (ziarno i ustawienia w linku) i jego wynik do pobicia
@@ -298,8 +317,8 @@ const NR=Math.floor((new Date(DZIEN+"T12:00:00")-START)/864e5)+1;
 const KLUCZ="dzis-"+DZIEN;
 const TYPY={z:["🛰️","Z lotu ptaka"],g:["📍","Gdzie to jest?"],k:["🗺️","Kształt powiatu"],h:["🛡️","Jaki to herb?"],m:["📷","Co to za miasto?"],r:["🌊","Nad jaką rzeką?"],w:["⚖️","Więcej czy mniej?"],
   t:["🚗","Tablice"],c:["⚽","Jaki to klub?"],s:["🤝","Graniczą czy nie?"],v:["🧭","Województwo"],p:["🏛️","Powiat"],q:["⚡","Szybki strzał"],
-  o:["👤","Skąd pochodzi?"],a:["🏰","Zabytki i bitwy"],y:["📌","Gdzie ten zabytek?"]};
-const TYPY_IK={"z":"satellite","g":"pin","k":"map","h":"shield","m":"camera","r":"river","w":"scales","t":"car","c":"football","s":"neighbors","v":"compass","p":"capital","q":"lightning","o":"person","a":"castle","y":"pin"};
+  o:["👤","Skąd pochodzi?"],a:["🏰","Zabytki i bitwy"],y:["📌","Gdzie ten zabytek?"],gm:["🗺️","Gminy powiatu"]};
+const TYPY_IK={"z":"satellite","g":"pin","k":"map","h":"shield","m":"camera","r":"river","w":"scales","t":"car","c":"football","s":"neighbors","v":"compass","p":"capital","q":"lightning","o":"person","a":"castle","y":"pin","gm":"map"};
 const ik=(id,label='')=>window.PAIkony?.svg(id,label)||(label?label:'');
 const typIk=(t,label=false)=>window.PAIkony?.svg(TYPY_IK[t],label?TYPY[t][1]:'')||TYPY[t][0];
 // kolejność konkurencji: wyzwanie dnia (8 pytań) i turniej (wszystkie gry po kolei)
@@ -323,8 +342,9 @@ async function laduj(){
   D.herby=ZP.popHerby((hj.miasta||[]).map(c=>({n:c.n,lat:c.lat,lon:c.lon,pop:c.pop,img:c.img})),popr,c=>c.n);
   D.miejsca=(mj.miasta||[]).filter(c=>c.zdjecia&&c.zdjecia.length);
   D.rzeki=ZP.popRzeki(rj.miasta||[],popr);
+  D.seatCities=hj.miasta||[];D.centres=await ZP.centra();
   D.miasta=ZP.FALLBACK.map(([n,lat,lon,pop])=>({n,lat,lon,pop}));
-  ZP.doCentrum(D.miasta,await ZP.centra());
+  ZP.doCentrum(D.miasta,D.centres);
   PL=ZP.projection(woj.map(w=>w.f),500,8);
   baseSvg=woj.map(w=>'<path class="w" d="'+PL.path(w.f.geometry)+'"/>').join("");
 }
@@ -483,7 +503,7 @@ $("startBtn").onclick=()=>{ // kreator turnieju
 $("zaczynam").onclick=()=>{
   if(window.Telemetria)Telemetria.zdarzenie("start:"+TRYB+(TRYB==="mini"?"-"+(URLP.get("gra")||""):""));
   if(TRYB==="podboj"){
-    if(st)return;Q=Podboj.rozpocznij();st={i:-1,res:[]};
+    if(st)return;Q=Podboj.rozpocznij();if(!Q){location.reload();return;}st={i:-1,res:[]};
   }else if(TRYB==="dzien"){
     Q=budujPytania(ZP.seeded("pz-dzien-"+DZIEN),8,null,KOLEJ_DZIEN);
     const s=zapisane();st={i:(s&&s.res?s.res.length:0)-1,res:(s&&s.res)||[]};
@@ -501,21 +521,21 @@ $("zaczynam").onclick=()=>{
 };
 
 /* ---------- rundy ---------- */
-function schowaj(){if(window.Efekty)Efekty.przerwij();const pm=$("paraMapa");if(pm)pm.remove();const hk=$("herbKlubu");if(hk)hk.remove();["mapa","lot","tablica","para","ksztalt","rzekaMapa","foto","herbImg","miastoDuze","karty2","podpis","answers","wpis","okBtn","feedback","tbar"].forEach(id=>$(id).classList.add("hidden"));$("stage").classList.remove("jasna");$("answers").classList.remove("dwa");$("miastoDuze").classList.remove("dluga");}
+function schowaj(){if(window.Efekty)Efekty.przerwij();const pm=$("paraMapa");if(pm)pm.remove();const hk=$("herbKlubu");if(hk)hk.remove();["mapa","lot","tablica","para","ksztalt","rzekaMapa","foto","herbImg","miastoDuze","karty2","gminaStage","podpis","answers","wpis","okBtn","feedback","tbar"].forEach(id=>$(id).classList.add("hidden"));$("stage").classList.remove("jasna");$("answers").classList.remove("dwa");$("miastoDuze").classList.remove("dluga");}
 function segmenty(){[...$("segmenty").children].forEach((d,i)=>{const r=st.res[i];d.className=r?kolor(r.pts):(i===st.i?"teraz":"");});}
 function nastepne(){
   st.i++;schowaj();
   if(st.i>=Q.length)return koniec();
-  const q=Q[st.i];st.odp=false;st.podp=false;st.guess=null;st.gotowe=null;
+  const q=Q[st.i];st.odp=false;st.gm=null;st.poprawne=[];st.podp=false;st.guess=null;st.gotowe=null;
   $("runda").textContent=(st.i+1)+" / "+Q.length;
   if(window.PAIkony)window.PAIkony.ustaw($("chip"),TYPY_IK[q.t],TYPY[q.t][1]);else $("chip").textContent=TYPY[q.t][1];
   $("suma").textContent=fmt(st.res.reduce((a,r)=>a+r.pts,0));
   segmenty();
   const st2=$("stage");st2.style.animation="none";void st2.offsetWidth;st2.style.animation="";
-  ({z:rundaZ,g:rundaG,k:rundaK,h:rundaH,m:rundaM,r:rundaR,w:rundaW,t:rundaT,c:rundaC,s:rundaS,v:rundaV,p:rundaP,q:rundaQ,o:rundaO,a:rundaA,y:rundaG})[q.t](q);
+  ({z:rundaZ,g:rundaG,k:rundaK,h:rundaH,m:rundaM,r:rundaR,w:rundaW,t:rundaT,c:rundaC,s:rundaS,v:rundaV,p:rundaP,q:rundaQ,o:rundaO,a:rundaA,y:rundaG,gm:rundaGM})[q.t](q);
   const czas=TRYB==="dzien"||q.t==="q"?0:KONFIG.czas;
   if(czas>0)zegar(czas);
-  if(st.i===0&&window.PK)PK.wGrze("pytanie");
+  if(!window.PA_OFFLINE_KINGDOM&&st.i===0&&window.PK)PK.wGrze("pytanie");
 }
 function wpisz(nazwy,poprawne,opcje){
   if(!POLE)POLE=ZP.poleWpisu($("wpis"),()=>st.nazwy,v=>odpWpis(v),{poprawne:()=>st.poprawne,pokazEtykieta:"Pokaż podpowiedzi<br><small>połowa punktów</small>",pokaz:()=>{st.podp=true;pokazOpcje();}});
@@ -525,7 +545,7 @@ function wpisz(nazwy,poprawne,opcje){
   if(TRYB==="walka"||TRYB==="podboj"||(TRYB==="saga"&&POZIOM.podp)){pokazOpcje();$("wpis").classList.add("bez-podp");}
   else{if(TRYB==="saga")$("wpis").classList.add("bez-podp");POLE.focus();}
 }
-ZP.jokerCel(()=>{const q=Q[st.i];if(!q)return [];if(q.t==="v")return [q.woj];if(q.t==="p"||q.t==="a")return [q.pw.label];return st.poprawne||[];});
+if(window.PA_OFFLINE_KINGDOM) ZP.jokerCel(null);else ZP.jokerCel(()=>{const q=Q[st.i];if(!q)return [];if(q.t==="v")return [q.woj];if(q.t==="p"||q.t==="a")return [q.pw.label];return st.poprawne||[];});
 function pokazOpcje(){
   const box=$("answers");box.innerHTML="";box.classList.remove("hidden");
   st.opcje.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>odpWpis(o,b);box.appendChild(b);});
@@ -537,6 +557,32 @@ function odpWpis(v,btn){
   [...$("answers").children].forEach(x=>{x.disabled=true;if(ZP.pasuje(x.textContent,st.poprawne))x.classList.add("right");else if(x===btn)x.classList.add("wrong");else x.classList.add("fade");});
   wynikRundy(ok?(st.podp?500:1000):0,ok,ok?"Dobrze":(v?"Niestety":"Pas"));
 }
+// Jeden wspólny ekran konturówki dla Podboju oraz Królestw.
+function rundaGM(q){
+  const area=q.area.full,host=$("gminaStage"),svg=$("gmSvg"),meta=$("gmMeta");
+  const m=st.gm={q,step:0,hits:0,lock:false,answered:new Set()};
+  host.classList.remove("hidden");
+  // Pozapowiatowa siedziba jest uwzględniona tylko w zasięgu mapy.
+  const pt=[q.seat.lon,q.seat.lat],P=ZP.projection(q.features.map(x=>x.f).concat([{geometry:{type:"Polygon",coordinates:[[pt,pt,pt,pt]]}}]),500,28);
+  svg.setAttribute("viewBox","0 0 "+P.W+" "+P.H);
+  svg.innerHTML="";
+  const ns="http://www.w3.org/2000/svg";
+  q.features.forEach((g,i)=>{
+    const el=document.createElementNS(ns,"path");el.setAttribute("d",P.path(g.f.geometry,.35));el.setAttribute("data-gmina",g.k);el.setAttribute("aria-label","Gmina "+(i+1));el.setAttribute("role","button");el.setAttribute("tabindex","0");svg.appendChild(el);
+    const click=()=>{if(st.odp||st.gm!==m||m.lock||m.answered.has(g.k))return;
+      const target=q.targets[m.step],ok=g.k===target;el.classList.add(ok?"gm-right":"gm-wrong");const correct=svg.querySelector('[data-gmina="'+target+'"]');correct.classList.add("gm-right");correct.setAttribute("aria-disabled","true");correct.setAttribute("tabindex","-1");m.answered.add(target);
+      m.hits+=Number(ok);m.lock=true;meta.textContent=(ok?"Trafione!":"Właściwy obszar zaznaczony na zielono.")+" · "+m.hits+"/3";
+      if(m.step===2){zakonczGM(m.hits>=2?"Dobrze":"Niestety");return;}
+      setTimeout(()=>{if(st.odp||st.gm!==m)return;m.step++;m.lock=false;svg.querySelectorAll(".gm-wrong").forEach(x=>x.classList.remove("gm-wrong"));kolejna();},600);
+    };el.addEventListener("click",click);el.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();click();}});
+  });
+  const dot=document.createElementNS(ns,"circle");dot.classList.add("gm-seat-dot");dot.setAttribute("cx",P.x(pt[0]));dot.setAttribute("cy",P.y(pt[1]));dot.setAttribute("r",8);dot.setAttribute("aria-hidden","true");svg.appendChild(dot);
+  $("gmSeat").textContent="Siedziba: "+q.seat.n+(q.features.some(g=>PodbojPytania.gminaContains(g.f.geometry,...pt))?"":" (poza powiatem)");
+  const z=ZP.zoomSvg(svg,$("gmMap"));z.reset();
+  function kolejna(){const target=q.features.find(g=>g.k===q.targets[m.step]);$("pytanie").textContent="Wskaż: "+target.name;meta.textContent=area+" · "+(m.step+1)+"/3 · min. 2 trafienia";}
+  kolejna();
+}
+function zakonczGM(naglowek){if(!st.gm||st.odp)return;st.gm.lock=true;$("gmSvg").querySelectorAll("[data-gmina]").forEach(el=>{el.setAttribute("tabindex","-1");el.setAttribute("aria-disabled","true");});const hits=st.gm.hits;wynikRundy(hits>=2?1000:0,hits>=2,naglowek);}
 function rundaG(q){
   $("pytanie").textContent=q.t==="y"?(q.c.typ==="w"?"Gdzie to było? ":"Gdzie to jest? ")+q.c.n+(q.c.typ==="w"&&q.c.rok?" ("+q.c.rok+")":""):q.c.n;
   $("mapa").classList.remove("hidden");
@@ -766,7 +812,9 @@ function wynikRundy(pts,ok,naglowek){
       +'<text x="'+P.x(q.a.lon).toFixed(0)+'" y="'+P.y(q.a.lat).toFixed(0)+'">'+q.a.n+'</text><text x="'+P.x(q.b.lon).toFixed(0)+'" y="'+P.y(q.b.lat).toFixed(0)+'">'+q.b.n+'</text></svg>';
     $("para").classList.add("hidden");$("stage").insertAdjacentHTML("beforeend",svg);
   }
-  if(q.t!=="q")ZP.zapisz({z:"miasto",g:"miasto",k:"powiat",h:"herb",m:"miejsce",r:"rzeka",w:"ludnosc",t:"tablica",c:"klub",s:"powiat",v:"miasto",p:"miasto",o:"postac",a:"zabytek",y:"zabytek"}[q.t],q.t==="k"?q.p.k:q.t==="t"?q.p.kod:q.t==="s"?q.a.k:(q.c?q.c.n:q.a.n),ok);
+  if(window.PA_OFFLINE_KINGDOM){ZP.poswiata(ok);window.PB?.odpowiedz?.(ok,0);}
+  else if(q.t==="gm")ZP.zapisz("powiat",q.area.k,ok);
+  else if(q.t!=="q")ZP.zapisz({z:"miasto",g:"miasto",k:"powiat",h:"herb",m:"miejsce",r:"rzeka",w:"ludnosc",t:"tablica",c:"klub",s:"powiat",v:"miasto",p:"miasto",o:"postac",a:"zabytek",y:"zabytek"}[q.t],q.t==="k"?q.p.k:q.t==="t"?q.p.kod:q.t==="s"?q.a.k:(q.c?q.c.n:q.a.n),ok);
   st.res.push({t:q.t,pts});
   if(TRYB==="dzien")localStorage.setItem(KLUCZ,JSON.stringify({res:st.res,done:false}));
   if(TRYB==="podboj")Podboj.postep(st.res);
@@ -774,7 +822,7 @@ function wynikRundy(pts,ok,naglowek){
   // licznik punktów
   const s0=st.res.slice(0,-1).reduce((a,r)=>a+r.pts,0),t0=performance.now();
   (function f(t){const p=Math.min(1,(t-t0)/600);$("suma").textContent=fmt(s0+pts*p);if(p<1)requestAnimationFrame(f);})(t0);
-  const odp=q.t==="g"||q.t==="z"?q.c.n+(q.c.pop?", "+fmt(q.c.pop)+" mieszk.":""):q.t==="k"?q.p.full:q.t==="r"?q.c.n+", rzeka "+q.c.rzeka
+  const odp=q.t==="gm"?(st.gm.hits+"/3 gmin · "+q.targets.map(k=>q.features.find(f=>f.k===k).name).join(", ")):q.t==="g"||q.t==="z"?q.c.n+(q.c.pop?", "+fmt(q.c.pop)+" mieszk.":""):q.t==="k"?q.p.full:q.t==="r"?q.c.n+", rzeka "+q.c.rzeka
     :q.t==="w"?q.a.n+" "+fmt(q.a.pop)+" · "+q.b.n+" "+fmt(q.b.pop):q.t==="t"?q.p.kod+" to "+q.p.nazwa+(q.p.siedziba?" ("+q.p.siedziba+")":"")
     :q.t==="c"?"W "+q.c.n+": "+q.kluby.map(k=>k.pelna).join(", "):q.t==="s"?(q.sas?"Graniczą":"Nie graniczą"):q.t==="v"?q.c.n+" leży w woj. "+q.woj
     :q.t==="p"?q.c.n+" leży w: "+q.pw.full:q.t==="q"?"Koniec serii"
@@ -784,11 +832,11 @@ function wynikRundy(pts,ok,naglowek){
   fb.querySelector("strong").textContent=naglowek+" · +"+pts;
   fb.querySelector("span").textContent=odp;
   if(q.t==="o"||q.t==="a"||q.t==="y"){const ck=OdkryciaPytania.ciekawostka(q.c);if(ck){const s=document.createElement("small");s.className="odk-ciek";s.textContent="💡 "+ck;fb.querySelector(".txt").appendChild(s);}}
-  const cel=q.t==="o"||q.t==="a"||q.t==="y"?(()=>{const pw=D.powAll.find(p=>p.k===q.c.p);return pw?{p:pw.k,nazwa:pw.full}:null;})():q.t==="k"?{p:q.p.k,nazwa:q.p.full}:q.t==="s"?{p:q.a.k,nazwa:q.a.label||q.a.n}:q.t==="t"||q.t==="q"?null:q.t==="p"?{p:q.pw.k,nazwa:q.pw.full}:q.t==="w"?{miasto:(q.a.pop>q.b.pop?q.a:q.b).n,lat:(q.a.pop>q.b.pop?q.a:q.b).lat,lon:(q.a.pop>q.b.pop?q.a:q.b).lon,nazwa:(q.a.pop>q.b.pop?q.a:q.b).n}:{miasto:q.c.n,lat:q.c.lat,lon:q.c.lon,nazwa:q.c.n};
+  const cel=q.t==="gm"?{p:q.area.k,nazwa:q.area.full}:q.t==="o"||q.t==="a"||q.t==="y"?(()=>{const pw=D.powAll.find(p=>p.k===q.c.p);return pw?{p:pw.k,nazwa:pw.full}:null;})():q.t==="k"?{p:q.p.k,nazwa:q.p.full}:q.t==="s"?{p:q.a.k,nazwa:q.a.label||q.a.n}:q.t==="t"||q.t==="q"?null:q.t==="p"?{p:q.pw.k,nazwa:q.pw.full}:q.t==="w"?{miasto:(q.a.pop>q.b.pop?q.a:q.b).n,lat:(q.a.pop>q.b.pop?q.a:q.b).lat,lon:(q.a.pop>q.b.pop?q.a:q.b).lon,nazwa:(q.a.pop>q.b.pop?q.a:q.b).n}:{miasto:q.c.n,lat:q.c.lat,lon:q.c.lon,nazwa:q.c.n};
   ZP.dopiszEncykl(fb,cel);
-  if(st.i===0&&window.PK)PK.wGrze("odpowiedz");
+  if(!window.PA_OFFLINE_KINGDOM&&st.i===0&&window.PK)PK.wGrze("odpowiedz");
   // zgłoś błąd w pytaniu: tekst pytania, odpowiedź i klucze danych (gmina, powiat, osoba), żeby łatwo znaleźć wpis
-  if(window.Telemetria)fb.querySelector(".txt").appendChild(Telemetria.przycisk(()=>({gra:TRYB,typ:q.t,pytanie:($("pytanie").textContent||"").trim()||TYPY[q.t][1],poprawna:odp,
+  if(!window.PA_OFFLINE_KINGDOM&&window.Telemetria)fb.querySelector(".txt").appendChild(Telemetria.przycisk(()=>({gra:TRYB,typ:q.t,pytanie:($("pytanie").textContent||"").trim()||TYPY[q.t][1],poprawna:odp,
     kontekst:{t:q.t,ok:!!ok,c:q.c?{n:q.c.n,p:q.c.p,g:q.c.g,id:q.c.id}:undefined,p:q.p?q.p.k||q.p.kod:undefined,pw:q.pw?q.pw.k:undefined,a:q.a?q.a.n||q.a.k:undefined,b:q.b?q.b.n||q.b.k:undefined,opcje:Array.isArray(q.opcje)?q.opcje.slice(0,6).map(o=>typeof o==="string"?o:o&&(o.label||o.full||o.n||o.k)||""):undefined}})));
   $("nextBtn").textContent=st.i+1>=Q.length?"Wynik":"Dalej";$("nextBtn").onclick=nastepne;
   fb.classList.remove("hidden");
@@ -906,6 +954,7 @@ function zegar(sek){
 function czasMinal(cicho){
   if(st.odp)return;
   const q=Q[st.i];
+  if(q?.t==="gm"){zakonczGM("Czas minął");return;}
   if(q&&(q.t==="g"||q.t==="y")&&st.guess){$("okBtn").click();return;}
   if(POLE)POLE.wylacz(true);
   $("okBtn").classList.add("hidden");

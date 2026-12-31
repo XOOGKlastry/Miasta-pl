@@ -18,8 +18,8 @@ test('Wynik w silniku Wyzwania ma jeden przewijany obszar, także w zagnieżdżo
  assert.match(shared,/\["summary","done","wynik","koniec"\]/);
  assert.match(shared,/linkMapy\(el\);powrotGry\(el\);sprawdz\(el\)/);
  const sw=read('sw.js');
- assert.match(sw,/podboj-gra\.js\?v=10/);
- assert.match(html,/podboj-gra\.js\?v=10/);
+ assert.match(sw,/podboj-gra\.js\?v=11/);
+ assert.match(html,/podboj-gra\.js\?v=11/);
 });
 
 test('Podbój: zachowuje rzeczywistą punktację i wiersze po rozliczeniu, a powrót w nagłówku kieruje na właściwy powiat',async()=>{

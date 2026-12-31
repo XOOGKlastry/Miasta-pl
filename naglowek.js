@@ -1,6 +1,7 @@
 /* Stała belka gry. HTML zawiera wspólną markę, kolekcję i licznik 50/50;
    skrypt jedynie podpina sklep oraz aktualizuje saldo / odznakę Rankingu. */
 (function(){
+  if(window.PA_OFFLINE_KINGDOM)return;
   function dodaj(){
     // Starszy cache może jeszcze mieć duplikat rankingu; nowy HTML go nie zawiera.
     document.querySelectorAll("body header .zp-ng.puchar").forEach(a=>a.remove());

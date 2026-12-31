@@ -43,6 +43,46 @@
     return {cel,opcje:losuj(rnd,opcje.map(klucz))};
   }
 
+  // Siedziba: rzeczywisty punkt miasta (herby.json/centra.json), nie środek powiatu.
+  function gminaContains(g,lon,lat){
+    const polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;
+    const ring=r=>{let inside=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[u,v]=r[j];if((y>lat)!==(v>lat)&&lon<(u-x)*(lat-y)/(v-y)+x)inside=!inside;}return inside;};
+    return polys.some(p=>ring(p[0])&&!p.slice(1).some(ring));
+  }
+  function gminyData(t,topo){
+    if(!t||!topo||!t.objects.gminy1)return null;
+    const by=new Map();
+    for(const g of t.objects.gminy1.geometries){
+      const k=String(g.properties.k);if(!/^\d{6}[123]$/.test(k))continue;
+      const key=k.slice(0,4);if(!by.has(key))by.set(key,[]);
+      by.get(key).push(g);
+    }
+    return {t,topo,by};
+  }
+  function gminaRound(D,k,rnd){
+    const P=D.powAll.find(x=>x.k===k),map=D.gminy;if(!P||!map)return null;
+    const seatCities=D.seatCities||D.herby||[];
+    function county(area){
+      const gs=map.by.get(area.k)||[];if(area.city||gs.length<4)return null;
+      const tab=D.tab.filter(x=>x.typ==="ziemski"&&x.woj===area.woj&&x.nazwa==="powiat "+area.n);
+      if(tab.length!==1||!tab[0].siedziba)return null;
+      const name=tab[0].siedziba,matches=seatCities.filter(c=>c.n===name&&Number.isFinite(c.lon)&&Number.isFinite(c.lat));
+      if(matches.length!==1)return null;
+      const city=matches[0];let seat={n:name,lat:city.lat,lon:city.lon};
+      const centres=(D.centres?.[name]||[]).filter(a=>Number.isFinite(a[0])&&Number.isFinite(a[1])).map(a=>({n:name,lat:a[0],lon:a[1]})).sort((a,b)=>km(city,a)-km(city,b));
+      if(centres.length&&km(city,centres[0])<8)seat=centres[0];
+      // Siedziba może leżeć w mieście na prawach powiatu, nie przesuwaj kropki.
+      if(km(area,seat)>100)return null;
+      const counts={};gs.forEach(g=>counts[g.properties.n]=(counts[g.properties.n]||0)+1);
+      const features=gs.map(g=>{const f=map.topo.feature(map.t,g),k=g.properties.k,n=g.properties.n;return {k,name:n+(counts[n]>1?(k.endsWith("1")?" (miasto)":k.endsWith("2")?" (wiejska)":" (miejsko-wiejska)"):""),f,seat:n===name||gminaContains(f.geometry,seat.lon,seat.lat)};});
+      const candidates=features.filter(g=>!g.seat);if(candidates.length<3)return null;
+      return {t:"gm",area,seat,features,targets:losuj(rnd,candidates).slice(0,3).map(g=>g.k)};
+    }
+    for(const area of okolica(D.powAll,P)){const q=county(area);if(q)return q;}
+    for(const area of D.powAll.filter(x=>km(P,x)<150).sort((a,b)=>km(P,a)-km(P,b)||a.k.localeCompare(b.k))){const q=county(area);if(q)return q;}
+    return null;
+  }
+
   function zestaw(D,k,rnd){
     const pow=D.powAll,P=pow.find(p=>p.k===k);if(!P)return [];
     const R=okolica(pow,P),lad=R.filter(p=>!p.city);
@@ -97,11 +137,13 @@
     // granice wypadają w środku, nie dwa razy z rzędu
     const s=qs.filter(q=>q.t==="s"),reszta=losuj(rnd,qs.filter(q=>q.t!=="s"));
     s.forEach((q,i)=>reszta.splice(Math.min(reszta.length,1+i*3),0,q));
+    // Jedna konturówka zamiast pytania o powiat; 8 rund i dotychczasowe progi.
+    const gm=gminaRound(D,k,rnd);if(gm&&reszta.length===ILE){let drop=reszta.findIndex(q=>q.t==="p");if(drop<0)drop=reszta.findIndex(q=>!["k","s","h","g"].includes(q.t));if(drop>=0)reszta.splice(drop,1,gm);}
     return reszta;
   }
   // dobra odpowiedź: w „Gdzie to jest?” co najmniej 700 pkt (około 50 km), w pozostałych pełne punkty
   const dobra=r=>r.t==="g"||r.t==="y"?r.pts>=700:r.pts>=500;
-  const API={ILE,zestaw,dobra,okolica,tablica,wPowiecie};
+  const API={ILE,zestaw,dobra,okolica,tablica,wPowiecie,gminyData,gminaRound,gminaContains};
   glob.PodbojPytania=API;
   if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);

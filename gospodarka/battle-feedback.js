@@ -9,7 +9,7 @@ function changes(state,before,result){
   if(ev.type==='capture')out.push({kind:before.owners[id]==='bot'?'bonk':'flag',id,owner:'player',caption:'Powiat zdobyty!'}, {kind:'siege',id,owner:'player',caption:'Zabudowa zniszczona · rozpocznij odbudowę'});
   else if(ev.type==='loss'&&before.owners[id]==='player'&&c.owner==='bot')out.push({kind:'loss',id,owner:'bot',caption:'Rywal przejął powiat'});
   else if(ev.type==='siege')out.push({kind:'capital',id,owner:'player',hits:state.sieges[id]?.completed,caption:ev.message});
-  else if(ev.type==='fortress')out.push({kind:'fortress',id,owner:'player',caption:ev.message});
+  else if(ev.type==='fortress')out.push({kind:'fortress',id,owner:'player',caption:'Twierdza gotowa!'});
   else if(ev.type==='rebuild')out.push({kind:'relief',id,owner:'player',caption:'Ratusz odbudowany'});
   else if((ev.type==='recruit'||ev.type==='transfer')&&c.owner==='player'){const match=/Oddział \+(\d+)/.exec(ev.message||'');if(match&&Number(match[1])>=1&&Number(match[1])<=8)out.push({kind:ev.type==='recruit'?'recruit-ready':'arrival',id,owner:'player',caption:ev.message,strength:Number(match[1])});}
   else if(ev.type==='build'){

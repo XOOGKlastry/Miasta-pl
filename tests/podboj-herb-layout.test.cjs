@@ -10,7 +10,7 @@ test('Herb w Wyzwaniach ma własną, określoną przez scenę ramę, niezależn�
  assert.ok(rule);
  for(const declaration of ['position:absolute','grid-area:auto','inset:0','margin:auto','width:auto','height:auto','max-width:72%','max-height:86%','object-fit:contain'])assert.ok(rule.split(';').includes(declaration),declaration);
  assert.match(html,/function rundaH\(q\)\{[\s\S]*?\$\("herbImg"\)\.src=q\.c\.img/);
- assert.match(read('sw.js'),/polskoznawca-v165-herb-wyzwania/);
+ assert.match(read('sw.js'),/polskoznawca-v166-wspolny-podboj/);
 });
 
 // PZ_PODBOJ_HERB_BROWSER=1 PZ_CHROMIUM=/tmp/chromium PZ_PODBOJ_URL=http://127.0.0.1:18743/wyzwanie.html node --test tests/podboj-herb-layout.test.cjs

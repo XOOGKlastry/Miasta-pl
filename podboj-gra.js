@@ -4,12 +4,13 @@
 window.Podboj=(function(){
  const P=new URLSearchParams(location.search);
  const S={id:P.get('proba')||'',k:P.get('k')||'',seed:P.get('seed')||'',rodzaj:P.get('rodzaj')||'atak',cel:+P.get('cel')||0,rywal:(P.get('rywal')||'').slice(0,24),obecny:+P.get('obecny')||0,stolica:P.has('stolica')?Math.max(0,Math.min(2,+P.get('stolica')||0)):null};
+ const local=P.get('lokalna')==='1';
  const KLUCZ='podboj-proba-'+S.id;
  let powiat=null,pytania=null,kontratakOdbity=false;
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  const czytaj=()=>{try{return JSON.parse(localStorage.getItem(KLUCZ)||'null');}catch(e){return null;}};
  const pisz=v=>{try{localStorage.setItem(KLUCZ,JSON.stringify(v));}catch(e){}};
- const mapaUrl=()=>'podboj.html'+(S.k?'?k='+encodeURIComponent(S.k):'');
+ const mapaUrl=()=>local?'gospodarka.html':'podboj.html'+(S.k?'?k='+encodeURIComponent(S.k):'');
  const ekran=html=>lobby('<div class="saga-wynik podboj-ekran">'+html+'</div>');
  const nazwa=()=>powiat?powiat.full:'powiat';
 
@@ -23,16 +24,30 @@ window.Podboj=(function(){
  }
 
  async function start(){
-  $('tytul').textContent='Podbój Polski';document.title='Podbój Polski · Polski Atlas: The Game';
+  $('tytul').textContent=local?'Królestwa · Wiedzą':'Podbój Polski';document.title=$('tytul').textContent+' · Polski Atlas: The Game';
+  let ticket=null;
+  if(local){
+   ticket=KingdomQuizTicket.read(sessionStorage);
+   const back=document.querySelector('header .back');if(back){back.href=mapaUrl();back.setAttribute('aria-label','Wróć do Królestw');back.onclick=()=>KingdomQuizTicket.cancel(sessionStorage,S.id);}
+   if(!ticket||ticket.id!==S.id||ticket.county!==S.k||ticket.phase!=='ready'){KingdomQuizTicket.cancel(sessionStorage,S.id);ekran('<h2>Próba zakończona</h2><p>Rozpocznij kolejną z mapy Królestw.</p><a class="big" href="gospodarka.html">Wróć do Królestw</a>');return;}
+  }
   if(!S.id||!S.k||!S.seed){ekran('<h2>Brak próby</h2><p>Wybierz powiat na mapie Podboju.</p><a class="big" href="podboj.html">Mapa Podboju</a>');return;}
-  const zap=czytaj();
+  const zap=local?null:czytaj();
   if(zap&&zap.wynik){pokazKoniec(zap.wynik,zap.res||[]);return;}
   if(zap){wyslij(zap.res||[],true);return;}   // przerwana w trakcie
-  $('odznaka').textContent=S.rodzaj==='obrona'?'🛡️ Obrona twierdzy':S.rodzaj==='pojedynek'?'⚔️ Pojedynek 24 h':'🏴 Podbój';
-  $('startTytul').textContent='Ładowanie powiatu…';$('startOpis').innerHTML=opisCelu()+'<br><small>8 pytań, 20 s na każde. Nie przerywaj: wyjście w trakcie liczy się jako koniec próby.</small>';
+  $('odznaka').textContent=local?(ticket.mode==='rebuild'?'Odbudowa':'Królestwa · Atak wiedzą'):S.rodzaj==='obrona'?'🛡️ Obrona twierdzy':S.rodzaj==='pojedynek'?'⚔️ Pojedynek 24 h':'🏴 Podbój';
+  $('startTytul').textContent='Ładowanie powiatu…';$('startOpis').innerHTML=(local?'Potrzebujesz co najmniej <b>'+ticket.required+'</b> z 8 dobrych odpowiedzi.':opisCelu())+'<br><small>8 pytań, 20 s na każde. '+(local?'Wyjście w trakcie anuluje próbę bez nagrody.':'Nie przerywaj: wyjście w trakcie liczy się jako koniec próby.')+'</small>';
   $('typyLista').innerHTML='';$('start').classList.remove('hidden');
   $('stanDanych').textContent='Wczytywanie map, herbów i zdjęć…';
-  try{await laduj();}catch(e){$('stanDanych').textContent='Nie udało się wczytać danych. Odśwież stronę.';return;}
+  try{
+   await laduj();
+   // Trwające wcześniej pojedynki 24 h i obrony zachowują poprzedni zestaw.
+   // Ziarno serwerowe nie ma oznaczenia edycji.
+   if(local||S.rodzaj==='atak'){
+    const topo=await fetch('gminy.topojson?v=17').then(r=>r.ok?r.json():null).catch(()=>null);
+    D.gminy=PodbojPytania.gminyData(topo,topojson);
+   }
+  }catch(e){$('stanDanych').textContent='Nie udało się wczytać danych. Odśwież stronę.';return;}
   powiat=D.powAll.find(p=>p.k===S.k);
   pytania=PodbojPytania.zestaw(D,S.k,ZP.seeded('podboj-'+S.seed));
   if(!powiat||pytania.length<PodbojPytania.ILE){$('stanDanych').textContent='Za mało danych o tym powiecie.';return;}
@@ -42,8 +57,8 @@ window.Podboj=(function(){
   $('stanDanych').textContent='';$('zaczynam').disabled=false;$('zaczynam').textContent='Do boju!';
  }
  // od pierwszego pytania próba jest „w toku”: przeładowanie kończy ją z dotychczasowym wynikiem
- function rozpocznij(){KONFIG={preset:'',gry:[],kolej:'',czas:20,podp:true,premia:false,wielk:'dsm',obszar:[]};pisz({res:[]});return pytania;}
- function postep(res){const z=czytaj()||{};if(!z.wynik)pisz({res:res.map(r=>({t:r.t,pts:r.pts}))});}
+ function rozpocznij(){KONFIG={preset:'',gry:[],kolej:'',czas:20,podp:true,premia:false,wielk:'dsm',obszar:[]};if(local){if(!KingdomQuizTicket.begin(sessionStorage,S.id))return null;}else pisz({res:[]});return pytania;}
+ function postep(res){if(local){KingdomQuizTicket.progress(sessionStorage,S.id,res);return;}const z=czytaj()||{};if(!z.wynik)pisz({res:res.map(r=>({t:r.t,pts:r.pts}))});}
  const dobre=res=>res.filter(PodbojPytania.dobra).length;
 
  async function wyslij(res,przerwana){
@@ -72,7 +87,11 @@ window.Podboj=(function(){
   if(!w.powtorka&&window.PodbojPionki)PodbojPionki.confirmCapture(S.id,S.k,w.wynik);
   pokazKoniec(w,res,sceny,true);
  }
- function koniec(res){if(!czytaj()||!(czytaj()||{}).wynik)wyslij(res,false);else pokazKoniec(czytaj().wynik,res);}
+ function koniec(res){if(local){
+   const t=KingdomQuizTicket.finish(sessionStorage,S.id);
+   if(t){location.replace('gospodarka.html?wynik-wiedza='+encodeURIComponent(S.id));return;}
+   ekran('<h2>Próba zakończona</h2><p>Nie zapisano wyniku tej próby.</p><a class="big" href="gospodarka.html">Wróć do Królestw</a>');return;
+  }if(!czytaj()||!(czytaj()||{}).wynik)wyslij(res,false);else pokazKoniec(czytaj().wynik,res);}
 
  function pokazKoniec(w,res,sceny=[],swiezy=false){
   schowaj();['segmenty','gora','pytanie','stage','start','lobby'].forEach(id=>$(id).classList.add('hidden'));
@@ -110,7 +129,7 @@ window.Podboj=(function(){
   const rows=box.querySelector('.rows');
   res.forEach((r,i)=>{const q=(pytania||[])[i];const d=document.createElement('div');d.className='r';
    d.innerHTML='<span class="nm"><b></b><small></small></span><span class="pt"></span>';
-   d.querySelector('b').textContent=!q?TYPY[r.t][1]:q.t==='k'?q.p.full:q.t==='t'?q.p.kod+': '+q.p.nazwa:q.t==='s'||q.t==='w'?(q.a.label||q.a.n)+' i '+(q.b.label||q.b.n):q.t==='p'?q.c.n+': '+q.pw.label:q.t==='r'?q.c.n+': '+q.c.rzeka:q.c.n;
+   d.querySelector('b').textContent=!q?TYPY[r.t][1]:q.t==='k'?q.p.full:q.t==='t'?q.p.kod+': '+q.p.nazwa:q.t==='s'||q.t==='w'?(q.a.label||q.a.n)+' i '+(q.b.label||q.b.n):q.t==='p'?q.c.n+': '+q.pw.label:q.t==='r'?q.c.n+': '+q.c.rzeka:q.t==='gm'?q.area.full+': '+q.targets.map(k=>q.features.find(f=>f.k===k).name).join(', '):q.c.n;
    d.querySelector('small').textContent=TYPY[r.t][1];const ok=PodbojPytania.dobra(r),pt=d.querySelector('.pt');pt.textContent=ok?'✓':'✗';pt.className='pt '+(ok?'ok':'no');rows.appendChild(d);});
   box.classList.remove('hidden');box.scrollTop=0;
   // Nagłówek jest widoczny także na niskim telefonie, gdy długa scenka
@@ -125,5 +144,5 @@ window.Podboj=(function(){
   }
   if(swiezy&&!w.powtorka&&(T[2]>0||w.skarb))setTimeout(ZP.fanfary,500);
  }
- return {start,rozpocznij,postep,koniec,get powiat(){return powiat;}};
+ return {start,rozpocznij,postep,koniec,local,get powiat(){return powiat;}};
 })();
