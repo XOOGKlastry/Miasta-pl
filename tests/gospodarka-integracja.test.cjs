@@ -148,3 +148,9 @@ test('cechy każdego powiatu trafiają do lokalnej rozgrywki bez zmiany geometri
  assert.equal(joined.counties['2469'].traits.tiers.business,5);assert.equal(T.rank(null,[1,2,3,4]),null);assert.equal(T.rank(4,[1,2,3,4]),4);assert.throws(()=>T.join(r,{...i,counties:{}}));assert.deepEqual(E.RES,['gold','wood','food','metal']);
  const app=read('gospodarka/app.js');assert.match(app,/CountyTraits\.join\(resource,indicators\)/);assert.match(app,/data-action="traits"/);assert.match(app,/legacyBackupKey=saveKey\+'-before-materials'/);assert.match(app,/Nie został nadpisany/);
 });
+
+test('premie widoczne na panelu i twierdze odrębne od pionków, bez zmiany mechaniki',()=>{
+ const app=read('gospodarka/app.js'),html=read('gospodarka.html'),css=read('gospodarka/style.css');
+ assert.match(app,/const isFortress=c=>!!c\?\.owner&&c\.defense===8/);assert.match(html,/id="gFortBorders"/);assert.match(html,/id="gFort"/);assert.match(app,/fortressIds\(\).*filter/s);assert.match(app,/fortMarks\.join\(''\)/);assert.match(app,/nextFortress\(\)/);assert.match(html,/id="next-fortress"/);assert.match(css,/#mapa #gFortBorders \.fort-border/);
+ assert.match(app,/bonusPreview\(c,q\)/);const bonus=app.slice(app.indexOf('function bonusPreview'),app.indexOf('function renderResources'));for(const key of ['mining','tax','tourism','business','roads','rebuild','recruit','energy'])assert.match(bonus,new RegExp("add\\('"+key+"'"));assert.match(bonus,/Potencjał premii/);assert.match(bonus,/po budowie/);assert.match(bonus,/po odbudowie/);assert.match(app,/fortressHUD\(c\)\+E\.RES\.map/);
+});
