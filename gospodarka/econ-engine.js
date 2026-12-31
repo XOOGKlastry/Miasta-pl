@@ -282,7 +282,7 @@ function quoteBuild(s,id,key){
  if(!canPay(c,cost))return {...fail('Brakuje miejscowych surowców.'),cost,durationMs,level,building:key,countyId:id};
  return {ok:true,cost,durationMs,level,building:key,countyId:id};
 }
-function enqueue(s,j){const entry={id:s.nextId++,...j};s.queue.push(entry);return entry;}
+function enqueue(s,j){const entry={id:s.nextId++,startedAt:s.now,...j};s.queue.push(entry);return entry;}
 function build(s,id,key,now){
  if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
  const q=quoteBuild(s,id,key);if(!q.ok)return q;const c=s.counties[id];debit(c,q.cost);
