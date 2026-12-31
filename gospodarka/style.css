@@ -112,3 +112,30 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}main,.header-inner,.title-
 .legend .mineral{background:#936b44;transform:rotate(45deg);border-color:#6b4d33}.building .eco-sprite{width:60px;height:60px}.map-building .eco-sprite{width:clamp(60px,13cqw,80px);height:clamp(60px,13cqw,80px)}
 @media(max-width:520px){.building .eco-sprite{width:48px;height:48px}.map-building .eco-sprite{width:clamp(50px,14cqw,64px);height:clamp(50px,14cqw,64px)}}
 @media(max-width:520px){.build-list{grid-template-columns:repeat(2,minmax(0,1fr))}.building{padding:9px 7px}.building h3{line-height:1.15}.building .cost{flex-wrap:wrap}.building p{font-size:11px}}
+/* Map-first county view: one visible route into a real county and planned
+ * game sites, all positioned at verified interior anchors of PRG outlines. */
+.county-map-cta{position:absolute;bottom:7px;left:7px;right:7px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
+.county-map-cta span{background:#fff8e6e8;border:1px solid #6e5434;border-radius:7px;padding:4px 7px;font-size:12px;font-weight:800;text-transform:capitalize;max-width:49%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 2px 3px #312c2340}
+.county-map-cta .btn{pointer-events:auto;font-size:12px;min-height:44px;padding:6px 11px;box-shadow:0 2px 0 #59452e}
+.geo-cover-map,.land-map-wrap{position:relative;container-type:inline-size}
+.building-slots{position:absolute;inset:0;pointer-events:none;z-index:2}
+.building-slots .map-building.slot{position:absolute;pointer-events:auto;width:clamp(28px,var(--slot-size),80px);height:clamp(28px,var(--slot-size),80px);min-width:0;min-height:0;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;box-shadow:none;outline-offset:1px}
+.building-slots .map-building.slot:active{transform:translate(-50%,-50%) scale(.96)}
+.building-slots .map-building.slot .eco-sprite{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #352a1c88)}
+.building-slots .map-building.slot.is-planned .eco-sprite{filter:grayscale(1) contrast(.9) drop-shadow(0 1px 1px #fff3da);opacity:.69}
+.slot-level{position:absolute;right:-2px;bottom:-2px;min-width:15px;height:15px;padding:0 3px;display:grid;place-items:center;line-height:1;font-size:10px;font-weight:800;color:#fff;background:#386f43;border:1px solid #fff9e2;border-radius:6px;box-shadow:0 1px 2px #4c3a28}
+.is-planned .slot-level{background:#74766c;color:#fff;font-size:12px}.slot.is-built{z-index:3}.slot:focus-visible{z-index:4;outline:2px solid #266d85}
+.slot-legend{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;padding:6px 8px;color:#625b4b;font-size:10px;font-weight:650}.slot-legend span{display:inline-flex;gap:4px;align-items:center}.slot-legend i{width:10px;height:10px;border-radius:3px;background:#888;border:1px solid #6b695d}.slot-legend .legend-built{background:#5b9559}
+.slot-access{border:1px solid #baab87;border-radius:8px;margin:6px 0 9px;background:#fff8e3}.slot-access summary{font-size:12px;font-weight:700;cursor:pointer;padding:9px}.slot-access>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px}.slot-list-item{display:flex;align-items:center;gap:5px;text-align:left;background:#fffdf1;border:1px solid #c5b495;border-radius:6px;padding:4px;min-height:44px;font-size:11px;min-width:0}.slot-list-item img{width:28px;height:28px}.slot-list-item span{min-width:0;overflow-wrap:anywhere}.slot-list-item b{margin-left:auto;font-size:9px;color:#625b4b}
+.building-dialog{display:grid;gap:8px}.building-dialog>.eco-sprite{width:96px;height:96px;justify-self:center;object-fit:contain}.building-dialog h2{text-align:center}.building-dialog .cost{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.building-dialog small{font-size:11px;color:#625b4b}
+.cover-status,.burn-sash{pointer-events:none;z-index:1}
+@media(max-width:520px){.building-slots .map-building.slot{width:clamp(28px,var(--slot-size),58px);height:clamp(28px,var(--slot-size),58px)}.slot-level{min-width:13px;height:13px;font-size:9px}.county-map-cta .btn{min-height:42px;font-size:11px;padding:5px 8px}}
+.geo-cover-map .cover-context{filter:saturate(.25) brightness(1.07);opacity:.48}.geo-cover-map image[data-cover-base]{filter:none}
+.shared-building-note{font-size:11px;font-weight:750;color:#5a4935;background:#f2e7cb;border-radius:6px;padding:5px 8px;margin-bottom:4px;text-align:center}
+.geo-cover-map .cover-context{filter:grayscale(.8) saturate(.35) brightness(1.05);opacity:.45}.county-relief-outline{filter:drop-shadow(1px 2px 3px #4f402a88)}.building-slots .map-building.slot.is-planned .eco-sprite{opacity:.80;filter:grayscale(1) contrast(.96) drop-shadow(0 1px 1px #fff3da)}
+/* A narrow land strip can constrain the map markers. Keep each anchor
+ * individually tappable; the alternative list still offers 44px targets. */
+.building-slots[data-density="compact"] .map-building.slot{width:clamp(18px,var(--slot-size),42px);height:clamp(18px,var(--slot-size),42px)}
+.building-slots[data-density="compact"] .slot-level{min-width:11px;height:11px;font-size:8px;right:-1px;bottom:-1px;padding:0 2px}
+
+.local-resource-facts{margin-top:10px;padding-top:6px;border-top:1px solid #d6c6a1;font-size:12px}.local-resource-facts summary{font-weight:750;cursor:pointer;min-height:36px;padding:8px 0}.local-resource-facts p{margin:5px 0}.local-resource-facts small{display:block;color:#625b4b;margin:4px 0}

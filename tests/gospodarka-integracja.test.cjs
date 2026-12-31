@@ -25,14 +25,14 @@ test('tryb gospodarczy jest osiągalny z Podboju i nie ładuje kodu kont/ranking
  const entry=read('podboj.html'),html=read('gospodarka.html'),app=read('gospodarka/app.js'),adapter=read('gospodarka/mapa-wspolna.js'),engine=read('gospodarka/econ-engine.js');
  assert.match(entry,/href="gospodarka\.html"/);assert.match(html,/href="podboj\.html"/);
  const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
- assert.deepEqual(scripts,['topojson-client.min.js','wardrobe.js','podboj-pionki.js','podboj-sklep.js','podboj-sceny.js','podboj-plansza.js','gospodarka/mapa-wspolna.js','gospodarka/econ-icons.js','gospodarka/econ-engine.js','gospodarka/app.js']);
+ assert.deepEqual(scripts,['topojson-client.min.js','wardrobe.js','podboj-pionki.js','podboj-sklep.js','podboj-sceny.js','podboj-plansza.js','gospodarka/mapa-wspolna.js','gospodarka/econ-icons.js','gospodarka/econ-engine.js','gospodarka/building-layout.js','gospodarka/app.js']);
  assert.ok(scripts.every(x=>fs.existsSync(path.join(root,x))));
  assert.match(app,/saveKey='pa-krolestwa-sandbox-v1'/);
  assert.deepEqual([...app.matchAll(/localStorage\.setItem\(([^,]+),/g)].map(m=>m[1]),['saveKey']);
  assert.match(app,/fetch\(['"]gospodarka\/resources\.json\?v=4['"]\)/);
  assert.match(app,/fetch\(['"]gospodarka\/maps\.json['"]\)/);
  assert.match(app,/fetch\(['"]gospodarka\/geography\.json\?v=4['"]\)/);
- assert.match(app,/fetch\('gospodarka\/geography-coverage\/'\+r\+'\.json\?v=4'\)/);
+ assert.match(app,/fetch\('gospodarka\/geography-coverage\/'\+r\+'\.json\?v=5'\)/);
  assert.match(app,/fetch\(geography\.factsUrl\|\|'gospodarka\/geography-facts\.json'\)/);
  assert.deepEqual([...adapter.matchAll(/fetch\("([^"]+)"/g)].map(m=>m[1]),['woj-lekkie.json?v=1','powiaty-lekkie.json?v=1']);
  for(const src of [app,adapter,engine])assert.doesNotMatch(src,/\b(?:Online|Supabase|XMLHttpRequest|sendBeacon|WebSocket)\b|\/rest\/v1\/rpc/);
@@ -61,7 +61,7 @@ test('warstwa ekonomiczna bazuje wyłącznie na potwierdzonych OG, geologia jest
  assert.match(app,/E.fortifyQuote\(state,c.id\)/);
  assert.match(app,/rareGoldBonus/);assert.match(app,/showGeology=false/);
  for(const view of ['map','county','timeline','events'])assert.match(html,new RegExp('data-view="'+view+'"'));
- assert.match(app,/tab==='build'&&!c.burnt\?landscape\(c\):''/);assert.doesNotMatch(app,/function renderMapPotential|function miniPotential/);
+ assert.match(app,/tab==='build'\?landscape\(c\):''/);assert.match(html,/data-action="open-map"/);assert.match(app,/function openBuildingSlot/);assert.match(app,/function buildFromSlot/);assert.match(app,/buildingLayout\.layout/);assert.doesNotMatch(app,/function renderMapPotential|function miniPotential/);
  assert.match(app,/data-action="building-focus"/);
 });
 
@@ -109,4 +109,15 @@ test('rzeczywiste zużycie energii, drogi utwardzone i dostęp morski zachowują
  assert.equal(Object.values(g.gminas).filter(c=>Number.isFinite(c.electricityMWh)).length,1020);
  assert.ok(Object.values(g.gminas).every(c=>Number.isFinite(c.pavedRoadKm)&&c.pavedRoadKm>=0));
  assert.ok(Object.values(g.counties).every(c=>c.waterPct==null||(c.waterPct>=0&&c.waterPct<=100)));
+});
+
+test('gmina: prawdziwe zużycie gospodarstw domowych z zakresem oraz szacunek dróg, brak danych nie jest zerem',()=>{
+ const app=read('gospodarka/app.js'),g=JSON.parse(read('gospodarka/geography.json'));
+ const fn=app.slice(app.indexOf('function localResourceFacts('),app.indexOf('function geographyArea('));
+ const box={area:v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1}),esc:String};vm.runInNewContext(fn+'this.f=localResourceFacts;',box);
+ const ps=g.counties['2410'],normalize=s=>s.replace(/\s/g,'');
+ const city=box.f(ps,g.gminas['2410053'],'2410053'),rural=box.f(ps,g.gminas['2410012'],'2410012'),tychy=box.f(g.counties['2477'],g.gminas['2477011'],'2477011');
+ assert.match(normalize(city),/20519,2MWh/);assert.match(city,/część miejska gminy/);assert.match(normalize(city),/89734,9MWh/);
+ assert.match(rural,/Brak danych gminnych/);assert.match(normalize(rural),/89734,9MWh/);assert.match(normalize(rural),/63,3km/);assert.doesNotMatch(normalize(rural),/>0MWh/);
+ assert.match(normalize(tychy),/90056,2MWh/);assert.match(tychy,/gmina miejska/);assert.match(city,/<details class="local-resource-facts">/);
 });
