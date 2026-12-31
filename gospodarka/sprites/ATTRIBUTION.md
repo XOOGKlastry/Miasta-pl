@@ -32,3 +32,14 @@ Dawne grafiki budynków były **renderami istniejących modeli 3D Kenney**, nie 
 Modyfikacje: rendery ortograficzne Blender/Cycles, bez otoczenia, transparentne PNG → lossless WebP, dopasowanie rozmiaru, umiarkowana korekta nasycenia; z budynków Hexagon Kit usunięto wyłącznie fabryczne podłoże heksagonalne (ściany i obiekty zachowano). Tam, gdzie potrzeba, zestawiono oryginalne modele w jedną ikonę. Powiatowe punkty i mapy nie zostały zmienione. Ikony pomocnicze nadal korzystają z Game-icons.net / CC BY 3.0, pełna atrybucja w `../econ-icons-LICENSE.md`.
 
 Grafiki mają charakter umownych obiektów gry, a nie odtworzenia konkretnych zakładów w rzeczywistym miejscu.
+
+## Cztery symbole zasobów — aktualizacja v5
+
+Aktualne `food.webp`, `stone.webp`, `metal.webp` i `energy.webp` zastępują odpowiednie renderingi Kenney/OpenClipart opisane wyżej. Wykorzystują oryginalne wektorowe ikony z [Game-icons.net, commit 82d948812bfe3f269ef8f731dcdb07b08160edc4](https://github.com/game-icons/icons/tree/82d948812bfe3f269ef8f731dcdb07b08160edc4), [CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). Usunięto czarne tło, zmieniono barwę i obrys, zestawiono ścieżki, przeskalowano i wyrenderowano przezroczyste WebP. Ikona energii dodatkowo ma prosty, własny znak błyskawicy. Brak nowych grafik generowanych przez AI.
+
+- **Żywność:** [Bread – Delapouite](https://game-icons.net/1x1/delapouite/bread.html) i [Wheat – Lorc](https://game-icons.net/1x1/lorc/wheat.html).
+- **Budulec:** [Brick pile – Delapouite](https://game-icons.net/1x1/delapouite/brick-pile.html) i [Road – Delapouite](https://game-icons.net/1x1/delapouite/road.html).
+- **Metal:** [Metal bar – Lorc](https://game-icons.net/1x1/lorc/metal-bar.html), dwie sztabki bez napisów.
+- **Energia:** [Pylon – Delapouite](https://game-icons.net/1x1/delapouite/pylon.html).
+
+Drewno, moneta i wszystkie sprite’y budynków pozostają bez zmian. Budulec to wyłącznie czytelniejsza nazwa dotychczasowego zasobu `stone`; nie zmienia formuły potencjału z długości utwardzonych dróg ani zapisów stanu gry.

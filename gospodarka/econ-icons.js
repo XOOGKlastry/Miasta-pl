@@ -5,7 +5,7 @@ const glyphs={"gold":"<path fill=\"#87601b\" d=\"M136 25.01c-16.5 0-31.3 3.4-41.
 const sprites=new Set(['wood','food','stone','metal','energy','ratusz','tartak','farma','kamieniolom','warsztat','elektrownia','magazyn','koszary','targ','port']);
 function icon(k,cls=""){const c=String(cls).replace(/[^a-zA-Z0-9 _-]/g,"");
  if(k==='gold')return '<svg class="ico ico-coin '+c+'" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="waluty.svg?v=1#coin"/></svg>';
- if(sprites.has(k))return '<img class="ico eco-sprite '+c+'" src="gospodarka/sprites/'+k+'.webp?v=4" width="64" height="64" alt="" aria-hidden="true" draggable="false">';
+ if(sprites.has(k))return '<img class="ico eco-sprite '+c+'" src="gospodarka/sprites/'+k+'.webp?v='+(['food','stone','metal','energy'].includes(k)?5:4)+'" width="64" height="64" alt="" aria-hidden="true" draggable="false">';
  return '<svg class="ico '+c+'" viewBox="0 0 512 512" aria-hidden="true" focusable="false">'+(Object.prototype.hasOwnProperty.call(glyphs,k)?glyphs[k]:glyphs.rare)+'</svg>';}
 window.EconIcons=Object.freeze({icon});
 })();

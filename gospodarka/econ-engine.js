@@ -13,7 +13,7 @@ const BUILDINGS=Object.freeze({
  ratusz:{name:'Ratusz',icon:'🏛️',description:'Zwiększa limit zakładów, energię i dostępne poziomy zabudowy.',cost:{gold:120,wood:50,stone:35},minutes:0},
  tartak:{name:'Tartak',icon:'🪵',description:'Produkuje drewno, zależnie od lesistości powiatu.',resource:'wood',cost:{gold:90,wood:30,stone:20},minutes:0},
  farma:{name:'Gospodarstwo',icon:'🌾',description:'Żywność – potencjał użytków rolnych.',resource:'food',cost:{gold:90,wood:30,stone:15},minutes:0},
- kamieniolom:{name:'Kamieniołom',icon:'🪨',description:'Kamień – umowny potencjał materiałów, skala dróg utwardzonych.',resource:'stone',cost:{gold:110,wood:40,metal:15},minutes:0},
+ kamieniolom:{name:'Kamieniołom',icon:'🪨',description:'Budulec – umowny potencjał materiałów drogowych i budowlanych, skala dróg utwardzonych.',resource:'stone',cost:{gold:110,wood:40,metal:15},minutes:0},
  warsztat:{name:'Warsztat',icon:'⚙️',description:'Metal – potencjał przemysłowy.',resource:'metal',cost:{gold:140,wood:45,stone:40},minutes:0},
  elektrownia:{name:'Elektrownia',icon:'⚡',description:'Punkty energii w grze: wskaźnik zużycia energii elektrycznej gospodarstw domowych, poziom elektrowni i ratusza. Nie są to MW.',cost:{gold:170,stone:50,metal:35},minutes:0},
  magazyn:{name:'Magazyn',icon:'📦',description:'Zwiększa pojemność każdego surowca.',cost:{gold:100,wood:40,stone:30},minutes:0},

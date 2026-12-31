@@ -131,3 +131,12 @@ test('direct selected county actions use authoritative real quotes and available
  assert.match(app,/case'attack-quiz':startRebuildQuiz\('capture'\)/);assert.doesNotMatch(app,/quiz-score|case'quiz-claim'/);
  assert.match(app,/ready=c.owner==='player'&&!c.burnt&&E\.buildQuote\(state,c.id,k\).ok/);assert.match(app,/slot-ready-plus/);
 });
+
+test('targowisko i port używają tych samych ikon co magazyn; energia nie jest towarem, stan surowców zachowuje klucze',()=>{
+ const app=read('gospodarka/app.js'),icons=read('gospodarka/econ-icons.js'),lic=read('gospodarka/sprites/ATTRIBUTION.md');
+ const trade=app.slice(app.indexOf('function tradeResourceRow'),app.indexOf('function countyResourceFacts'));
+ assert.match(trade,/E\.RES\.map\(k=>/);assert.match(trade,/icon\(k\)/);assert.match(trade,/aria-pressed/);assert.match(trade,/E\.tradeQuote\(state,selected,tradeFrom,tradeTo,raw,tradePartner/);assert.match(trade,/Math\.floor\(amount\/rate\)/);
+ assert.match(app,/stone:'Budulec'/);assert.match(icons,/\['food','stone','metal','energy'\]\.includes\(k\)\?5:4/);
+ for(const source of ['bread','wheat','brick-pile','road','metal-bar','pylon'])assert.match(lic,new RegExp(source+'\\.html'));
+ assert.equal(require('../gospodarka/econ-engine.js').RES.includes('energy'),false);assert.equal(require('../gospodarka/econ-engine.js').RES.includes('stone'),true);
+});
