@@ -25,7 +25,7 @@ test('tryb gospodarczy jest osiągalny z Podboju i nie ładuje kodu kont/ranking
  const entry=read('podboj.html'),html=read('gospodarka.html'),app=read('gospodarka/app.js'),adapter=read('gospodarka/mapa-wspolna.js'),engine=read('gospodarka/econ-engine.js');
  assert.match(entry,/href="gospodarka\.html"/);assert.match(html,/href="podboj\.html"/);
  const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
- assert.deepEqual(scripts,['topojson-client.min.js','wardrobe.js','podboj-pionki.js','podboj-sklep.js','podboj-sceny.js','podboj-plansza.js','gospodarka/mapa-wspolna.js','gospodarka/econ-icons.js','gospodarka/econ-engine.js','gospodarka/building-layout.js','gospodarka/memory-herby.js','gospodarka/battle-feedback.js','gospodarka/post-battle-memory.js','gospodarka/app.js']);
+ assert.deepEqual(scripts,['topojson-client.min.js','wardrobe.js','podboj-pionki.js','podboj-sklep.js','podboj-sceny.js','podboj-plansza.js','gospodarka/mapa-wspolna.js','gospodarka/econ-icons.js','gospodarka/econ-engine.js','gospodarka/building-layout.js','gospodarka/memory-herby.js','gospodarka/battle-feedback.js','gospodarka/post-battle-memory.js','tablice-powiaty.js','odkrycia-pytania.js','podboj-pytania.js','gospodarka/quiz.js','gospodarka/app.js']);
  assert.ok(scripts.every(x=>fs.existsSync(path.join(root,x))));
  assert.match(app,/saveKey='pa-krolestwa-sandbox-v1'/);
  assert.deepEqual([...app.matchAll(/localStorage\.setItem\(([^,]+),/g)].map(m=>m[1]),['saveKey']);
@@ -116,7 +116,8 @@ test('powiat: dane zużycia gospodarstw i dróg z resources, bez gmin i dodatkow
  const box={area:v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1}),esc:String};vm.runInNewContext(fn+'this.f=countyResourceFacts;',box);
  const normalize=s=>s.replace(/\s/g,''),ps=box.f({potential:r.counties['2410']});
  assert.match(normalize(ps),/89734,9MWh/);assert.match(normalize(ps),/1025,4km/);assert.match(ps,/<details class="local-resource-facts">/);
- assert.doesNotMatch(app,/municipality|geographyArea|gmina-fact|Gminy/);
+ assert.doesNotMatch(app,/geographyArea|gmina-fact|geography-coverage/);
+ assert.match(app,/function quizData\(\).*gminy\.topojson/); // wyłącznie po uruchomieniu quizu, nie w gospodarce
 });
 test('county-only regional manifests: all 380 records and references byte-equivalent as parsed data',()=>{
  const originals=path.join(root,'gospodarka/geography-coverage'),slim=path.join(root,'gospodarka/county-coverage');
