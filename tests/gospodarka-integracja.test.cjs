@@ -29,7 +29,11 @@ test('tryb gospodarczy jest osiągalny z Podboju i nie ładuje kodu kont/ranking
  assert.ok(scripts.every(x=>fs.existsSync(path.join(root,x))));
  assert.match(app,/saveKey='pa-krolestwa-sandbox-v1'/);
  assert.deepEqual([...app.matchAll(/localStorage\.setItem\(([^,]+),/g)].map(m=>m[1]),['saveKey']);
- assert.deepEqual([...app.matchAll(/fetch\('([^']+)'/g)].map(m=>m[1]),['gospodarka/resources.json','gospodarka/maps.json']);
+ assert.match(app,/fetch\(['"]gospodarka\/resources\.json['"]\)/);
+ assert.match(app,/fetch\(['"]gospodarka\/maps\.json['"]\)/);
+ assert.match(app,/fetch\(['"]gospodarka\/geography\.json['"]\)/);
+ assert.match(app,/fetch\('gospodarka\/geography-coverage\/'\+r\+'\.json'\)/);
+ assert.match(app,/fetch\(geography\.factsUrl\|\|'gospodarka\/geography-facts\.json'\)/);
  assert.deepEqual([...adapter.matchAll(/fetch\("([^"]+)"/g)].map(m=>m[1]),['woj-lekkie.json?v=1','powiaty-lekkie.json?v=1']);
  for(const src of [app,adapter,engine])assert.doesNotMatch(src,/\b(?:Online|Supabase|XMLHttpRequest|sendBeacon|WebSocket)\b|\/rest\/v1\/rpc/);
  assert.match(app,/pionki\.current\(\)/);assert.match(app,/scenes\.own\(\)/);assert.doesNotMatch(app,/PodbojSklep\.(?:mount|sync|look)|pionki\.save\(/);
@@ -57,6 +61,35 @@ test('warstwa ekonomiczna bazuje wyłącznie na potwierdzonych OG, geologia jest
  assert.match(app,/E.fortifyQuote\(state,c.id\)/);
  assert.match(app,/rareGoldBonus/);assert.match(app,/showGeology=false/);
  for(const view of ['map','county','timeline','events'])assert.match(html,new RegExp('data-view="'+view+'"'));
- assert.match(app,/tab==='build'\?landscape\(c\)\+potential\(c\):tab==='attack'\?potential\(c\):''/);
+ assert.match(app,/tab==='build'\?landscape\(c\)\+builtList\(c\)\+potential\(c\):tab==='attack'\?potential\(c\):''/);
  assert.match(app,/data-action="building-focus"/);
+});
+
+test('lokalny magazyn i garnizon, natychmiastowy potencjał, transport i rzetelna geografia',()=>{
+ const app=read('gospodarka/app.js'),html=read('gospodarka.html'),r=JSON.parse(read('gospodarka/resources.json')),g=JSON.parse(read('gospodarka/geography.json')),facts=JSON.parse(read('gospodarka/geography-facts.json'));
+ assert.match(app,/E\.countySummary\(state,id\)/);
+ assert.doesNotMatch(app,/state\.stock\b|state\.army\b/);
+ assert.match(app,/function select\(id,open=false\)/);
+ assert.match(html,/id="map-potential"/);
+ assert.match(app,/E\.recruitQuote\(state,c.id,1\)/);
+ assert.match(app,/E\.transferQuote\(state,c.id,transferTo,transferAmount\)/);
+ assert.match(app,/E\.supplyQuote\(state,supplyFrom,c.id,supplyRes,supplyAmount\)/);
+ assert.match(app,/case'trade':mutate\(E.trade,selected,/);
+ assert.match(app,/if\(c\.burnt\)|c\.burnt\?/);
+ assert.equal(Object.keys(g.counties).length,380);
+ assert.equal(Object.keys(g.gminas).length,2479);
+ const coveredC=new Set(),coveredG=new Set();
+ const files=fs.readdirSync(path.join(root,'gospodarka/geography-coverage')).filter(f=>f.endsWith('.json'));
+ assert.equal(files.length,16);
+ for(const file of files){const geo=JSON.parse(read('gospodarka/geography-coverage/'+file));assert.equal(geo.projection,'EPSG:2180');assert.ok(geo.overview?.bbox?.length===4&&geo.overview.source.includes('2018'));assert.match(geo.overview.image,/^gospodarka\/geography-coverage\/\d{2}\.webp$/);assert.ok(fs.statSync(path.join(root,geo.overview.image)).size>10000);
+  for(const [id,c] of Object.entries(geo.counties)){assert.ok(g.counties[id]&&!coveredC.has(id));coveredC.add(id);assert.equal(c.bbox.length,4);assert.match(c.path,/^M/);}
+  for(const [id,c] of Object.entries(geo.gminas)){assert.ok(g.gminas[id]&&!coveredG.has(id));coveredG.add(id);assert.match(c.path,/^M/);}
+ }
+ assert.equal(coveredC.size,380);assert.equal(coveredG.size,2479);
+ const assigned=new Set();
+ for(const [id,c] of Object.entries(g.counties)){assert.ok(r.counties[id].recruitment?.tier>=1);for(const code of c.gminas){assert.ok(g.gminas[code]&&!assigned.has(code));assigned.add(code);}}
+ assert.equal(assigned.size,2479);
+ for(const [id,c] of Object.entries(g.gminas)){assert.equal(c.atlasUrl,'https://xoogklastry.github.io/plots/?q='+id+'&tab=przeglad');assert.ok(c.woodPct>=0&&c.woodPct<=100);assert.ok(Array.isArray(facts[id])&&facts[id].every(x=>x.t&&x.o&&/^https?:/.test(x.src)));}
+ assert.match(app,/data-cover-base/);assert.match(app,/coverage\.overview/);assert.doesNotMatch(app,/geography-coverage\.json/);
+ assert.ok(!fs.existsSync(path.join(root,'gospodarka/geography-coverage.json')));
 });
