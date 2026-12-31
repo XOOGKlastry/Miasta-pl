@@ -96,7 +96,7 @@ function newGame(cfg){
  // Protect first player county against local mock retaliation until first hostile attack.
  c.protectedUntil=now+48*HOUR;
  event(s,'start','Rozpoczynasz od powiatu: '+c.name,start);
- s.startCounty=start;migrateLocal(s);return s;
+ s.startCounty=start;migrateLocal(s);if(Array.isArray(cfg.memoryCatalog))configureMemory(s,cfg.memoryCatalog);return s;
 }
 // A province owns its own stores, energy, garrison and clock. The old
 // campaign-wide pool is migrated exactly once rather than copied to each county.
@@ -257,7 +257,7 @@ function tick(s,now){
   else if(j.type==='transfer')resolveTransfer(s,j);
   else if(j.type==='supply')resolveSupply(s,j);
  }
- accrue(s,now);s.now=now;for(const c of owned(s))rebuildCounty(s,c,now);rollover(s);syncSieges(s);return s;
+ accrue(s,now);s.now=now;for(const c of owned(s))rebuildCounty(s,c,now);rollover(s);syncSieges(s);settleMemoryClock(s);return s;
 }
 function rollover(s){const d=day(s.now);if(d!==s.day){s.day=d;s.attacksUsed=0;}}
 function validMutate(s,now){if(!validTime(now)||now<s.now)return false;tick(s,now);return true;}
@@ -326,12 +326,13 @@ function campaignSteps(c){return c.defense===8||c.capital?3:1;}
 function progressFor(s,c){const p=s.sieges[c.id];return p&&p.key===campaignKey(c)?p.completed:0;}
 function attackQuote(s,fromId,toId,strength){
  migrateLocal(s);const from=s.counties[fromId],to=s.counties[toId];
- const mode=routeMode(s,fromId,toId);
- if(!from||!to||!own(s,fromId)||to.owner==='player'||!mode)return fail('Możesz zaatakować sąsiada lub popłynąć z działającego portu do powiatu nadmorskiego.');
- if(s.attacksUsed>=DAILY_ATTACKS)return fail('Wykorzystano limit ataków na dziś.');
- if(s.queue.some(q=>q.type==='attack'))return fail('Jeden oddział jest już w drodze.');
- if(isProtected(s,to))return fail('Powiat jest chroniony tarczą lub ochroną.');
- if(!Number.isInteger(strength)||strength<1||strength>MAX_ARMY)return fail('Wybierz siłę 1–8.');
+ const mode=routeMode(s,fromId,toId),minimum=to?needStrength(to):null;
+ const denied=msg=>({...fail(msg),required:minimum,minStrength:minimum,routeMode:mode});
+ if(!from||!to||!own(s,fromId)||to.owner==='player'||!mode)return denied('Możesz zaatakować sąsiada lub popłynąć z działającego portu do powiatu nadmorskiego.');
+ if(s.attacksUsed>=DAILY_ATTACKS)return denied('Wykorzystano limit ataków na dziś.');
+ if(s.queue.some(q=>q.type==='attack'))return denied('Jeden oddział jest już w drodze.');
+ if(isProtected(s,to))return denied('Powiat jest chroniony tarczą lub ochroną.');
+ if(!Number.isInteger(strength)||strength<1||strength>MAX_ARMY)return denied('Wybierz siłę 1–8.');
  const rareTier=to.potential.rareTier,tier=rareTier??0,fortress=to.defense===8,capital=!!to.capital,steps=campaignSteps(to),stage=progressFor(s,to)+1;
  const required=needStrength(to);
  const multiplier=ECON_BALANCE.rarity[tier]*(fortress?ECON_BALANCE.fortressMultiplier:1)*(capital?ECON_BALANCE.capitalMultiplier:1)*(1+ECON_BALANCE.campaignStep*(stage-1))*(mode==='sea'?1.4:1);
@@ -347,7 +348,7 @@ function attackQuote(s,fromId,toId,strength){
 function breakFirstProtection(s){for(const c of owned(s))c.protectedUntil=0;}
 function attack(s,fromId,toId,strength,now){
  if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
- const q=attackQuote(s,fromId,toId,strength);if(!q.ok)return q;const from=s.counties[fromId];debit(from,q.cost);from.army-=strength;s.attacksUsed++;
+ const q=attackQuote(s,fromId,toId,strength);if(!q.ok)return q;abandonOpenMemory(s);const from=s.counties[fromId];debit(from,q.cost);from.army-=strength;s.attacksUsed++;
  const c=s.counties[toId];if(c.owner==='bot')breakFirstProtection(s);
  const j=enqueue(s,{type:'attack',countyId:toId,fromId,strength,readyAt:s.now+q.durationMs,cost:q.cost,fromOccupation:from.occupation,routeMode:q.routeMode,targetOwner:c.owner,targetKey:campaignKey(c),pricing:{required:q.required,rareTier:q.rareTier},stage:q.stage,steps:q.steps});
  event(s,'order','Oddział wyruszył: '+c.name+(q.steps>1?' – etap '+q.stage+'/'+q.steps:'')+'.',toId);return ok('Rozpoczęto podbój gospodarczy.',{job:j});
@@ -378,8 +379,83 @@ function resolveAttack(s,j){
  if(j.strength<(j.pricing?.required??needStrength(c))){returnArmy(s,j,Math.min(j.strength,3));event(s,'loss','Obrona wzrosła. Oddział wycofał się.',j.countyId);return;}
  const steps=campaignSteps(c),completed=progressFor(s,c)+1;
  const loss=Math.min(j.strength,Math.max(1,c.defense===8?4:Math.ceil(j.strength*.22)+(j.pricing?j.pricing.rareTier??0:c.potential.rareTier||0)));
- if(completed<steps){returnArmy(s,j,loss);s.sieges[c.id]={owner:c.owner,key:campaignKey(c),completed,required:steps,updatedAt:s.now};event(s,'siege','Postęp oblężenia: '+completed+'/'+steps+'. Pozostało '+(steps-completed)+' zwycięstw.',c.id);}
- else capture(s,c,j.strength,Math.max(0,j.strength-loss));
+ if(completed<steps){returnArmy(s,j,loss);s.sieges[c.id]={owner:c.owner,key:campaignKey(c),completed,required:steps,updatedAt:s.now};event(s,'siege','Postęp oblężenia: '+completed+'/'+steps+'. Pozostało '+(steps-completed)+' zwycięstw.',c.id);offerMemory(s,j,j.fromId,loss);}
+ else{capture(s,c,j.strength,Math.max(0,j.strength-loss));offerMemory(s,j,c.id,loss);}
+}
+// The post-victory memory challenge is entirely local. The normal battle
+// outcome and losses are settled first. A successful puzzle may restore up
+// to two of those actual units, once, to their continuously held recipient.
+// It never changes ownership, siege progress, defense, or resource costs.
+const MEMORY_PAIRS=6,MEMORY_TIME=60*1000,MEMORY_LOCK=850;
+const memoryOpen=m=>m&&(m.status==='pending'||m.status==='active');
+function configureMemory(s,eligibleCountyIds){
+ migrateLocal(s);
+ if(!Array.isArray(eligibleCountyIds))return fail('Brak listy zweryfikowanych herbów powiatów.');
+ const ids=Array.from(new Set(eligibleCountyIds.filter(id=>typeof id==='string'&&/^\d{4}$/.test(id)&&!!s.counties[id]))).sort();
+ if(ids.length<MEMORY_PAIRS)return fail('Potrzeba co najmniej sześciu różnych herbów powiatów.');
+ s.memoryCatalog=ids;return ok('Herby memory gotowe.',{count:ids.length});
+}
+function shuffleSeeded(array,seed){
+ let h=2166136261;
+ for(const c of String(seed)){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;}
+ const out=array.slice();
+ for(let i=out.length-1;i>0;i--){h=(Math.imul(h,1664525)+1013904223)>>>0;const j=h%(i+1);[out[i],out[j]]=[out[j],out[i]];}
+ return out;
+}
+function offerMemory(s,j,recipientId,loss){
+ const recipient=s.counties[recipientId],catalog=s.memoryCatalog;
+ if(!Number.isInteger(loss)||loss<1||!own(s,recipientId)||!Array.isArray(catalog)||catalog.length<MEMORY_PAIRS)return;
+ const id='memory-'+j.id,indices=shuffleSeeded(catalog,id+':'+s.now).slice(0,MEMORY_PAIRS),deck=shuffleSeeded([...indices,...indices],id+':'+s.now+':deck');
+ // A job is resolved once by tick; guard against stale/malformed duplicate IDs.
+ if(s.memoryChallenge?.id===id)return;
+ s.memoryChallenge={id,battleId:j.id,countyId:j.countyId,recipientId,recipientOccupation:recipient.occupation,offeredAt:s.now,baseLoss:loss,saveCount:Math.min(loss,2),saved:0,status:'pending',startedAt:null,deadline:null,lockedUntil:0,matched:[],shown:[],deck};
+}
+function finishMemory(s,m,status){
+ if(!memoryOpen(m))return;
+ m.status=status;m.resolvedAt=s.now;m.shown=[];m.lockedUntil=0;
+ if(status==='won'){
+  const recipient=s.counties[m.recipientId],saved=unchangedOwn(s,m.recipientId,m.recipientOccupation)?Math.max(0,Math.min(m.saveCount,freeArmy(s,m.recipientId))):0;
+  m.saved=saved;
+  if(saved)recipient.army+=saved;
+  event(s,'memory',saved?'Memory wygrane! Uratowano '+saved+(saved===1?' oddział.':' oddziały.'):'Memory wygrane, lecz nie ma wolnego miejsca w garnizonie.',m.recipientId);
+ }
+}
+function abandonOpenMemory(s){if(memoryOpen(s.memoryChallenge))finishMemory(s,s.memoryChallenge,'skipped');}
+function settleMemoryClock(s){
+ const m=s.memoryChallenge;if(!memoryOpen(m))return;
+ if(!unchangedOwn(s,m.recipientId,m.recipientOccupation)){finishMemory(s,m,'lost');return;}
+ if(m.status==='active'&&s.now>=m.deadline){finishMemory(s,m,'expired');return;}
+ if(m.lockedUntil&&s.now>=m.lockedUntil){m.shown=[];m.lockedUntil=0;}
+}
+function memorySummary(s,now){
+ migrateLocal(s);if(now!==undefined&&validTime(now)&&now>=s.now)tick(s,now);else settleMemoryClock(s);
+ const m=s.memoryChallenge;if(!m)return null;
+ const cards=m.deck.map((id,index)=>{const matched=m.matched.includes(index),faceUp=matched||m.shown.includes(index);return {index,countyId:faceUp?id:null,matched,faceUp};});
+ return {id:m.id,battleId:m.battleId,countyId:m.countyId,recipientId:m.recipientId,status:m.status,baseLoss:m.baseLoss,saveCount:m.saveCount,saved:m.saved,offeredAt:m.offeredAt,startedAt:m.startedAt,deadline:m.deadline,remainingMs:m.status==='active'?Math.max(0,m.deadline-s.now):m.status==='pending'?MEMORY_TIME:0,matchedPairs:m.matched.length/2,pairCount:MEMORY_PAIRS,cards,lockedUntil:m.lockedUntil,resolvedAt:m.resolvedAt??null};
+}
+function memoryStart(s,id,now){
+ if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
+ const m=s.memoryChallenge;if(!m||m.id!==id||m.status!=='pending')return fail('Ta rozgrywka memory jest już niedostępna.');
+ m.status='active';m.startedAt=s.now;m.deadline=s.now+MEMORY_TIME;
+ return ok('Odsłoń sześć par w 60 sekund.',{challenge:memorySummary(s)});
+}
+function memoryFlip(s,id,index,now){
+ if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
+ const m=s.memoryChallenge;if(!m||m.id!==id||m.status!=='active')return {...fail('Ta rozgrywka memory nie jest aktywna.'),challenge:memorySummary(s)};
+ if(!Number.isInteger(index)||index<0||index>=m.deck.length||m.matched.includes(index)||m.shown.includes(index)||m.lockedUntil>s.now)return {...fail('Nie można teraz odsłonić tej karty.'),challenge:memorySummary(s)};
+ m.shown.push(index);
+ let paired=null;
+ if(m.shown.length===2){
+  const [a,b]=m.shown;paired=m.deck[a]===m.deck[b];
+  if(paired){m.matched.push(a,b);m.shown=[];if(m.matched.length===m.deck.length)finishMemory(s,m,'won');}
+  else m.lockedUntil=s.now+MEMORY_LOCK;
+ }
+ return ok(paired===true?'Para!':paired===false?'Nie ta para.':'Odsłonięto kartę.',{paired,challenge:memorySummary(s)});
+}
+function memorySkip(s,id,now){
+ if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
+ const m=s.memoryChallenge;if(!m||m.id!==id||!memoryOpen(m))return fail('Ta rozgrywka memory jest już zakończona.');
+ finishMemory(s,m,'skipped');return ok('Pominięto memory. Straty bez zmian.',{challenge:memorySummary(s)});
 }
 // Transfers use the real, symmetric adjacency graph and an owned-only shortest
 // route. A county recaptured mid-journey has a different occupation stamp.
@@ -508,9 +584,24 @@ function quizReward(s,id,now){
  s.quizRewards.push(s.now);const c=s.counties[id];for(const r of ['wood','food','stone','metal'])c.stock[r]+=Math.min(availableCapacity(s,c,r),8);
  event(s,'reward','Premia minigry: po 8 surowców.',id);return ok('Mała premia za minigrę.');
 }
+function quizQuote(s,id){
+ migrateLocal(s);const c=s.counties[id];if(!c)return fail('Nieznany powiat.');
+ if(c.owner==='player'&&c.burnt)return {ok:true,mode:'rebuild',required:8,minScore:8,steps:1,stage:1};
+ if(c.owner==='player'){
+  const required=c.defense+1,details={mode:'defend',required,minScore:required,steps:1,stage:1};
+  if(s.attacksUsed>=DAILY_ATTACKS)return {...fail('Limit ataków na dziś.'),...details};
+  if(required>8)return {...fail('To już obrona 8/8.'),...details};return {ok:true,...details};
+ }
+ const required=c.defense===8?8:(c.owner?Math.max(1,c.defense+1):5),details={mode:'capture',required,minScore:required,steps:campaignSteps(c),stage:progressFor(s,c)+1};
+ if(s.attacksUsed>=DAILY_ATTACKS)return {...fail('Limit ataków na dziś.'),...details};
+ if(!s.adjacency[id]?.some(x=>own(s,x)))return {...fail('Powiat nie sąsiaduje z Twoim.'),...details};
+ if(isProtected(s,c))return {...fail('Powiat chroniony.'),...details};
+ if(s.queue.some(q=>q.type==='attack'&&q.countyId===id))return {...fail('Oddział już atakuje ten powiat.'),...details};
+ return {ok:true,...details};
+}
 function quizClaim(s,id,score,now){
  if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
- const c=s.counties[id];if(!c||!Number.isInteger(score)||score<0||score>8)return fail('Nieprawidłowy wynik symulacji.');
+ const c=s.counties[id];if(!c||!Number.isInteger(score)||score<0||score>8)return fail('Nieprawidłowy wynik quizu.');
  if(c.owner==='player'&&c.burnt){
   if(score!==8)return fail('Do natychmiastowej odbudowy potrzebujesz 8/8.');
   rebuildCounty(s,c,s.now,true);return ok('Perfekcyjny quiz – ratusz odbudowany bez kosztu.',{rebuilt:true});
@@ -518,7 +609,7 @@ function quizClaim(s,id,score,now){
  if(s.attacksUsed>=DAILY_ATTACKS)return fail('Limit ataków na dziś.');
  if(c.owner==='player'){
   if(score<=c.defense)return fail('Potrzeba lepszego wyniku.');
-  s.attacksUsed++;c.revision=(c.revision||0)+1;c.defense=score;event(s,'defense','Symulacja quizu: obrona '+score+'/8.',id);return ok('Obrona wzmocniona.');
+  s.attacksUsed++;c.revision=(c.revision||0)+1;c.defense=score;event(s,'defense','Quiz: obrona '+score+'/8.',id);return ok('Obrona wzmocniona.');
  }
  if(!s.adjacency[id]?.some(x=>own(s,x)))return fail('Powiat nie sąsiaduje z Twoim.');
  if(isProtected(s,c))return fail('Powiat chroniony.');
@@ -526,10 +617,10 @@ function quizClaim(s,id,score,now){
  // Explicit demo path only. Existing production quiz remains untouched.
  s.attacksUsed++;if(c.owner==='bot')breakFirstProtection(s);
  const required=c.defense===8?8:(c.owner?Math.max(1,c.defense+1):5);
- if(score<required){event(s,'loss','Symulacja quizu zakończona porażką.',id);return fail('Wynik za niski.');}
+ if(score<required){event(s,'loss','Quiz zakończony porażką.',id);return fail('Wynik za niski.');}
  const steps=campaignSteps(c),completed=progressFor(s,c)+1;
- if(completed<steps){s.sieges[id]={owner:c.owner,key:campaignKey(c),completed,required:steps,updatedAt:s.now};event(s,'siege','Symulowany pojedynek: '+completed+'/'+steps+'.',id);return ok('Postęp '+completed+'/'+steps+'.');}
- capture(s,c,score,0);return ok('Powiat zdobyty w symulacji quizu. Odbuduj zabudowę i sprowadź garnizon.');
+ if(completed<steps){s.sieges[id]={owner:c.owner,key:campaignKey(c),completed,required:steps,updatedAt:s.now};event(s,'siege','Pojedynek wiedzy: '+completed+'/'+steps+'.',id);return ok('Postęp '+completed+'/'+steps+'.');}
+ capture(s,c,score,0);return ok('Powiat zdobyty w quizie. Odbuduj zabudowę i sprowadź garnizon.');
 }
-return Object.freeze({VERSION,HOUR,MIN,DAY,BUILDINGS,RES,MAX_LEVEL,MAX_ARMY,DAILY_ATTACKS,newGame,tick,summary,countySummary,migrateLocal,refreshPotentials,buildQuote:quoteBuild,recruitQuote,attackQuote,build,recruit,attack,transferQuote,transfer,supplyQuote,supply,ownedRoute,fortifyQuote,fortify,shield,tradeQuote,trade,portOperational,seaTradePartners,routeMode,quizReward,quizClaim,needStrength,campaignSteps});
+return Object.freeze({VERSION,HOUR,MIN,DAY,BUILDINGS,RES,MAX_LEVEL,MAX_ARMY,DAILY_ATTACKS,newGame,tick,summary,countySummary,migrateLocal,refreshPotentials,buildQuote:quoteBuild,recruitQuote,attackQuote,build,recruit,attack,transferQuote,transfer,supplyQuote,supply,ownedRoute,fortifyQuote,fortify,shield,tradeQuote,trade,portOperational,seaTradePartners,routeMode,quizReward,quizQuote,quizClaim,needStrength,campaignSteps,configureMemory,memorySummary,memoryStart,memoryFlip,memorySkip});
 });

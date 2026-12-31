@@ -232,3 +232,55 @@ test('prawdziwa geografia morska: Gdańsk–Świnoujście, a nie Tychy',()=>{
  assert(E.attack(s,'2261','3263',strength,s.now).ok);finish(s,'attack');assert(c(s,'3263').burnt);assert.equal(c(s,'3263').owner,'player');
  const eta=q(s,'3263').rebuild;E.tick(s,eta.readyAt);assert(!c(s,'3263').burnt);assert.equal(c(s,'3263').buildings.port,0);assert(!E.portOperational(s,'3263'));
 });
+
+// Engine-only behavioral tests: fixtures use known IDs; the real art
+// manifest is independently verified by the UI/data integration.
+const memoryIDs=ids.slice();
+function afterMemoryBattle(cfg={}){const s=setup(cfg);assert(E.configureMemory(s,memoryIDs).ok);const a=E.attack(s,'2410','2401',5,s.now);assert(a.ok,a.error);finish(s,'attack');return s;}
+function solveMemory(s){const m=s.memoryChallenge;for(const id of new Set(m.deck)){const pair=m.deck.map((x,i)=>x===id?i:-1).filter(i=>i>=0);for(const i of pair)if(!m.matched.includes(i)){const result=E.memoryFlip(s,m.id,i,s.now+50);assert(result.ok,result.error);}}return E.memorySummary(s);}
+test('memory: zwycięstwo w walce rozliczone od razu; 6 par, 60s, odzysk tylko maks. dwóch rzeczywiście utraconych jednostek',()=>{
+ const s=afterMemoryBattle(),m=E.memorySummary(s);assert.equal(c(s,'2401').owner,'player');assert.equal(c(s,'2401').army,3);assert.equal(c(s).army,0);assert.equal(m.status,'pending');assert.equal(m.baseLoss,2);assert.equal(m.saveCount,2);assert.equal(m.recipientId,'2401');assert.equal(m.pairCount,6);assert(m.cards.every(x=>x.countyId===null&&!x.faceUp));
+ assert.equal(new Set(s.memoryChallenge.deck).size,6);for(const id of new Set(s.memoryChallenge.deck))assert.equal(s.memoryChallenge.deck.filter(x=>x===id).length,2);
+ const before=clone(c(s,'2401')),used=s.attacksUsed;assert(E.memoryStart(s,m.id,s.now).ok);assert.equal(E.memorySummary(s).deadline,s.now+60_000);assert(!E.memoryStart(s,m.id,s.now).ok);
+ const result=solveMemory(s);assert.equal(result.status,'won');assert.equal(result.saved,2);assert.equal(result.matchedPairs,6);assert.equal(c(s,'2401').army,before.army+2);assert.equal(c(s,'2401').owner,before.owner);assert.equal(c(s,'2401').defense,before.defense);assert.equal(c(s,'2401').burnt,before.burnt);assert.deepEqual(c(s,'2401').stock,before.stock);assert.equal(s.attacksUsed,used);
+ const frozen=clone(s);assert(!E.memoryFlip(s,m.id,0,s.now).ok);assert(!E.memoryStart(s,m.id,s.now).ok);assert(!E.memorySkip(s,m.id,s.now).ok);assert.deepEqual(clone(s),frozen);
+});
+test('memory: niezgodne pary odkrywają dwie karty na 850ms, bez klikania trzeciej lub tej samej karty',()=>{
+ const s=afterMemoryBattle(),id=s.memoryChallenge.id;assert(E.memoryStart(s,id,s.now).ok);const deck=s.memoryChallenge.deck,a=0,b=deck.findIndex(x=>x!==deck[0]),third=deck.findIndex((_,i)=>i!==a&&i!==b);
+ assert(E.memoryFlip(s,id,a,s.now).ok);assert(!E.memoryFlip(s,id,a,s.now).ok);assert.equal(E.memorySummary(s).cards[a].countyId,deck[a]);const r=E.memoryFlip(s,id,b,s.now);assert(r.ok&&!r.paired);
+ assert.equal(r.challenge.lockedUntil,s.now+850);assert(r.challenge.cards[a].faceUp&&r.challenge.cards[b].faceUp);assert(!E.memoryFlip(s,id,third,s.now+849).ok);E.tick(s,s.now+1);assert(E.memorySummary(s).cards.every(x=>!x.faceUp));assert.equal(E.memorySummary(s).matchedPairs,0);assert(E.memoryFlip(s,id,third,s.now).ok);assert(!E.memoryFlip(s,id,-1,s.now).ok);assert(!E.memoryFlip(s,id,12,s.now).ok);
+});
+test('memory: zapis i powrót w połowie, identyczny układ, deadline nie resetuje się, nagroda raz',()=>{
+ const s=afterMemoryBattle(),id=s.memoryChallenge.id;assert(E.memoryStart(s,id,s.now).ok);const deadline=s.memoryChallenge.deadline; {const a=0,b=s.memoryChallenge.deck.indexOf(s.memoryChallenge.deck[0],1);assert(E.memoryFlip(s,id,a,s.now).ok);assert(E.memoryFlip(s,id,b,s.now+100).ok);}
+ const restored=clone(s);assert(E.configureMemory(restored,memoryIDs.slice().reverse()).ok);assert.equal(E.memorySummary(restored).deadline,deadline);assert.deepEqual(restored.memoryChallenge.deck,s.memoryChallenge.deck);assert.equal(E.memorySummary(restored).matchedPairs,1);assert(!E.memoryStart(restored,id,restored.now).ok);
+ assert.equal(solveMemory(restored).saved,2);assert(!E.memoryFlip(restored,id,0,restored.now).ok);assert.equal(c(restored,'2401').army,5);assert.equal(c(s,'2401').army,3);
+});
+test('memory: oferta czeka po powrocie offline, zegar upływa od startu; upływ i pominięcie bez bonusu',()=>{
+ const s=afterMemoryBattle(),id=s.memoryChallenge.id;E.tick(s,s.now+2*H);assert.equal(E.memorySummary(s).status,'pending');assert(E.memoryStart(s,id,s.now).ok);const deadline=s.memoryChallenge.deadline;const saved=clone(s);E.tick(saved,deadline);assert.equal(E.memorySummary(saved).status,'expired');assert.equal(E.memorySummary(saved).saved,0);assert.equal(c(saved,'2401').army,3);assert(!E.memoryFlip(saved,id,0,deadline).ok);
+ assert(E.memorySkip(s,id,s.now).ok);assert.equal(E.memorySummary(s).status,'skipped');assert.equal(c(s,'2401').army,3);
+});
+test('memory: ani utracony, ani odbity powiat nie dostaje oddziałów; pojemność i rezerwacje chronią garnizon',()=>{
+ const s=afterMemoryBattle(),id=s.memoryChallenge.id;assert(E.memoryStart(s,id,s.now).ok);const p=c(s,'2401');p.owner='bot';p.occupation++;p.owner='player';p.occupation++;
+ assert(!E.memoryFlip(s,id,0,s.now).ok);assert.equal(E.memorySummary(s).status,'lost');assert.equal(p.army,3);
+ const full=afterMemoryBattle(),f=full.memoryChallenge.id;assert(E.memoryStart(full,f,full.now).ok);c(full,'2401').army=7;full.queue.push({id:99,type:'recruit',countyId:'2401',occupation:c(full,'2401').occupation,strength:1,readyAt:full.now+H});
+ const r=solveMemory(full);assert.equal(r.status,'won');assert.equal(r.saved,0);assert.equal(c(full,'2401').army,7);assert.equal(q(full,'2401').armyReserved,1);
+});
+test('memory: etap oblężenia przywraca oddziały wyłącznie powracającemu garnizonowi, bez zajęcia twierdzy',()=>{
+ const s=setup({opponents:{'2402':{defense:8}}});assert(E.configureMemory(s,memoryIDs).ok);forceAttack(s,'2402');const m=E.memorySummary(s);assert.equal(m.recipientId,'2410');assert.equal(m.countyId,'2402');assert.equal(m.baseLoss,4);assert.equal(c(s).army,4);assert.equal(c(s,'2402').owner,'bot');assert.equal(s.sieges['2402'].completed,1);
+ assert(E.memoryStart(s,m.id,s.now).ok);assert.equal(solveMemory(s).saved,2);assert.equal(c(s).army,6);assert.equal(c(s,'2402').owner,'bot');assert.equal(s.sieges['2402'].completed,1);
+});
+test('memory: nie istnieje dla quizu ani przerwanej wyprawy; kolejna zatwierdzona wyprawa zamyka starszą ofertę',()=>{
+ const s=setup();assert(!E.configureMemory(s,['2401','2401','nieistniejący']).ok);assert(E.configureMemory(s,memoryIDs).ok);assert(E.quizClaim(s,'2401',8,T).ok);assert.equal(E.memorySummary(s),null);
+ assert(E.attack(s,'2410','2402',5,T).ok);c(s,'2402').shieldUntil=nextJob(s,'attack').readyAt+H;finish(s,'attack');assert.equal(E.memorySummary(s),null);
+ const t=afterMemoryBattle(),old=t.memoryChallenge.id;assert(!E.attack(t,'2410','2402',5,t.now).ok);assert.equal(E.memorySummary(t).status,'pending');hire8(t,'2410');fill(t);assert(E.attack(t,'2410','2402',5,t.now).ok);assert.equal(E.memorySummary(t).status,'skipped');assert(!E.memoryStart(t,old,t.now).ok);finish(t,'attack');assert.notEqual(E.memorySummary(t).id,old);
+});
+test('quizQuote i minStrength przewidywalne, bez kosztu: ochrona, brak sąsiada, obrona, odbudowa',()=>{
+ const s=setup({opponents:{'2402':{defense:8,shieldUntil:T+H}}});assert.equal(E.quizQuote(s,'2401').minScore,5);assert(E.quizQuote(s,'2401').ok);assert.equal(E.quizQuote(s,'2402').minScore,8);assert(!E.quizQuote(s,'2402').ok);assert.equal(E.attackQuote(s,'2410','2402',8).minStrength,8);assert(!E.quizQuote(s,'2406').ok);
+ assert(E.quizClaim(s,'2401',5,T).ok);const r=E.quizQuote(s,'2401');assert(r.ok&&r.mode==='rebuild');assert.equal(r.minScore,8);assert(E.quizClaim(s,'2401',8,T).ok);assert.equal(E.quizQuote(s,'2401').mode,'defend');assert.equal(E.quizQuote(s,'2401').minScore,6);
+});
+test('prawdziwy katalog herbów powiatów: 12 potwierdzonych ID daje sześć par wyłącznie z tej listy',()=>{
+ const dataPath=process.env.KROLESTWA_RESOURCES||require('node:path').resolve(__dirname,'../gospodarka/resources.json'),topoPath=process.env.KROLESTWA_TOPO||require('node:path').resolve(__dirname,'../topojson-client.min.js'),shapePath=process.env.KROLESTWA_SHAPES||require('node:path').resolve(__dirname,'../powiaty-lekkie.json');
+ const raw=require(dataPath),topo=require(topoPath),shapes=require(shapePath).objects.powiaty.geometries,nb=topo.neighbors(shapes),adj=Object.fromEntries(shapes.map((g,i)=>[g.properties.k,nb[i].map(j=>shapes[j].properties.k)]));
+ const verified=['1465','0264','1261','1061','2469','2477','2261','2262','3064','3262','0461','0463'],s=E.newGame({counties:raw.counties,adjacency:adj,start:'2410',now:T,opponents:{},botEnabled:false,memoryCatalog:verified});
+ const strength=E.needStrength(c(s,'2477'));hire8(s);fill(s);assert(E.attack(s,'2410','2477',strength,s.now).ok);finish(s,'attack');assert.equal(E.memorySummary(s).status,'pending');assert(s.memoryChallenge.deck.every(id=>verified.includes(id)));assert.equal(new Set(s.memoryChallenge.deck).size,6);
+});

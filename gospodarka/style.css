@@ -139,3 +139,15 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}main,.header-inner,.title-
 .building-slots[data-density="compact"] .slot-level{min-width:11px;height:11px;font-size:8px;right:-1px;bottom:-1px;padding:0 2px}
 
 .local-resource-facts{margin-top:10px;padding-top:6px;border-top:1px solid #d6c6a1;font-size:12px}.local-resource-facts summary{font-weight:750;cursor:pointer;min-height:36px;padding:8px 0}.local-resource-facts p{margin:5px 0}.local-resource-facts small{display:block;color:#625b4b;margin:4px 0}
+/* One immediate, county-only decision strip. An unavailable action
+ * stays explicitly blocked; a resource-starved army can still show its quote. */
+.quick-attack{padding:7px 8px;margin:6px 0;border:1.5px solid #6b5435;border-radius:10px;background:#fff2d6;box-shadow:0 2px 0 #59452e44;min-width:0}
+.quick-attack[hidden]{display:none}.quick-attack-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}.quick-attack-head strong{font-size:15px;color:#8f392d}.quick-attack-head small{color:#5d5a40;font-weight:700}
+.quick-attack-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:5px 0 0}.quick-attack-buttons .btn{min-height:40px;padding:5px 8px;font-size:12px}.quick-attack-reason{font-size:10px;color:#733d30;display:flex;gap:3px 8px;flex-wrap:wrap;margin-top:4px;line-height:1.2}.quick-attack-reason span{max-width:100%;overflow-wrap:anywhere}
+.building-slots .map-building.slot.is-ready .eco-sprite{filter:drop-shadow(0 0 3px #f6f7a5) drop-shadow(0 0 4px #4e9b55);opacity:1}.building-slots .map-building.slot.is-planned.is-ready .eco-sprite{filter:grayscale(.8) drop-shadow(0 0 3px #d5f695) drop-shadow(0 0 4px #4a9b50);opacity:.85}
+.slot-ready-plus{position:absolute;top:-3px;right:-3px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;line-height:1;font-size:15px;font-weight:850;color:#fff;background:#2d934d;border:1px solid #fbffe6;box-shadow:0 1px 3px #315f3c}
+.building-slots[data-density="compact"] .slot-ready-plus{width:12px;height:12px;font-size:11px;top:-1px;right:-1px}
+.slot-legend .legend-ready{display:inline-grid;place-items:center;background:#2d934d;color:white;font-size:10px;font-style:normal;width:13px;height:13px;border-radius:50%;line-height:1}.slot.is-ready{z-index:4}.slot.is-ready:focus-visible{z-index:5}
+@media(max-width:520px){.quick-attack{padding:5px 6px;margin:5px 0}.quick-attack-head{font-size:11px}.quick-attack-head strong{font-size:14px}.quick-attack-buttons .btn{min-height:38px;font-size:11px}.quick-attack-reason{font-size:9px}}
+#map-attack-mount,#county-attack-mount{padding:0 10px;min-width:0}#map-attack-mount:empty,#county-attack-mount:empty{display:none}
+@media(max-width:520px){#map-attack-mount,#county-attack-mount{padding:0 7px}}

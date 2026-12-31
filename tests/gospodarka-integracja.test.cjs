@@ -25,15 +25,14 @@ test('tryb gospodarczy jest osiągalny z Podboju i nie ładuje kodu kont/ranking
  const entry=read('podboj.html'),html=read('gospodarka.html'),app=read('gospodarka/app.js'),adapter=read('gospodarka/mapa-wspolna.js'),engine=read('gospodarka/econ-engine.js');
  assert.match(entry,/href="gospodarka\.html"/);assert.match(html,/href="podboj\.html"/);
  const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
- assert.deepEqual(scripts,['topojson-client.min.js','wardrobe.js','podboj-pionki.js','podboj-sklep.js','podboj-sceny.js','podboj-plansza.js','gospodarka/mapa-wspolna.js','gospodarka/econ-icons.js','gospodarka/econ-engine.js','gospodarka/building-layout.js','gospodarka/app.js']);
+ assert.deepEqual(scripts,['topojson-client.min.js','wardrobe.js','podboj-pionki.js','podboj-sklep.js','podboj-sceny.js','podboj-plansza.js','gospodarka/mapa-wspolna.js','gospodarka/econ-icons.js','gospodarka/econ-engine.js','gospodarka/building-layout.js','gospodarka/memory-herby.js','gospodarka/battle-feedback.js','gospodarka/post-battle-memory.js','gospodarka/app.js']);
  assert.ok(scripts.every(x=>fs.existsSync(path.join(root,x))));
  assert.match(app,/saveKey='pa-krolestwa-sandbox-v1'/);
  assert.deepEqual([...app.matchAll(/localStorage\.setItem\(([^,]+),/g)].map(m=>m[1]),['saveKey']);
  assert.match(app,/fetch\(['"]gospodarka\/resources\.json\?v=4['"]\)/);
  assert.match(app,/fetch\(['"]gospodarka\/maps\.json['"]\)/);
- assert.match(app,/fetch\(['"]gospodarka\/geography\.json\?v=4['"]\)/);
- assert.match(app,/fetch\('gospodarka\/geography-coverage\/'\+r\+'\.json\?v=5'\)/);
- assert.match(app,/fetch\(geography\.factsUrl\|\|'gospodarka\/geography-facts\.json'\)/);
+ assert.match(app,/fetch\('gospodarka\/county-coverage\/'\+r\+'\.json\?v=6'\)/);
+ assert.doesNotMatch(app,/fetch\([^)]*geography(?:-facts)?\.json|fetch\([^)]*geography-coverage\//);
  assert.deepEqual([...adapter.matchAll(/fetch\("([^"]+)"/g)].map(m=>m[1]),['woj-lekkie.json?v=1','powiaty-lekkie.json?v=1']);
  for(const src of [app,adapter,engine])assert.doesNotMatch(src,/\b(?:Online|Supabase|XMLHttpRequest|sendBeacon|WebSocket)\b|\/rest\/v1\/rpc/);
  assert.match(app,/pionki\.current\(\)/);assert.match(app,/scenes\.own\(\)/);assert.doesNotMatch(app,/PodbojSklep\.(?:mount|sync|look)|pionki\.save\(/);
@@ -111,13 +110,23 @@ test('rzeczywiste zużycie energii, drogi utwardzone i dostęp morski zachowują
  assert.ok(Object.values(g.counties).every(c=>c.waterPct==null||(c.waterPct>=0&&c.waterPct<=100)));
 });
 
-test('gmina: prawdziwe zużycie gospodarstw domowych z zakresem oraz szacunek dróg, brak danych nie jest zerem',()=>{
- const app=read('gospodarka/app.js'),g=JSON.parse(read('gospodarka/geography.json'));
- const fn=app.slice(app.indexOf('function localResourceFacts('),app.indexOf('function geographyArea('));
- const box={area:v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1}),esc:String};vm.runInNewContext(fn+'this.f=localResourceFacts;',box);
- const ps=g.counties['2410'],normalize=s=>s.replace(/\s/g,'');
- const city=box.f(ps,g.gminas['2410053'],'2410053'),rural=box.f(ps,g.gminas['2410012'],'2410012'),tychy=box.f(g.counties['2477'],g.gminas['2477011'],'2477011');
- assert.match(normalize(city),/20519,2MWh/);assert.match(city,/część miejska gminy/);assert.match(normalize(city),/89734,9MWh/);
- assert.match(rural,/Brak danych gminnych/);assert.match(normalize(rural),/89734,9MWh/);assert.match(normalize(rural),/63,3km/);assert.doesNotMatch(normalize(rural),/>0MWh/);
- assert.match(normalize(tychy),/90056,2MWh/);assert.match(tychy,/gmina miejska/);assert.match(city,/<details class="local-resource-facts">/);
+test('powiat: dane zużycia gospodarstw i dróg z resources, bez gmin i dodatkowych pobrań',()=>{
+ const app=read('gospodarka/app.js'),r=JSON.parse(read('gospodarka/resources.json'));
+ const fn=app.slice(app.indexOf('function countyResourceFacts('),app.indexOf('function renderCounty('));
+ const box={area:v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1}),esc:String};vm.runInNewContext(fn+'this.f=countyResourceFacts;',box);
+ const normalize=s=>s.replace(/\s/g,''),ps=box.f({potential:r.counties['2410']});
+ assert.match(normalize(ps),/89734,9MWh/);assert.match(normalize(ps),/1025,4km/);assert.match(ps,/<details class="local-resource-facts">/);
+ assert.doesNotMatch(app,/municipality|geographyArea|gmina-fact|Gminy/);
+});
+test('county-only regional manifests: all 380 records and references byte-equivalent as parsed data',()=>{
+ const originals=path.join(root,'gospodarka/geography-coverage'),slim=path.join(root,'gospodarka/county-coverage');
+ const files=fs.readdirSync(slim).filter(f=>f.endsWith('.json'));assert.equal(files.length,16);let n=0;
+ for(const f of files){const original=JSON.parse(fs.readFileSync(path.join(originals,f))),runtime=JSON.parse(fs.readFileSync(path.join(slim,f)));assert.ok(!Object.hasOwn(runtime,'gminas'));delete original.gminas;assert.deepEqual(runtime,original,f);n+=Object.keys(runtime.counties).length;}
+ assert.equal(n,380);
+});
+test('direct selected county actions use authoritative real quotes and available building highlights',()=>{
+ const app=read('gospodarka/app.js'),html=read('gospodarka.html');
+ assert.match(html,/id="quick-attack"/);assert.match(app,/E\.quizQuote\(state,c.id\)/);assert.match(app,/E\.attackQuote\(state,id,c.id,strength\)/);
+ assert.match(app,/case'attack-quiz':startRebuildQuiz\('capture'\)/);assert.doesNotMatch(app,/quiz-score|case'quiz-claim'/);
+ assert.match(app,/ready=c.owner==='player'&&!c.burnt&&E\.buildQuote\(state,c.id,k\).ok/);assert.match(app,/slot-ready-plus/);
 });

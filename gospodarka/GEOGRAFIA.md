@@ -21,3 +21,7 @@ Sloty budynków są wyłącznie umownymi, deterministycznymi pozycjami gry. `lan
 - MIDAS / PIG: 113 powiatów z aktualnym obszarem górniczym uprawniającym do premii; nie potwierdza czynnej eksploatacji. `miningAreaPct` dotyczy wszystkich terenów MIDAS, nie równoważny z `rareMiningAreaPctApprox`.
 - `geography-facts.json`: 6281 źródłowych ciekawostek Atlasu (maks. 3 na gminę, oryginalne odnośniki), wczytywane na żądanie. Link profilu `?q=<TERYT>&tab=przeglad`.
 - Regionalne JSON-y: rzeczywiste granice i bbox w EPSG:2180; precyzyjne kadrowanie mapy w SVG. 16 naturalnych podkładów BDOO/NMT opisanych wyżej, ładowanych osobno dopiero po wejściu do regionu. Przy braku podkładu zostają granice, nie fikcyjne pokrycie. Przy starszych zapisach potencjał przeliczany, stan posiadania i zasoby pozostają.
+
+## v6 — tylko powiaty
+
+Widok Królestw wykorzystuje wyłącznie 380 powiatów; `county-coverage/{woj}.json` zawiera identyczne rekordy `counties` oraz `overview` z wersji v5 i nie pobiera 2479 geometrii gmin. Cztery mapy szczegółowe i 16 regionalnych obrazów WebP pozostają bez zmian. Gminne rekordy źródłowe pozostają w repozytorium dla zachowania odtwarzalności poprzednich wersji. Memory korzysta z 12 istniejących herbów miast na prawach powiatu (TERYT zgodny z mapą; nazwy plików źródłowych w `memory-herby.js`, oryginalny katalog `herby.json`).
