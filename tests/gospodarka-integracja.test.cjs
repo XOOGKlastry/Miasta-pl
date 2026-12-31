@@ -25,10 +25,10 @@ test('tryb gospodarczy jest osiągalny z Podboju i nie ładuje kodu kont/ranking
  const entry=read('podboj.html'),html=read('gospodarka.html'),app=read('gospodarka/app.js'),adapter=read('gospodarka/mapa-wspolna.js'),engine=read('gospodarka/econ-engine.js');
  assert.match(entry,/href="gospodarka\.html"/);assert.match(html,/href="podboj\.html"/);
  const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
- assert.deepEqual(scripts,['topojson-client.min.js','wardrobe.js','podboj-pionki.js','podboj-sklep.js','podboj-sceny.js','podboj-plansza.js','gospodarka/mapa-wspolna.js','gospodarka/econ-icons.js','gospodarka/econ-engine.js','gospodarka/building-layout.js','gospodarka/memory-herby.js','gospodarka/battle-feedback.js','gospodarka/post-battle-memory.js','tablice-powiaty.js','odkrycia-pytania.js','podboj-pytania.js','gospodarka/quiz.js','gospodarka/app.js']);
+ assert.deepEqual(scripts,['topojson-client.min.js','wardrobe.js','podboj-pionki.js','podboj-sklep.js','podboj-sceny.js','podboj-plansza.js','gospodarka/mapa-wspolna.js','gospodarka/econ-icons.js','gospodarka/econ-engine.js','gospodarka/county-traits.js','gospodarka/building-layout.js','gospodarka/memory-herby.js','gospodarka/battle-feedback.js','gospodarka/post-battle-memory.js','tablice-powiaty.js','odkrycia-pytania.js','podboj-pytania.js','gospodarka/quiz.js','gospodarka/app.js']);
  assert.ok(scripts.every(x=>fs.existsSync(path.join(root,x))));
  assert.match(app,/saveKey='pa-krolestwa-sandbox-v1'/);
- assert.deepEqual([...app.matchAll(/localStorage\.setItem\(([^,]+),/g)].map(m=>m[1]),['saveKey']);
+ assert.deepEqual([...app.matchAll(/localStorage\.setItem\(([^,]+),/g)].map(m=>m[1]),['saveKey','legacyBackupKey']);
  assert.match(app,/fetch\(['"]gospodarka\/resources\.json\?v=4['"]\)/);
  assert.match(app,/fetch\(['"]gospodarka\/maps\.json['"]\)/);
  assert.match(app,/fetch\('gospodarka\/county-coverage\/'\+r\+'\.json\?v=6'\)/);
@@ -113,7 +113,7 @@ test('rzeczywiste zużycie energii, drogi utwardzone i dostęp morski zachowują
 test('powiat: dane zużycia gospodarstw i dróg z resources, bez gmin i dodatkowych pobrań',()=>{
  const app=read('gospodarka/app.js'),r=JSON.parse(read('gospodarka/resources.json'));
  const fn=app.slice(app.indexOf('function countyResourceFacts('),app.indexOf('function renderCounty('));
- const box={area:v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1}),esc:String};vm.runInNewContext(fn+'this.f=countyResourceFacts;',box);
+ const box={area:v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1}),esc:String,btn:()=>''};vm.runInNewContext(fn+'this.f=countyResourceFacts;',box);
  const normalize=s=>s.replace(/\s/g,''),ps=box.f({potential:r.counties['2410']});
  assert.match(normalize(ps),/89734,9MWh/);assert.match(normalize(ps),/1025,4km/);assert.match(ps,/<details class="local-resource-facts">/);
  assert.doesNotMatch(app,/geographyArea|gmina-fact|geography-coverage/);
@@ -136,7 +136,15 @@ test('targowisko i port używają tych samych ikon co magazyn; energia nie jest 
  const app=read('gospodarka/app.js'),icons=read('gospodarka/econ-icons.js'),lic=read('gospodarka/sprites/ATTRIBUTION.md');
  const trade=app.slice(app.indexOf('function tradeResourceRow'),app.indexOf('function countyResourceFacts'));
  assert.match(trade,/E\.RES\.map\(k=>/);assert.match(trade,/icon\(k\)/);assert.match(trade,/aria-pressed/);assert.match(trade,/E\.tradeQuote\(state,selected,tradeFrom,tradeTo,raw,tradePartner/);assert.match(trade,/Math\.floor\(amount\/rate\)/);
- assert.match(app,/stone:'Budulec'/);assert.match(icons,/\['food','stone','metal','energy'\]\.includes\(k\)\?5:4/);
+ assert.match(app,/metal:'Materiały'/);assert.match(icons,/\['food','stone','metal','energy'\]\.includes\(k\)\?5:4/);
  for(const source of ['bread','wheat','brick-pile','road','metal-bar','pylon'])assert.match(lic,new RegExp(source+'\\.html'));
- assert.equal(require('../gospodarka/econ-engine.js').RES.includes('energy'),false);assert.equal(require('../gospodarka/econ-engine.js').RES.includes('stone'),true);
+ assert.equal(require('../gospodarka/econ-engine.js').RES.includes('energy'),false);assert.deepEqual(require('../gospodarka/econ-engine.js').RES,['gold','wood','food','metal']);
+});
+
+test('cechy każdego powiatu trafiają do lokalnej rozgrywki bez zmiany geometrii ani bazowych atrybutów',()=>{
+ const T=require('../gospodarka/county-traits.js'),r=JSON.parse(read('gospodarka/resources.json')),i=JSON.parse(read('gospodarka/county-indicators.json')),joined=T.join(r,i),E=require('../gospodarka/econ-engine.js');
+ assert.equal(Object.keys(joined.counties).length,380);for(const [id,p] of Object.entries(joined.counties)){
+ assert.deepEqual(p.raw,r.counties[id].raw);assert.deepEqual(p.rare,r.counties[id].rare);assert.deepEqual(p.recruitment,r.counties[id].recruitment);for(const [k,v] of Object.entries(p.traits.tiers))assert(v===null||(Number.isInteger(v)&&v>=1&&v<=5),id+' '+k);assert(Number.isFinite(p.traits.values.pavedRoadDensity));}
+ assert.equal(joined.counties['2469'].traits.tiers.business,5);assert.equal(T.rank(null,[1,2,3,4]),null);assert.equal(T.rank(4,[1,2,3,4]),4);assert.throws(()=>T.join(r,{...i,counties:{}}));assert.deepEqual(E.RES,['gold','wood','food','metal']);
+ const app=read('gospodarka/app.js');assert.match(app,/CountyTraits\.join\(resource,indicators\)/);assert.match(app,/data-action="traits"/);assert.match(app,/legacyBackupKey=saveKey\+'-before-materials'/);assert.match(app,/Nie został nadpisany/);
 });

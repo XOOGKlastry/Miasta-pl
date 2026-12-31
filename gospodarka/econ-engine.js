@@ -1,25 +1,26 @@
 /* Polski Atlas: The Game – lokalny prototyp gospodarczy. No network or production state. */
 (function(root,factory){const E=factory();if(typeof module==='object'&&module.exports)module.exports=E;else root.PodbojGospodarkaEngine=E;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const HOUR=3600000,MIN=60000,DAY=24*HOUR,VERSION=1,LOCAL_VERSION=1,MAX_LEVEL=5,MAX_ARMY=8,DAILY_ATTACKS=10,MAX_SHIELDS=2;
-const RES=['gold','wood','food','stone','metal'];
+const HOUR=3600000,MIN=60000,DAY=24*HOUR,VERSION=1,LOCAL_VERSION=2,MAX_LEVEL=5,MAX_ARMY=8,DAILY_ATTACKS=10,MAX_SHIELDS=2;
+const RES=['gold','wood','food','metal']; // metal retains its storage key; now represents combined building materials
+const TRAIT_KEYS=['tax','business','unemployment','tourism','roads'];
 // Balance constants for the local sandbox. Rarity refers only to the
 // evidence-backed tier in immutable potential data, never raw deposit count.
 const ECON_BALANCE=Object.freeze({
  rarity:[1,1.35,1.95,2.7],fortressMultiplier:2.4,capitalMultiplier:1.55,campaignStep:0.15,
- recruitBase:{gold:70,food:32,wood:12,metal:14},recruitSlotStep:0.15,fortifyBase:{gold:80,stone:28,wood:18,metal:8},fortifyExponent:1.8
+ recruitBase:{gold:70,food:32,wood:12,metal:14},recruitSlotStep:0.15,fortifyBase:{gold:80,wood:18,metal:36},fortifyExponent:1.8
 });
 const BUILDINGS=Object.freeze({
- ratusz:{name:'Ratusz',icon:'🏛️',description:'Zwiększa limit zakładów, energię i dostępne poziomy zabudowy.',cost:{gold:120,wood:50,stone:35},minutes:0},
- tartak:{name:'Tartak',icon:'🪵',description:'Produkuje drewno, zależnie od lesistości powiatu.',resource:'wood',cost:{gold:90,wood:30,stone:20},minutes:0},
- farma:{name:'Gospodarstwo',icon:'🌾',description:'Żywność – potencjał użytków rolnych.',resource:'food',cost:{gold:90,wood:30,stone:15},minutes:0},
- kamieniolom:{name:'Kamieniołom',icon:'🪨',description:'Budulec – umowny potencjał materiałów drogowych i budowlanych, skala dróg utwardzonych.',resource:'stone',cost:{gold:110,wood:40,metal:15},minutes:0},
- warsztat:{name:'Warsztat',icon:'⚙️',description:'Metal – potencjał przemysłowy.',resource:'metal',cost:{gold:140,wood:45,stone:40},minutes:0},
- elektrownia:{name:'Elektrownia',icon:'⚡',description:'Punkty energii w grze: wskaźnik zużycia energii elektrycznej gospodarstw domowych, poziom elektrowni i ratusza. Nie są to MW.',cost:{gold:170,stone:50,metal:35},minutes:0},
- magazyn:{name:'Magazyn',icon:'📦',description:'Zwiększa pojemność każdego surowca.',cost:{gold:100,wood:40,stone:30},minutes:0},
- koszary:{name:'Koszary',icon:'🏰',description:'Rekrutacja jednego oddziału trwa 2–8 h. Kolejny poziom obniża koszt o 5% i skraca czas o 30 min (minimum 2 h).',cost:{gold:200,wood:75,stone:65,metal:30},minutes:0},
- targ:{name:'Targ',icon:'⚖️',description:'Wymiana lokalna 3:1 w powiecie śródlądowym.',cost:{gold:120,wood:50,stone:20},minutes:0},
- port:{name:'Port',icon:'⚓',description:'Na wybrzeżu zastępuje targ: wymiana 1:1 przez otwarty rynek morski i dostęp do rozgrywki morskiej.',cost:{gold:120,wood:50,stone:20},minutes:0}
+ ratusz:{name:'Ratusz',icon:'🏛️',description:'Zwiększa limit zakładów i dostępne poziomy zabudowy.',cost:{gold:120,wood:50,metal:35},minutes:0},
+ tartak:{name:'Tartak',icon:'🪵',description:'Produkuje drewno, zależnie od lesistości powiatu.',resource:'wood',cost:{gold:90,wood:30,metal:20},minutes:0},
+ farma:{name:'Gospodarstwo',icon:'🌾',description:'Żywność – potencjał użytków rolnych.',resource:'food',cost:{gold:90,wood:30,metal:15},minutes:0},
+ kamieniolom:{name:'Zakład materiałów',icon:'🪨',description:'Wytwarza umowne materiały budowlane. Nie oznacza czynnego kamieniołomu.',resource:'metal',cost:{gold:110,wood:40,metal:15},minutes:0},
+ warsztat:{name:'Warsztat',icon:'⚙️',description:'Materiały – potencjał przemysłowy i premia za przedsiębiorczość.',resource:'metal',cost:{gold:140,wood:45,metal:40},minutes:0},
+ elektrownia:{name:'Elektrownia',icon:'⚡',description:'Zwiększa produkcję drewna, żywności i materiałów o maksymalnie 25%. Wskaźnik zużycia energii jest umowną cechą gry, nie rzeczywistą produkcją.',cost:{gold:170,metal:85},minutes:0},
+ magazyn:{name:'Magazyn',icon:'📦',description:'Zwiększa pojemność każdego surowca.',cost:{gold:100,wood:40,metal:30},minutes:0},
+ koszary:{name:'Koszary',icon:'🏰',description:'Rekrutacja jednego oddziału trwa 2–8 h. Kolejny poziom obniża koszt o 5% i skraca czas o 30 min (minimum 2 h).',cost:{gold:200,wood:75,metal:95},minutes:0},
+ targ:{name:'Targ',icon:'⚖️',description:'Wymiana lokalna 3:1 w powiecie śródlądowym.',cost:{gold:120,wood:50,metal:20},minutes:0},
+ port:{name:'Port',icon:'⚓',description:'Na wybrzeżu zastępuje targ: wymiana 1:1 przez otwarty rynek morski i dostęp do rozgrywki morskiej.',cost:{gold:120,wood:50,metal:20},minutes:0}
 });
 const PLANTS=Object.keys(BUILDINGS).filter(k=>!!BUILDINGS[k].resource);
 const emptyBuildings=()=>Object.fromEntries(Object.keys(BUILDINGS).map(k=>[k,0]));
@@ -45,6 +46,7 @@ function normalizePotential(src){
  out.rareTier=src.rareTier===null||src.rareTier===undefined?null:int(src.rareTier,0,3,null);
  out.rare=Array.isArray(src.rare)?copy(src.rare):[];
  out.raw=src.raw&&typeof src.raw==='object'?copy(src.raw):{};
+ out.traits={values:src.traits?.values&&typeof src.traits.values==='object'?copy(src.traits.values):{},tiers:Object.fromEntries(TRAIT_KEYS.map(k=>[k,Number.isInteger(src.traits?.tiers?.[k])&&src.traits.tiers[k]>=1&&src.traits.tiers[k]<=5?src.traits.tiers[k]:null]))};
  const recruit=src.recruitment;
  out.recruitment=recruit&&typeof recruit==='object'?{population:Number.isSafeInteger(recruit.population)&&recruit.population>=0?recruit.population:null,tier:Number.isInteger(recruit.tier)&&recruit.tier>=1&&recruit.tier<=5?recruit.tier:null,source:typeof recruit.source==='string'?recruit.source:null,year:Number.isInteger(recruit.year)?recruit.year:null}:null;
  return out;
@@ -78,7 +80,7 @@ function newGame(cfg){
  const ids=sortedIds(counties),start=String(cfg.start??ids[0]);if(!counties[start])throw new Error('Brak powiatu startowego.');
  for(const id of ids){const nb=cfg.adjacency?.[id];if(!Array.isArray(nb))continue;for(const toRaw of nb){const to=String(toRaw);if(to!==id&&counties[to]&&!adjacency[id].includes(to)){adjacency[id].push(to);adjacency[to].push(id);}}}
  for(const id of ids)adjacency[id]=Array.from(new Set(adjacency[id])).sort();
- const s={version:VERSION,offline:true,now,lastProduction:now,startedAt:now,day:day(now),attacksUsed:0,queue:[],events:[],sieges:{},quizRewards:[],stock:{gold:850,wood:300,food:240,stone:180,metal:130},army:5,counties,adjacency,nextId:1,botEnabled:cfg.botEnabled!==false};
+ const s={version:VERSION,offline:true,now,lastProduction:now,startedAt:now,day:day(now),attacksUsed:0,queue:[],events:[],sieges:{},quizRewards:[],stock:{gold:850,wood:300,food:240,metal:310},army:5,counties,adjacency,nextId:1,botEnabled:cfg.botEnabled!==false};
  function seedBot(id,opts={}){
   const c=counties[id];if(!c||id===start)return; c.owner='bot';c.defense=int(opts.defense,1,8,4);c.capital=!!opts.capital;
   c.shieldUntil=validTime(opts.shieldUntil)?opts.shieldUntil:0;c.protectedUntil=validTime(opts.protectedUntil)?opts.protectedUntil:0;
@@ -102,7 +104,7 @@ function newGame(cfg){
 // campaign-wide pool is migrated exactly once rather than copied to each county.
 function budget(c){
  const b=c.buildings||{},storage=800+250*(b.magazyn||0);
- return {gold:Math.max(3000,storage*3),wood:storage,food:storage,stone:storage,metal:storage};
+ return {gold:Math.max(3000,storage*3),wood:storage,food:storage,metal:storage*2};
 }
 function orderedOwned(s){
  const selected=s.startCounty??s.events?.find(e=>e.type==='start')?.countyId;
@@ -126,11 +128,15 @@ function normalizeHarbor(s,c){
   for(const j of s.queue)if(j.type==='build'&&j.countyId===c.id&&j.building==='targ')j.building='port';
  }else{c.buildings.port=c.buildings.port||0;}
 }
+function combineStock(stock){const m=safeBalance(stock?.metal),st=stock?.stone===undefined?0:safeBalance(stock.stone);return {gold:safeBalance(stock?.gold),wood:safeBalance(stock?.wood),food:safeBalance(stock?.food),metal:safeBalance(m+st)};}
+function mergePaidCost(cost){if(!cost||typeof cost!=='object')return cost;const out={...cost};if(Object.hasOwn(out,'stone')){out.metal=safeBalance((out.metal||0)+safeBalance(out.stone));delete out.stone;}return out;}
+function mergeOldJobs(s){for(const j of s.queue){if(j.resource==='stone')j.resource='metal';if(j.cost)j.cost=mergePaidCost(j.cost);}}
 function migrateLocal(s){
  if(!s||s.version!==VERSION)throw new Error('Nieobsługiwana wersja gospodarki.');
  if(s.localEconomyVersion===LOCAL_VERSION){if(s.maritimeVersion!==1){for(const c of Object.values(s.counties))normalizeHarbor(s,c);s.maritimeVersion=1;}return s;}
+ if(s.localEconomyVersion===1){const plan=Object.values(s.counties).map(c=>[c,combineStock(c.stock)]);for(const j of s.queue)mergePaidCost(j.cost);for(const [c,stock] of plan)c.stock=stock;mergeOldJobs(s);s.localEconomyVersion=LOCAL_VERSION;for(const c of Object.values(s.counties))normalizeHarbor(s,c);s.maritimeVersion=1;return s;}
  if(s.localEconomyVersion!==undefined)throw new Error('Nieobsługiwana wersja lokalnych magazynów.');
- const legacyStock=Object.fromEntries(RES.map(r=>[r,safeBalance(s.stock?.[r])])),legacyArmy=safeArmy(s.army);
+ const legacyStock=combineStock(s.stock),legacyArmy=safeArmy(s.army);
  const localOwners=orderedOwned(s);if(!localOwners.length&&(Object.values(legacyStock).some(Boolean)||legacyArmy))throw new Error('Nie można przenieść skarbca zapisu bez własnego powiatu.');
  ensureAttackPricing(s);
  for(const c of Object.values(s.counties)){
@@ -151,59 +157,56 @@ function migrateLocal(s){
  if(remaining&&localOwners.length)localOwners[0].army+=remaining;
  if(!s.startCounty&&localOwners.length)s.startCounty=localOwners[0].id;
  delete s.stock;delete s.army;delete s.lastProduction;
- s.nextId=Math.max(s.nextId||1,...s.queue.map(j=>(Number.isSafeInteger(j.id)?j.id+1:1)));s.localEconomyVersion=LOCAL_VERSION;for(const c of Object.values(s.counties))normalizeHarbor(s,c);s.maritimeVersion=1;return s;
+ s.nextId=Math.max(s.nextId||1,...s.queue.map(j=>(Number.isSafeInteger(j.id)?j.id+1:1)));mergeOldJobs(s);s.localEconomyVersion=LOCAL_VERSION;for(const c of Object.values(s.counties))normalizeHarbor(s,c);s.maritimeVersion=1;return s;
 }
 // Every owned county has a modest baseline; minimum materials are simulated
 // household recovery/commerce, not evidence for actual local deposits.
 const REBUILD_COST=BUILDINGS.ratusz.cost;
+const traitTier=(c,key)=>c.potential.traits?.tiers?.[key]??null;
+const traitStep=(c,key)=>Math.max(0,(traitTier(c,key)??1)-1);
+function traitBonuses(c){return {taxGold:traitStep(c,'tax'),tourismGold:traitStep(c,'tourism'),businessPct:traitStep(c,'business')*3,rebuildPct:traitStep(c,'unemployment')*2.5,roadPct:traitStep(c,'roads')*5,energyPct:c.burnt||!c.buildings?.ratusz?0:Math.min(25,(c.buildings.elektrownia||0)*(5+(c.potential.energy??0)))};}
+function repairCost(c){const pct=traitBonuses(c).rebuildPct;return {gold:REBUILD_COST.gold,wood:Math.ceil(REBUILD_COST.wood*(1-pct/100)),metal:Math.ceil(REBUILD_COST.metal*(1-pct/100))};}
+function plantPotential(c,key){return key==='kamieniolom'?Math.max(1,c.potential.metal||0):c.potential[BUILDINGS[key].resource];}
 function baseline(c){
  const out=zero();if(c.owner!=='player')return out;
  out.gold=4+(c.potential.recruitment?.tier??1);
- for(const r of ['wood','food','stone','metal'])out[r]=Math.max(1,2*(c.potential[r]||0));
+ for(const r of ['wood','food'])out[r]=Math.max(1,2*(c.potential[r]||0));out.metal=Math.max(2,4*(c.potential.metal||0));
  return out;
 }
 function rebuildStatus(s,c){
  if(c.owner!=='player'||!c.burnt)return null;
- const rate=baseline(c),cost={...REBUILD_COST},remainingByResource={};
+ const rate=baseline(c),cost=repairCost(c),remainingByResource={};
  let work=0,total=0,hours=0;
  for(const [r,n] of Object.entries(cost)){const left=Math.max(0,n-c.stock[r]);remainingByResource[r]=left;total+=n;work+=n-left;hours=Math.max(hours,Math.ceil(left/rate[r]));}
  const readyAt=hours?Math.max(s.now,c.lastProduction+hours*HOUR):s.now;
  return {cost,progress:work,required:total,remaining:total-work,remainingByResource,rate,hours,etaMs:readyAt-s.now,readyAt};
 }
 function rebuildCounty(s,c,at,free=false){
- if(!own(s,c.id)||!c.burnt||(!free&&!canPay(c,REBUILD_COST)))return false;
- if(!free)debit(c,REBUILD_COST);
+ const cost=repairCost(c);if(!own(s,c.id)||!c.burnt||(!free&&!canPay(c,cost)))return false;
+ if(!free)debit(c,cost);
  c.buildings.ratusz=Math.max(1,c.buildings.ratusz||0);c.burnt=false;
  event(s,'rebuild',free?'Perfekcyjny quiz: ratusz odbudowany bez kosztu.':'Ratusz odbudowany automatycznie z miejscowych zasobów.',c.id,at);return true;
 }
 function countyStats(s,c){
  if(!c)throw new Error('Nieznany powiat.');
  const base=baseline(c),production={...base},capacity=budget(c),b=c.buildings||{};
- // Gameplay energy points derive from verified household consumption tier;
- // unknown tier has a modest 2-point baseline, not a fictional measurement.
- const baseEnergy=own(s,c.id)?2+(c.potential.energy??0):0;
- let activePlants=0,used=0,capacityEnergy=baseEnergy,rareGoldBonus=0,ratuszEnergyBonus=0;
+ const bonuses=traitBonuses(c);let activePlants=0,rareGoldBonus=0;
  const inhabited=c.owner==='player'&&!c.burnt&&!!b.ratusz,maxPlants=inhabited?Math.min(7,3+Math.max(0,b.ratusz-1)):0;
  if(inhabited){
-  production.gold+=5*(c.capital?2:1);
+  production.gold+=5*(c.capital?2:1)+bonuses.taxGold+bonuses.tourismGold;
   rareGoldBonus=c.potential.rare?.some(r=>r?.economicEligible===true)?([0,1,3,6][c.potential.rareTier??0]||0):0;
   production.gold+=rareGoldBonus;
-  ratuszEnergyBonus=2*(b.ratusz-1);
-  capacityEnergy+=ratuszEnergyBonus+(b.elektrownia||0)*(3+Math.max(0,c.potential.energy||0));
-  for(const key of PLANTS){
-   const lv=b[key]||0;if(lv>0){activePlants++;if(activePlants>maxPlants)continue;used+=lv;
-    const r=BUILDINGS[key].resource,potential=c.potential[r];if(potential>0)production[r]+=3*lv*potential;
-   }
-  }
-  if(used>capacityEnergy&&used>0)for(const r of RES)if(r!=='gold')production[r]=base[r]+Math.floor((production[r]-base[r])*capacityEnergy/used);
+  for(const key of PLANTS){const lv=b[key]||0;if(lv>0){activePlants++;if(activePlants>maxPlants)continue;const r=BUILDINGS[key].resource,potential=plantPotential(c,key);if(potential>0){const output=3*lv*potential;production[r]+=output+(key==='warsztat'?Math.floor(output*bonuses.businessPct/100):0);}}}
+  // Electricity is a bounded production upgrade, not a second capacity wall.
+  for(const r of ['wood','food','metal'])production[r]+=Math.floor(production[r]*bonuses.energyPct/100);
  }
- return {countyId:c.id,burnt:!!c.burnt,stock:{...c.stock},capacity,production,baseline:base,rebuild:rebuildStatus(s,c),coastal:c.potential.coastal===true,portOperational:portOperational(s,c.id),rareGoldBonus,energy:{capacity:capacityEnergy,used,potential:c.potential.energy??null,base:baseEnergy,ratuszBonus:ratuszEnergyBonus,plantLevel:inhabited?b.elektrownia||0:0,plantPointsPerLevel:3+Math.max(0,c.potential.energy||0),unit:'punkty gry'},army:c.army,armyMax:MAX_ARMY,armyReserved:reservation(s,c.id),activePlants,maxPlants,inactivePlants:Math.max(0,activePlants-maxPlants),owned:own(s,c.id)?1:0,attacksLeft:Math.max(0,DAILY_ATTACKS-s.attacksUsed),queue:s.queue.filter(j=>j.countyId===c.id||j.fromId===c.id).map(copy),day:s.day,recruitment:c.potential.recruitment};
+ return {countyId:c.id,burnt:!!c.burnt,stock:{...c.stock},capacity,production,baseline:base,rebuild:rebuildStatus(s,c),coastal:c.potential.coastal===true,portOperational:portOperational(s,c.id),rareGoldBonus,traits:c.potential.traits||{values:{},tiers:{}},bonuses,energy:{potential:c.potential.energy??null,bonusPct:inhabited?bonuses.energyPct:0,plantLevel:inhabited?b.elektrownia||0:0,unit:'premia produkcji w grze'},army:c.army,armyMax:MAX_ARMY,armyReserved:reservation(s,c.id),activePlants,maxPlants,inactivePlants:Math.max(0,activePlants-maxPlants),owned:own(s,c.id)?1:0,attacksLeft:Math.max(0,DAILY_ATTACKS-s.attacksUsed),queue:s.queue.filter(j=>j.countyId===c.id||j.fromId===c.id).map(copy),day:s.day,recruitment:c.potential.recruitment};
 }
 function countySummary(s,id){migrateLocal(s);return countyStats(s,s.counties[id]);}
 function stats(s){
- const list=owned(s),stock=zero(),production=zero(),capacity=zero(),energy={capacity:0,used:0,unit:'punkty gry'},ret={stock,production,capacity,energy,rareGoldBonus:0,army:0,armyMax:list.length*MAX_ARMY,armyReserved:0,activePlants:0,maxPlants:0,inactivePlants:0,owned:list.length,attacksLeft:Math.max(0,DAILY_ATTACKS-s.attacksUsed),queue:s.queue.map(copy),day:s.day};
+ const list=owned(s),stock=zero(),production=zero(),capacity=zero(),ret={stock,production,capacity,rareGoldBonus:0,army:0,armyMax:list.length*MAX_ARMY,armyReserved:0,activePlants:0,maxPlants:0,inactivePlants:0,owned:list.length,attacksLeft:Math.max(0,DAILY_ATTACKS-s.attacksUsed),queue:s.queue.map(copy),day:s.day};
  for(const c of list){const q=countyStats(s,c);for(const r of RES){stock[r]+=q.stock[r];capacity[r]+=q.capacity[r];production[r]+=q.production[r];}
-  energy.capacity+=q.energy.capacity;energy.used+=q.energy.used;for(const n of ['rareGoldBonus','army','armyReserved','activePlants','maxPlants','inactivePlants'])ret[n]+=q[n];
+  for(const n of ['rareGoldBonus','army','armyReserved','activePlants','maxPlants','inactivePlants'])ret[n]+=q[n];
  }
  ret.inFlightArmy=s.queue.filter(j=>j.type==='attack'||j.type==='transfer').reduce((n,j)=>n+j.strength,0);
  return ret;
@@ -266,15 +269,14 @@ function quoteBuild(s,id,key){
  if(!own(s,id))return fail('Można budować tylko we własnym powiecie.');
  const current=c.buildings[key]||0,level=current+1;
  if(level>MAX_LEVEL)return fail('Maksymalny poziom budynku.');
- if(c.burnt)return {...fail('Powiat spalony. Ratusz odbuduje się automatycznie; przyspiesz dostawami lub quizem 8/8.'),cost:key==='ratusz'?{...REBUILD_COST}:undefined,rebuild:rebuildStatus(s,c)};
+ if(c.burnt)return {...fail('Powiat spalony. Ratusz odbuduje się automatycznie; przyspiesz dostawami lub quizem 8/8.'),cost:key==='ratusz'?repairCost(c):undefined,rebuild:rebuildStatus(s,c)};
  if(key==='port'&&!c.potential.coastal)return fail('Port można zbudować tylko na wybrzeżu.');
  if(key==='targ'&&c.potential.coastal)return fail('Na wybrzeżu zamiast targu zbuduj port.');
  if(key!=='ratusz'&&level>(c.buildings.ratusz||0))return fail('Podnieś poziom ratusza.');
  const q=countyStats(s,c);
  if(meta.resource){
-  if(!(c.potential[meta.resource]>0))return fail('Brak potwierdzonego potencjału tego surowca na tym terenie.');
+  if(!(plantPotential(c,key)>0))return fail('Brak potwierdzonego potencjału tego surowca na tym terenie.');
   if(current===0&&q.activePlants>=q.maxPlants)return fail('Limit zakładów. Ulepsz ratusz lub rozwijaj istniejące.');
-  if(q.energy.used+1>q.energy.capacity)return fail('Brakuje energii – rozbuduj źródło energii.');
  }
  const cost=costWith(meta.cost,(key==='koszary'?1.7:1.55)**current),durationMs=0;
  if(!canPay(c,cost))return {...fail('Brakuje miejscowych surowców.'),cost,durationMs,level,building:key,countyId:id};
@@ -336,7 +338,7 @@ function attackQuote(s,fromId,toId,strength){
  const rareTier=to.potential.rareTier,tier=rareTier??0,fortress=to.defense===8,capital=!!to.capital,steps=campaignSteps(to),stage=progressFor(s,to)+1;
  const required=needStrength(to);
  const multiplier=ECON_BALANCE.rarity[tier]*(fortress?ECON_BALANCE.fortressMultiplier:1)*(capital?ECON_BALANCE.capitalMultiplier:1)*(1+ECON_BALANCE.campaignStep*(stage-1))*(mode==='sea'?1.4:1);
- const cost=costWith({gold:90+30*strength,food:25+10*strength,wood:18+7*strength,stone:10+5*strength,metal:8+4*strength},multiplier);
+ const cost=costWith({gold:90+30*strength,food:25+10*strength,wood:18+7*strength,metal:18+9*strength},multiplier);
  const durationMs=Math.ceil((20+strength*3)*(1+tier*.55+(fortress?2:0)+(capital?.6:0))*(mode==='sea'?2:1))*MIN;
  const details={cost,durationMs,required,minStrength:required,rareTier,rareKnown:rareTier!==null,routeMode:mode,fortress,capital,stage,steps,strength,fromId,toId,countyId:toId};
  if(strength<required)return {...fail('Wymagana siła '+required+'. '+(fortress?'Twierdza 8/8 wymaga trzech etapów.':rareTier?'To powiat o rzadkich zasobach.':'')),...details};
@@ -472,11 +474,12 @@ function routeSnapshot(s,route){return route.map(id=>({id,occupation:s.counties[
 function routeIntact(s,j){
  return Array.isArray(j.route)&&j.route.length>=2&&j.route[0].id===j.fromId&&j.route.at(-1).id===j.countyId&&j.route.every((p,i)=>unchangedOwn(s,p.id,p.occupation)&&(!i||neighbors(s,j.route[i-1].id,p.id)));
 }
+function routeRoadPct(s,route){return Math.floor(route.reduce((n,id)=>n+traitBonuses(s.counties[id]).roadPct,0)/route.length);}
 function transferQuote(s,fromId,toId,strength){
  migrateLocal(s);
  const route=ownedRoute(s,fromId,toId);if(!route)return fail('Brak połączenia przez własne powiaty.');
  const from=s.counties[fromId];if(!Number.isInteger(strength)||strength<1||strength>MAX_ARMY)return fail('Wybierz siłę 1–8.');
- const hops=route.length-1,cost={gold:10*hops+5*strength,food:5*hops*strength},durationMs=(30*hops+5*strength)*MIN,details={fromId,toId,countyId:toId,route,strength,cost,durationMs,hops};
+ const hops=route.length-1,cost={gold:10*hops+5*strength,food:5*hops*strength},roadPct=routeRoadPct(s,route),durationMs=Math.ceil((30*hops+5*strength)*(1-roadPct/100))*MIN,details={fromId,toId,countyId:toId,route,strength,cost,durationMs,hops,roadPct};
  if(from.army<strength)return {...fail('Brakuje jednostek w garnizonie źródłowym.'),...details};
  if(freeArmy(s,toId)<strength)return {...fail('Brak miejsca w garnizonie docelowym (wliczając oddziały w drodze i rekrutację).'),...details};
  if(!canPay(from,cost))return {...fail('Brakuje miejscowych zapasów na transport.'),...details};
@@ -497,8 +500,8 @@ function supplyQuote(s,fromId,toId,resource,amount){
  migrateLocal(s);
  const route=ownedRoute(s,fromId,toId);if(!route)return fail('Brak połączenia przez własne powiaty.');
  if(!RES.includes(resource)||!Number.isSafeInteger(amount)||amount<1||amount>3000)return fail('Wybierz surowiec i ilość 1–3000.');
- const from=s.counties[fromId],to=s.counties[toId],hops=route.length-1,cost={gold:5*hops+Math.ceil(amount/100)},durationMs=(25*hops+5*Math.ceil(amount/100))*MIN;
- const details={fromId,toId,countyId:toId,route,resource,amount,cost,durationMs,hops};
+ const from=s.counties[fromId],to=s.counties[toId],hops=route.length-1,cost={gold:5*hops+Math.ceil(amount/100)},roadPct=routeRoadPct(s,route),durationMs=Math.ceil((25*hops+5*Math.ceil(amount/100))*(1-roadPct/100))*MIN;
+ const details={fromId,toId,countyId:toId,route,resource,amount,cost,durationMs,hops,roadPct};
  // The fee and payload may be the same resource (gold); count them together.
  const required=resource==='gold'?amount+cost.gold:amount;
  if(from.stock[resource]<required||!canPay(from,cost))return {...fail('Brakuje miejscowych zapasów na wysyłkę.'),...details};
@@ -581,8 +584,8 @@ function quizReward(s,id,now){
  // Local demo API accepts a UI-verified win, never a production quiz result.
  s.quizRewards=s.quizRewards.filter(t=>s.now-t<DAY);
  if(s.quizRewards.length>=3||s.quizRewards.some(t=>s.now-t<5*MIN))return fail('Premia maksymalnie 3 razy na 24 godziny, co najmniej 5 min przerwy.');
- s.quizRewards.push(s.now);const c=s.counties[id];for(const r of ['wood','food','stone','metal'])c.stock[r]+=Math.min(availableCapacity(s,c,r),8);
- event(s,'reward','Premia minigry: po 8 surowców.',id);return ok('Mała premia za minigrę.');
+ s.quizRewards.push(s.now);const c=s.counties[id];for(const r of ['wood','food','metal'])c.stock[r]+=Math.min(availableCapacity(s,c,r),r==='metal'?16:8);
+ event(s,'reward','Premia minigry: zapasy żywności, drewna i materiałów.',id);return ok('Mała premia za minigrę.');
 }
 function quizQuote(s,id){
  migrateLocal(s);const c=s.counties[id];if(!c)return fail('Nieznany powiat.');
