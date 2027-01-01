@@ -37,10 +37,22 @@ function setup(o){
   const c=state().counties[id];if(!c)return;
   close();menuId=id;
   // Anchor to the actual county centroid after the HUD has refreshed.
-  const own=c.owner==='player', status=own?'Twój powiat':c.owner==='bot'?'Powiat rywala':'Wolny powiat';
+  const own=c.owner==='player', status=own?'Twój powiat':c.owner==='bot'?(o.ownerLabel?.(c)||'Powiat rywala'):'Wolny powiat';
   const squad=(n,move=false)=>'<svg class="ico log-menu-squad" viewBox="-34 -11 68 43" aria-hidden="true">'+formation(n)+(move?'<path d="M-19 27H17l-5-5m5 5-5 5" fill="none" stroke="#286c78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</svg>';
-  const actions=[['city',icon('ratusz'),'Pokaż miasto'],['army-view',own&&c.army?squad(Math.min(c.army,3)):icon('army'),'Pokaż armię'],['army',squad(2,true),'Przerzuć wojsko'],['supply','<svg class="ico log-menu-cart" viewBox="-24 -32 48 42" aria-hidden="true">'+cargoArt('wood','')+'</svg>','Przerzuć surowce']];
-  menu.innerHTML='<header><div><small>'+status+'</small><b>'+es(name(id))+'</b></div><button type="button" class="log-close" data-log-menu="close" aria-label="Zamknij menu">×</button></header><div class="log-menu-grid">'+actions.map(([key,art,label])=>'<button type="button" data-log-menu="'+key+'" '+(!own&&['army','supply'].includes(key)?'disabled title="Tylko w Twoim powiecie"':'')+'>'+art+'<span>'+label+'</span></button>').join('')+'</div>';
+  const actions=own?[
+   ['city',icon('ratusz'),'Pokaż miasto'],['army-view',c.army?squad(Math.min(c.army,3)):icon('army'),'Pokaż armię'],
+   ['army',squad(2,true),'Przerzuć wojsko'],['supply','<svg class="ico log-menu-cart" viewBox="-24 -32 48 42" aria-hidden="true">'+cargoArt('wood','')+'</svg>','Przerzuć surowce'],
+   ['shield',icon('shield'),c.shieldUntil>state().now?'Tarcza aktywna':'Włącz tarczę','protect'],
+   ['fortify',icon('koszary'),'Wzmocnij obronę','protect'],['recruit',squad(1),'Rekrutuj oddział'],
+   ['trade',icon(c.potential.coastal?'port':'targ'),'Handluj'],
+   [c.burnt?'rebuild':'defend',icon('ratusz'),c.burnt?'Odbuduj quizem':'Obrona wiedzą']
+  ]:[
+   ['attack',icon('army'),'Zaatakuj armią','attack'],['knowledge',icon('shield'),'Zaatakuj wiedzą','attack'],
+   ['city',icon('ratusz'),'Pokaż miasto'],['army-view',icon('army'),state().demo?'Pokaż armię':'Pokaż obronę'],
+   ['traits',icon('rare'),'Cechy powiatu']
+  ];
+  const actionHTML=actions.map(([key,art,label,kind])=>'<button type="button" class="'+(kind||'')+'" data-log-menu="'+key+'" '+(key==='shield'&&c.shieldUntil>state().now?'disabled':'')+'>'+art+'<span>'+label+'</span></button>').join('');
+  menu.innerHTML='<header><div><small>'+es(status)+'</small><b>'+es(name(id))+'</b></div><button type="button" class="log-close" data-log-menu="close" aria-label="Zamknij menu">×</button></header>'+(!own?'<div class="log-attack-summary">Wymagane: <b>'+E.needStrength(c)+' oddz.</b> · Quiz <b>'+(E.quizQuote(state(),id).minScore??'—')+'/8</b></div>':'')+'<div class="log-menu-grid">'+actionHTML+'</div>';
   menu.hidden=false;box.classList.add('log-menu-open');positionMenu();if(event?.type==='keydown')menu.querySelector('[data-log-menu="city"]')?.focus();
  }
  function q(){return plan?.to?quote(E,state(),plan.mode,plan.from,plan.to,plan.resource,plan.amount):null;}
@@ -92,7 +104,7 @@ function setup(o){
   if(state().counties[plan.from]?.owner!=='player'){close();notify('Nie masz już powiatu źródłowego.',true);return;}
   reachable=destinations(E,state(),plan.from);if(plan.to&&!reachable.includes(plan.to)){plan.to='';hint.textContent='Trasa jest przerwana. Wybierz inny powiat.';}renderPlanner();renderRoute();
  }
- menu.addEventListener('click',ev=>{const b=ev.target.closest('[data-log-menu]');if(!b||b.disabled)return;const id=menuId,k=b.dataset.logMenu;if(k==='close')closeMenu();else if(k==='city'||k==='army-view'){closeMenu();onOpen(id,k);}else begin(k,id);});
+ menu.addEventListener('click',ev=>{const b=ev.target.closest('[data-log-menu]');if(!b||b.disabled)return;const id=menuId,k=b.dataset.logMenu;if(k==='close')closeMenu();else if(k==='army'||k==='supply')begin(k,id);else{closeMenu();onOpen(id,k);}});
  panel.addEventListener('change',ev=>{if(ev.target.id==='log-destination'){if(ev.target.value)choose(ev.target.value);else{plan.to='';renderPlanner();renderRoute();}}});
  panel.addEventListener('input',ev=>{if(!plan)return;if(ev.target.id==='log-slider'||ev.target.id==='log-amount'){plan.amount=ev.target.valueAsNumber;refreshPreview();}});
  panel.addEventListener('click',ev=>{if(!plan)return;const res=ev.target.closest('[data-log-resource]');if(res&&E.RES.includes(res.dataset.logResource)){plan.resource=res.dataset.logResource;let max=maxAmount(E,state(),plan.mode,plan.from,plan.to,plan.resource);plan.amount=Math.max(1,Math.min(Number.isFinite(plan.amount)?plan.amount:100,max||1));renderPlanner();renderRoute();return;}

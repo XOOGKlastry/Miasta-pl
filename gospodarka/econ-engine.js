@@ -534,7 +534,7 @@ function resolveBotAttack(s,j){
  }
  // Never take the last territory in this sandbox; keep the local player able to continue.
  if(owned(s).length<=1){event(s,'defended','Ostatni powiat jest bezpieczny w wersji demo.',c.id);return;}
- c.revision=(c.revision||0)+1;c.occupation=(c.occupation||0)+1;c.owner='bot';c.defense=j.strength;c.capital=false;c.shieldUntil=0;c.protectedUntil=0;c.buildings=emptyBuildings();c.stock=zero();c.army=0;c.burnt=true;c.lastProduction=s.now;delete s.sieges[c.id];
+ c.revision=(c.revision||0)+1;c.occupation=(c.occupation||0)+1;c.owner='bot';if(s.demo){c.demoFaction=s.counties[j.fromId]?.demoFaction;c.demoArmy=Math.max(1,j.strength-1);c.demoRebuildAt=s.now+4*HOUR;}c.defense=j.strength;c.capital=false;c.shieldUntil=0;c.protectedUntil=0;c.buildings=emptyBuildings();c.stock=zero();c.army=0;c.burnt=true;c.lastProduction=s.now;delete s.sieges[c.id];
  event(s,'loss','Bot demonstracyjny zdobył powiat. Możesz go odbić.',c.id);
 }
 function fortifyQuote(s,id){
@@ -550,12 +550,16 @@ function fortify(s,id,now){
  const q=fortifyQuote(s,id);if(!q.ok)return q;const c=s.counties[id],{cost,next}=q;
  debit(c,cost);c.revision=(c.revision||0)+1;c.defense=next;event(s,next===8?'fortress':'defense',next===8?'Twierdza 8/8 gotowa!':'Obrona '+next+'/8.',id);return ok('Obrona '+next+'/8.',{cost,defense:next});
 }
+function shieldQuote(s,id){
+ migrateLocal(s);if(!own(s,id))return fail('Tarcza tylko na własny powiat.');const c=s.counties[id],cost={gold:300};
+ if(c.shieldUntil>s.now||owned(s).filter(x=>x.shieldUntil>s.now).length>=MAX_SHIELDS)return {...fail('Limit aktywnych tarcz.'),cost};
+ if(Number.isSafeInteger(c.shieldAt)&&s.now-c.shieldAt<3*DAY)return {...fail('Tarcza tego powiatu dostępna raz na 3 dni.'),cost};
+ if(!canPay(c,cost))return {...fail('Brakuje miejscowego złota na tarczę.'),cost};
+ return {ok:true,cost,durationMs:DAY};
+}
 function shield(s,id,now){
  if(!validMutate(s,now))return fail('Nieprawidłowy czas.');
- if(!own(s,id))return fail('Tarcza tylko na własny powiat.');const c=s.counties[id];
- if(c.shieldUntil>s.now||owned(s).filter(x=>x.shieldUntil>s.now).length>=MAX_SHIELDS)return fail('Limit aktywnych tarcz.');
- if(Number.isSafeInteger(c.shieldAt)&&s.now-c.shieldAt<3*DAY)return fail('Tarcza tego powiatu dostępna raz na 3 dni.');
- const cost={gold:300};if(!canPay(c,cost))return {...fail('Brakuje miejscowego złota na tarczę.'),cost};
+ const q=shieldQuote(s,id);if(!q.ok)return q;const c=s.counties[id],cost=q.cost;
  debit(c,cost);c.revision=(c.revision||0)+1;c.shieldAt=s.now;c.shieldUntil=s.now+DAY;event(s,'shield','Tarcza aktywna przez dobę.',id);return ok('Tarcza aktywna.',{cost,until:c.shieldUntil});
 }
 function tradeQuote(s,id,from,to,amount,partnerId){
@@ -625,5 +629,5 @@ function quizClaim(s,id,score,now){
  if(completed<steps){s.sieges[id]={owner:c.owner,key:campaignKey(c),completed,required:steps,updatedAt:s.now};event(s,'siege','Pojedynek wiedzy: '+completed+'/'+steps+'.',id);return ok('Postęp '+completed+'/'+steps+'.');}
  capture(s,c,score,0);return ok('Powiat zdobyty w quizie. Odbuduj zabudowę i sprowadź garnizon.');
 }
-return Object.freeze({VERSION,HOUR,MIN,DAY,BUILDINGS,RES,MAX_LEVEL,MAX_ARMY,DAILY_ATTACKS,newGame,tick,summary,countySummary,migrateLocal,refreshPotentials,buildQuote:quoteBuild,recruitQuote,attackQuote,build,recruit,attack,transferQuote,transfer,supplyQuote,supply,ownedRoute,fortifyQuote,fortify,shield,tradeQuote,trade,portOperational,seaTradePartners,routeMode,quizReward,quizQuote,quizClaim,needStrength,campaignSteps,configureMemory,memorySummary,memoryStart,memoryFlip,memorySkip});
+return Object.freeze({VERSION,HOUR,MIN,DAY,BUILDINGS,RES,MAX_LEVEL,MAX_ARMY,DAILY_ATTACKS,newGame,tick,summary,countySummary,migrateLocal,refreshPotentials,buildQuote:quoteBuild,recruitQuote,attackQuote,build,recruit,attack,transferQuote,transfer,supplyQuote,supply,ownedRoute,fortifyQuote,fortify,shieldQuote,shield,tradeQuote,trade,portOperational,seaTradePartners,routeMode,quizReward,quizQuote,quizClaim,needStrength,campaignSteps,configureMemory,memorySummary,memoryStart,memoryFlip,memorySkip});
 });

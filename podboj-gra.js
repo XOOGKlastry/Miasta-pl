@@ -10,7 +10,7 @@ window.Podboj=(function(){
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  const czytaj=()=>{try{return JSON.parse(localStorage.getItem(KLUCZ)||'null');}catch(e){return null;}};
  const pisz=v=>{try{localStorage.setItem(KLUCZ,JSON.stringify(v));}catch(e){}};
- const mapaUrl=()=>local?'gospodarka.html':'podboj.html'+(S.k?'?k='+encodeURIComponent(S.k):'');
+ const mapaUrl=()=>local?('gospodarka.html'+(S.id.startsWith('demo-')?'?demo=1':'')):'podboj.html'+(S.k?'?k='+encodeURIComponent(S.k):'');
  const ekran=html=>lobby('<div class="saga-wynik podboj-ekran">'+html+'</div>');
  const nazwa=()=>powiat?powiat.full:'powiat';
 
@@ -29,13 +29,13 @@ window.Podboj=(function(){
   if(local){
    ticket=KingdomQuizTicket.read(sessionStorage);
    const back=document.querySelector('header .back');if(back){back.href=mapaUrl();back.setAttribute('aria-label','Wróć do Królestw');back.onclick=()=>KingdomQuizTicket.cancel(sessionStorage,S.id);}
-   if(!ticket||ticket.id!==S.id||ticket.county!==S.k||ticket.phase!=='ready'){KingdomQuizTicket.cancel(sessionStorage,S.id);ekran('<h2>Próba zakończona</h2><p>Rozpocznij kolejną z mapy Królestw.</p><a class="big" href="gospodarka.html">Wróć do Królestw</a>');return;}
+   if(!ticket||ticket.id!==S.id||ticket.county!==S.k||ticket.phase!=='ready'){KingdomQuizTicket.cancel(sessionStorage,S.id);ekran('<h2>Próba zakończona</h2><p>Rozpocznij kolejną z mapy Królestw.</p><a class="big" href="'+mapaUrl()+'">Wróć do Królestw</a>');return;}
   }
   if(!S.id||!S.k||!S.seed){ekran('<h2>Brak próby</h2><p>Wybierz powiat na mapie Podboju.</p><a class="big" href="podboj.html">Mapa Podboju</a>');return;}
   const zap=local?null:czytaj();
   if(zap&&zap.wynik){pokazKoniec(zap.wynik,zap.res||[]);return;}
   if(zap){wyslij(zap.res||[],true);return;}   // przerwana w trakcie
-  $('odznaka').textContent=local?(ticket.mode==='rebuild'?'Odbudowa':'Królestwa · Atak wiedzą'):S.rodzaj==='obrona'?'🛡️ Obrona twierdzy':S.rodzaj==='pojedynek'?'⚔️ Pojedynek 24 h':'🏴 Podbój';
+  $('odznaka').textContent=local?(ticket.mode==='rebuild'?'Odbudowa':ticket.mode==='defend'?'Obrona wiedzą':'Królestwa · Atak wiedzą'):S.rodzaj==='obrona'?'🛡️ Obrona twierdzy':S.rodzaj==='pojedynek'?'⚔️ Pojedynek 24 h':'🏴 Podbój';
   $('startTytul').textContent='Ładowanie powiatu…';$('startOpis').innerHTML=(local?'Potrzebujesz co najmniej <b>'+ticket.required+'</b> z 8 dobrych odpowiedzi.':opisCelu())+'<br><small>8 pytań, 20 s na każde. '+(local?'Wyjście w trakcie anuluje próbę bez nagrody.':'Nie przerywaj: wyjście w trakcie liczy się jako koniec próby.')+'</small>';
   $('typyLista').innerHTML='';$('start').classList.remove('hidden');
   $('stanDanych').textContent='Wczytywanie map, herbów i zdjęć…';
@@ -89,8 +89,8 @@ window.Podboj=(function(){
  }
  function koniec(res){if(local){
    const t=KingdomQuizTicket.finish(sessionStorage,S.id);
-   if(t){location.replace('gospodarka.html?wynik-wiedza='+encodeURIComponent(S.id));return;}
-   ekran('<h2>Próba zakończona</h2><p>Nie zapisano wyniku tej próby.</p><a class="big" href="gospodarka.html">Wróć do Królestw</a>');return;
+   if(t){location.replace(mapaUrl()+(S.id.startsWith('demo-')?'&':'?')+'wynik-wiedza='+encodeURIComponent(S.id));return;}
+   ekran('<h2>Próba zakończona</h2><p>Nie zapisano wyniku tej próby.</p><a class="big" href="'+mapaUrl()+'">Wróć do Królestw</a>');return;
   }if(!czytaj()||!(czytaj()||{}).wynik)wyslij(res,false);else pokazKoniec(czytaj().wynik,res);}
 
  function pokazKoniec(w,res,sceny=[],swiezy=false){
