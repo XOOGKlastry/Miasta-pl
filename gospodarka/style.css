@@ -212,3 +212,49 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}main,.header-inner,.title-
 .county-map-cta .map-fort-selected .fort-icon{width:26px;height:22px}
 .county-map-cta .map-defense-selected{box-shadow:none;max-width:none;overflow:visible;font-size:10px;background:#e6d9ba;color:#5e4d32;padding:2px 4px;border:1px solid #b7a481;border-radius:5px;white-space:nowrap}
 .neighbor-list .fort-icon{width:24px;height:21px}
+
+/* Context menu on the real county map, followed by a map-first logistics plan. */
+.county-context[hidden],.logistics-panel[hidden],.log-hint[hidden]{display:none!important}
+.county-context{position:absolute;z-index:8;width:min(238px,calc(100% - 14px));max-width:100%;padding:8px;background:#fff7e2;border:2px solid #55432e;border-radius:13px;box-shadow:0 4px 0 #59452e,0 8px 18px #3e352c55;animation:log-pop .18s ease-out;pointer-events:auto}
+@keyframes log-pop{from{opacity:0;transform:scale(.94) translateY(3px)}to{opacity:1;transform:none}}
+.county-context header,.log-plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 7px;background:none;border:0;position:static;color:var(--ink)}
+.county-context header div{min-width:0;display:grid;gap:1px}.county-context header small{font-size:10px;font-weight:650;color:#78684f}.county-context header b{font-size:14px;text-transform:capitalize;overflow-wrap:normal;word-break:normal}
+.log-close{border:1.5px solid #69553a;border-radius:8px;background:#f8eaca;min-width:32px;min-height:32px;flex-shrink:0;font:800 21px/1 Rubik,system-ui,sans-serif}
+.log-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.log-menu-grid button{display:grid;grid-template-rows:35px auto;justify-items:center;align-items:center;gap:2px;border:1.5px solid #6d593c;border-radius:9px;padding:4px 3px 6px;background:#f1dfb6;font-size:11px;font-weight:750;line-height:1.15;min-height:62px;box-shadow:0 2px 0 #786246;min-width:0;white-space:normal;word-break:normal}
+.log-menu-grid button:nth-child(-n+2){background:#ffefb9}.log-menu-grid button:disabled{opacity:.42;box-shadow:none}.log-menu-grid .ico{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 1px #66513b45)}
+.log-menu-grid button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.log-hint{background:#e5efdb;border:1.5px solid #577951;border-radius:8px;margin:6px 0;padding:7px 10px;font-size:12px;font-weight:750;color:#315b43}
+.log-planning .county-map-cta,.log-planning #quick-attack,.log-planning #army-map-summary{display:none!important}
+#mapa #gLogistics,#mapa #gCargo{pointer-events:none}
+#mapa #gPow path.log-eligible{stroke:#3a8261;stroke-width:2.4;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
+#mapa #gPow path.log-origin{stroke:#fff7da;stroke-width:3.5;stroke-dasharray:none;vector-effect:non-scaling-stroke}
+#mapa #gPow path.log-target{stroke:#ecaa26;stroke-width:4;stroke-dasharray:none;vector-effect:non-scaling-stroke}
+.log-route-shadow,.log-route{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.log-route-shadow{stroke:#fff9e9;stroke-width:6}.log-route{stroke:#286c78;stroke-width:3;stroke-dasharray:7 4;animation:log-flow 1s linear infinite}
+@keyframes log-flow{to{stroke-dashoffset:-22}}
+.logistics-panel{margin:8px 0 4px;border:2px solid #6b573c;padding:11px;background:#fff8e6;border-radius:12px;box-shadow:0 3px 0 #806648;min-width:0;overflow:hidden}
+.log-plan-head>div{display:flex;gap:8px;align-items:center;min-width:0}.log-plan-head .ico{width:39px;height:39px;flex:none}.log-plan-head small{font-size:10px;color:#7a694f;font-weight:800;letter-spacing:.04em}.log-plan-head h3{margin:0;font-size:16px}
+.log-endpoints,.log-preview{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+.log-endpoints>div{background:#e7ecd8;border:1.5px solid #9aab82;border-radius:9px;min-width:0;padding:7px;display:grid;gap:2px}.log-endpoints>div:last-child{background:#f9edc9;border-color:#caa35d}
+.log-endpoints small,.log-preview small{font-size:10px;font-weight:700;color:#6b5b42}.log-endpoints b{font-size:13px;text-transform:capitalize;word-break:normal;overflow-wrap:anywhere}.log-endpoints>span{font-size:22px;font-weight:900;color:#6c5a40}
+.log-target-select{margin:8px 0;display:grid;gap:3px;font-size:11px;font-weight:750}.log-target-select select{background:#fffcf0;border:1px solid #aa926a;border-radius:7px;min-height:37px;width:100%;padding:4px 7px;min-width:0}
+.log-resources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px 0}
+.log-resources button{border:1.5px solid #ad9366;border-radius:8px;background:#f4ead0;display:grid;justify-items:center;padding:5px 2px;gap:2px;font-size:10px;font-weight:750;min-width:0}
+.log-resources button[aria-pressed=true]{background:#f4c54b;border-color:#694916;box-shadow:inset 0 0 0 1px #fff0a7}.log-resources .ico{width:29px;height:29px;object-fit:contain}.log-resources b{font-size:12px}
+.log-quantity{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;margin-top:8px}.log-quantity label{font-size:12px;font-weight:750}
+.log-stepper{display:flex;gap:3px;align-items:center}.log-stepper button{border:1.5px solid #8a724a;border-radius:7px;background:#f4e3b4;width:32px;height:34px;font-weight:900;font-size:21px}
+.log-stepper input{width:61px;min-width:0;max-width:64px;border:1.5px solid #9b845c;border-radius:6px;height:34px;text-align:center;background:#fffdf1;font-weight:850;font-variant-numeric:tabular-nums}
+.log-quantity input[type=range]{grid-column:1/-1;width:100%;min-width:0;accent-color:#577f51}.log-quantity small{grid-column:1/-1;color:#78674b;font-size:10px}
+.log-preview{background:#f4ecd5;border:1px solid #caba97;border-radius:9px;margin:7px 0;padding:7px;text-align:center;grid-template-columns:minmax(0,1fr) minmax(66px,1fr) minmax(0,1fr)}
+.log-preview>div{display:grid;gap:2px;justify-items:center;min-width:0}.log-preview>div>b{font-size:21px;font-weight:900;line-height:1.1}.log-preview>div>span{font-size:10px;text-transform:capitalize;overflow-wrap:anywhere}
+.log-load{color:#315d4a}.log-formation{width:100%;height:62px;max-width:96px}.log-cart-preview{width:61px;height:62px}.log-load small{white-space:normal}
+.log-journey{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;font-weight:700;margin-bottom:5px}.log-journey span{background:#e2ead7;border:1px solid #b2bea2;padding:3px 5px;border-radius:6px;text-transform:capitalize}.log-journey i{font-style:normal;color:#647451}
+.log-cost{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:12px;padding:5px 0}.log-cost>span{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.log-cost .ico{width:20px;height:20px}.log-quote p{margin:3px 0;font-size:11px}.log-quote .log-ok{color:#326445;font-weight:700}.log-send{width:100%;margin-top:7px;min-height:44px;background:#efbf42!important}
+.log-cargo-body{animation:log-wagon .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes log-wagon{to{transform:translateY(-1.5px)}}
+@media(max-width:350px){.county-context{width:min(222px,calc(100% - 12px))}.logistics-panel{padding:8px}.log-resources button{font-size:9px}.log-preview{gap:4px}}
+@media(prefers-reduced-motion:reduce){.county-context,.log-route,.log-cargo-body{animation:none}}
+.log-menu-grid .log-menu-squad,.log-menu-grid .log-menu-cart{width:53px;height:35px}
+.log-preview em{font-size:9px;font-weight:800;font-style:normal;line-height:1.2}.log-preview .log-minus{color:#9e4935}.log-preview .log-plus{color:#3f7241}
+.map-stage.log-menu-open .county-map-cta{visibility:hidden}

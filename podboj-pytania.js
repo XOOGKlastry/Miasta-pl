@@ -64,9 +64,15 @@
     const seatCities=D.seatCities||D.herby||[];
     function county(area){
       const gs=map.by.get(area.k)||[];if(area.city||gs.length<4)return null;
+      // Wyjątki według TERC, tylko dla konturówki (nie zmieniamy historycznych
+      // etykiet tablic ani deterministycznych zestawów pojedynków 24 h).
+      // 2204: statut powiatu gdańskiego (Dz. Urz. Woj. Pom. 2023 poz. 4532),
+      // 0206: zmiana nazwy na mocy Dz.U. 2020 poz. 1331, od 1.01.2021.
+      const seatOverride={"2204":"Pruszcz Gdański","0206":"Jelenia Góra"}[area.k];
       const tab=D.tab.filter(x=>x.typ==="ziemski"&&x.woj===area.woj&&x.nazwa==="powiat "+area.n);
-      if(tab.length!==1||!tab[0].siedziba)return null;
-      const name=tab[0].siedziba,matches=seatCities.filter(c=>c.n===name&&Number.isFinite(c.lon)&&Number.isFinite(c.lat));
+      const name=seatOverride||(tab.length===1&&tab[0].siedziba);
+      if(!name)return null;
+      const matches=seatCities.filter(c=>c.n===name&&Number.isFinite(c.lon)&&Number.isFinite(c.lat));
       if(matches.length!==1)return null;
       const city=matches[0];let seat={n:name,lat:city.lat,lon:city.lon};
       const centres=(D.centres?.[name]||[]).filter(a=>Number.isFinite(a[0])&&Number.isFinite(a[1])).map(a=>({n:name,lat:a[0],lon:a[1]})).sort((a,b)=>km(city,a)-km(city,b));
