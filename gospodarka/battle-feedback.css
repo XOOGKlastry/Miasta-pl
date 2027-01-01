@@ -9,3 +9,28 @@
 @keyframes ks-scene-march{from{transform:translateX(-280px)}to{transform:translateX(65px)}}
 .ks-spark{animation:ks-spark 1s .2s both;transform-box:fill-box;transform-origin:center}
 @keyframes ks-spark{0%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
+
+/* A miniature construction diorama, and more legible scene staging on phones. */
+.kingdom-feedback .pcs-stage{padding-top:8px;overflow:hidden}
+.kingdom-feedback .pcs-capital .pcs-stage,.kingdom-feedback .pcs-fortress .pcs-stage{padding-top:26px}
+.kingdom-feedback .pcs-scene{background:linear-gradient(180deg,#c9dfd9,#e7e8ce 58%,#b5c38b)}
+.kingdom-feedback .pcs-siege,.kingdom-feedback .pcs-loss{background:linear-gradient(180deg,#d9c8ac,#e9d8b8 55%,#a7ac83)}
+.kingdom-feedback .pcs-attacker,.kingdom-feedback .pcs-fly,.kingdom-feedback .pcs-bat,.kingdom-feedback .pcs-impact,.kingdom-feedback .pcs-dizzy{animation-duration:3.55s}
+.kingdom-feedback .pcs-flames,.kingdom-feedback .pcs-smoke,.kingdom-feedback .pcs-torch{animation-duration:3.55s}
+.kingdom-feedback .pcs-stage .pcs-houses{filter:drop-shadow(0 3px 1px #5a44364a)}
+.kingdom-feedback.kf-compact{width:min(330px,calc(100vw - 24px))}
+.kf-build-stage{height:174px;background:linear-gradient(#c0d8d1,#e5e7cc 55%,#b1be83)}
+.kf-build-hills{position:absolute;inset:30px 0 0;background:linear-gradient(160deg,transparent 45%,#8d9f72 46% 65%,transparent 66%),linear-gradient(200deg,transparent 42%,#9fb082 43% 65%,transparent 66%);opacity:.65}
+.kf-pad{width:76%;left:13%;height:52px;bottom:15px;box-shadow:0 7px #627453,0 12px 9px #5a56344a}
+.kf-blueprint{left:36%;width:48%;height:90px;bottom:29px;border:2px dashed #a7895e;border-radius:4px;transform:skewY(-7deg);animation:kf-plan 2.4s both}
+.kf-builder{position:absolute;left:8px;bottom:18px;width:100px;height:108px;filter:drop-shadow(0 5px 2px #4d503f46);animation:kf-worker 2.65s both;z-index:2}
+.kf-building{left:61%;bottom:3px;animation:kf-erect 2.25s both;transform-origin:50% 88%}
+.kf-building img.city-sprite{width:178px;height:162px;object-fit:contain;filter:drop-shadow(0 5px 3px #413c2c50)}
+.kf-level{animation:kf-enter .35s 2.15s both;z-index:3}
+.kf-dust i{background:#e5d2ab;width:25px;height:19px;animation-duration:1.6s;animation-delay:.45s}
+.kf-dust i:nth-child(2){animation-delay:.65s}.kf-dust i:nth-child(3){animation-delay:.85s}.kf-dust i:nth-child(4){animation-delay:1.05s}
+@keyframes kf-worker{0%{transform:translateX(-95%) rotate(-18deg)}22%{transform:translateX(0) rotate(5deg)}36%,58%{transform:translateY(-5px) rotate(-8deg)}47%,69%{transform:translateY(0) rotate(4deg)}83%{transform:translateY(-13px)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.kingdom-feedback .pcs-scene *,.kf-builder{animation:none!important}}
+.ks-recruit-chief{transform-box:fill-box;transform-origin:center 85%;animation:kf-chief 2.5s ease-out both}
+@keyframes kf-chief{0%,100%{transform:none}20%{transform:translateY(-4px) rotate(-5deg)}42%{transform:rotate(5deg)}68%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.ks-recruit-chief{animation:none}}

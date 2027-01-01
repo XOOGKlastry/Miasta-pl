@@ -278,3 +278,22 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}main,.header-inner,.title-
 @media(max-width:350px){.county-context{width:min(280px,calc(100% - 12px))}.log-menu-grid button{font-size:9px}.demo-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #mapa #gPow path.shielded{stroke:#3d9fc8!important;stroke-width:3.5;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
 .map-active-shield{filter:drop-shadow(0 0 2px #c3f1ff);pointer-events:none}
+
+/* City miniatures: compact original 3D-looking models, same actual geographic anchors. */
+.building-slots .map-building.slot{animation:none;transform:translate(-50%,-50%);align-items:center;justify-content:center;isolation:isolate}
+.building-slots .map-building.slot .city-sprite{width:138%;height:138%;max-width:none;object-fit:contain;filter:drop-shadow(1px 3px 1px #3e402b65);transition:filter .18s,scale .18s;pointer-events:none}
+.building-slots .map-building.slot.is-planned .city-sprite{filter:grayscale(1) contrast(.86) drop-shadow(0 1px 1px #3a392b65);opacity:.69}
+.building-slots .map-building.slot.is-planned.is-ready .city-sprite{filter:grayscale(.82) drop-shadow(0 0 2px #e6f4a8) drop-shadow(1px 2px 1px #32472e88);opacity:.87}
+.building-slots .map-building.slot.is-built.is-ready .city-sprite{filter:drop-shadow(0 0 2px #f4e3a5) drop-shadow(1px 3px 1px #39493175)}
+.building-slots .map-building.slot.is-ruin .city-sprite{filter:grayscale(.83) sepia(.28) brightness(.77) drop-shadow(0 2px 1px #4c4434a0);opacity:.85}
+.building-slots .map-building.slot:hover .city-sprite,.building-slots .map-building.slot:focus-visible .city-sprite{scale:1.10}
+.building-slots .map-building.slot .slot-level{right:-2px;bottom:-3px;background:#41684a;border:1.5px solid #fff5d8;box-shadow:0 2px 2px #322c1c55}
+.building-slots .map-building.slot.is-planned .slot-level{background:#77766c}
+.building-slots .map-building.slot .slot-ready-plus{top:0;right:-3px;box-shadow:0 1px 2px #2b422b80;background:#397b45}
+.building-dialog>.city-sprite{width:min(190px,65%);height:150px;object-fit:contain;filter:drop-shadow(0 5px 3px #4e473350)}
+/* Animate only a real event, not every re-render of 380 counties. */
+#mapa #gPow .kf-county-event{animation:kf-county-event 2.4s ease-out;transform-origin:center}
+@keyframes kf-county-event{0%,100%{filter:none}25%{filter:brightness(1.35);stroke:#fff4ab;stroke-width:3}52%{filter:brightness(1.02)}72%{filter:brightness(1.22);stroke:#ffe09b;stroke-width:2}}
+@media(prefers-reduced-motion:reduce){#mapa #gPow .kf-county-event{animation:none}.building-slots .map-building.slot .city-sprite{transition:none}}
+
+.building-slots[data-density="compact"] .map-building.slot .city-sprite{width:114%;height:114%}

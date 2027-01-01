@@ -56,10 +56,13 @@ function procession(look,n,chief=28){
 }
 function recruitIcon(look,mode='ks-training'){return '<svg viewBox="-4 -11 44 43" class="ks-recruit-icon" aria-hidden="true">'+soldier(look,4,0,26,0,mode)+'</svg>';}
 function scene(look,n,kind){
- n=unitCount(n);const size=43,dx=61,dy=56;let art='';
+ n=unitCount(n);let art='';
+ const actor=root.PodbojSceny||(typeof require==='function'?require('../podboj-sceny.js'):null);
  if(kind==='march'){art='<g transform="translate(180 127) scale(2.5)">'+procession(look,n,42)+'</g>';}
- else for(let i=0;i<n;i++){const r=Math.floor(i/4),N=Math.min(4,n-r*4);art+=soldier(look,180-(N-1)*dx/2-size/2+i%4*dx,kind==='march'?50+r*dy:58+r*dy,size,i,kind==='march'?'ks-march-bob':kind==='recruit-ready'||kind==='arrival'?'ks-arrive':'ks-training');}
- return '<svg viewBox="0 0 360 180" role="img" aria-label="'+esc(n+' oddziałów')+'"><path d="M9 154L65 117 295 117 351 154 326 172 34 172Z" fill="#a2b17b" stroke="#606d48" stroke-width="3"/><g class="'+(kind==='march'?'ks-scene-march':'ks-scene-garrison')+'">'+art+'</g>'+(kind==='recruit-ready'||kind==='arrival'?'<g class="ks-spark" fill="#ffda54" stroke="#8b6232" stroke-width="1.6"><path d="M99 35l4 14 14 4-14 4-4 14-4-14-14-4 14-4zM261 27l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/></g>':'')+'</svg>';
+ else {const mode=kind==='recruit-ready'||kind==='arrival'?'ks-arrive':'ks-training';
+ art='<g transform="translate(180 120) scale(2.4)"><g class="ks-recruit-chief">'+actor.actor(look,'pcs-pawn',-21,-42,42)+'</g>'+escort(look,n,42,false,mode)+'</g>';}
+
+ return '<svg viewBox="0 0 360 180" role="img" aria-label="'+esc(n+' oddziałów')+'"><path d="M9 154L65 117 295 117 351 154 326 172 34 172Z" fill="#a2b17b" stroke="#606d48" stroke-width="3"/><path d="M9 154l25 18h292l25-18-25 23H34z" fill="#76845a" stroke="#606d48" stroke-width="1.5"/><path d="M30 154 87 134l187 0 55 20" fill="none" stroke="#c3bc8c" stroke-width="8" opacity=".8"/><g class="'+(kind==='march'?'ks-scene-march':'ks-scene-garrison')+'">'+art+'</g>'+(kind==='recruit-ready'||kind==='arrival'?'<g class="ks-spark" fill="#ffda54" stroke="#8b6232" stroke-width="1.6"><path d="M99 35l4 14 14 4-14 4-4 14-4-14-14-4 14-4zM261 27l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/></g>':'')+'</svg>';
 }
 return {unitCount,progress,route,position,formationSize,soldier,formation,garrison,recruits,marches,escortSlots,escort,escortBounds,procession,recruitIcon,scene};
 });
